@@ -291,3 +291,76 @@
 .admin-food-look .redigo-admin-root :is(p, button, label, td, h1, h2, h3, h4, h5, h6).font-black { font-weight: 700 !important; }
 .admin-food-look .redigo-admin-root :is(p, td).font-medium { font-weight: 500 !important; }
 .admin-food-look .redigo-admin-root :is(p, td).font-semibold { font-weight: 600 !important; }
+
+/* ==========================================================================
+   Round 2 - the visible part: primary colour, page background, label case, button motion.
+   Food's accent is blue-600; Marketplace used the green --primary and Taxi green / yellow.
+   Variables are redefined on the wrapper, so every bg-primary / text-primary / ring-primary/NN
+   and every yellow-* utility inside these pages follows without touching a page.
+   ========================================================================== */
+.admin-food-look {
+  --primary: #2563eb;
+  --color-primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #1d4ed8;
+  --color-secondary: #1d4ed8;
+  background-color: #f8fafc;
+  min-height: 100%;
+  /* Taxi's brand yellow -> Food blue (same steps as Tailwind blue) */
+  --color-yellow-50: #eff6ff;
+  --color-yellow-100: #dbeafe;
+  --color-yellow-200: #bfdbfe;
+  --color-yellow-300: #93c5fd;
+  --color-yellow-400: #3b82f6;
+  --color-yellow-500: #2563eb;
+  --color-yellow-600: #1d4ed8;
+  --color-yellow-700: #1e40af;
+}
+.admin-food-look .taxi-scope,
+.admin-food-look .taxi-scope.redigo-admin-root {
+  --primary: #2563eb;
+  --secondary: #1d4ed8;
+  --admin-accent: #2563eb;
+}
+/* rating stars stay yellow */
+.admin-food-look .fill-yellow-400,
+.admin-food-look .fill-yellow-500 { fill: #facc15; }
+
+/* Taxi / Marketplace "brand green" written as a hex in the pages */
+.admin-food-look .bg-\[\#16A34A\] { background-color: #2563eb !important; }
+.admin-food-look .text-\[\#16A34A\] { color: #2563eb !important; }
+.admin-food-look .border-\[\#16A34A\] { border-color: #2563eb !important; }
+.admin-food-look .ring-\[\#16A34A\] { --tw-ring-color: #2563eb !important; }
+.admin-food-look .hover\:bg-\[\#15803D\]:hover,
+.admin-food-look .hover\:bg-\[\#16A34A\]:hover { background-color: #1d4ed8 !important; }
+.admin-food-look .bg-\[\#F8FDFA\] { background-color: #eff6ff !important; }
+.admin-food-look .shadow-\[\#16A34A\]\/20,
+.admin-food-look .shadow-green-500\/20,
+.admin-food-look .shadow-emerald-500\/20 { --tw-shadow-color: rgb(37 99 235 / 0.2); }
+
+/* QC / Taxi shout in tiny uppercase wide-tracked labels; Food uses normal-case text-xs labels.
+   Table headers keep Food's uppercase. */
+.admin-food-look .uppercase.tracking-widest,
+.admin-food-look .uppercase.tracking-wider,
+.admin-food-look .uppercase.tracking-\[0\.2em\],
+.admin-food-look .uppercase.tracking-\[0\.15em\] {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+.admin-food-look th.uppercase,
+.admin-food-look th .uppercase,
+.admin-food-look thead .uppercase {
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+.admin-food-look .italic { font-style: normal; }
+
+/* Food buttons do not grow / shrink on hover and press */
+.admin-food-look [class*='hover:scale']:hover,
+.admin-food-look [class*='active:scale']:active {
+  scale: none !important;
+  transform: none !important;
+}
+.admin-food-look button { font-weight: 500; }
+.admin-food-look .tracking-tight,
+.admin-food-look .tracking-tighter { letter-spacing: normal !important; }
