@@ -25,6 +25,17 @@ import {
   Activity,
   AlertTriangle,
   Boxes,
+  CheckCircle2,
+  Clock,
+  IndianRupee,
+  LifeBuoy,
+  PackageCheck,
+  Percent,
+  Receipt,
+  Tag,
+  TrendingUp,
+  Wallet,
+  XCircle,
   MapPinned,
   Package,
   RotateCcw,
@@ -228,6 +239,126 @@ export default function AdminDashboard() {
       icon: <MapPinned className="h-5 w-5" />,
       to: '/admin/quick-commerce/zone-setup',
     },
+    // ---- more real numbers (same period / zone filter) ----
+    {
+      title: 'Commission earned',
+      value: formatCurrency(overview.commissionTotal),
+      helper: `${periodLabel} seller commission on delivered orders`,
+      icon: <Percent className="h-5 w-5" />,
+      to: '/admin/quick-commerce/transactions',
+    },
+    {
+      title: 'Delivery fee',
+      value: formatCurrency(overview.deliveryFeeTotal),
+      helper: `Delivery fees collected: ${periodLabel}`,
+      icon: <Truck className="h-5 w-5" />,
+      to: '/admin/quick-commerce/billing',
+    },
+    {
+      title: 'Platform fee',
+      value: formatCurrency(overview.platformFeeTotal),
+      helper: `Platform service fees: ${periodLabel}`,
+      icon: <Receipt className="h-5 w-5" />,
+      to: '/admin/quick-commerce/billing',
+    },
+    {
+      title: 'Handling & packing',
+      value: formatCurrency(Number(overview.handlingFeeTotal || 0) + Number(overview.packagingFeeTotal || 0)),
+      helper: 'Handling + packaging fees collected',
+      icon: <PackageCheck className="h-5 w-5" />,
+      to: '/admin/quick-commerce/billing',
+    },
+    {
+      title: 'GST collected',
+      value: formatCurrency(overview.gstTotal),
+      helper: `Total tax collected: ${periodLabel}`,
+      icon: <IndianRupee className="h-5 w-5" />,
+      to: '/admin/quick-commerce/transactions',
+    },
+    {
+      title: 'Discounts given',
+      value: formatCurrency(overview.discountTotal),
+      helper: 'Coupon / offer discounts on delivered orders',
+      icon: <Tag className="h-5 w-5" />,
+      to: '/admin/quick-commerce/coupons',
+    },
+    {
+      title: 'Avg order value',
+      value: formatCurrency(overview.avgOrderValue, { maximumFractionDigits: 0 }),
+      helper: `Across ${formatNumber(overview.deliveredOrders)} delivered orders`,
+      icon: <TrendingUp className="h-5 w-5" />,
+      to: '/admin/quick-commerce/orders/delivered',
+    },
+    {
+      title: 'Seller payable',
+      value: formatCurrency(overview.sellerPayableTotal),
+      helper: 'Receivable by sellers on delivered orders',
+      icon: <Wallet className="h-5 w-5" />,
+      to: '/admin/quick-commerce/wallet',
+    },
+    {
+      title: 'Pending orders',
+      value: formatNumber(orderStatus.pending),
+      helper: 'Waiting for the seller to accept',
+      icon: <Clock className="h-5 w-5" />,
+      to: '/admin/quick-commerce/orders/pending',
+    },
+    {
+      title: 'Orders processing',
+      value: formatNumber(orderStatus.processing),
+      helper: 'Confirmed, packing or ready for pickup',
+      icon: <Activity className="h-5 w-5" />,
+      to: '/admin/quick-commerce/orders/processed',
+    },
+    {
+      title: 'Out for delivery',
+      value: formatNumber(orderStatus.outForDelivery),
+      helper: 'Riders on the way to customers',
+      icon: <Truck className="h-5 w-5" />,
+      to: '/admin/quick-commerce/orders/out-for-delivery',
+    },
+    {
+      title: 'Delivered orders',
+      value: formatNumber(orderStatus.delivered),
+      helper: 'Successfully delivered',
+      icon: <CheckCircle2 className="h-5 w-5" />,
+      to: '/admin/quick-commerce/orders/delivered',
+    },
+    {
+      title: 'Cancelled orders',
+      value: formatNumber(orderStatus.cancelled),
+      helper: 'Cancelled by customer, seller or system',
+      icon: <XCircle className="h-5 w-5" />,
+      to: '/admin/quick-commerce/orders/cancelled',
+    },
+    {
+      title: 'Returns in progress',
+      value: formatNumber(overview.activeReturns),
+      helper: 'Requested, approved or on the way back',
+      icon: <RotateCcw className="h-5 w-5" />,
+      to: '/admin/quick-commerce/returns',
+    },
+    {
+      title: 'Product approvals',
+      value: formatNumber(overview.pendingProducts),
+      helper: 'Products awaiting admin approval',
+      icon: <Package className="h-5 w-5" />,
+      to: '/admin/quick-commerce/products',
+    },
+    {
+      title: 'Money requests',
+      value: formatNumber(overview.pendingWithdrawals),
+      helper: 'Seller withdrawals pending payout',
+      icon: <Wallet className="h-5 w-5" />,
+      to: '/admin/quick-commerce/withdrawals',
+    },
+    {
+      title: 'Open support tickets',
+      value: formatNumber(overview.openTickets),
+      helper: 'Open or in-progress tickets',
+      icon: <LifeBuoy className="h-5 w-5" />,
+      to: '/admin/quick-commerce/support-tickets',
+    },
   ];
 
   const showInitialSkeleton = isLoading && !dashboardData;
@@ -301,7 +432,7 @@ export default function AdminDashboard() {
           )}
 
           {showInitialSkeleton ? (
-            <KpiGridSkeleton count={8} />
+            <KpiGridSkeleton count={12} />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {stats.map((stat) => (

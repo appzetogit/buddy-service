@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import mongoose from 'mongoose';
+
 import { idsFor } from '../../../core/admin/zoneScope.js';
 import { FoodUser } from '../../../core/users/user.model.js';
 import { FoodDeliveryPartner } from '../../food/delivery/models/deliveryPartner.model.js';
@@ -11,6 +12,9 @@ import { QuickReview } from '../models/review.model.js';
 import { QuickHeroConfig } from '../models/heroConfig.model.js';
 import { Seller } from '../seller/models/seller.model.js';
 import { SellerOrder } from '../seller/models/sellerOrder.model.js';
+import { SellerReturn } from '../seller/models/sellerReturn.model.js';
+import { SellerTransaction } from '../seller/models/sellerTransaction.model.js';
+import { QuickSupportTicket } from '../models/supportTicket.model.js';
 import { SellerStockAdjustment } from '../seller/models/sellerStockAdjustment.model.js';
 import { SellerNotification } from '../seller/models/sellerNotification.model.js';
 import { upsertSellerNotification } from '../seller/services/sellerNotify.service.js';
@@ -1548,10 +1552,71 @@ export const getAdminStats = async (req, res) => {
     };
   });
 
+  // Money + queue numbers for the dashboard's extra cards. Best-effort: a failure here must not blank the page.
+  let extras = {};
+  try {
+    const deliveredMatch = { ...orderMatch, $or: [{ orderStatus: 'delivered' }, { workflowStatus: 'DELIVERED' }] };
+    const sellerOrderMatch = { status: 'delivered' };
+    if (sellerIds.length > 0 || zoneRestricted) sellerOrderMatch.sellerId = { $in: sellerIds };
+    if (currentRange) sellerOrderMatch.createdAt = { $gte: currentRange.start, $lte: currentRange.end };
+    const sumOf = (path) => ({ $sum: { $ifNull: [path, 0] } });
+    const [feeAgg, sellerAgg, pendingProducts, activeReturns, openTickets, pendingWithdrawals] = await Promise.all([
+      QuickOrder.aggregate([
+        { $match: deliveredMatch },
+        {
+          $group: {
+            _id: null,
+            deliveredCount: { $sum: 1 },
+            gross: sumOf('$pricing.total'),
+            deliveryFee: sumOf('$pricing.deliveryFee'),
+            platformFee: sumOf('$pricing.platformFee'),
+            handlingFee: sumOf('$pricing.handlingFee'),
+            packagingFee: sumOf('$pricing.packagingFee'),
+            tax: sumOf('$pricing.tax'),
+            discount: sumOf('$pricing.discount'),
+          },
+        },
+      ]),
+      SellerOrder.aggregate([
+        { $match: sellerOrderMatch },
+        { $group: { _id: null, commission: sumOf('$pricing.commission'), receivable: sumOf('$pricing.receivable') } },
+      ]),
+      QuickProduct.countDocuments({ approvalStatus: 'pending' }),
+      SellerReturn.countDocuments({
+        returnStatus: { $in: ['return_requested', 'return_approved', 'return_pickup_assigned', 'return_in_transit', 'returned'] },
+      }),
+      QuickSupportTicket.countDocuments({ status: { $in: ['open', 'in-progress'] } }),
+      SellerTransaction.countDocuments({ type: 'Withdrawal', status: { $in: ['Pending', 'Processing'] } }),
+    ]);
+    const fee = feeAgg?.[0] || {};
+    const sellerTotals = sellerAgg?.[0] || {};
+    const deliveredCount = Number(fee.deliveredCount || 0);
+    extras = {
+      deliveredOrders: deliveredCount,
+      deliveredGross: Number(fee.gross || 0),
+      avgOrderValue: deliveredCount > 0 ? Number(fee.gross || 0) / deliveredCount : 0,
+      deliveryFeeTotal: Number(fee.deliveryFee || 0),
+      platformFeeTotal: Number(fee.platformFee || 0),
+      handlingFeeTotal: Number(fee.handlingFee || 0),
+      packagingFeeTotal: Number(fee.packagingFee || 0),
+      gstTotal: Number(fee.tax || 0),
+      discountTotal: Number(fee.discount || 0),
+      commissionTotal: Number(sellerTotals.commission || 0),
+      sellerPayableTotal: Number(sellerTotals.receivable || 0),
+      pendingProducts: Number(pendingProducts || 0),
+      activeReturns: Number(activeReturns || 0),
+      openTickets: Number(openTickets || 0),
+      pendingWithdrawals: Number(pendingWithdrawals || 0),
+    };
+  } catch (err) {
+    console.warn('[QC admin stats] extra dashboard numbers skipped:', err?.message || err);
+  }
+
   return res.json({
     success: true,
     result: {
       overview: {
+        ...extras,
         totalRevenue,
         totalOrders,
         activeSellers: currentApprovedSellersCount,
