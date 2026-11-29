@@ -1,0 +1,293 @@
+/* ==========================================================================
+   Admin "Food look" for Marketplace (Quick Commerce) and Taxi admin pages.
+
+   The Food admin is the reference: Montserrat, text-sm body, text-xs labels, bold (not black)
+   headings, rounded-xl cards with a slate-200 border + shadow-sm, rounded-lg controls with a blue
+   focus ring, slate-50 table headers with 10px bold uppercase labels.
+
+   Nothing in the pages was removed or rewritten. AdminLayout puts `admin-food-look` on the wrapper
+   around QC / Taxi admin pages only, and every rule below starts with that class, so Food, the
+   seller panel and the customer apps are untouched. Delete the class from AdminLayout to turn it off.
+   ========================================================================== */
+
+.admin-food-look {
+  font-family: 'Montserrat', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --afl-radius-card: 0.75rem;
+  --afl-radius-control: 0.5rem;
+  --afl-border: #e2e8f0;
+  --afl-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+/* ---------- Typography weights / tracking / micro sizes ---------- */
+.admin-food-look .font-black,
+.admin-food-look .font-extrabold {
+  font-weight: 700 !important;
+}
+.admin-food-look .tracking-widest,
+.admin-food-look .tracking-\[0\.2em\],
+.admin-food-look .tracking-\[0\.15em\] {
+  letter-spacing: 0.05em !important;
+}
+.admin-food-look .text-\[9px\] { font-size: 10px !important; }
+.admin-food-look .text-\[10px\] { font-size: 11px !important; }
+.admin-food-look .text-\[11px\] { font-size: 0.75rem !important; }
+/* table header cells keep Food's 10px label */
+.admin-food-look th .text-\[10px\],
+.admin-food-look th.text-\[10px\] { font-size: 10px !important; }
+
+/* ---------- Cards / nested sections ---------- */
+.admin-food-look .rounded-2xl,
+.admin-food-look .rounded-3xl,
+.admin-food-look .rounded-\[20px\],
+.admin-food-look .rounded-\[22px\],
+.admin-food-look .rounded-\[24px\],
+.admin-food-look .rounded-\[28px\],
+.admin-food-look .rounded-\[30px\],
+.admin-food-look .rounded-\[32px\],
+.admin-food-look .rounded-\[36px\],
+.admin-food-look .rounded-\[40px\] {
+  border-radius: var(--afl-radius-card) !important;
+}
+/* heavy card shadows -> Food's shadow-sm (ring + border colours are kept) */
+.admin-food-look .shadow-lg,
+.admin-food-look .shadow-xl {
+  --tw-shadow: var(--afl-shadow);
+  --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+}
+.admin-food-look .ring-slate-100,
+.admin-food-look .ring-gray-100 {
+  --tw-ring-color: var(--afl-border);
+}
+.admin-food-look .border-slate-100,
+.admin-food-look .border-gray-100 {
+  border-color: #f1f5f9;
+}
+.admin-food-look .border-gray-200 {
+  border-color: var(--afl-border);
+}
+
+/* ---------- Design-system (ds-*) classes used by the Marketplace admin ---------- */
+.admin-food-look .ds-card,
+.admin-food-look .ds-stat-card {
+  border-radius: var(--afl-radius-card);
+  border-color: var(--afl-border);
+  box-shadow: var(--afl-shadow);
+}
+.admin-food-look .ds-h1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: #0f172a; }
+.admin-food-look .ds-h2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; color: #0f172a; }
+.admin-food-look .ds-h3 { font-size: 1rem; line-height: 1.5rem; font-weight: 600; color: #0f172a; }
+.admin-food-look .ds-h4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; color: #0f172a; }
+.admin-food-look .ds-body { font-size: 0.875rem; line-height: 1.25rem; color: #334155; }
+.admin-food-look .ds-body-sm { font-size: 0.75rem; line-height: 1rem; color: #475569; }
+.admin-food-look .ds-description { font-size: 0.875rem; line-height: 1.25rem; color: #64748b; }
+.admin-food-look .ds-caption {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #64748b;
+}
+.admin-food-look .ds-label { font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: #475569; }
+.admin-food-look .ds-stat-large,
+.admin-food-look .ds-stat-medium { font-size: 1.5rem; line-height: 2rem; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
+.admin-food-look .ds-stat-small { font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
+.admin-food-look .ds-btn {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  border-radius: var(--afl-radius-control);
+}
+.admin-food-look .ds-btn-sm { height: 2rem; padding: 0.375rem 0.75rem; }
+.admin-food-look .ds-btn-md { height: 2.5rem; padding: 0.5rem 1rem; }
+.admin-food-look .ds-btn-lg { height: 2.75rem; padding: 0.625rem 1.25rem; }
+.admin-food-look .ds-input,
+.admin-food-look .ds-select,
+.admin-food-look .ds-textarea {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--afl-radius-control);
+  border: 1px solid #cbd5e1;
+  background-color: #fff;
+}
+.admin-food-look .ds-textarea { height: auto; min-height: 5rem; }
+.admin-food-look .ds-input:focus,
+.admin-food-look .ds-select:focus,
+.admin-food-look .ds-textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgb(59 130 246 / 0.3);
+}
+.admin-food-look .ds-table { font-size: 0.875rem; line-height: 1.25rem; }
+.admin-food-look .ds-table-header { background-color: #f8fafc; border-bottom: 1px solid var(--afl-border); }
+.admin-food-look .ds-table-header-cell {
+  padding: 0.75rem 1rem;
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.admin-food-look .ds-table-cell { padding: 0.75rem 1rem; font-size: 0.875rem; line-height: 1.25rem; color: #334155; }
+.admin-food-look .ds-table-row { border-bottom: 1px solid #f1f5f9; }
+.admin-food-look .ds-badge { font-size: 0.6875rem; font-weight: 600; border-radius: 9999px; }
+.admin-food-look .ds-empty-state-title { font-size: 1rem; }
+.admin-food-look .ds-empty-state-description { font-size: 0.875rem; }
+
+/* ---------- Plain form controls and tables (any page) ---------- */
+.admin-food-look :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']), select, textarea) {
+  font-size: 0.875rem;
+}
+.admin-food-look :is(input[type='text'], input[type='number'], input[type='email'], input[type='tel'],
+  input[type='password'], input[type='date'], input[type='time'], input[type='datetime-local'],
+  input[type='search'], input[type='url'], select, textarea):focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgb(59 130 246 / 0.3);
+}
+.admin-food-look thead { background-color: #f8fafc; }
+.admin-food-look tbody tr:hover { background-color: rgb(248 250 252 / 0.7); }
+
+/* ==========================================================================
+   Taxi admin: its theme (adminTheme.css) forces Inter/Outfit, 13px controls, accent bars on
+   headings and hover lift/scale animations. Re-state Food's values with higher specificity.
+   ========================================================================== */
+.admin-food-look .taxi-scope.redigo-admin-root,
+.admin-food-look .redigo-admin-root {
+  --admin-radius-card: 0.75rem;
+  --admin-radius-control: 0.5rem;
+  --admin-text-body: 0.875rem;
+  --admin-text-table: 0.875rem;
+  --admin-text-label: 0.75rem;
+  --admin-weight-heading: 700;
+  --font-heading: 'Montserrat', system-ui, sans-serif;
+  --font-body: 'Montserrat', system-ui, sans-serif;
+  --admin-accent: #2563eb;
+  background: transparent;
+  animation: none !important;
+  font-size: 0.875rem;
+}
+.admin-food-look .taxi-scope,
+.admin-food-look .taxi-scope *,
+.admin-food-look .redigo-admin-root,
+.admin-food-look .redigo-admin-root * {
+  font-family: 'Montserrat', system-ui, Avenir, Helvetica, Arial, sans-serif !important;
+}
+
+/* headings: no accent bar, Food sizes */
+.admin-food-look .redigo-admin-root h1,
+.admin-food-look .redigo-admin-root .admin-h1,
+.admin-food-look .redigo-admin-root .admin-page-title,
+.admin-food-look .redigo-admin-root .admin-main-heading {
+  font-size: 1.25rem !important;
+  line-height: 1.75rem !important;
+  font-weight: 700 !important;
+  letter-spacing: normal !important;
+  color: #0f172a !important;
+}
+.admin-food-look .redigo-admin-root :is(h2, h3, .admin-h2, .admin-h3, .section-heading, .chart-title) {
+  padding-left: 0 !important;
+  font-size: 1rem !important;
+  line-height: 1.5rem !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+  color: #0f172a !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+.admin-food-look .redigo-admin-root :is(h4, h5, h6) {
+  padding-left: 0 !important;
+  font-size: 0.875rem !important;
+  line-height: 1.25rem !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+  color: #0f172a !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+.admin-food-look .redigo-admin-root :is(h2, h3, h4, h5, h6, .admin-h2, .admin-h3, .section-heading, .chart-title)::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* body text, labels, buttons, controls */
+.admin-food-look .redigo-admin-root p:not(.notification-dropdown p),
+.admin-food-look .redigo-admin-root .admin-desc {
+  font-size: 0.875rem !important;
+}
+.admin-food-look .redigo-admin-root label,
+.admin-food-look .redigo-admin-root .admin-label {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+}
+.admin-food-look .redigo-admin-root button,
+.admin-food-look .redigo-admin-root .admin-btn-primary,
+.admin-food-look .redigo-admin-root .admin-btn-secondary {
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+}
+.admin-food-look .redigo-admin-root :is(input, select, textarea, .admin-input) {
+  font-size: 0.875rem !important;
+  color: #1e293b !important;
+}
+.admin-food-look .redigo-admin-root :is(input[type='text'], input[type='number'], input[type='email'],
+  input[type='tel'], input[type='password'], input[type='date'], input[type='search'], select, textarea) {
+  border-color: #cbd5e1 !important;
+  border-radius: var(--afl-radius-control) !important;
+}
+.admin-food-look .redigo-admin-root :is(input[type='text'], input[type='number'], input[type='email'],
+  input[type='tel'], input[type='password'], input[type='date'], input[type='search'], select, textarea):focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgb(59 130 246 / 0.3) !important;
+}
+.admin-food-look .redigo-admin-root .admin-card {
+  border-radius: var(--afl-radius-card) !important;
+  border-color: var(--afl-border) !important;
+  box-shadow: var(--afl-shadow) !important;
+  padding: 1rem !important;
+}
+.admin-food-look .redigo-admin-root .admin-btn-primary:hover { background-color: #1d4ed8 !important; }
+.admin-food-look .redigo-admin-root .admin-btn-primary { color: #fff !important; }
+.admin-food-look .redigo-admin-root .admin-table-container { border-radius: var(--afl-radius-card) !important; }
+
+/* tables */
+.admin-food-look .redigo-admin-root table th,
+.admin-food-look .redigo-admin-root .admin-table th {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748b !important;
+}
+.admin-food-look .redigo-admin-root table td,
+.admin-food-look .redigo-admin-root .admin-table td {
+  font-size: 0.875rem !important;
+  color: #334155 !important;
+}
+
+/* no hover lift / scale on cards and buttons */
+.admin-food-look .redigo-admin-root .admin-card:hover,
+.admin-food-look .redigo-admin-root [class*='card']:hover,
+.admin-food-look .redigo-admin-root button:hover,
+.admin-food-look .redigo-admin-root button:active {
+  transform: none !important;
+}
+
+/* explicit Tailwind size classes win over the forced defaults above */
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-\[10px\] { font-size: 11px !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-\[11px\] { font-size: 0.75rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-xs { font-size: 0.75rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-sm { font-size: 0.875rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-base { font-size: 1rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-lg { font-size: 1.125rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h1, h2, h3, h4, h5, h6).text-xl { font-size: 1.25rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h1, h2, h3, h4, h5, h6).text-2xl { font-size: 1.5rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, h1, h2, h3, h4, h5, h6).font-bold { font-weight: 700 !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, h1, h2, h3, h4, h5, h6).font-black { font-weight: 700 !important; }
+.admin-food-look .redigo-admin-root :is(p, td).font-medium { font-weight: 500 !important; }
+.admin-food-look .redigo-admin-root :is(p, td).font-semibold { font-weight: 600 !important; }

@@ -3,6 +3,8 @@ import { Outlet, useLocation } from "react-router-dom"
 import AdminSidebar from "./AdminSidebar"
 import AdminNavbar from "./AdminNavbar"
 import { API_BASE_URL } from "@food/api/config"
+// Makes Marketplace + Taxi admin pages look like the Food admin (scoped to .admin-food-look below).
+import "@/shared/styles/admin-food-look.css"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
 const debugError = (...args) => {}
@@ -71,7 +73,7 @@ export default function AdminLayout() {
           {/* Quick Commerce pages (ported from Blaze) expect ambient page padding from the layout;
               Food pages already pad themselves per-page, so only QC gets it here. */}
           {isQuickCommerce || isTaxi ? (
-            <div className="p-4 sm:p-6">
+            <div className="admin-food-look p-4 sm:p-6">
               <Outlet />
             </div>
           ) : (
