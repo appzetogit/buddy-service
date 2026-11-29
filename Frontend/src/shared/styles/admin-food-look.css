@@ -340,10 +340,10 @@
 
 /* QC / Taxi shout in tiny uppercase wide-tracked labels; Food uses normal-case text-xs labels.
    Table headers keep Food's uppercase. */
-.admin-food-look .uppercase.tracking-widest,
-.admin-food-look .uppercase.tracking-wider,
-.admin-food-look .uppercase.tracking-\[0\.2em\],
-.admin-food-look .uppercase.tracking-\[0\.15em\] {
+.admin-food-look .uppercase.tracking-widest:not(th):not(th *),
+.admin-food-look .uppercase.tracking-wider:not(th):not(th *),
+.admin-food-look .uppercase.tracking-\[0\.2em\]:not(th):not(th *),
+.admin-food-look .uppercase.tracking-\[0\.15em\]:not(th):not(th *) {
   text-transform: none !important;
   letter-spacing: normal !important;
 }
@@ -364,3 +364,108 @@
 .admin-food-look button { font-weight: 500; }
 .admin-food-look .tracking-tight,
 .admin-food-look .tracking-tighter { letter-spacing: normal !important; }
+
+/* ==========================================================================
+   Round 3 - measured against screenshots of the Food Customers page.
+   Cards = white, 1px slate-200 border, rounded-xl, shadow-sm, p-4. Controls = rounded-lg, text-sm.
+   Table header = 10px bold uppercase slate-500 on slate-50.
+   ========================================================================== */
+/* shadcn Card used all over the Marketplace admin (border-none + faint ring + heavy shadow) */
+.admin-food-look .bg-card,
+.admin-food-look [data-slot='card'] {
+  border: 1px solid var(--afl-border) !important;
+  border-radius: var(--afl-radius-card) !important;
+  box-shadow: var(--afl-shadow) !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  gap: 0.75rem;
+}
+.admin-food-look .shadow-2xl,
+.admin-food-look .shadow-md,
+.admin-food-look .shadow-premium,
+.admin-food-look .shadow-soft {
+  --tw-shadow: var(--afl-shadow);
+  --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+  box-shadow: var(--afl-shadow);
+}
+/* white sections that only had a faint ring get Food's visible border */
+.admin-food-look .bg-white.ring-1.border-none,
+.admin-food-look .bg-white.ring-1.ring-slate-100,
+.admin-food-look .bg-white.ring-1.ring-slate-200 {
+  border: 1px solid var(--afl-border) !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+
+/* tighter Food density */
+.admin-food-look .p-5 { padding: 1rem; }
+.admin-food-look .p-6 { padding: 1.25rem; }
+.admin-food-look .p-8 { padding: 1.5rem; }
+.admin-food-look .gap-6 { gap: 1rem; }
+.admin-food-look .gap-8 { gap: 1.25rem; }
+.admin-food-look .ds-section-spacing { gap: 1.25rem; }
+
+/* table header: always Food's label (wins over the uppercase/tracking reset above) */
+.admin-food-look th,
+.admin-food-look th * {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: #64748b !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+.admin-food-look th { padding: 0.75rem 1rem !important; background-color: #f8fafc; }
+.admin-food-look td { font-size: 0.875rem; }
+.admin-food-look td, .admin-food-look tr { border-color: #f1f5f9; }
+
+/* inputs: white, bordered, text-sm (Food) instead of grey borderless pills */
+.admin-food-look :is(input, select, textarea).border-none,
+.admin-food-look :is(input, select, textarea).bg-slate-50,
+.admin-food-look :is(input, select, textarea).bg-gray-50 {
+  background-color: #fff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: var(--afl-radius-control) !important;
+  box-shadow: none;
+}
+.admin-food-look :is(input, select, textarea) { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+
+/* buttons: Food = rounded-lg, px-4 py-2.5, text-sm font-medium, 1px border */
+.admin-food-look :is(button, a)[class*='rounded-xl'],
+.admin-food-look :is(button, a)[class*='rounded-2xl'],
+.admin-food-look :is(button, a)[class*='rounded-3xl'] {
+  border-radius: var(--afl-radius-control) !important;
+}
+.admin-food-look button.px-5 { padding-left: 1rem; padding-right: 1rem; }
+.admin-food-look button.py-3 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+.admin-food-look button.font-bold,
+.admin-food-look button.font-black,
+.admin-food-look a.font-bold { font-weight: 600 !important; }
+.admin-food-look button.text-xs:not([class*='h-']):not([class*='w-6']) { font-size: 0.875rem; }
+.admin-food-look button.ring-1.bg-white { border: 1px solid var(--afl-border); --tw-ring-shadow: 0 0 #0000; }
+
+/* Taxi / Marketplace coloured gradient KPI tiles -> Food's white stat card */
+.admin-food-look div[class*='bg-gradient-to'] {
+  background-image: none !important;
+  background-color: #fff !important;
+  color: #0f172a !important;
+  border: 1px solid var(--afl-border) !important;
+  box-shadow: var(--afl-shadow) !important;
+}
+.admin-food-look div[class*='bg-gradient-to'] :is(.text-white, [class*='text-white/'], [class*='text-emerald-1'], [class*='text-blue-1'], [class*='text-indigo-1'], [class*='text-purple-1'], [class*='text-violet-1'], [class*='text-teal-1'], [class*='text-slate-1'], [class*='text-slate-2']) {
+  color: #0f172a !important;
+}
+.admin-food-look div[class*='bg-gradient-to'] :is(p, span, div)[class*='text-white/'],
+.admin-food-look div[class*='bg-gradient-to'] :is(p, span, div)[class*='opacity-'] {
+  color: #64748b !important;
+}
+.admin-food-look div[class*='bg-gradient-to'] [class*='bg-white/'] {
+  background-color: #eff6ff !important;
+  color: #2563eb !important;
+}
+.admin-food-look div[class*='bg-gradient-to'] [class*='bg-white/'] * { color: #2563eb !important; }
+
+/* page titles: Food uses text-xl bold (the pages here use 3xl/4xl black) */
+.admin-food-look h1:not(#afl) {
+  font-size: 1.25rem !important;
+  line-height: 1.75rem !important;
+  font-weight: 700 !important;
+  letter-spacing: normal !important;
+}
