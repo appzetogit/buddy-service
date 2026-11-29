@@ -1,4 +1,8 @@
 import { FoodDeliveryPartner } from '../../food/delivery/models/deliveryPartner.model.js';
+import { listNearbyOnlineDeliveryPartners } from '../../food/orders/services/order-dispatch.service.js';
+import { notifyOwnerSafely } from '../../../core/notifications/firebase.service.js';
+import { SellerReturn } from '../seller/models/sellerReturn.model.js';
+import { RETURN_STATUSES } from '../utils/return.helpers.js';
 import { getIO, rooms } from '../../../config/socket.js';
 import { logger } from '../../../utils/logger.js';
 import {
@@ -38,15 +42,13 @@ const loadOnlinePartnersByIds = async (partnerIds = []) => {
   return rows.map((p) => ({ partnerId: p._id, distanceKm: null, status: p.status }));
 };
 
+// Own event, not 'new_order_available': rider apps that predate return pickups would open a
+// return id as a Food order and fail on accept.
+export const RETURN_PICKUP_EVENT = 'return_pickup_available';
+
 const emitDispatchOffer = (io, roomName, payload) => {
   if (!io || !roomName) return;
-  io.to(roomName).emit('new_order_available', payload);
-  io.to(roomName).emit('play_notification_sound', {
-    audience: 'delivery',
-    type: 'new_order_available',
-    documentType: payload.documentType,
-    returnId: payload.returnId,
-  });
+  io.to(roomName).emit(RETURN_PICKUP_EVENT, payload);
 };
 
 export const renotifyExistingReturnPickupOffers = async (returnDoc, { context = null } = {}) => {
@@ -84,4 +86,126 @@ export const renotifyExistingReturnPickupOffers = async (returnDoc, { context = 
     renotifiedCount: partners.length,
     partnerIds: partners.map((p) => String(p.partnerId)),
   };
+};
+
+const DISPATCH_LOCK_TTL_MS = 2 * 60 * 1000;
+const OPEN_DISPATCH = { $in: ['unassigned', 'assigned'] };
+
+/**
+ * Offers a return pickup to online riders near the customer (the pickup point).
+ * Same shape as Food's tryAutoAssign result so the existing return audit code reads it.
+ * Riders who rejected this return are not asked again.
+ */
+export const dispatchReturnPickup = async (returnId, { attempt = 1 } = {}) => {
+  const staleLock = new Date(Date.now() - DISPATCH_LOCK_TTL_MS);
+  const returnDoc = await SellerReturn.findOneAndUpdate(
+    {
+      _id: returnId,
+      returnStatus: { $in: [RETURN_STATUSES.APPROVED, RETURN_STATUSES.PICKUP_ASSIGNED] },
+      'dispatch.status': OPEN_DISPATCH,
+      'dispatch.acceptedAt': null,
+      $or: [{ 'dispatch.dispatchingAt': null }, { 'dispatch.dispatchingAt': { $lt: staleLock } }],
+    },
+    { $set: { 'dispatch.dispatchingAt': new Date() } },
+    { new: true },
+  );
+  if (!returnDoc) return null;
+
+  try {
+    const context = await loadReturnPickupContext(returnDoc);
+    const c = context?.customerCoords;
+    const origin = c && Number.isFinite(c.lat) && Number.isFinite(c.lng)
+      ? { location: { coordinates: [c.lng, c.lat] } }
+      : null;
+    const { partners = [] } = await listNearbyOnlineDeliveryPartners(origin, {
+      maxKm: attempt >= 3 ? 25 : 15,
+      limit: 10,
+      service: 'quickCommerce',
+    });
+
+    const offers = returnDoc.dispatch.offeredTo || [];
+    const rejected = new Set(
+      offers.filter((o) => o?.action === 'rejected').map((o) => String(o.partnerId)),
+    );
+    const pool = partners.filter((p) => p?.partnerId && !rejected.has(String(p.partnerId)));
+    if (!pool.length) {
+      return {
+        notifiedCount: 0,
+        dispatchAudit: { reason: 'no_eligible_riders_nearby', partnerPoolCount: 0, eligibleCount: 0 },
+      };
+    }
+
+    const now = new Date();
+    const live = new Set(
+      offers.filter((o) => ['offered', 'assigned'].includes(o?.action)).map((o) => String(o.partnerId)),
+    );
+    let persisted = 0;
+    for (const p of pool) {
+      if (live.has(String(p.partnerId))) continue;
+      offers.push({ partnerId: p.partnerId, at: now, action: 'offered' });
+      persisted += 1;
+    }
+    returnDoc.dispatch.offeredTo = offers;
+    returnDoc.dispatch.status = 'assigned';
+    returnDoc.dispatch.assignedAt = now;
+    if (returnDoc.returnStatus === RETURN_STATUSES.APPROVED) {
+      returnDoc.returnStatus = RETURN_STATUSES.PICKUP_ASSIGNED;
+    }
+    returnDoc.markModified('dispatch');
+    await returnDoc.save();
+
+    const payload = await buildReturnDeliverySocketPayload(returnDoc, context);
+    const io = getIO();
+    for (const p of pool) {
+      emitDispatchOffer(io, rooms.delivery(p.partnerId), { ...payload, pickupDistanceKm: p.distanceKm ?? null });
+      // A push only for a fresh offer; riders already offered see it again in their list.
+      if (live.has(String(p.partnerId))) continue;
+      void notifyOwnerSafely(
+        { ownerType: 'DELIVERY_PARTNER', ownerId: p.partnerId },
+        {
+          title: 'Return pickup nearby',
+          body: `Pick up a return for order #${returnDoc.orderId} and drop it at the shop.`,
+          data: { type: 'return_pickup', returnId: String(returnDoc._id), orderId: String(returnDoc.orderId || '') },
+        },
+      );
+    }
+
+    logger.info(`[QC ReturnDispatch] returnId=${returnDoc._id} attempt=${attempt} offered=${pool.length} new=${persisted}`);
+    return {
+      notifiedCount: pool.length,
+      dispatchAudit: {
+        reason: 'riders_notified',
+        eligibleCount: pool.length,
+        partnerPoolCount: partners.length,
+        notifiedCount: pool.length,
+        persistedOfferCount: persisted,
+        socketEmitCount: io ? pool.length : 0,
+      },
+    };
+  } finally {
+    await SellerReturn.updateOne({ _id: returnDoc._id }, { $set: { 'dispatch.dispatchingAt': null } });
+  }
+};
+
+/**
+ * Watchdog: a return pickup nobody accepted is offered again every 2 minutes (riders who
+ * came online since, plus a wider radius after a few rounds).
+ * ponytail: no give-up limit; the seller/admin cancels or force-refunds a hopeless one.
+ */
+export const recoverStuckReturnPickups = async () => {
+  const before = new Date(Date.now() - 2 * 60 * 1000);
+  const stuck = await SellerReturn.find({
+    returnStatus: RETURN_STATUSES.PICKUP_ASSIGNED,
+    'dispatch.status': OPEN_DISPATCH,
+    'dispatch.acceptedAt': null,
+    $or: [{ 'dispatch.assignedAt': null }, { 'dispatch.assignedAt': { $lt: before } }],
+  })
+    .select('_id')
+    .limit(20)
+    .lean();
+  for (const r of stuck) {
+    await dispatchReturnPickup(String(r._id), { attempt: 3 }).catch((err) =>
+      logger.warn(`[QC ReturnDispatch] watchdog ${r._id}: ${err?.message || err}`),
+    );
+  }
 };

@@ -1348,6 +1348,8 @@ export function toUserOrderResponse(orderDoc, extras = {}) {
     : null;
 
   return {
+    // Delivery photo(s) the rider took at the door (customer sees them on details/tracking).
+    dropProofs: buildDropProofs(order),
     _id: base._id,
     orderMongoId: base.orderMongoId,
     orderId: base.orderId,

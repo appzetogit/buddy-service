@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { ValidationError, ForbiddenError, NotFoundError } from '../../../core/auth/errors.js';
 import { logger } from '../../../utils/logger.js';
+import { notifyOwnerSafely } from '../../../core/notifications/firebase.service.js';
 import { getIO, rooms } from '../../../config/socket.js';
 import { getFirebaseDB } from '../../../config/firebase.js';
 import { fetchPolyline } from '../../food/orders/utils/googleMaps.js';
@@ -376,6 +377,16 @@ export const acceptReturnPickupDelivery = async (returnId, deliveryPartnerId, bo
 
   emitReturnClaimedToOtherPartners(returnDoc, { acceptedBy: deliveryPartnerId });
   await returnDoc.save();
+  if (returnDoc.userId) {
+    void notifyOwnerSafely(
+      { ownerType: 'USER', ownerId: returnDoc.userId },
+      {
+        title: 'Return pickup on the way',
+        body: `A rider is coming to pick up your return for order #${returnDoc.orderId}. Keep your pickup OTP ready.`,
+        data: { type: 'return_pickup_assigned', orderId: String(returnDoc.orderId || '') },
+      },
+    );
+  }
   void syncParentOrderReturnStatus(returnDoc.orderId, RETURN_STATUSES.IN_TRANSIT).catch((error) => {
     logger.warn(
       `acceptReturnPickupDelivery: parent returnStatus sync failed for ${returnDoc.orderId}: ${error?.message || error}`,

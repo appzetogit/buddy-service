@@ -16,7 +16,7 @@ export async function deleteRestaurantAccount(userId, opts = {}) {
 
     try {
         const restaurant = await FoodRestaurant.findById(userId).session(session).lean();
-        if (!restaurant) throw new Error('Restaurant not found');
+        if (!restaurant) throw Object.assign(new Error('Restaurant not found'), { statusCode: 404 });
 
         // --- 1. Collect financial snapshot ---
         let walletBalance = 0;

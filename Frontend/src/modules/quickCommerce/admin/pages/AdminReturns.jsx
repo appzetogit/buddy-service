@@ -38,6 +38,7 @@ const AdminReturns = () => {
   const [qualityLoading, setQualityLoading] = useState(false);
   const [refundLoading, setRefundLoading] = useState(false);
   const [confirmPayoutLoading, setConfirmPayoutLoading] = useState(false);
+  const [actionLoading, setActionLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize] = useState(PAGINATION_CONFIG.defaultPageSize);
   const [total, setTotal] = useState(0);
@@ -50,7 +51,7 @@ const AdminReturns = () => {
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize) || 1);
 
-  const anyModalActionLoading = qualityLoading || refundLoading || confirmPayoutLoading;
+  const anyModalActionLoading = qualityLoading || refundLoading || confirmPayoutLoading || actionLoading;
 
   const fetchData = useCallback(async (requestedPage = page, { silent = false } = {}) => {
     try {
@@ -146,6 +147,8 @@ const AdminReturns = () => {
         result = await adminApi.passReturnQualityCheck(returnId, body);
       } else if (action === "payout") {
         result = await adminApi.confirmReturnPayout(returnId, body);
+      } else if (action === "dispatch") {
+        result = await adminApi.retryReturnDispatch(returnId);
       }
 
       const message =
@@ -571,6 +574,38 @@ const AdminReturns = () => {
                     ) : null}
                     Quality Pass & Refund
                   </button>
+                )}
+                {/* A return waiting for a rider: offer it again, or refund without the pickup. */}
+                {["return_approved", "return_pickup_assigned"].includes(selectedReturn.returnStatus) &&
+                  selectedReturn.dispatch?.status !== "accepted" && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={anyModalActionLoading}
+                      onClick={() =>
+                        runAction("dispatch", selectedReturn.returnId || selectedReturn.id)
+                      }
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold disabled:opacity-60"
+                    >
+                      {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                      Retry rider search
+                    </button>
+                    <button
+                      type="button"
+                      disabled={anyModalActionLoading}
+                      onClick={() => {
+                        if (!window.confirm("Refund this return to the customer's wallet without a pickup? The seller's earning for these items is taken back.")) return;
+                        runAction("quality", selectedReturn.returnId || selectedReturn.id, {
+                          force: true,
+                          notes: "Admin force refund (no pickup)",
+                        });
+                      }}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold disabled:opacity-60"
+                    >
+                      {qualityLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                      Force refund
+                    </button>
+                  </>
                 )}
                 {selectedReturn.refundStatus === "pending" && (
                   <button

@@ -1,4 +1,6 @@
+import mongoose from 'mongoose';
 import { logger } from '../../../utils/logger.js';
+import { SellerReturn } from '../seller/models/sellerReturn.model.js';
 import { sendResponse } from '../../../utils/response.js';
 import {
   ValidationError,
@@ -13,6 +15,7 @@ import {
   getQuickCommerceReturnStatus,
   listQuickCommerceReturnsForAdmin,
   getReturnPickupOtpForCustomer,
+  requestSellerReturnPickup,
 } from '../services/quickReturn.service.js';
 import {
   confirmPendingReturnPayout,
@@ -234,6 +237,26 @@ export const passReturnQualityCheckController = async (req, res) => {
       message: mapped.message,
       ...(mapped.code ? { code: mapped.code } : {}),
     });
+  }
+};
+
+/** Admin: offer a stuck return pickup to riders again (same as the seller's Retry button). */
+export const retryAdminReturnDispatchController = async (req, res) => {
+  try {
+    const id = String(req.params.returnId || '');
+    const returnDoc = mongoose.isValidObjectId(id)
+      ? await SellerReturn.findById(id).select('sellerId orderId').lean()
+      : await SellerReturn.findOne({ orderId: id }).select('sellerId orderId').lean();
+    if (!returnDoc) return res.status(404).json({ success: false, message: 'Return request not found' });
+    const result = await requestSellerReturnPickup({
+      sellerId: returnDoc.sellerId,
+      orderId: returnDoc.orderId,
+      actorId: req.user?.userId,
+    });
+    return res.json({ success: true, result });
+  } catch (error) {
+    const mapped = mapReturnError(error);
+    return res.status(mapped.status).json({ success: false, message: mapped.message });
   }
 };
 

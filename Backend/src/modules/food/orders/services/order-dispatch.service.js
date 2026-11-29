@@ -362,6 +362,11 @@ export async function parkScheduledOrderForAdmin(order, reason = 'no_gig_rider')
 }
 
 export async function tryAutoAssign(orderId, options = {}) {
+  // Quick Commerce return pickups are SellerReturn documents, not Food orders.
+  if (options.documentType === 'seller_return') {
+    const { dispatchReturnPickup } = await import('../../../quick-commerce/services/returnDispatch.adapter.js');
+    return dispatchReturnPickup(orderId, options);
+  }
   const attempt = options.attempt || 1;
   const lockTimeout = 90000; // 90 seconds lock interval
 

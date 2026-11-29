@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { ValidationError, NotFoundError } from '../../../core/auth/errors.js';
 import { logger } from '../../../utils/logger.js';
+import { notifyOwnerSafely } from '../../../core/notifications/firebase.service.js';
 import { assertMongoConnected } from '../../../config/db.js';
 import { SellerReturn } from '../seller/models/sellerReturn.model.js';
 import { SellerOrder } from '../seller/models/sellerOrder.model.js';
@@ -718,6 +719,17 @@ export const executeReturnCustomerRefund = async (
   await returnDoc.save();
   await syncParentOrderRefundFromReturn(order, returnDoc);
   await ensureReturnRefundSideEffects(returnDoc);
+  if (returnDoc.userId) {
+    const amount = Number(refundResult?.amount ?? returnDoc.returnRefundAmount ?? 0);
+    void notifyOwnerSafely(
+      { ownerType: 'USER', ownerId: returnDoc.userId },
+      {
+        title: 'Refund credited',
+        body: `${amount > 0 ? `Rs ${amount.toFixed(2)}` : 'Your refund'} for order #${returnDoc.orderId} is in your wallet.`,
+        data: { type: 'return_refunded', orderId: String(returnDoc.orderId || '') },
+      },
+    );
+  }
 
   return { alreadyProcessed: false, processed: true, pending: false, refundResult };
 };
@@ -753,6 +765,21 @@ export const passReturnQualityCheckAndRefund = async ({
       return: serializeReturnForAdmin(returnDoc.toObject()),
       message: 'Quality check already passed — refund is pending payout',
     };
+  }
+
+  if (force) {
+    // Admin force-refund of a stuck return: never for a closed one, and not while a rider is
+    // carrying it (finishing the trip would reopen it as 'returned').
+    if ([RETURN_STATUSES.REJECTED, RETURN_STATUSES.CANCELLED].includes(returnDoc.returnStatus)) {
+      throw new ValidationError('This return is closed and cannot be refunded');
+    }
+    if (
+      actorRole === 'ADMIN' &&
+      returnDoc.dispatch?.status === 'accepted' &&
+      returnDoc.returnStatus !== RETURN_STATUSES.RETURNED
+    ) {
+      throw new ValidationError('A rider is carrying this return; wait until it reaches the seller');
+    }
   }
 
   if (!force && returnDoc.returnStatus !== RETURN_STATUSES.RETURNED) {

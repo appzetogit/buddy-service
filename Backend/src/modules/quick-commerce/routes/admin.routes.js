@@ -84,6 +84,7 @@ import {
   listAdminReturnsController,
   passReturnQualityCheckController,
   confirmReturnPayoutController,
+  retryAdminReturnDispatchController,
   processAdminReturnRefundController,
 } from "../controllers/return.controller.js";
 import {
@@ -177,6 +178,7 @@ router.get("/returns/:returnId", getAdminReturnByIdController);
 router.post("/returns/:returnId/refund", processAdminReturnRefundController);
 router.post("/returns/:returnId/quality-pass", passReturnQualityCheckController);
 router.post("/returns/:returnId/confirm-payout", confirmReturnPayoutController);
+router.post("/returns/:returnId/dispatch", retryAdminReturnDispatchController);
 router.get("/finance/returns/report", getReturnFinanceReportController);
 router.get("/finance/sellers/:sellerId/ledger", getSellerFinanceLedgerController);
 

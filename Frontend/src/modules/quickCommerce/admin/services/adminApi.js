@@ -454,6 +454,8 @@ export const adminApi = {
     axiosInstance.post(`/quick-commerce/admin/returns/${returnId}/quality-pass`, body),
   confirmReturnPayout: (returnId, body = {}) =>
     axiosInstance.post(`/quick-commerce/admin/returns/${returnId}/confirm-payout`, body),
+  retryReturnDispatch: (returnId) =>
+    axiosInstance.post(`/quick-commerce/admin/returns/${returnId}/dispatch`),
   getReturnFinanceReport: () => axiosInstance.get('/quick-commerce/admin/finance/returns/report'),
   getSellerFinanceLedger: (sellerId, params = {}) =>
     axiosInstance.get(`/quick-commerce/admin/finance/sellers/${sellerId}/ledger`, { params }),

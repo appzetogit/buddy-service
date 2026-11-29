@@ -16,7 +16,7 @@ export async function deleteUserAccount(userId, opts = {}) {
 
     try {
         const user = await FoodUser.findById(userId).session(session).lean();
-        if (!user) throw new Error('User not found');
+        if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
 
         // --- 1. Collect financial snapshot ---
         let walletBalance = 0;

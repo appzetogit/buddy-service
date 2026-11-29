@@ -1212,7 +1212,8 @@ export const listQuickCommerceReturnsForAdmin = async ({
     filter.sellerId = sellerId;
   }
 
-  const normalizedSearch = String(search || '').trim();
+  // Escaped: the admin's text is matched literally, never run as a pattern.
+  const normalizedSearch = String(search || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   if (normalizedSearch) {
     filter.$or = [
       { orderId: new RegExp(normalizedSearch, 'i') },

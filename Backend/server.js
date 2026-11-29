@@ -172,6 +172,13 @@ const startServer = async () => {
             } catch (err) {
                 logger.error(`Quick commerce dispatch watchdog error: ${err.message}`);
             }
+            // Marketplace return pickups nobody accepted yet are offered again.
+            try {
+                const { recoverStuckReturnPickups } = await import('./src/modules/quick-commerce/services/returnDispatch.adapter.js');
+                await recoverStuckReturnPickups();
+            } catch (err) {
+                logger.error(`Return pickup watchdog error: ${err.message}`);
+            }
         };
         runStuckOrdersWatchdog();
         stuckOrdersWatchdogInterval = setInterval(runStuckOrdersWatchdog, 30 * 1000);

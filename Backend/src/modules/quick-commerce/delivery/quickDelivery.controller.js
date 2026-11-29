@@ -5,6 +5,7 @@
  * food_orders), so these mirror the Food delivery endpoints the app already calls.
  */
 import mongoose from 'mongoose';
+import * as returnPickups from '../services/returnPickupDelivery.service.js';
 import { QuickOrder } from '../models/order.model.js';
 import { Seller } from '../seller/models/seller.model.js';
 import { FoodDeliveryPartner } from '../../food/delivery/models/deliveryPartner.model.js';
@@ -300,3 +301,51 @@ export const reportQuickDelayController = async (req, res) => {
     return sendFlowError(res, error, 'Failed to report delay');
   }
 };
+
+/* ───────────── Marketplace return pickups (customer -> seller) ───────────── */
+
+/** Runs a return-pickup service call for the logged-in rider; service errors keep their status. */
+const forRider = (fn, okMessage) => async (req, res) => {
+  try {
+    const partnerId = await resolvePartnerId(req);
+    if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
+    return sendResponse(res, 200, okMessage, await fn(partnerId, req));
+  } catch (error) {
+    const status = Number(error?.statusCode) || 500;
+    if (status >= 500) logger.error(`[ReturnPickup] ${req.method} ${req.originalUrl}: ${error?.message || error}`);
+    return sendError(res, status, status >= 500 ? 'Could not update the return pickup' : error.message);
+  }
+};
+
+export const listAvailableReturnPickupsController = forRider(
+  (id, req) => returnPickups.listAvailableReturnPickups(id, req.query),
+  'Available return pickups',
+);
+export const getCurrentReturnPickupController = forRider(
+  async (id) => ({ trip: await returnPickups.getCurrentReturnPickupTrip(id) }),
+  'Current return pickup',
+);
+export const acceptReturnPickupController = forRider(
+  (id, req) => returnPickups.acceptReturnPickupDelivery(req.params.returnId, id, req.body),
+  'Return pickup accepted',
+);
+export const rejectReturnPickupController = forRider(
+  (id, req) => returnPickups.rejectReturnPickupDelivery(req.params.returnId, id),
+  'Return pickup rejected',
+);
+export const reachedReturnPickupController = forRider(
+  (id, req) => returnPickups.confirmReachedPickupReturn(req.params.returnId, id),
+  'Reached customer',
+);
+export const confirmReturnPickupController = forRider(
+  (id, req) => returnPickups.confirmPickupReturn(req.params.returnId, id, req.body),
+  'Return picked up',
+);
+export const reachedReturnDropController = forRider(
+  (id, req) => returnPickups.confirmReachedDropReturn(req.params.returnId, id),
+  'Reached seller',
+);
+export const completeReturnPickupController = forRider(
+  (id, req) => returnPickups.completeReturnPickup(req.params.returnId, id, req.body),
+  'Return pickup completed',
+);
