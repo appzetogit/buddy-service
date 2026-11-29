@@ -1368,9 +1368,7 @@ export const requestSellerOtpController = async (req, res) => {
       String(req.hostname || "").toLowerCase(),
     );
     const shouldExposeOtp =
-      config.nodeEnv !== "production" ||
-      config.useDefaultOtp ||
-      (!hasSmsProvider && isLocalRequest);
+      config.exposeOtpInResponse || (!hasSmsProvider && isLocalRequest);
 
     return sendResponse(res, 200, "OTP sent successfully", {
       phone: `+91 ${phoneSuffix}`,

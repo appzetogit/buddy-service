@@ -180,7 +180,7 @@ export const requestOtpUnified = async ({ phone, role }) => {
   const otp = await createOrUpdateOtp(phoneLast10);
   logger.info(`[unified-auth] OTP requested for ${phoneLast10} (role=${normalizedRole})`);
 
-  const shouldExposeOtp = config.nodeEnv !== 'production' || config.useDefaultOtp;
+  const shouldExposeOtp = config.exposeOtpInResponse;
   return {
     phone: phoneLast10,
     role: normalizedRole,

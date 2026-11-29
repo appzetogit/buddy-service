@@ -24,7 +24,8 @@ export const validateUserPhone = (phone) => {
 const generateOtp = () => String(Math.floor(1000 + Math.random() * 9000));
 
 const hashOtp = (otp) => crypto.createHash('sha256').update(String(otp)).digest('hex');
-const getVisibleOtp = (otp) => (process.env.NODE_ENV !== 'production' ? String(otp) : null);
+// Same rule as the core logins: only with EXPOSE_OTP_IN_RESPONSE=true (local development).
+const getVisibleOtp = (otp) => (process.env.EXPOSE_OTP_IN_RESPONSE === 'true' ? String(otp) : null);
 const isTruthy = (value) => ['1', 'true', 'yes', 'on'].includes(String(value || '').trim().toLowerCase());
 const TEST_LOGIN_OTP_PHONE = '7610416911';
 const TEST_LOGIN_OTP_CODE = '1234';

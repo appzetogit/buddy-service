@@ -27,6 +27,9 @@ export const config = {
     otpRateLimit: Number(process.env.OTP_RATE_LIMIT || 3),
     otpRateWindow: Number(process.env.OTP_RATE_WINDOW || 600),
     useDefaultOtp: process.env.USE_DEFAULT_OTP === 'true',
+    // Put the OTP in the API response (local development only). Never tied to NODE_ENV: a server
+    // started without NODE_ENV=production used to hand every OTP to whoever asked for it.
+    exposeOtpInResponse: process.env.EXPOSE_OTP_IN_RESPONSE === 'true',
 
     // WhatsApp (BhashSMS) — OTP + order status messages
     whatsapp: {
