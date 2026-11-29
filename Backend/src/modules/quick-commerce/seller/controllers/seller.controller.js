@@ -4625,7 +4625,7 @@ export const reportSellerOrderDelayController = async (req, res) => {
     }).select("parentOrderId orderId").lean();
     if (!sellerOrder) return sendError(res, 404, "Order not found");
 
-    const { reportQuickOrderDelay } = await import("../services/quickOrderFlows.service.js");
+    const { reportQuickOrderDelay } = await import("../../services/quickOrderFlows.service.js");
     const parent = sellerOrder.parentOrderId
       ? String(sellerOrder.parentOrderId)
       : String(sellerOrder.orderId);
