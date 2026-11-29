@@ -23,21 +23,12 @@
 .admin-food-look .font-extrabold {
   font-weight: 700 !important;
 }
-.admin-food-look .tracking-widest,
-.admin-food-look .tracking-\[0\.2em\],
-.admin-food-look .tracking-\[0\.15em\] {
-  letter-spacing: 0.05em !important;
-}
-.admin-food-look .text-\[9px\] { font-size: 10px !important; }
-.admin-food-look .text-\[10px\] { font-size: 11px !important; }
-.admin-food-look .text-\[11px\] { font-size: 0.75rem !important; }
 /* table header cells keep Food's 10px label */
 .admin-food-look th .text-\[10px\],
 .admin-food-look th.text-\[10px\] { font-size: 10px !important; }
 
 /* ---------- Cards / nested sections ---------- */
 .admin-food-look .rounded-2xl,
-.admin-food-look .rounded-3xl,
 .admin-food-look .rounded-\[20px\],
 .admin-food-look .rounded-\[22px\],
 .admin-food-look .rounded-\[24px\],
@@ -279,18 +270,18 @@
 }
 
 /* explicit Tailwind size classes win over the forced defaults above */
-.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-\[10px\] { font-size: 11px !important; }
-.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-\[11px\] { font-size: 0.75rem !important; }
-.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-xs { font-size: 0.75rem !important; }
-.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-sm { font-size: 0.875rem !important; }
-.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-base { font-size: 1rem !important; }
-.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6).text-lg { font-size: 1.125rem !important; }
-.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h1, h2, h3, h4, h5, h6).text-xl { font-size: 1.25rem !important; }
-.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h1, h2, h3, h4, h5, h6).text-2xl { font-size: 1.5rem !important; }
-.admin-food-look .redigo-admin-root :is(p, button, label, td, h1, h2, h3, h4, h5, h6).font-bold { font-weight: 700 !important; }
-.admin-food-look .redigo-admin-root :is(p, button, label, td, h1, h2, h3, h4, h5, h6).font-black { font-weight: 700 !important; }
-.admin-food-look .redigo-admin-root :is(p, td).font-medium { font-weight: 500 !important; }
-.admin-food-look .redigo-admin-root :is(p, td).font-semibold { font-weight: 600 !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6):not(#afl2).text-\[10px\] { font-size: 11px !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6):not(#afl2).text-\[11px\] { font-size: 0.75rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6):not(#afl2).text-xs { font-size: 0.75rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6):not(#afl2).text-sm { font-size: 0.875rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6):not(#afl2).text-base { font-size: 1rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h2, h3, h4, h5, h6):not(#afl2).text-lg { font-size: 1.125rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h1, h2, h3, h4, h5, h6):not(#afl2).text-xl { font-size: 1.25rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, input, select, textarea, h1, h2, h3, h4, h5, h6):not(#afl2).text-2xl { font-size: 1.5rem !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, h1, h2, h3, h4, h5, h6):not(#afl2).font-bold { font-weight: 700 !important; }
+.admin-food-look .redigo-admin-root :is(p, button, label, td, h1, h2, h3, h4, h5, h6):not(#afl2).font-black { font-weight: 700 !important; }
+.admin-food-look .redigo-admin-root :is(p, td):not(#afl2).font-medium { font-weight: 500 !important; }
+.admin-food-look .redigo-admin-root :is(p, td):not(#afl2).font-semibold { font-weight: 600 !important; }
 
 /* ==========================================================================
    Round 2 - the visible part: primary colour, page background, label case, button motion.
@@ -338,21 +329,7 @@
 .admin-food-look .shadow-green-500\/20,
 .admin-food-look .shadow-emerald-500\/20 { --tw-shadow-color: rgb(37 99 235 / 0.2); }
 
-/* QC / Taxi shout in tiny uppercase wide-tracked labels; Food uses normal-case text-xs labels.
-   Table headers keep Food's uppercase. */
-.admin-food-look .uppercase.tracking-widest:not(th):not(th *),
-.admin-food-look .uppercase.tracking-wider:not(th):not(th *),
-.admin-food-look .uppercase.tracking-\[0\.2em\]:not(th):not(th *),
-.admin-food-look .uppercase.tracking-\[0\.15em\]:not(th):not(th *) {
-  text-transform: none !important;
-  letter-spacing: normal !important;
-}
-.admin-food-look th.uppercase,
-.admin-food-look th .uppercase,
-.admin-food-look thead .uppercase {
-  text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
-}
+/* (Food itself uses tracked uppercase 10px labels, so they are kept as-is.) */
 .admin-food-look .italic { font-style: normal; }
 
 /* Food buttons do not grow / shrink on hover and press */
@@ -362,8 +339,6 @@
   transform: none !important;
 }
 .admin-food-look button { font-weight: 500; }
-.admin-food-look .tracking-tight,
-.admin-food-look .tracking-tighter { letter-spacing: normal !important; }
 
 /* ==========================================================================
    Round 3 - measured against screenshots of the Food Customers page.
@@ -464,8 +439,25 @@
 
 /* page titles: Food uses text-xl bold (the pages here use 3xl/4xl black) */
 .admin-food-look h1:not(#afl) {
-  font-size: 1.25rem !important;
-  line-height: 1.75rem !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
   letter-spacing: normal !important;
 }
+
+/* KPI tiles written as shadcn Cards inside a grid (Marketplace list pages) get Food's pastel wash,
+   the same eight tints the Food dashboard cycles through. Content cards (tables, charts) are not
+   grid children of this kind, so they stay white. */
+.admin-food-look .grid > .bg-card,
+.admin-food-look .grid > [data-slot='card'] {
+  position: relative;
+  background-image: linear-gradient(rgb(167 243 208 / 0.4), rgb(167 243 208 / 0.4));
+}
+.admin-food-look .grid > .bg-card:nth-child(8n + 2) { background-image: linear-gradient(rgb(199 210 254 / 0.4), rgb(199 210 254 / 0.4)); }
+.admin-food-look .grid > .bg-card:nth-child(8n + 3) { background-image: linear-gradient(rgb(253 230 138 / 0.4), rgb(253 230 138 / 0.4)); }
+.admin-food-look .grid > .bg-card:nth-child(8n + 4) { background-image: linear-gradient(rgb(233 213 255 / 0.4), rgb(233 213 255 / 0.4)); }
+.admin-food-look .grid > .bg-card:nth-child(8n + 5) { background-image: linear-gradient(rgb(191 219 254 / 0.4), rgb(191 219 254 / 0.4)); }
+.admin-food-look .grid > .bg-card:nth-child(8n + 6) { background-image: linear-gradient(rgb(254 205 211 / 0.4), rgb(254 205 211 / 0.4)); }
+.admin-food-look .grid > .bg-card:nth-child(8n + 7) { background-image: linear-gradient(rgb(254 215 170 / 0.4), rgb(254 215 170 / 0.4)); }
+.admin-food-look .grid > .bg-card:nth-child(8n + 8) { background-image: linear-gradient(rgb(165 243 252 / 0.4), rgb(165 243 252 / 0.4)); }
+/* tile text: Food's tracked 10px label, bold value */
+.admin-food-look .grid > .bg-card .ds-label { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #737373; }
+.admin-food-look .grid > .bg-card :is(.ds-stat-medium, .ds-stat-small, .ds-stat-large) { font-size: 1.25rem; font-weight: 700; color: #171717; }

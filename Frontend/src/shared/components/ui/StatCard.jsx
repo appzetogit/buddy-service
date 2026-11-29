@@ -1,8 +1,9 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { TrendingUp, TrendingDown, MoreHorizontal } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 
-const StatCard = ({ 
+const LegacyStatCard = ({ 
     label, 
     value, 
     icon: Icon, 
@@ -124,6 +125,60 @@ const StatCard = ({
             </div>
         </div>
     );
+};
+
+// Admin screens use the same KPI tile as the Food admin dashboard; the seller panel keeps the card above.
+const WASHES = [
+    ['bg-emerald-200/40', 'text-emerald-600'], ['bg-indigo-200/40', 'text-indigo-600'],
+    ['bg-amber-200/40', 'text-amber-600'], ['bg-purple-200/40', 'text-purple-600'],
+    ['bg-blue-200/40', 'text-blue-600'], ['bg-rose-200/40', 'text-rose-600'],
+    ['bg-orange-200/40', 'text-orange-600'], ['bg-cyan-200/40', 'text-cyan-600'],
+];
+const washFor = (key) => {
+    let h = 0;
+    for (const ch of String(key || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return WASHES[h % WASHES.length];
+};
+
+const FoodStatCard = ({ label, value, icon: Icon, trend, trendDirection = 'up', description, onClick, className }) => {
+    const [wash, iconText] = washFor(label);
+    return (
+        <div
+            onClick={onClick}
+            role={onClick ? 'button' : undefined}
+            tabIndex={onClick ? 0 : undefined}
+            className={cn(
+                'group relative overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all duration-300',
+                onClick && 'cursor-pointer hover:shadow-xl hover:-translate-y-1 active:scale-[0.98]',
+                className
+            )}
+        >
+            <div className={cn('absolute inset-0 opacity-40 transition-opacity duration-300 group-hover:opacity-60', wash)} />
+            <div className="relative z-10 flex items-center justify-between px-4 py-4">
+                <div className="mr-2 min-w-0 flex-1">
+                    <p className="mb-1 truncate text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">{label}</p>
+                    <p className="mb-1 truncate text-xl font-bold leading-tight text-neutral-900">{value}</p>
+                    {description && <p className="line-clamp-1 text-[10px] font-medium text-neutral-500">{description}</p>}
+                    {trend && (
+                        <span className={cn('mt-1 inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-medium', trendDirection === 'up' ? 'bg-emerald-100/80 text-emerald-700' : 'bg-rose-100/80 text-rose-700')}>
+                            {trendDirection === 'up' ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
+                            {trend}
+                        </span>
+                    )}
+                </div>
+                {Icon && (
+                    <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/90 shadow-sm ring-1 ring-neutral-200 transition-all duration-300 group-hover:rotate-6 group-hover:scale-110', iconText)}>
+                        <Icon className="h-5 w-5" />
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+const StatCard = (props) => {
+    const { pathname } = useLocation();
+    return pathname.startsWith('/admin') ? <FoodStatCard {...props} /> : <LegacyStatCard {...props} />;
 };
 
 export default StatCard;

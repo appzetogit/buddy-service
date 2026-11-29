@@ -250,11 +250,12 @@ const MainDashboard = () => {
   const outstationSharePercent = Math.round((servicesBreakdown.outstation.total / totalServiceBookings) * 100);
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC] p-6 lg:p-8 font-sans redigo-admin-root animate-in fade-in duration-300">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="font-sans redigo-admin-root animate-in fade-in duration-300">
+      {/* Food-admin shell: one rounded card = shaded header band + content */}
+      <div className="relative overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-[0_30px_120px_-60px_rgba(0,0,0,0.28)]">
         
         {/* EXECUTIVE HEADER */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 border-b border-neutral-200 bg-linear-to-br from-white via-neutral-50 to-neutral-100 px-6 py-5 md:flex-row md:items-center md:justify-between">
           <div>
             <div className="flex items-center gap-2.5 mb-1.5">
               <div className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse" />
@@ -295,6 +296,7 @@ const MainDashboard = () => {
           </div>
         </div>
 
+        <div className="space-y-6 px-6 py-6">
         {/* QUICK NAVIGATION ACTION PILLS */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           {[
@@ -332,7 +334,7 @@ const MainDashboard = () => {
         )}
 
         {/* 1. HIGH-LEVEL PLATFORM KPI CARDS */}
-        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {[
             { label: "Gross Platform Fare", value: `₹${currency(overallEarnings.total)}`, sub: `Today: ₹${currency(todayEarnings.total)}`, icon: IndianRupee, cardBg: "bg-gradient-to-br from-emerald-600 to-emerald-700" },
             { label: "Admin Commission", value: `₹${currency(overallEarnings.admin_commission)}`, sub: `Today: ₹${currency(todayEarnings.admin_commission)}`, icon: Wallet, cardBg: "bg-gradient-to-br from-teal-600 to-teal-700" },
@@ -340,18 +342,25 @@ const MainDashboard = () => {
             { label: "Total Customers", value: totalUsers, sub: `${live.onlineCustomers ?? 0} online now`, icon: Users, cardBg: "bg-gradient-to-br from-indigo-600 to-indigo-700" },
             { label: "Verified Drivers", value: approvedDrivers, sub: `${live.onlineDrivers ?? 0} active & online`, icon: UserCheck, cardBg: "bg-gradient-to-br from-violet-600 to-violet-700" },
             { label: "Fleet Capacity", value: `${fleetUtilization}%`, sub: `${live.driversOnTrip ?? 0} on a trip`, icon: TrendingUp, cardBg: "bg-gradient-to-br from-slate-800 to-slate-900" }
-          ].map((kpi, idx) => (
-            <div key={idx} className={`p-4 rounded-2xl text-white shadow-md hover:scale-[1.02] transition-all ${kpi.cardBg}`}>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-bold opacity-80 uppercase tracking-wider">{kpi.label}</span>
-                <div className="p-1.5 rounded-lg bg-white/20 backdrop-blur-xs">
-                  <kpi.icon size={15} strokeWidth={2.4} />
+          ].map((kpi, idx) => {
+            const wash = ['bg-emerald-200/40', 'bg-teal-200/40', 'bg-sky-200/40', 'bg-indigo-200/40', 'bg-purple-200/40', 'bg-orange-200/40'][idx % 6];
+            const iconText = ['text-emerald-600', 'text-teal-600', 'text-sky-600', 'text-indigo-600', 'text-purple-600', 'text-orange-600'][idx % 6];
+            return (
+              <div key={idx} className="group relative overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                <div className={`absolute inset-0 opacity-40 transition-opacity duration-300 group-hover:opacity-60 ${wash}`} />
+                <div className="relative z-10 flex items-center justify-between px-4 py-4">
+                  <div className="mr-2 min-w-0 flex-1">
+                    <p className="mb-1 truncate text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">{kpi.label}</p>
+                    <p className="mb-1 truncate text-xl font-bold leading-tight text-neutral-900">{isLoading ? '...' : kpi.value}</p>
+                    <p className="line-clamp-1 text-[10px] font-medium text-neutral-500">{kpi.sub}</p>
+                  </div>
+                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/90 shadow-sm ring-1 ring-neutral-200 transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 ${iconText}`}>
+                    <kpi.icon size={18} strokeWidth={2.2} />
+                  </div>
                 </div>
               </div>
-              <h3 className="text-xl font-black tracking-tight">{isLoading ? '...' : kpi.value}</h3>
-              <p className="text-[10px] opacity-80 font-medium mt-1 truncate">{kpi.sub}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* 2. MULTI-SERVICE FLOW OPERATIONS HUB (CITY RIDES, PARCEL, OUTSTATION) */}
@@ -1107,6 +1116,7 @@ const MainDashboard = () => {
           </div>
         </div>
 
+        </div>
       </div>
     </div>
   );

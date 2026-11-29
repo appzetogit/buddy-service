@@ -12,7 +12,7 @@ import { cn } from "@food/utils/utils";
  *  - flush: remove body padding (for charts/tables that manage their own)
  *  - bodyClassName / className
  */
-export default function SectionCard({
+export function LegacySectionCard({
   title,
   subtitle,
   icon,
@@ -45,6 +45,44 @@ export default function SectionCard({
       )}
       <div className={cn(flush ? "" : "p-3 sm:p-4", "min-w-0 flex-1", bodyClassName)}>{children}</div>
       {footer && <div className="border-t border-slate-200/60 px-3.5 py-2.5 sm:px-4">{footer}</div>}
+    </div>
+  );
+}
+
+
+/* Food-admin look: white card, neutral-200 border, header with bottom rule, text-lg title, text-sm subtitle. */
+export default function SectionCard({
+  title,
+  subtitle,
+  icon,
+  action,
+  footer,
+  flush = false,
+  children,
+  className,
+  bodyClassName,
+}) {
+  const hasHeader = title || subtitle || action || icon;
+  return (
+    <div className={cn("flex min-w-0 flex-col rounded-xl border border-neutral-200 bg-white shadow-sm", className)}>
+      {hasHeader && (
+        <div className="flex items-start justify-between gap-3 border-b border-neutral-200 px-5 py-4">
+          <div className="flex min-w-0 items-start gap-3">
+            {icon && (
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-600">
+                {icon}
+              </span>
+            )}
+            <div className="min-w-0 space-y-0.5">
+              {title && <h2 className="truncate text-lg font-semibold text-neutral-900">{title}</h2>}
+              {subtitle && <p className="text-sm text-neutral-500">{subtitle}</p>}
+            </div>
+          </div>
+          {action && <div className="shrink-0">{action}</div>}
+        </div>
+      )}
+      <div className={cn(flush ? "" : "p-5", "min-w-0 flex-1", bodyClassName)}>{children}</div>
+      {footer && <div className="border-t border-neutral-200 px-5 py-3">{footer}</div>}
     </div>
   );
 }

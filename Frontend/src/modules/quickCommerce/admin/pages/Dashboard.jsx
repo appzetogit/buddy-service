@@ -234,10 +234,12 @@ export default function AdminDashboard() {
 
   return (
     <div className="blaze-theme-scope min-h-full bg-background">
-      <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
-        <div className="space-y-6">
+      {/* Food-admin shell: one rounded card holding the shaded header band and the content */}
+      <div className="px-0 pb-10 pt-0">
+        <div className="relative overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-[0_30px_120px_-60px_rgba(0,0,0,0.28)]">
           <PageHeader
-            eyebrow="Marketplace"
+            band
+            eyebrow="Admin Overview"
             title="Operations Command"
             description={`${periodLabel} marketplace performance for orders, sellers, products, and inventory`}
             actions={
@@ -284,6 +286,7 @@ export default function AdminDashboard() {
             }
           />
 
+          <div className="space-y-6 px-6 py-6">
           {hasError && (
             <div className="flex flex-col gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
               <span>Couldn't refresh the marketplace dashboard. Showing the last available values.</span>
@@ -671,9 +674,9 @@ export default function AdminDashboard() {
               </SectionCard>
             </div>
           )}
+          </div>
         </div>
       </div>
     </div>
   );
 }
-
