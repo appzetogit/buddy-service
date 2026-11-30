@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Eye, FileSearch, MoreHorizontal, Search } from 'lucide-react';
 import { useNavigate } from '@taxi/shared/router';
 import { TAXI_API_BASE, getAdminToken } from '@taxi/shared/api/session';
+import FloatingMenu from '@/shared/components/admin/FloatingMenu';
 
 const BASE = () => `${TAXI_API_BASE}/admin/wallet/drivers/negative-balance`;
 
@@ -185,7 +186,7 @@ const NegativeBalanceDrivers = () => {
                         </button>
  
                         {activeMenuId === item._id ? (
-                          <div
+                          <FloatingMenu
                             className="absolute right-0 top-full mt-2 w-44 bg-white rounded-xl shadow-sm border border-slate-200 py-2 z-50"
                             onClick={(e) => e.stopPropagation()}
                           >
@@ -200,7 +201,7 @@ const NegativeBalanceDrivers = () => {
                               <Eye size={16} className="text-green-600" />
                               View
                             </button>
-                          </div>
+                          </FloatingMenu>
                         ) : null}
                       </div>
                     </td>

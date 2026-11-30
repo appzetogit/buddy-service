@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from '@taxi/shared/router';
 import { adminService } from '../../services/adminService';
+import FloatingMenu from '@/shared/components/admin/FloatingMenu';
 
 const formatMoney = (value) => `Rs ${Number(value || 0).toFixed(2)}`;
 
@@ -497,7 +498,7 @@ const WithdrawalRequestDetail = () => {
                             </button>
 
                             {activeMenu === request.id && request.status === 'pending' ? (
-                              <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-sm border border-slate-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-200">
+                              <FloatingMenu className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-sm border border-slate-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-200">
                                 <button
                                   onClick={() => handleAction(request.id, 'approve')}
                                   className="w-full text-left px-4 py-2.5 text-sm font-bold text-emerald-600 hover:bg-emerald-50 flex items-center gap-3 transition-colors uppercase tracking-wider"
@@ -510,7 +511,7 @@ const WithdrawalRequestDetail = () => {
                                 >
                                   <XCircle size={16} /> Reject
                                 </button>
-                              </div>
+                              </FloatingMenu>
                             ) : null}
                           </div>
                         </td>

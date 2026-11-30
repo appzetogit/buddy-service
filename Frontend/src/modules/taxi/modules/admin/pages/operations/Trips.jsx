@@ -36,6 +36,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { adminService } from '../../services/adminService';
 import { useNavigate } from '@taxi/shared/router';
 import toast from 'react-hot-toast';
+import FloatingMenu from '@/shared/components/admin/FloatingMenu';
 
 const STATUS_STYLES = {
   CANCELLED: 'bg-red-100 text-red-700 border-red-200',
@@ -659,7 +660,7 @@ const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onCancel, onDelete, on
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-sm border border-slate-100 py-1.5 z-50 overflow-hidden">
+        <FloatingMenu className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-sm border border-slate-100 py-1.5 z-50 overflow-hidden">
           <button
             onClick={() => { setIsOpen(false); onViewDetails(); }}
             className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-yellow-900 flex items-center gap-2"
@@ -694,7 +695,7 @@ const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onCancel, onDelete, on
           >
             <FileText size={14} /> Print Invoice
           </button>
-        </div>
+        </FloatingMenu>
       )}
     </div>
   );

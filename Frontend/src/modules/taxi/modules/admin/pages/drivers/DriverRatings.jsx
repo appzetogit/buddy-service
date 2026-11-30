@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronRight, Eye, Loader2, MoreVertical, Search, Star } from 'lucide-react';
 import { useNavigate } from '@taxi/shared/router';
 import { TAXI_API_BASE, getAdminToken } from '@taxi/shared/api/session';
+import FloatingMenu from '@/shared/components/admin/FloatingMenu';
 
 const DriverRatings = () => {
   const navigate = useNavigate();
@@ -121,14 +122,14 @@ const DriverRatings = () => {
                           <MoreVertical size={16} />
                         </button>
                         {activeMenu === driver.id && (
-                          <div className="absolute right-0 mt-2 w-36 bg-white border border-slate-200 rounded-lg shadow-sm z-50">
+                          <FloatingMenu className="absolute right-0 mt-2 w-36 bg-white border border-slate-200 rounded-lg shadow-sm z-50">
                             <button
                               onClick={() => navigate(`/admin/drivers/ratings/${driver.id}`)}
                               className="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2"
                             >
                               <Eye size={14} className="text-slate-400" /> View
                             </button>
-                          </div>
+                          </FloatingMenu>
                         )}
                       </div>
                     </td>

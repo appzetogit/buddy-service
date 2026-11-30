@@ -4,6 +4,7 @@ import { adminService } from '../../services/adminService';
 import { useNavigate } from '@taxi/shared/router';
 import toast from 'react-hot-toast';
 import { TAXI_API_BASE, BACKEND_ORIGIN, getAdminToken } from '@taxi/shared/api/session';
+import FloatingMenu from '@/shared/components/admin/FloatingMenu';
 
 const STATUS_STYLES = {
   COMPLETED: 'bg-green-100 text-green-700 border border-green-200',
@@ -348,7 +349,7 @@ const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onProofPhotos, onPayme
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-1 w-52 bg-white rounded-xl shadow-sm border border-slate-100 py-1.5 z-50 text-left">
+        <FloatingMenu className="absolute right-0 top-full mt-1 w-52 bg-white rounded-xl shadow-sm border border-slate-100 py-1.5 z-50 text-left">
           <MenuItem icon={Eye} label="View Details" onClick={run(onViewDetails)} />
           <MenuItem icon={ImageIcon} label="Delivery Proof Photos" onClick={run(onProofPhotos)} disabled={!hasProof} title={hasProof ? '' : 'No photos uploaded yet'} />
           <MenuItem icon={MapPin} label="Track Delivery" onClick={run(onTrack)} disabled={!isOngoing} title={isOngoing ? '' : 'Only while the delivery is on its way'} />
@@ -365,7 +366,7 @@ const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onProofPhotos, onPayme
               <MenuItem icon={XCircle} label="Cancel Delivery" onClick={run(onCancel)} danger />
             </>
           )}
-        </div>
+        </FloatingMenu>
       )}
     </div>
   );
