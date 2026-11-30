@@ -96,7 +96,7 @@ const AdminProfile = () => {
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             </div>
         );
     }
@@ -108,8 +108,8 @@ const AdminProfile = () => {
                 <div>
                     <h1 className="ds-h1 flex items-center gap-3">
                         My Profile
-                        <div className="p-2 bg-indigo-100 rounded-xl">
-                            <User className="h-5 w-5 text-indigo-600" />
+                        <div className="p-2 bg-blue-100 rounded-xl">
+                            <User className="h-5 w-5 text-blue-600" />
                         </div>
                     </h1>
                     <p className="ds-description mt-1">Manage your account settings and security preferences.</p>
@@ -117,7 +117,7 @@ const AdminProfile = () => {
                 <div className="flex items-center gap-3">
                     <button
                         onClick={logout}
-                        className="flex items-center gap-2 px-5 py-3 bg-white ring-1 ring-slate-200 text-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm"
+                        className="flex items-center gap-2 px-5 py-3 bg-white border border-slate-200 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm"
                     >
                         <LogOut className="h-4 w-4" />
                         Sign Out
@@ -128,12 +128,12 @@ const AdminProfile = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* Sidebar / User Card */}
                 <div className="lg:col-span-4 space-y-6">
-                    <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-xl overflow-hidden">
-                        <div className="p-8 flex flex-col items-center text-center">
+                    <Card className="border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden">
+                        <div className="p-5 flex flex-col items-center text-center">
                             <div className="relative group cursor-pointer">
                                 <div className="h-32 w-32 rounded-full ring-4 ring-slate-50 bg-slate-100 flex items-center justify-center overflow-hidden">
                                     {/* Placeholder Avatar */}
-                                    <span className="text-4xl font-black text-slate-300">
+                                    <span className="text-4xl font-bold text-slate-300">
                                         {profile.name?.charAt(0)}
                                     </span>
                                 </div>
@@ -141,10 +141,10 @@ const AdminProfile = () => {
                                     <Camera className="h-8 w-8 text-white" />
                                 </div>
                             </div>
-                            <h2 className="mt-6 ds-h2 font-black text-slate-900">{profile.name}</h2>
-                            <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">
+                            <h2 className="mt-6 ds-h2 font-bold text-slate-900">{profile.name}</h2>
+                            <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
                                 <Shield className="h-3 w-3" />
-                                <span className="text-[10px] font-black uppercase tracking-widest">{profile.role}</span>
+                                <span className="text-[10px] font-bold uppercase tracking-widest">{profile.role}</span>
                             </div>
                         </div>
                         <div className="p-2 bg-slate-50/50">
@@ -153,7 +153,7 @@ const AdminProfile = () => {
                                 className={cn(
                                     "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all",
                                     activeTab === 'profile'
-                                        ? "bg-white text-indigo-600 shadow-sm ring-1 ring-slate-100"
+                                        ? "bg-white text-blue-600 shadow-sm border border-slate-200"
                                         : "text-slate-400 hover:text-slate-600 hover:bg-slate-100/50"
                                 )}
                             >
@@ -165,7 +165,7 @@ const AdminProfile = () => {
                                 className={cn(
                                     "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all mt-1",
                                     activeTab === 'security'
-                                        ? "bg-white text-indigo-600 shadow-sm ring-1 ring-slate-100"
+                                        ? "bg-white text-blue-600 shadow-sm border border-slate-200"
                                         : "text-slate-400 hover:text-slate-600 hover:bg-slate-100/50"
                                 )}
                             >
@@ -181,33 +181,33 @@ const AdminProfile = () => {
 
                     {/* Profile Information Tab */}
                     {activeTab === 'profile' && (
-                        <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-xl overflow-hidden animate-in fade-in slide-in-from-right-4 duration-500">
+                        <Card className="border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden animate-in fade-in slide-in-from-right-4 duration-500">
                             <div className="p-6 border-b border-slate-50 bg-slate-50/30 flex items-center justify-between">
-                                <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-3">
+                                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-widest flex items-center gap-3">
                                     Edit Profile
                                 </h3>
                             </div>
-                            <form onSubmit={handleProfileUpdate} className="p-8 space-y-6">
+                            <form onSubmit={handleProfileUpdate} className="p-5 space-y-6">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Name</label>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Full Name</label>
                                         <input
                                             type="text"
                                             value={profile.name}
                                             onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                                            className="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all block"
+                                            className="w-full px-5 py-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-blue-500/10 transition-all block"
                                             required
                                         />
                                     </div>
                                     <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Email Address</label>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Email Address</label>
                                         <div className="relative group">
                                             <Mail className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                                             <input
                                                 type="email"
                                                 value={profile.email}
                                                 onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                                                className="w-full pl-12 pr-5 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all block"
+                                                className="w-full pl-12 pr-5 py-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-blue-500/10 transition-all block"
                                                 required
                                             />
                                         </div>
@@ -219,8 +219,8 @@ const AdminProfile = () => {
                                         type="submit"
                                         disabled={isSaving}
                                         className={cn(
-                                            "flex items-center gap-2 px-4 py-4 bg-indigo-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-xl shadow-indigo-100 active:scale-95",
-                                            isSaving ? "opacity-70 cursor-wait" : "hover:bg-indigo-700"
+                                            "flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium transition-all shadow-sm",
+                                            isSaving ? "opacity-70 cursor-wait" : "hover:bg-blue-700"
                                         )}
                                     >
                                         {isSaving ? 'Saving...' : 'Save Changes'}
@@ -232,49 +232,49 @@ const AdminProfile = () => {
 
                     {/* Security Tab */}
                     {activeTab === 'security' && (
-                        <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-xl overflow-hidden animate-in fade-in slide-in-from-right-4 duration-500">
+                        <Card className="border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden animate-in fade-in slide-in-from-right-4 duration-500">
                             <div className="p-6 border-b border-slate-50 bg-slate-50/30">
-                                <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-3">
+                                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-widest flex items-center gap-3">
                                     Change Password
                                 </h3>
                             </div>
-                            <form onSubmit={handlePasswordUpdate} className="p-8 space-y-6">
+                            <form onSubmit={handlePasswordUpdate} className="p-5 space-y-6">
                                 <div className="space-y-3">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Current Password</label>
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Current Password</label>
                                     <div className="relative group">
                                         <Key className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                                         <input
                                             type="password"
                                             value={security.currentPassword}
                                             onChange={(e) => setSecurity({ ...security, currentPassword: e.target.value })}
-                                            className="w-full pl-12 pr-5 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all block"
+                                            className="w-full pl-12 pr-5 py-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-blue-500/10 transition-all block"
                                             required
                                         />
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">New Password</label>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">New Password</label>
                                         <div className="relative group">
                                             <Lock className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500" />
                                             <input
                                                 type="password"
                                                 value={security.newPassword}
                                                 onChange={(e) => setSecurity({ ...security, newPassword: e.target.value })}
-                                                className="w-full pl-12 pr-5 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all block"
+                                                className="w-full pl-12 pr-5 py-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-blue-500/10 transition-all block"
                                                 required
                                             />
                                         </div>
                                     </div>
                                     <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Confirm New Password</label>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Confirm New Password</label>
                                         <div className="relative group">
                                             <Lock className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500" />
                                             <input
                                                 type="password"
                                                 value={security.confirmPassword}
                                                 onChange={(e) => setSecurity({ ...security, confirmPassword: e.target.value })}
-                                                className="w-full pl-12 pr-5 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all block"
+                                                className="w-full pl-12 pr-5 py-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-blue-500/10 transition-all block"
                                                 required
                                             />
                                         </div>
@@ -286,8 +286,8 @@ const AdminProfile = () => {
                                         type="submit"
                                         disabled={isSaving}
                                         className={cn(
-                                            "flex items-center gap-2 px-4 py-4 bg-indigo-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-xl shadow-indigo-100 active:scale-95",
-                                            isSaving ? "opacity-70 cursor-wait" : "hover:bg-indigo-700"
+                                            "flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium transition-all shadow-sm",
+                                            isSaving ? "opacity-70 cursor-wait" : "hover:bg-blue-700"
                                         )}
                                     >
                                         {isSaving ? 'Updating...' : 'Update Password'}

@@ -5,7 +5,7 @@ import { adminService } from '../../services/adminService';
 const StatusToggle = ({ active, onToggle }) => (
   <button
     onClick={onToggle}
-    className={`w-9 h-5 rounded-full transition-colors relative ${active ? 'bg-green-600' : 'bg-gray-300'}`}
+    className={`w-9 h-5 rounded-full transition-colors relative ${active ? 'bg-blue-600' : 'bg-gray-300'}`}
   >
     <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${active ? 'left-[18px]' : 'left-0.5'}`} />
   </button>
@@ -82,7 +82,7 @@ const Preferences = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 lg:p-8">
+    <div className="w-full">
       {/* Breadcrumb */}
       <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-2">
         <span>Masters</span>
@@ -102,7 +102,7 @@ const Preferences = () => {
               value={formData.name}
               onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
               placeholder="e.g. Pet, Luggage"
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 focus:border-green-500 focus:ring-1 focus:ring-green-500 outline-none"
+              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none"
             />
           </div>
 
@@ -110,7 +110,7 @@ const Preferences = () => {
             <label className="block text-xs font-medium text-gray-500 mb-1.5">Icon</label>
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="w-16 h-16 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center cursor-pointer hover:border-green-300 hover:bg-green-50/30 transition-colors overflow-hidden"
+              className="w-16 h-16 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center cursor-pointer hover:border-green-300 hover:bg-blue-50/30 transition-colors overflow-hidden"
             >
               {iconPreview ? (
                 <img src={iconPreview} className="w-full h-full object-cover" alt="Preview" />
@@ -136,7 +136,7 @@ const Preferences = () => {
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
-            <Loader2 className="w-7 h-7 text-green-600 animate-spin" />
+            <Loader2 className="w-7 h-7 text-blue-600 animate-spin" />
             <p className="text-sm text-gray-400">Loading preferences...</p>
           </div>
         ) : (
@@ -172,7 +172,7 @@ const Preferences = () => {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <button className="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors">
+                      <button className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
                         <Edit2 size={15} />
                       </button>
                       <button

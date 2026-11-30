@@ -43,7 +43,7 @@ const UserManagement = () => {
                                         <Badge variant="success">Active</Badge>
                                     </td>
                                     <td className="px-6 py-4">
-                                        <button className="text-primary-600 hover:text-primary-700 text-sm font-medium">Manage</button>
+                                        <button className="text-blue-600-600 hover:text-blue-600-700 text-sm font-medium">Manage</button>
                                     </td>
                                 </tr>
                             ))}

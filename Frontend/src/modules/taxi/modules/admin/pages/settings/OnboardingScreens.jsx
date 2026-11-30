@@ -153,8 +153,8 @@ const OnboardingScreens = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 lg:p-8 font-sans">
-      <div className="mb-8">
+    <div className="space-y-5 font-sans">
+      <div className="mb-5">
         <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-2">
           <span>Settings</span>
           <ChevronRight size={12} />
@@ -163,18 +163,18 @@ const OnboardingScreens = () => {
           <span className="text-gray-700">Onboarding Flow</span>
         </div>
         <div className="flex items-center justify-between">
-          <h1 className="text-xl text-gray-900 font-bold">Landing & Onboarding</h1>
+          <h1 className="text-xl text-slate-900 font-bold">Landing & Onboarding</h1>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={openCreateModal}
-              className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 transition-colors shadow-sm"
+              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors shadow-sm"
             >
               <Plus size={16} /> Add Screen
             </button>
             <button
               onClick={() => window.history.back()}
-              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors shadow-sm"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors shadow-sm"
             >
               <ArrowLeft size={16} /> Back
             </button>
@@ -182,16 +182,16 @@ const OnboardingScreens = () => {
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {['user', 'driver'].map((role) => (
-            <div key={role} className="bg-white rounded-xl border border-gray-200 p-5 flex items-center gap-4">
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${role === 'user' ? 'bg-green-50 text-green-600' : role === 'driver' ? 'bg-green-50 text-green-600' : 'bg-green-50 text-green-600'}`}>
+            <div key={role} className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex items-center gap-4">
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${role === 'user' ? 'bg-blue-50 text-blue-600' : role === 'driver' ? 'bg-blue-50 text-blue-600' : 'bg-blue-50 text-blue-600'}`}>
                 <Users size={20} />
               </div>
               <div>
-                <h4 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{role} screens</h4>
-                <p className="text-xl font-black text-gray-900">
+                <h4 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{role} screens</h4>
+                <p className="text-xl font-bold text-slate-900">
                   {screens.filter((s) => (s?.audience || s?.screen) === role).length}
                 </p>
               </div>
@@ -199,8 +199,8 @@ const OnboardingScreens = () => {
           ))}
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-          <div className="p-5 border-b border-gray-100 flex items-center justify-between gap-4">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="p-5 border-b border-slate-200 flex items-center justify-between gap-4">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
               <input
@@ -208,7 +208,7 @@ const OnboardingScreens = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Filter onboarding content..."
-                className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-lg text-sm focus:bg-white focus:border-green-500 outline-none transition-all"
+                className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:border-blue-500 outline-none transition-all"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -216,7 +216,7 @@ const OnboardingScreens = () => {
               <select
                 value={entries}
                 onChange={(e) => setEntries(Number(e.target.value))}
-                className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs font-bold text-gray-700 outline-none focus:border-green-500"
+                className="bg-gray-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold text-gray-700 outline-none focus:border-blue-500"
               >
                 <option value={10}>10</option>
                 <option value={20}>20</option>
@@ -228,12 +228,12 @@ const OnboardingScreens = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-gray-50 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                  <th className="px-6 py-4">Audience</th>
-                  <th className="px-6 py-4 text-center">Order</th>
-                  <th className="px-6 py-4">Title & Description</th>
-                  <th className="px-6 py-4 text-center">Status</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
+                <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Audience</th>
+                  <th className="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider">Order</th>
+                  <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Title & Description</th>
+                  <th className="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 font-medium">
@@ -253,17 +253,17 @@ const OnboardingScreens = () => {
                     return (
                       <tr key={screen._id} className="group hover:bg-gray-50/70 transition-colors">
                         <td className="px-6 py-5">
-                          <span className={`px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider border ${audience === 'driver' ? 'bg-green-50 text-green-600 border-green-100' : audience === 'owner' ? 'bg-green-50 text-green-600 border-green-100' : 'bg-green-50 text-green-600 border-green-100'}`}>
+                          <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${audience === 'driver' ? 'bg-blue-50 text-blue-600 border-blue-100' : audience === 'owner' ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
                             {audience}
                           </span>
                         </td>
                         <td className="px-6 py-5 text-center">
-                          <span className="text-xs font-black text-gray-400">{String(screen?.order || 0).padStart(2, '0')}</span>
+                          <span className="text-xs font-bold text-gray-400">{String(screen?.order || 0).padStart(2, '0')}</span>
                         </td>
                         <td className="px-6 py-5">
                           <div>
-                            <p className="text-sm font-bold text-gray-900 mb-0.5">{screen?.title}</p>
-                            <p className="text-[11px] text-gray-400 font-medium leading-relaxed max-w-md">{screen?.description}</p>
+                            <p className="text-sm font-bold text-slate-900 mb-0.5">{screen?.title}</p>
+                            <p className="text-xs text-gray-400 font-medium leading-relaxed max-w-md">{screen?.description}</p>
                           </div>
                         </td>
                         <td className="px-6 py-5 text-center">
@@ -279,7 +279,7 @@ const OnboardingScreens = () => {
                         </td>
                         <td className="px-6 py-5 text-right">
                           <div className="flex items-center justify-end gap-1">
-                            <button onClick={() => openEditModal(screen)} className="p-2.5 text-gray-400 hover:text-green-600 hover:bg-white rounded-lg transition-all border border-transparent hover:border-green-100"><Edit size={16} /></button>
+                            <button onClick={() => openEditModal(screen)} className="p-2.5 text-gray-400 hover:text-blue-600 hover:bg-white rounded-lg transition-all border border-transparent hover:border-blue-100"><Edit size={16} /></button>
                             <button onClick={() => handleDelete(screen._id)} className="p-2.5 text-gray-400 hover:text-red-500 hover:bg-white rounded-lg transition-all border border-transparent hover:border-red-100"><Trash2 size={16} /></button>
                           </div>
                         </td>
@@ -291,8 +291,8 @@ const OnboardingScreens = () => {
             </table>
           </div>
 
-          <div className="p-6 bg-gray-50/50 border-t border-gray-100 flex items-center justify-between">
-            <div className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">
+          <div className="p-6 bg-gray-50/50 border-t border-slate-200 flex items-center justify-between">
+            <div className="text-xs text-gray-400 font-bold uppercase tracking-wider">
               Showing {visibleScreens.length ? 1 : 0} to {visibleScreens.length} of {filteredScreens.length} Registry Items
             </div>
           </div>
@@ -301,7 +301,7 @@ const OnboardingScreens = () => {
 
       {isModalOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl">
+          <div className="w-full max-w-2xl rounded-xl border border-slate-200 bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
               <div>
                 <h2 className="text-lg text-slate-900 font-bold">{editingId ? 'Edit Onboarding Screen' : 'Add Onboarding Screen'}</h2>
@@ -314,11 +314,11 @@ const OnboardingScreens = () => {
 
             <div className="grid grid-cols-1 gap-5 px-6 py-5 md:grid-cols-2">
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-slate-500">Audience</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Audience</label>
                 <select
                   value={form.audience}
                   onChange={(e) => setForm((current) => ({ ...current, audience: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
                 >
                   <option value="user">User</option>
                   <option value="driver">Driver</option>
@@ -326,34 +326,34 @@ const OnboardingScreens = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-slate-500">Order</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Order</label>
                 <input
                   type="number"
                   min="1"
                   value={form.order}
                   onChange={(e) => setForm((current) => ({ ...current, order: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-slate-500">Title</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Title</label>
                 <input
                   type="text"
                   value={form.title}
                   onChange={(e) => setForm((current) => ({ ...current, title: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
                   placeholder="Enter onboarding title"
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-slate-500">Description</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Description</label>
                 <textarea
                   rows={4}
                   value={form.description}
                   onChange={(e) => setForm((current) => ({ ...current, description: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
                   placeholder="Enter onboarding description"
                 />
               </div>
@@ -366,7 +366,7 @@ const OnboardingScreens = () => {
                 <button
                   type="button"
                   onClick={() => setForm((current) => ({ ...current, active: !current.active }))}
-                  className={`relative h-7 w-12 rounded-full transition-colors ${form.active ? 'bg-green-600' : 'bg-slate-300'}`}
+                  className={`relative h-7 w-12 rounded-full transition-colors ${form.active ? 'bg-blue-600' : 'bg-slate-300'}`}
                 >
                   <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${form.active ? 'right-1' : 'left-1'}`} />
                 </button>
@@ -381,7 +381,7 @@ const OnboardingScreens = () => {
                 type="button"
                 onClick={handleSubmit}
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 {saving ? 'Saving...' : editingId ? 'Update Screen' : 'Create Screen'}

@@ -259,10 +259,10 @@ const BannerImage = () => {
     <div className="space-y-6 p-1 animate-in fade-in duration-500 font-sans text-gray-950 pb-20">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-[17px] font-black text-[#277443] uppercase tracking-tight italic leading-none mb-1">
+          <h1 className="text-[17px] font-bold text-[#277443] uppercase tracking-tight italic leading-none mb-1">
             {isCreateRoute ? 'CREATE' : 'BANNER IMAGE'}
           </h1>
-          <div className="flex items-center gap-2 text-[11px] font-bold text-gray-400 uppercase tracking-widest leading-none">
+          <div className="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider leading-none">
             <span>Banner Image</span>
             <ChevronRight size={12} className="opacity-50" />
             <span className="text-gray-900">{isCreateRoute ? 'Create' : 'Banner Image'}</span>
@@ -288,11 +288,11 @@ const BannerImage = () => {
             exit={{ opacity: 0, y: -10 }}
             className="space-y-6"
           >
-            <div className="bg-white rounded-[22px] border border-gray-200 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
               <div className="p-6 flex items-center justify-between border-b border-gray-100">
                 <div className="flex items-center gap-3 text-sm text-gray-500">
                   <span>show</span>
-                  <select className="bg-white border border-gray-200 rounded-md px-2 py-1 text-[13px] font-medium outline-none">
+                  <select className="bg-white border border-gray-200 rounded-md px-2 py-1 text-sm font-medium outline-none">
                     <option>10</option>
                     <option>25</option>
                     <option>50</option>
@@ -303,7 +303,7 @@ const BannerImage = () => {
                 <button
                   type="button"
                   onClick={() => navigate(CREATE_PATH)}
-                  className="bg-[#277443] text-white h-10 px-5 rounded-lg flex items-center gap-2 text-[13px] font-bold hover:bg-[#1D5632] transition-all"
+                  className="bg-[#277443] text-white h-10 px-5 rounded-lg flex items-center gap-2 text-sm font-bold hover:bg-[#1D5632] transition-all"
                 >
                   <Plus size={16} />
                   Add Banner Image
@@ -313,7 +313,7 @@ const BannerImage = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead className="bg-gray-50">
-                    <tr className="text-[13px] font-bold text-gray-700">
+                    <tr className="text-sm font-bold text-gray-700">
                       <th className="px-6 py-4">Icon</th>
                       <th className="px-6 py-4">Status</th>
                       <th className="px-6 py-4">Action</th>
@@ -354,7 +354,7 @@ const BannerImage = () => {
                             <button
                               type="button"
                               onClick={() => toggleStatus(item)}
-                              className={`inline-flex rounded px-2.5 py-1 text-[11px] font-bold uppercase ${
+                              className={`inline-flex rounded px-2.5 py-1 text-xs font-bold uppercase ${
                                 item.active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'
                               }`}
                             >
@@ -402,11 +402,11 @@ const BannerImage = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="bg-white rounded-[22px] border border-gray-200 shadow-sm p-8"
+            className="bg-white rounded-xl border border-gray-200 shadow-sm p-8"
           >
             <div className="space-y-6 max-w-3xl">
               <div>
-                <label className="block text-[14px] font-semibold text-gray-900 mb-3">
+                <label className="block text-sm font-semibold text-gray-900 mb-3">
                   Banner Image<span className="text-rose-500">*</span>
                   <span className="text-gray-400 font-medium">(500px x 100px)</span>
                 </label>
@@ -467,12 +467,12 @@ const BannerImage = () => {
 
                 {formData.use_url ? (
                   <div>
-                    <label className="block text-[14px] font-semibold text-gray-900 mb-2">Image URL</label>
+                    <label className="block text-sm font-semibold text-gray-900 mb-2">Image URL</label>
                     <input
                       type="url"
                       value={formData.image_url}
                       onChange={(e) => setFormData((current) => ({ ...current, image_url: e.target.value }))}
-                      className="w-full max-w-xl border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-green-500 focus:ring-1 focus:ring-green-500 outline-none transition-colors"
+                      className="w-full max-w-xl border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors"
                       placeholder="https://example.com/banner.jpg"
                     />
                   </div>
@@ -484,7 +484,7 @@ const BannerImage = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="h-10 px-6 bg-[#277443] text-white rounded-lg text-[13px] font-bold hover:bg-[#1D5632] transition-all inline-flex items-center gap-2 disabled:opacity-60"
+                className="h-10 px-6 bg-[#277443] text-white rounded-lg text-sm font-bold hover:bg-[#1D5632] transition-all inline-flex items-center gap-2 disabled:opacity-60"
               >
                 {saving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
                 Save

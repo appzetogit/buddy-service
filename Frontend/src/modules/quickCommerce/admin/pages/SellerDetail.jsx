@@ -134,7 +134,7 @@ const SellerDetail = () => {
           <button
             type="button"
             onClick={() => navigate('/admin/quick-commerce/sellers/active')}
-            className="mt-1 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50"
+            className="mt-1 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-600 shadow-sm border border-slate-200 transition hover:bg-slate-50"
           >
             <HiOutlineArrowLeft className="h-5 w-5" />
           </button>
@@ -149,7 +149,7 @@ const SellerDetail = () => {
         <button
           type="button"
           onClick={loadSeller}
-          className="inline-flex items-center gap-2 rounded-2xl bg-red-600 px-4 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-white"
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold uppercase tracking-[0.22em] text-white"
         >
           <HiOutlineArrowPath className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
           Refresh
@@ -157,21 +157,21 @@ const SellerDetail = () => {
       </div>
 
       {isLoading ? (
-        <Card className="border-none p-10 text-center shadow-xl ring-1 ring-slate-100">
+        <Card className="border-none p-10 text-center shadow-xl border border-slate-100">
           <div className="flex flex-col items-center gap-3 text-slate-400">
             <HiOutlineArrowPath className="h-10 w-10 animate-spin" />
             <p className="text-sm font-semibold text-slate-500">Loading seller store details...</p>
           </div>
         </Card>
       ) : !seller ? (
-        <Card className="border-none p-10 text-center shadow-xl ring-1 ring-slate-100">
+        <Card className="border-none p-10 text-center shadow-xl border border-slate-100">
           <div className="flex flex-col items-center gap-3 text-slate-400">
             <HiOutlineBuildingOffice2 className="h-10 w-10" />
             <p className="text-sm font-semibold text-slate-600">This approved seller could not be found.</p>
             <button
               type="button"
               onClick={() => navigate('/admin/quick-commerce/sellers/active')}
-              className="mt-2 rounded-xl bg-red-600 px-4 py-2 text-[11px] font-bold text-white"
+              className="mt-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white"
             >
               Back to active sellers
             </button>
@@ -180,10 +180,10 @@ const SellerDetail = () => {
       ) : (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.25fr_0.75fr]">
           <div className="space-y-6">
-            <Card className="border-none p-6 shadow-xl ring-1 ring-slate-100">
+            <Card className="border-none p-6 shadow-xl border border-slate-100">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 overflow-hidden shrink-0">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-slate-100 text-slate-500 overflow-hidden shrink-0">
                     {seller.shopInfo?.shopImage ? (
                       <img src={seller.shopInfo.shopImage} alt={seller.shopName || 'Store'} className="h-full w-full object-cover" />
                     ) : (
@@ -192,7 +192,7 @@ const SellerDetail = () => {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-2xl font-black text-slate-900">
+                      <h2 className="text-2xl font-bold text-slate-900">
                         {seller.shopName || 'Unnamed store'}
                       </h2>
                       <Badge variant="success" className="text-[10px] font-bold uppercase">
@@ -208,7 +208,7 @@ const SellerDetail = () => {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-100">
+                <div className="rounded-xl bg-emerald-50 px-4 py-3 border border-emerald-100">
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-700">
                     Approved on
                   </p>
@@ -221,9 +221,9 @@ const SellerDetail = () => {
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {detailCards.map((item) => (
-                <Card key={item.label} className="border-none p-5 shadow-sm ring-1 ring-slate-100">
+                <Card key={item.label} className="border-none p-5 shadow-sm border border-slate-100">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-600">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-50 text-slate-600">
                       <item.icon className="h-5 w-5" />
                     </div>
                     <div>
@@ -237,16 +237,16 @@ const SellerDetail = () => {
               ))}
             </div>
 
-            <Card className="border-none p-6 shadow-xl ring-1 ring-slate-100">
+            <Card className="border-none p-6 shadow-xl border border-slate-100">
               <div className="flex items-center gap-2">
                 <HiOutlineDocumentText className="h-5 w-5 text-slate-500" />
-                <h3 className="text-lg font-black text-slate-900">Store documents</h3>
+                <h3 className="text-lg font-bold text-slate-900">Store documents</h3>
               </div>
 
               {documentItems.length ? (
                 <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                   {documentItems.map((doc) => (
-                    <div key={doc.label} className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100">
+                    <div key={doc.label} className="rounded-xl bg-slate-50 p-4 border border-slate-100">
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
                         {doc.label}
                       </p>
@@ -261,7 +261,7 @@ const SellerDetail = () => {
                       {doc.image && (
                         <div className="mt-3">
                           <a href={doc.image} target="_blank" rel="noreferrer">
-                            <img src={doc.image} alt={doc.label} className="h-28 w-auto rounded-lg object-contain ring-1 ring-slate-200 bg-white" />
+                            <img src={doc.image} alt={doc.label} className="h-28 w-auto rounded-lg object-contain border border-slate-200 bg-white" />
                           </a>
                         </div>
                       )}
@@ -275,16 +275,16 @@ const SellerDetail = () => {
               )}
             </Card>
 
-            <Card className="border-none p-6 shadow-xl ring-1 ring-slate-100">
+            <Card className="border-none p-6 shadow-xl border border-slate-100">
               <div className="flex items-center gap-2">
                 <HiOutlineBuildingOffice2 className="h-5 w-5 text-slate-500" />
-                <h3 className="text-lg font-black text-slate-900">Bank & UPI details</h3>
+                <h3 className="text-lg font-bold text-slate-900">Bank & UPI details</h3>
               </div>
 
               {bankItems.length > 0 || seller?.bankInfo?.upiQrImage ? (
                 <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                   {bankItems.map((item) => (
-                    <div key={item.label} className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100">
+                    <div key={item.label} className="rounded-xl bg-slate-50 p-4 border border-slate-100">
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
                         {item.label}
                       </p>
@@ -292,13 +292,13 @@ const SellerDetail = () => {
                     </div>
                   ))}
                   {seller?.bankInfo?.upiQrImage && (
-                    <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100">
+                    <div className="rounded-xl bg-slate-50 p-4 border border-slate-100">
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
                         UPI QR Code
                       </p>
                       <div className="mt-3">
                         <a href={seller.bankInfo.upiQrImage} target="_blank" rel="noreferrer">
-                          <img src={seller.bankInfo.upiQrImage} alt="UPI QR" className="h-28 w-auto rounded-lg object-contain ring-1 ring-slate-200 bg-white" />
+                          <img src={seller.bankInfo.upiQrImage} alt="UPI QR" className="h-28 w-auto rounded-lg object-contain border border-slate-200 bg-white" />
                         </a>
                       </div>
                     </div>
@@ -313,11 +313,11 @@ const SellerDetail = () => {
           </div>
 
           <div className="space-y-6">
-            <Card className="border-none p-6 shadow-xl ring-1 ring-slate-100">
-              <h3 className="text-lg font-black text-slate-900">Contact details</h3>
+            <Card className="border-none p-6 shadow-xl border border-slate-100">
+              <h3 className="text-lg font-bold text-slate-900">Contact details</h3>
               <div className="mt-5 space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-50 text-slate-500">
+                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
                     <HiOutlineEnvelope className="h-5 w-5" />
                   </div>
                   <div>
@@ -329,7 +329,7 @@ const SellerDetail = () => {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-50 text-slate-500">
+                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
                     <HiOutlinePhone className="h-5 w-5" />
                   </div>
                   <div>
@@ -341,7 +341,7 @@ const SellerDetail = () => {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-50 text-slate-500">
+                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
                     <HiOutlinePhone className="h-5 w-5" />
                   </div>
                   <div>
@@ -353,7 +353,7 @@ const SellerDetail = () => {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-50 text-slate-500">
+                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
                     <HiOutlineEnvelope className="h-5 w-5" />
                   </div>
                   <div>
@@ -365,7 +365,7 @@ const SellerDetail = () => {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-50 text-slate-500">
+                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
                     <HiOutlineMapPin className="h-5 w-5" />
                   </div>
                   <div>
@@ -378,20 +378,20 @@ const SellerDetail = () => {
               </div>
             </Card>
 
-            <Card className="border-none p-6 shadow-xl ring-1 ring-slate-100">
-              <h3 className="text-lg font-black text-slate-900">Approval summary</h3>
+            <Card className="border-none p-6 shadow-xl border border-slate-100">
+              <h3 className="text-lg font-bold text-slate-900">Approval summary</h3>
               <div className="mt-5 space-y-4">
-                <div className="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-100">
+                <div className="rounded-xl bg-emerald-50 p-4 border border-emerald-100">
                   <div className="flex items-center gap-2">
                     <HiOutlineCheckBadge className="h-5 w-5 text-emerald-700" />
-                    <p className="text-sm font-black text-emerald-900">Seller approved</p>
+                    <p className="text-sm font-bold text-emerald-900">Seller approved</p>
                   </div>
                   <p className="mt-2 text-sm font-semibold text-emerald-800">
                     This store can access the quick seller dashboard.
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100">
+                <div className="rounded-xl bg-slate-50 p-4 border border-slate-100">
                   <div className="flex items-start gap-3">
                     <HiOutlineCalendarDays className="mt-0.5 h-5 w-5 text-slate-500" />
                     <div>
@@ -403,7 +403,7 @@ const SellerDetail = () => {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100">
+                <div className="rounded-xl bg-slate-50 p-4 border border-slate-100">
                   <p className="ds-label">Admin notes</p>
                   <p className="mt-1 text-sm font-semibold leading-6 text-slate-700">
                     {infoValue(seller.approvalNotes, 'No approval notes added.')}

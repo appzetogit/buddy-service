@@ -324,7 +324,7 @@ const SubCategories = () => {
         {canCreate && (
           <button
             onClick={openAddModal}
-            className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
             <Plus className="w-5 h-5" />
             Add New Subcategory
           </button>
@@ -348,7 +348,7 @@ const SubCategories = () => {
               placeholder="Search subcategories..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
           <div className="flex items-center gap-2 min-w-[200px]">
@@ -356,7 +356,7 @@ const SubCategories = () => {
             <select
               value={filterLevel2}
               onChange={(e) => setFilterLevel2(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+              className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
               <option value="all">All Level 2 Categories</option>
               {level2Categories.map((c) => (
                 <option key={c._id || c.id} value={c._id || c.id}>
@@ -374,7 +374,7 @@ const SubCategories = () => {
                 <th className="py-3 px-4 text-left">
                   <input
                     type="checkbox"
-                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                     checked={
                       selectedItems.length > 0 &&
                       selectedItems.length === filteredCategories.length
@@ -425,7 +425,7 @@ const SubCategories = () => {
                       <td className="py-3 px-4">
                         <input
                           type="checkbox"
-                          className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                         checked={selectedItems.includes(cat._id || cat.id)}
                         onChange={() => handleSelect(cat._id || cat.id)}
                         />
@@ -470,7 +470,7 @@ const SubCategories = () => {
                         {canEdit && (
                           <button
                             onClick={() => openEditModal(cat)}
-                            className="p-1 text-gray-500 hover:text-indigo-600 transition-colors">
+                            className="p-1 text-gray-500 hover:text-blue-600 transition-colors">
                             <Edit className="w-5 h-5" />
                           </button>
                         )}
@@ -523,7 +523,7 @@ const SubCategories = () => {
                   <div className="flex justify-center">
                   <div
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-24 h-24 rounded-full bg-gray-50 border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer hover:border-indigo-500 overflow-hidden transition-colors">
+                    className="w-24 h-24 rounded-full bg-gray-50 border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer hover:border-blue-500 overflow-hidden transition-colors">
                     {previewUrl ? (
                       <img
                         src={previewUrl}
@@ -558,7 +558,7 @@ const SubCategories = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, parentId: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     {level2Categories.map((c) => {
                       const parentInfo = getParentInfo(c._id || c.id);
                       // Since getParentInfo uses level2Categories state which might be same as c,
@@ -590,7 +590,7 @@ const SubCategories = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, name: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                     placeholder="e.g., Gaming Laptops"
                   />
                 </div>
@@ -605,7 +605,7 @@ const SubCategories = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, slug: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                     placeholder="e.g., gaming-laptops"
                   />
                 </div>
@@ -619,7 +619,7 @@ const SubCategories = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, status: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                   </select>
@@ -639,7 +639,7 @@ const SubCategories = () => {
                 <button
                   onClick={handleSave}
                   disabled={isSaving}
-                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium disabled:opacity-50 flex items-center gap-2">
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50 flex items-center gap-2">
                   {isSaving && (
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   )}

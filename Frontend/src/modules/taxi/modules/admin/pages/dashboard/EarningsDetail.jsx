@@ -89,24 +89,24 @@ const EarningsDetail = () => {
   const activeFilters = Object.entries(filters).filter(([, value]) => String(value || '').trim() !== '');
 
   return (
-    <div className="min-h-screen bg-[#F8FDFA] p-3 lg:p-4 font-sans">
+    <div className="bg-[#F8FDFA] p-3 lg:p-4 font-sans">
       <button
         onClick={backToEarnings}
-        className="flex items-center gap-1 text-[11px] font-semibold text-gray-500 hover:text-gray-900 mb-2"
+        className="flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900 mb-2"
       >
         <ArrowLeft size={13} /> Admin Earnings
       </button>
 
-      <div className="mb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-2 border-b border-gray-100 pb-3">
+      <div className="mb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h1 className="text-xl font-bold text-[#1E293B]">{loading && !data.title ? 'Loading…' : data.title}</h1>
-          {data.description ? <p className="text-[11px] text-gray-500 mt-0.5">{data.description}</p> : null}
+          {data.description ? <p className="text-xs text-slate-500 mt-0.5">{data.description}</p> : null}
           <div className="flex flex-wrap gap-1.5 mt-2">
             {activeFilters.length === 0 ? (
-              <span className="text-[10px] text-gray-400">All time · all zones · all vehicles</span>
+              <span className="text-[10px] text-slate-400">All time · all zones · all vehicles</span>
             ) : (
               activeFilters.map(([key, value]) => (
-                <span key={key} className="text-[10px] font-semibold bg-white border border-gray-200 text-gray-600 px-2 py-0.5 rounded-full">
+                <span key={key} className="text-xs font-semibold bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded-full">
                   {FILTER_LABELS[key] || key}: {value}
                 </span>
               ))
@@ -116,7 +116,7 @@ const EarningsDetail = () => {
         <button
           onClick={exportCsv}
           disabled={!data.rows.length}
-          className="flex items-center gap-1 bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-md disabled:opacity-40 self-start lg:self-auto"
+          className="flex items-center gap-1 bg-slate-800 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-md disabled:opacity-40 self-start lg:self-auto"
         >
           <Download size={12} /> Export CSV
         </button>
@@ -125,18 +125,18 @@ const EarningsDetail = () => {
       {data.totals.length > 0 && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
           {data.totals.map((total) => (
-            <div key={total.label} className="bg-white border border-gray-100 rounded-lg p-3 shadow-sm">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">{total.label}</p>
-              <p className="text-lg font-bold text-gray-900 mt-1">{formatCell(total.value, total.type)}</p>
+            <div key={total.label} className="bg-white border border-slate-100 rounded-lg p-3 shadow-sm">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{total.label}</p>
+              <p className="text-lg font-bold text-slate-900 mt-1">{formatCell(total.value, total.type)}</p>
             </div>
           ))}
         </div>
       )}
 
-      <div className="bg-white border border-gray-100 rounded-lg shadow-sm overflow-x-auto">
+      <div className="bg-white border border-slate-100 rounded-lg shadow-sm overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="text-left text-[10px] uppercase tracking-wide text-gray-500 border-b border-gray-100">
+            <tr className="text-left text-[10px] uppercase tracking-wide text-slate-500 border-b border-slate-100">
               {data.columns.map((c) => (
                 <th key={c.key} className={`px-3 py-2 font-semibold ${c.type === 'money' ? 'text-right' : ''}`}>{c.label}</th>
               ))}
@@ -151,18 +151,18 @@ const EarningsDetail = () => {
               </tr>
             ) : visible.length === 0 ? (
               <tr>
-                <td colSpan={Math.max(1, data.columns.length)} className="py-10 text-center text-gray-400">
+                <td colSpan={Math.max(1, data.columns.length)} className="py-10 text-center text-slate-400">
                   Nothing here for these filters.
                 </td>
               </tr>
             ) : (
               visible.map((row, index) => (
-                <tr key={`${page}-${index}`} className="border-b border-gray-50">
+                <tr key={`${page}-${index}`} className="border-b border-slate-50">
                   {data.columns.map((c, colIndex) => (
                     <td
                       key={c.key}
-                      className={`px-3 py-2 ${c.type === 'money' ? 'text-right font-semibold text-gray-900 whitespace-nowrap' : 'text-gray-700'} ${
-                        row.indent && colIndex === 0 ? 'pl-8 text-gray-500' : ''
+                      className={`px-3 py-2 ${c.type === 'money' ? 'text-right font-semibold text-slate-900 whitespace-nowrap' : 'text-slate-700'} ${
+                        row.indent && colIndex === 0 ? 'pl-8 text-slate-500' : ''
                       }`}
                     >
                       {formatCell(row[c.key], c.type)}
@@ -176,7 +176,7 @@ const EarningsDetail = () => {
       </div>
 
       {data.rows.length > PAGE_SIZE && (
-        <div className="flex items-center justify-end gap-2 mt-3 text-[11px] text-gray-500">
+        <div className="flex items-center justify-end gap-2 mt-3 text-xs text-slate-500">
           <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className="p-1 disabled:opacity-30">
             <ChevronLeft size={14} />
           </button>

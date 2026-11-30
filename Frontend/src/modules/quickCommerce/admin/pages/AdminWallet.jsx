@@ -150,8 +150,8 @@ const AdminWallet = () => {
             description: 'Included in admin earning',
             icon: CreditCard,
             color: 'indigo',
-            bg: 'bg-indigo-50',
-            iconColor: 'text-indigo-500'
+            bg: 'bg-blue-50',
+            iconColor: 'text-blue-500'
         },
         {
             label: 'Admin Coupon Discount',
@@ -273,7 +273,7 @@ const AdminWallet = () => {
                     <button
                         onClick={handleExport}
                         disabled={isExporting}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-white ring-1 ring-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm disabled:opacity-50"
                     >
                         {isExporting ? <RotateCw className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                         {isExporting ? 'EXPORTING...' : 'EXPORT STATEMENT'}
@@ -281,7 +281,7 @@ const AdminWallet = () => {
                     <button
                         onClick={handleProcessPayouts}
                         disabled={isProcessing}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 transition-all shadow-lg active:scale-95 disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-all shadow-sm disabled:opacity-50"
                     >
                         {isProcessing ? <RotateCw className="h-4 w-4 animate-spin" /> : <ArrowUpRight className="h-4 w-4" />}
                         {isProcessing ? 'PROCESSING...' : 'PROCESS PAYOUTS'}
@@ -298,7 +298,7 @@ const AdminWallet = () => {
                         transition={{ delay: idx * 0.05 }}
                         key={idx}
                     >
-                        <Card className="px-5 py-3 border-none shadow-sm ring-1 ring-slate-100 hover:ring-primary/20 transition-all hover:shadow-xl bg-white group relative overflow-hidden">
+                        <Card className="px-5 py-3 border border-slate-200 shadow-sm hover:border-blue-300 transition-all hover:shadow-sm bg-white group relative overflow-hidden">
                             <div className="flex flex-col h-full relative z-10">
                                 {/* Top Row: Icon and Live Status */}
                                 <div className="flex justify-between items-center mb-2">
@@ -306,7 +306,7 @@ const AdminWallet = () => {
                                         <stat.icon className={cn("h-4 w-4", stat.iconColor)} strokeWidth={2.5} />
                                     </div>
                                     <div className="flex items-center gap-1.5">
-                                        <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest leading-none">Live</span>
+                                        <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest leading-none">Live</span>
                                         <div className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)] animate-pulse" />
                                     </div>
                                 </div>
@@ -327,7 +327,7 @@ const AdminWallet = () => {
                             </div>
 
                             {/* Background ghost icon */}
-                            <div className="absolute -bottom-3 -right-3 opacity-[0.02] group-hover:opacity-[0.05] transition-opacity duration-500 group-hover:scale-110">
+                            <div className="absolute -bottom-3 -right-3 opacity-[0.02] group-hover:opacity-[0.05] transition-opacity duration-500">
                                 <stat.icon className="h-24 w-24" strokeWidth={1} />
                             </div>
                         </Card>
@@ -340,7 +340,7 @@ const AdminWallet = () => {
                 <div className="lg:col-span-2 space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                            <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
                                 <History className="h-5 w-5" />
                             </div>
                             <h2 className="ds-h2">Recent Transactions</h2>
@@ -352,7 +352,7 @@ const AdminWallet = () => {
                                         key={tab}
                                         onClick={() => setActiveTab(tab)}
                                         className={cn(
-                                            "px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-tight transition-all relative",
+                                            "px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-tight transition-all relative",
                                             activeTab === tab ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-slate-600"
                                         )}
                                     >
@@ -360,26 +360,26 @@ const AdminWallet = () => {
                                         {tab === 'seller_requests' && pendingRequests.length > 0 && (
                                             <span className="absolute -top-1 -right-1 flex h-4 w-4">
                                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                                <span className="relative inline-flex rounded-full h-4 w-4 bg-rose-500 text-[8px] items-center justify-center text-white border-2 border-white">{pendingRequests.length}</span>
+                                                <span className="relative inline-flex rounded-full h-4 w-4 bg-rose-500 text-[10px] items-center justify-center text-white border-2 border-white">{pendingRequests.length}</span>
                                             </span>
                                         )}
                                     </button>
                                 ))}
                             </div>
                             <div className="relative group w-full sm:w-auto">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 group-focus-within:text-primary transition-colors" />
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
                                 <input
                                     type="text"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     placeholder="Search details..."
-                                    className="pl-9 pr-4 py-2 bg-white ring-1 ring-slate-200 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-primary/10 w-full sm:w-48 transition-all"
+                                    className="pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500/30 w-full sm:w-48 transition-all"
                                 />
                             </div>
                         </div>
                     </div>
 
-                    <Card className="border-none shadow-2xl ring-1 ring-slate-100/50 overflow-hidden bg-white rounded-[32px]">
+                    <Card className="border border-slate-200 shadow-sm overflow-hidden bg-white rounded-xl">
                         <div className="overflow-x-auto">
                             <table className="min-w-full text-left border-collapse">
                                 {activeTab === 'seller_requests' ? (
@@ -397,8 +397,8 @@ const AdminWallet = () => {
                                                 <tr key={req._id} className="group hover:bg-slate-50/50 transition-all">
                                                     <td className="px-6 py-5 pl-8">
                                                         <div className="flex items-center gap-3">
-                                                            <div className="h-10 w-10 rounded-xl bg-indigo-50 flex items-center justify-center">
-                                                                <Building2 className="h-5 w-5 text-indigo-500" />
+                                                            <div className="h-10 w-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                                                                <Building2 className="h-5 w-5 text-blue-500" />
                                                             </div>
                                                             <div>
                                                                 <p className="text-sm font-bold text-slate-900">{req.beneficiary?.shopName || req.beneficiary?.name || req.beneficiaryId}</p>
@@ -407,10 +407,10 @@ const AdminWallet = () => {
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-5 text-center">
-                                                        <p className="text-sm font-black text-slate-900">₹{Math.abs(req.amount).toLocaleString()}</p>
+                                                        <p className="text-sm font-bold text-slate-900">₹{Math.abs(req.amount).toLocaleString()}</p>
                                                     </td>
                                                     <td className="px-6 py-5">
-                                                        <Badge variant={req.status === 'COMPLETED' ? 'success' : (req.status === 'PENDING' || req.status === 'PROCESSING') ? 'warning' : 'danger'} className="text-[8px] font-black px-2.5 py-1">
+                                                        <Badge variant={req.status === 'COMPLETED' ? 'success' : (req.status === 'PENDING' || req.status === 'PROCESSING') ? 'warning' : 'danger'} className="text-[10px] font-bold px-2.5 py-1">
                                                             {req.status.toUpperCase()}
                                                         </Badge>
                                                     </td>
@@ -419,7 +419,7 @@ const AdminWallet = () => {
                                                             <div className="flex items-center justify-end gap-2">
                                                                 <button
                                                                     onClick={() => handleUpdateStatus(req._id, 'COMPLETED')}
-                                                                    className="px-3 py-1.5 bg-primary text-white rounded-lg text-[10px] font-black uppercase hover:bg-primary/90 transition-all"
+                                                                    className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-all"
                                                                 >
                                                                     Approve
                                                                 </button>
@@ -459,7 +459,7 @@ const AdminWallet = () => {
                                                                 {txn.amount > 0 ? <ArrowDownCircle className="h-5 w-5" /> : <ArrowUpCircle className="h-5 w-5" />}
                                                             </div>
                                                             <div>
-                                                                <p className="text-sm font-bold text-slate-900 group-hover:text-primary transition-colors">{txn.type.replace('_', ' ').toUpperCase()}</p>
+                                                                <p className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">{txn.type.replace('_', ' ').toUpperCase()}</p>
                                                                 <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-tighter">{txn.id} • {txn.date}</p>
                                                             </div>
                                                         </div>
@@ -468,7 +468,7 @@ const AdminWallet = () => {
                                                         <div className="flex flex-col gap-1">
                                                             <div className="flex items-center gap-1.5">
                                                                 <ArrowDownLeft className="h-3 w-3 text-emerald-500" />
-                                                                <span className="text-[11px] font-bold text-slate-600">{txn.recipient}</span>
+                                                                <span className="text-[10px] font-bold text-slate-600">{txn.recipient}</span>
                                                             </div>
                                                             <div className="flex items-center gap-1.5 opacity-50">
                                                                 <ArrowUpRight className="h-3 w-3 text-rose-500" />
@@ -478,19 +478,19 @@ const AdminWallet = () => {
                                                     </td>
                                                     <td className="px-6 py-5 text-center">
                                                         <p className={cn(
-                                                            "text-sm font-black",
+                                                            "text-sm font-bold",
                                                             txn.amount > 0 ? "text-emerald-600" : "text-rose-600"
                                                         )}>
                                                             {txn.amount > 0 ? '+' : ''}₹{Math.abs(txn.amount).toLocaleString()}
                                                         </p>
                                                     </td>
                                                     <td className="px-6 py-5 text-center">
-                                                        <Badge variant={txn.status === 'COMPLETED' || txn.status === 'Settled' ? 'success' : 'warning'} className="text-[8px] font-black px-2.5 py-1">
+                                                        <Badge variant={txn.status === 'COMPLETED' || txn.status === 'Settled' ? 'success' : 'warning'} className="text-[10px] font-bold px-2.5 py-1">
                                                             {txn.status.toUpperCase()}
                                                         </Badge>
                                                     </td>
                                                     <td className="px-6 py-5 text-right pr-8">
-                                                        <button className="p-2 hover:bg-white hover:shadow-md rounded-lg transition-all text-slate-400 hover:text-primary active:scale-90">
+                                                        <button className="p-2 hover:bg-white hover:shadow-sm rounded-lg transition-all text-slate-400 hover:text-blue-600">
                                                             <ChevronRight className="h-4 w-4" />
                                                         </button>
                                                     </td>
@@ -537,30 +537,30 @@ const AdminWallet = () => {
                     {/* Settlement Overview */}
                     <div className="space-y-4">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-red-50 text-primary rounded-lg">
+                            <div className="p-2 bg-red-50 text-blue-600 rounded-lg">
                                 <PieChart className="h-5 w-5" />
                             </div>
                             <h2 className="ds-h2">Settlements</h2>
                         </div>
-                        <Card className="p-6 border-none shadow-xl ring-1 ring-slate-100 bg-gradient-to-br from-slate-900 to-slate-800 text-white overflow-hidden relative">
+                        <Card className="p-5 border border-slate-200 shadow-sm bg-slate-900 text-white overflow-hidden relative">
                             <div className="relative z-10 space-y-6">
                                 <div>
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] leading-none mb-2">Ready for Settlement</p>
-                                    <h3 className="text-4xl font-black">₹{(walletData.stats?.sellerPendingPayouts || 0).toLocaleString()}</h3>
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none mb-2">Ready for Settlement</p>
+                                    <h3 className="text-4xl font-bold">₹{(walletData.stats?.sellerPendingPayouts || 0).toLocaleString()}</h3>
                                 </div>
                                 <div className="space-y-3">
-                                    <div className="flex justify-between items-center bg-slate-800/50 p-3 rounded-2xl border border-white/5">
+                                    <div className="flex justify-between items-center bg-slate-800/50 p-3 rounded-xl border border-white/5">
                                         <div className="flex items-center gap-2">
                                             <div className="h-2 w-2 rounded-full bg-blue-400" />
                                             <span className="text-xs font-bold text-slate-300">Sellers</span>
                                         </div>
-                                        <span className="text-xs font-black">₹{(walletData.stats?.sellerPendingPayouts || 0).toLocaleString()}</span>
+                                        <span className="text-xs font-bold">₹{(walletData.stats?.sellerPendingPayouts || 0).toLocaleString()}</span>
                                     </div>
                                 </div>
                                 <button
                                     onClick={handleProcessPayouts}
                                     disabled={isProcessing}
-                                    className="w-full py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest transition-all shadow-lg active:scale-[0.98] flex items-center justify-center gap-2 group disabled:opacity-50"
+                                    className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all shadow-sm flex items-center justify-center gap-2 group disabled:opacity-50"
                                 >
                                     {isProcessing ? <RotateCw className="h-4 w-4 animate-spin" /> : <Wallet className="h-4 w-4 group-hover:rotate-12 transition-transform" />}
                                     {isProcessing ? 'SETTLING...' : 'Bulk Settlement'}
@@ -585,42 +585,42 @@ const AdminWallet = () => {
                     <div className="space-y-6">
                         <div className="text-center pb-6 border-b border-slate-100">
                             <div className={cn(
-                                "h-16 w-16 rounded-2xl flex items-center justify-center mx-auto mb-4",
+                                "h-16 w-16 rounded-xl flex items-center justify-center mx-auto mb-4",
                                 selectedTransaction.amount > 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
                             )}>
                                 {selectedTransaction.amount > 0 ? <ArrowDownCircle className="h-8 w-8" /> : <ArrowUpCircle className="h-8 w-8" />}
                             </div>
-                            <h4 className="text-3xl font-black text-slate-900">₹{Math.abs(selectedTransaction.amount)}</h4>
+                            <h4 className="text-3xl font-bold text-slate-900">₹{Math.abs(selectedTransaction.amount)}</h4>
                             <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">{selectedTransaction.status}</p>
                         </div>
 
                         <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-1">
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Type</p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Type</p>
                                 <p className="text-sm font-bold text-slate-900">{selectedTransaction.type.replace('_', ' ').toUpperCase()}</p>
                             </div>
                             <div className="space-y-1">
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Date & Time</p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Date & Time</p>
                                 <p className="text-sm font-bold text-slate-900">{selectedTransaction.date}</p>
                             </div>
                             <div className="space-y-1">
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">From</p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">From</p>
                                 <p className="text-sm font-bold text-slate-700">{selectedTransaction.sender}</p>
                             </div>
                             <div className="space-y-1">
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">To</p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">To</p>
                                 <p className="text-sm font-bold text-slate-700">{selectedTransaction.recipient}</p>
                             </div>
                             <div className="col-span-2 space-y-1">
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Reference ID</p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Reference ID</p>
                                 <p className="text-sm font-mono font-bold text-slate-900">{selectedTransaction.id}</p>
                             </div>
                             <div className="col-span-2 space-y-1">
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Payment Method</p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Payment Method</p>
                                 <p className="text-sm font-bold text-slate-700">{selectedTransaction.method}</p>
                             </div>
-                            <div className="col-span-2 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Notes</p>
+                            <div className="col-span-2 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Notes</p>
                                 <p className="text-xs font-medium text-slate-600 italic">"{selectedTransaction.notes}"</p>
                             </div>
                         </div>
@@ -628,7 +628,7 @@ const AdminWallet = () => {
                         <div className="pt-4 flex gap-3">
                             <button
                                 onClick={() => setSelectedTransaction(null)}
-                                className="flex-1 py-3 bg-red-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl active:scale-95 transition-all"
+                                className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-sm transition-all"
                             >
                                 CLOSE
                             </button>

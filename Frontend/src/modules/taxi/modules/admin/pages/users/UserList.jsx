@@ -11,7 +11,7 @@ import {
 const StatusToggle = ({ status, onToggle }) => (
   <button 
     onClick={(e) => { e.stopPropagation(); onToggle(); }}
-    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${status === 'Active' ? 'bg-emerald-500' : 'bg-gray-300'}`}
+    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${status === 'Active' ? 'bg-emerald-500' : 'bg-slate-300'}`}
   >
     <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${status === 'Active' ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
   </button>
@@ -205,25 +205,25 @@ const UserList = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
         <Loader2 className="w-7 h-7 text-green-600 animate-spin" />
-        <p className="text-sm text-gray-400">Loading users...</p>
+        <p className="text-sm text-slate-400">Loading users...</p>
       </div>
     );
   }
 
   return (
-    <div className="p-4 lg:p-6 bg-gray-50 min-h-screen">
+    <div className="bg-slate-50">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
+      <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
         <span>Users</span>
         <ChevronRight size={12} />
-        <span className="text-gray-700 font-medium">All Users</span>
+        <span className="text-slate-700 font-medium">All Users</span>
       </div>
 
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-lg text-gray-900 font-bold">Passengers</h1>
+        <h1 className="text-lg text-slate-900 font-bold">Passengers</h1>
         <div className="flex items-center gap-2">
-          <button className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-50 transition-colors">
+          <button className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg shadow-sm hover:bg-slate-50 transition-colors">
             <Download size={14} /> Export
           </button>
         </div>
@@ -233,7 +233,7 @@ const UserList = () => {
       <div className="mb-4 flex flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full max-w-sm">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input 
               type="text" 
               placeholder="Search by name, mobile, or email..." 
@@ -242,10 +242,10 @@ const UserList = () => {
                 setSearchTerm(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:border-green-500 focus:ring-1 focus:ring-green-500 outline-none"
+              className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-lg bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none"
             />
           </div>
-          <div className="flex items-center gap-2 text-sm text-gray-500">
+          <div className="flex items-center gap-2 text-sm text-slate-500">
             <span>Show</span>
             <select
               value={itemsPerPage}
@@ -253,7 +253,7 @@ const UserList = () => {
                 setItemsPerPage(Number(e.target.value) || 10);
                 setPage(1);
               }}
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm font-bold text-gray-800 bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition-colors"
+              className="border border-slate-200 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors"
             >
               {[10, 25, 50].map((value) => (
                 <option key={value} value={value}>{value}</option>
@@ -271,9 +271,9 @@ const UserList = () => {
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-visible">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-visible">
         {isRefreshing && (
-          <div className="border-b border-gray-100 px-4 py-2 text-xs font-medium text-green-600 flex items-center gap-2">
+          <div className="border-b border-slate-100 px-4 py-2 text-xs font-medium text-green-600 flex items-center gap-2">
             <Loader2 size={13} className="animate-spin" />
             Updating users...
           </div>
@@ -281,24 +281,24 @@ const UserList = () => {
         <div className="overflow-x-auto overflow-y-visible">
           <table className="w-full">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-100">
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-900">User</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-900">Gender</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-900">Mobile</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-900">Email</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-900">ID Proof</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-900">Wallet</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-900">Joined</th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-900">Status</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold text-gray-900">Action</th>
+              <tr className="bg-slate-50 border-b border-slate-100">
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">User</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Gender</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Mobile</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Email</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">ID Proof</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Wallet</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Joined</th>
+                <th className="px-4 py-3 text-center text-xs font-semibold text-slate-900">Status</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold text-slate-900">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {users.map((user) => (
-                <tr key={user.id} className="hover:bg-gray-50/50 transition-colors">
+                <tr key={user.id} className="hover:bg-slate-50/50 transition-colors">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-medium text-xs flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-medium text-xs flex items-center justify-center">
                         {user.profileImage ? (
                           <img src={user.profileImage} alt={user.name} className="h-full w-full rounded-full object-cover" />
                         ) : (
@@ -309,17 +309,17 @@ const UserList = () => {
                         <button
                           type="button"
                           onClick={() => navigate(`/admin/users/${user.id}`)}
-                          className="text-left text-sm font-medium text-gray-900 hover:text-green-600 hover:underline transition-colors"
+                          className="text-left text-sm font-medium text-slate-900 hover:text-green-600 hover:underline transition-colors"
                         >
                           {user.name}
                         </button>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{user.gender}</td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{user.phone}</td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{user.email}</td>
-                  <td className="px-4 py-3 text-sm text-gray-700">
+                  <td className="px-4 py-3 text-sm text-slate-700">{user.gender}</td>
+                  <td className="px-4 py-3 text-sm text-slate-700">{user.phone}</td>
+                  <td className="px-4 py-3 text-sm text-slate-700">{user.email}</td>
+                  <td className="px-4 py-3 text-sm text-slate-700">
                     {user.governmentIdProof?.imageUrl ? (
                       <a
                         href={user.governmentIdProof.imageUrl}
@@ -335,8 +335,8 @@ const UserList = () => {
                       <span className="text-xs font-medium text-rose-500">Missing</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-sm font-semibold text-gray-900">₹{user.walletBalance.toFixed(2)}</td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{user.joinedAt}</td>
+                  <td className="px-4 py-3 text-sm font-semibold text-slate-900">₹{user.walletBalance.toFixed(2)}</td>
+                  <td className="px-4 py-3 text-sm text-slate-700">{user.joinedAt}</td>
                   <td className="px-4 py-3 text-center">
                     <StatusToggle status={user.status} onToggle={() => handleToggleStatus(user.id, user.status)} />
                   </td>
@@ -344,7 +344,7 @@ const UserList = () => {
                     <div className="relative">
                       <button 
                         onClick={(e) => toggleMenu(e, user.id)}
-                        className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                        className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
                       >
                         <MoreHorizontal size={16} />
                       </button>
@@ -356,23 +356,23 @@ const UserList = () => {
           </table>
         </div>
         {!isLoading && (
-          <div className="border-t border-gray-100 px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-gray-500">
+          <div className="border-t border-slate-100 px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-500">
             <span>Showing {showingFrom} to {showingTo} of {totalEntries} entries</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 disabled={safePage <= 1}
-                className="px-3 py-1.5 border border-gray-200 rounded text-xs text-gray-500 disabled:opacity-60"
+                className="px-3 py-1.5 border border-slate-200 rounded text-xs text-slate-500 disabled:opacity-60"
               >
                 Prev
               </button>
-              <span className="px-3 py-1.5 rounded bg-black text-white text-xs font-bold">{safePage}</span>
+              <span className="px-3 py-1.5 rounded bg-blue-600 text-white text-xs font-bold">{safePage}</span>
               <button
                 type="button"
                 onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                 disabled={safePage >= totalPages}
-                className="px-3 py-1.5 border border-gray-200 rounded text-xs text-gray-700 font-bold disabled:opacity-60 hover:bg-gray-50"
+                className="px-3 py-1.5 border border-slate-200 rounded text-xs text-slate-700 font-bold disabled:opacity-60 hover:bg-slate-50"
               >
                 Next
               </button>
@@ -385,27 +385,27 @@ const UserList = () => {
         createPortal(
           <div className="fixed inset-0 z-[9999]" onClick={() => setActiveMenu(null)}>
             <div
-              className="absolute w-44 bg-white rounded-lg shadow-2xl border border-gray-200 py-1"
+              className="absolute w-44 bg-white rounded-lg shadow-xl border border-slate-200 py-1"
               style={{ top: menuPosition.top, left: menuPosition.left }}
               onClick={(e) => e.stopPropagation()}
             >
-              <button onClick={() => { setActiveMenu(null); navigate(`/admin/users/${activeMenu}`); }} className="w-full text-left px-3 py-2 text-xs font-bold text-gray-700 hover:bg-yellow-50 flex items-center gap-2">
-                <UserCheck size={13} className="text-gray-500" /> View Profile
+              <button onClick={() => { setActiveMenu(null); navigate(`/admin/users/${activeMenu}`); }} className="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                <UserCheck size={13} className="text-slate-500" /> View Profile
               </button>
-              <button onClick={() => { setActiveMenu(null); handleEditUser(users.find((item) => item.id === activeMenu)); }} className="w-full text-left px-3 py-2 text-xs font-bold text-gray-700 hover:bg-yellow-50 flex items-center gap-2">
-                <Edit2 size={13} className="text-gray-500" /> Edit
+              <button onClick={() => { setActiveMenu(null); handleEditUser(users.find((item) => item.id === activeMenu)); }} className="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                <Edit2 size={13} className="text-slate-500" /> Edit
               </button>
-              <button onClick={() => { setActiveMenu(null); handleEditUser(users.find((item) => item.id === activeMenu)); }} className="w-full text-left px-3 py-2 text-xs font-bold text-gray-700 hover:bg-yellow-50 flex items-center gap-2">
-                <Lock size={13} className="text-gray-500" /> Update Password
+              <button onClick={() => { setActiveMenu(null); handleEditUser(users.find((item) => item.id === activeMenu)); }} className="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                <Lock size={13} className="text-slate-500" /> Update Password
               </button>
               <button
                 onClick={() => { setActiveMenu(null); handleBlockUser(users.find((item) => item.id === activeMenu)); }}
-                className="w-full text-left px-3 py-2 text-xs font-bold text-gray-700 hover:bg-yellow-50 flex items-center gap-2"
+                className="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2"
               >
-                <Ban size={13} className="text-gray-500" />
+                <Ban size={13} className="text-slate-500" />
                 {users.find((item) => item.id === activeMenu)?.status === 'Active' ? 'Block User' : 'Unblock User'}
               </button>
-              <div className="h-px bg-gray-100 my-1" />
+              <div className="h-px bg-slate-100 my-1" />
               <button onClick={() => { setActiveMenu(null); handleDeleteUser(activeMenu); }} className="w-full text-left px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2">
                 <Trash2 size={13} className="text-red-500" /> Delete
               </button>

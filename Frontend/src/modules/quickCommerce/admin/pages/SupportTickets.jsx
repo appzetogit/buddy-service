@@ -106,7 +106,7 @@ export default function SupportTickets() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6 space-y-4">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
               <h1 className="text-xl font-semibold text-slate-900">Quick Support Desk</h1>
@@ -158,7 +158,7 @@ export default function SupportTickets() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1100px]">
               <thead className="bg-slate-50">
@@ -239,7 +239,7 @@ export default function SupportTickets() {
                         {canEdit && (
                           <button
                             onClick={() => updateTicket(ticket._id, { adminResponse: drafts[ticket._id] ?? ticket.adminResponse ?? "" })}
-                            className="px-3 py-1 rounded bg-primary text-white text-sm hover:bg-primary/90 transition-colors"
+                            className="px-3 py-1 rounded bg-blue-600 text-white text-sm hover:bg-blue-600/90 transition-colors"
                           >
                             Save
                           </button>

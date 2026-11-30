@@ -357,7 +357,7 @@ export default function AllZonesMap() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="bg-slate-50">
       <div className="p-4 lg:p-6">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">

@@ -35,11 +35,11 @@ const normalizeHexColor = (value, fallback = '') => {
 };
 
 const SectionCard = ({ title, children, id }) => (
-  <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-6" id={id}>
+  <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-6" id={id}>
     {title && (
-      <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-        <div className="w-1 h-5 bg-yellow-400 rounded-full"></div>
-        <h3 className="text-base font-semibold text-gray-900">{title}</h3>
+      <div className="px-5 py-4 border-b border-slate-200 flex items-center gap-3">
+        <div className="w-1 h-5 bg-blue-600 rounded-full"></div>
+        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
       </div>
     )}
     <div className="p-6">
@@ -49,7 +49,7 @@ const SectionCard = ({ title, children, id }) => (
 );
 
 const InputField = ({ label, name, value, onChange, placeholder, info }) => {
-  const inputClass = "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition-colors shadow-sm";
+  const inputClass = "w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors shadow-sm";
   const labelClass = "block text-sm font-medium text-gray-700 mb-1.5";
   
   return (
@@ -64,9 +64,9 @@ const InputField = ({ label, name, value, onChange, placeholder, info }) => {
         className={inputClass}
       />
       {info && (
-        <div className="mt-2 bg-yellow-50 border border-yellow-100 rounded-lg px-3 py-2 flex items-center gap-2">
+        <div className="mt-2 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 flex items-center gap-2">
            <span className="text-xs text-gray-500 italic">Example: {info.prefix}</span>
-           <span className="text-xs bg-yellow-400 text-black px-2 py-0.5 rounded font-medium">{value || info.default}</span>
+           <span className="text-xs bg-blue-600 text-white px-2 py-0.5 rounded font-medium">{value || info.default}</span>
         </div>
       )}
     </div>
@@ -74,7 +74,7 @@ const InputField = ({ label, name, value, onChange, placeholder, info }) => {
 };
 
 const ColorField = ({ label, name, value, onChange, placeholder, defaultValue }) => {
-  const inputClass = "flex-1 border border-gray-200 rounded-r-lg px-3 py-2 text-sm text-gray-900 bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition-colors shadow-sm uppercase";
+  const inputClass = "flex-1 border border-slate-200 rounded-r-lg px-3 py-2 text-sm text-slate-900 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors shadow-sm uppercase";
   const normalizedValue = normalizeHexColor(value, normalizeHexColor(defaultValue, '#000000'));
 
   return (
@@ -82,7 +82,7 @@ const ColorField = ({ label, name, value, onChange, placeholder, defaultValue })
       <label className="block text-sm font-medium text-gray-700 mb-1.5">{label}</label>
       <div className="flex">
         <div
-          className="flex h-[38px] w-12 items-center justify-center overflow-hidden rounded-l-lg border border-r-0 border-gray-200 bg-gray-50 shrink-0 relative"
+          className="flex h-[38px] w-12 items-center justify-center overflow-hidden rounded-l-lg border border-r-0 border-slate-200 bg-gray-50 shrink-0 relative"
           style={{ backgroundColor: normalizedValue }}
         >
           <input
@@ -112,22 +112,22 @@ const ImageUploadBox = ({ title, size, preview, onUpload, onClear }) => {
   return (
     <div className="space-y-1 h-full flex flex-col">
        <label className="block text-sm font-medium text-gray-700 mb-1.5">{title} <span className="text-xs text-gray-500 font-normal">({size})</span></label>
-       <div className="flex-1 min-h-[160px] rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 relative overflow-hidden group hover:border-yellow-400 hover:bg-yellow-50/30 transition-all cursor-pointer flex items-center justify-center" onClick={() => fileInputRef.current?.click()}>
+       <div className="flex-1 min-h-[160px] rounded-xl border-2 border-dashed border-slate-200 bg-gray-50 relative overflow-hidden group hover:border-blue-400 hover:bg-blue-50/30 transition-all cursor-pointer flex items-center justify-center" onClick={() => fileInputRef.current?.click()}>
           {preview ? (
             <img src={preview} alt={title} className="w-full h-full object-contain p-4" />
           ) : (
-            <div className="flex flex-col items-center justify-center gap-2 text-gray-400 group-hover:text-yellow-600 transition-colors">
+            <div className="flex flex-col items-center justify-center gap-2 text-gray-400 group-hover:text-blue-600 transition-colors">
                 <Upload size={24} strokeWidth={1.5} />
                 <p className="text-sm font-medium">Upload Image</p>
             </div>
           )}
           
           <div className="absolute top-3 right-3 flex items-center gap-2">
-             <button onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} className="w-8 h-8 rounded-lg bg-white text-gray-600 shadow-sm border border-gray-200 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:text-yellow-600 hover:border-yellow-400 transition-all">
+             <button onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} className="w-8 h-8 rounded-lg bg-white text-gray-600 shadow-sm border border-slate-200 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:text-blue-600 hover:border-blue-400 transition-all">
                 <Upload size={14} />
              </button>
              {preview && (
-               <button onClick={(e) => { e.stopPropagation(); onClear(); }} className="w-8 h-8 rounded-lg bg-white text-red-500 shadow-sm border border-gray-200 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:border-red-200 transition-all">
+               <button onClick={(e) => { e.stopPropagation(); onClear(); }} className="w-8 h-8 rounded-lg bg-white text-red-500 shadow-sm border border-slate-200 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:border-red-200 transition-all">
                   <X size={14} />
                </button>
              )}
@@ -338,25 +338,25 @@ const GeneralSettings = () => {
 
   if (loading) {
      return (
-       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-         <Loader2 className="w-10 h-10 text-yellow-500 animate-spin" />
+       <div className="flex items-center justify-center bg-slate-50">
+         <Loader2 className="w-10 h-10 text-blue-500 animate-spin" />
        </div>
      );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8 font-sans pb-32 relative">
+    <div className="space-y-5 pb-24 relative">
       
       {/* Header */}
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-end gap-4">
         <div className="flex items-center gap-1.5 text-xs font-medium text-gray-500">
            <span>Business Settings</span>
            <ChevronRight size={14} />
-           <span className="text-gray-900">General Settings</span>
+           <span className="text-slate-900">General Settings</span>
         </div>
       </div>
 
-      <div className="max-w-6xl space-y-6">
+      <div className="w-full space-y-5">
         
         {/* Basic Identification */}
         <SectionCard title="General settings">
@@ -414,7 +414,7 @@ const GeneralSettings = () => {
          <button 
             onClick={handleUpdate} 
             disabled={saving} 
-            className="bg-yellow-400 text-black px-6 py-3 rounded-full flex items-center justify-center gap-2 font-semibold shadow-lg hover:bg-yellow-500 hover:shadow-xl active:scale-95 transition-all disabled:opacity-50"
+            className="bg-blue-600 text-white px-6 py-3 rounded-lg text-sm flex items-center justify-center gap-2 font-medium shadow-sm hover:bg-blue-700 transition-all disabled:opacity-50"
          >
             {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
             {saving ? 'Saving...' : 'Save settings'}

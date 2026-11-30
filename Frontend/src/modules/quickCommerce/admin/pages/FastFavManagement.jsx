@@ -246,7 +246,7 @@ const FastFavManagement = () => {
         <div>
           <h1 className="ds-h1 flex items-center gap-3">
             Fast Fav & More
-            <Badge variant="primary" className="text-[10px] font-black uppercase tracking-widest">
+            <Badge variant="primary" className="text-[10px] font-bold uppercase tracking-wider">
               Explore Cards
             </Badge>
           </h1>
@@ -258,7 +258,7 @@ const FastFavManagement = () => {
         {canCreate && (
           <button
             onClick={openCreateModal}
-            className="flex items-center gap-2 px-6 py-3.5 bg-red-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl hover:scale-[1.02] active:scale-95 transition-all"
+            className="flex items-center gap-2 px-6 py-3.5 bg-blue-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-sm hover:scale-[1.02] transition-all"
           >
             <HiOutlinePlus className="h-5 w-5" />
             New {activeTab === "more" ? "More" : "Fast Fav"} Card
@@ -266,9 +266,9 @@ const FastFavManagement = () => {
         )}
       </div>
 
-      <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-xl overflow-hidden mb-6">
+      <Card className="border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden mb-6">
         <div className="p-5 space-y-4">
-          <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
             Section Headings
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -304,7 +304,7 @@ const FastFavManagement = () => {
               {isSavingHeadings ? "Saving..." : "Save Headings"}
             </button>
           )}
-          <p className="text-[11px] text-slate-400">
+          <p className="text-xs text-slate-400">
             Live headings: <span className="font-bold text-slate-600">{headings.fastFavHeading}</span> /{" "}
             <span className="font-bold text-slate-600">{headings.moreHeading}</span>
           </p>
@@ -320,10 +320,10 @@ const FastFavManagement = () => {
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all",
+              "px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all",
               activeTab === tab.id
-                ? "bg-red-600 text-white shadow-md"
-                : "bg-white text-slate-500 ring-1 ring-slate-100 hover:bg-slate-50",
+                ? "bg-blue-600 text-white shadow-sm"
+                : "bg-white text-slate-500 border border-slate-100 hover:bg-slate-50",
             )}
           >
             {tab.label}
@@ -331,9 +331,9 @@ const FastFavManagement = () => {
         ))}
       </div>
 
-      <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-xl overflow-hidden">
+      <Card className="border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden">
         <div className="p-4 border-b border-slate-50 flex items-center justify-between">
-          <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
             {activeTab === "more" ? "More" : "Fast Fav"} Cards ({filteredTiles.length})
           </h2>
           {isLoading && (
@@ -352,7 +352,7 @@ const FastFavManagement = () => {
                 className="px-4 py-4 flex flex-col md:flex-row md:items-center gap-4 hover:bg-slate-50/40 transition-colors"
               >
                 <div className="flex items-center gap-3 md:min-w-[240px]">
-                  <div className="h-14 w-14 rounded-2xl flex-shrink-0 bg-slate-100 overflow-hidden ring-2 ring-slate-100">
+                  <div className="h-14 w-14 rounded-xl flex-shrink-0 bg-slate-100 overflow-hidden ring-2 ring-slate-100">
                     {tile.imageUrl ? (
                       <img src={tile.imageUrl} alt={tile.label} className="h-full w-full object-cover" />
                     ) : (
@@ -362,7 +362,7 @@ const FastFavManagement = () => {
                     )}
                   </div>
                   <div>
-                    <p className="text-sm font-black text-slate-900">
+                    <p className="text-sm font-bold text-slate-900">
                       #{idx + 1} {tile.label}
                     </p>
                     <p className="text-[10px] font-bold text-slate-500">
@@ -374,7 +374,7 @@ const FastFavManagement = () => {
                 <div className="flex items-center gap-2">
                   <span
                     className={cn(
-                      "px-2 py-1 rounded-lg text-[10px] font-black uppercase",
+                      "px-2 py-1 rounded-lg text-[10px] font-bold uppercase",
                       tile.status === "active"
                         ? "bg-emerald-50 text-emerald-700"
                         : "bg-slate-100 text-slate-500",
@@ -472,7 +472,7 @@ const FastFavManagement = () => {
               <img
                 src={imagePreview}
                 alt="Preview"
-                className="mt-3 h-24 w-24 rounded-2xl object-cover ring-1 ring-slate-100"
+                className="mt-3 h-24 w-24 rounded-xl object-cover border border-slate-100"
               />
             ) : null}
           </div>
@@ -486,7 +486,7 @@ const FastFavManagement = () => {
             <button
               onClick={handleSave}
               disabled={isSaving}
-              className="px-5 py-2.5 rounded-xl bg-red-600 text-white text-xs font-black uppercase tracking-wider disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-50"
             >
               {isSaving ? "Saving..." : "Save Card"}
             </button>

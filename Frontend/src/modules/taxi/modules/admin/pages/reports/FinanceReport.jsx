@@ -93,33 +93,33 @@ const FinanceReport = () => {
     [transportTypes],
   );
 
-  const inputClass = 'w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-green-500 focus:ring-1 focus:ring-green-500 outline-none transition-colors appearance-none shadow-sm';
-  const labelClass = 'block text-[13px] font-bold text-gray-600 mb-2';
+  const inputClass = 'w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-700 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors appearance-none shadow-sm';
+  const labelClass = 'block text-xs font-medium text-slate-500 mb-1.5';
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] p-6 lg:p-8">
-      <div className="mb-8">
+    <div className="space-y-5">
+      <div className="mb-5">
         <div className="flex items-center gap-2 text-xs text-gray-400 mb-3 font-medium">
           <span>Finance Report</span>
           <ChevronRight size={14} className="opacity-50" />
           <span className="text-gray-600 font-semibold italic">Finance Report</span>
         </div>
-        <div className="flex items-center justify-between border-b border-gray-100 pb-5">
-          <h1 className="text-2xl font-bold text-[#334155] tracking-tight uppercase">Finance Report</h1>
+        <div className="flex items-center justify-between border-b border-slate-200 pb-5">
+          <h1 className="text-xl font-bold text-slate-900">Finance Report</h1>
           <button
             onClick={() => window.history.back()}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-all shadow-sm active:scale-95"
+            className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-gray-600 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-all shadow-sm"
           >
             <ArrowLeft size={16} strokeWidth={2.5} /> Back
           </button>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto">
+      <div className="w-full">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-2xl border border-gray-100 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden"
+          className="bg-white rounded-xl border border-slate-200 shadow-sm p-8 shadow-sm overflow-hidden"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
             <div className="space-y-1">
@@ -182,7 +182,7 @@ const FinanceReport = () => {
                     value="completed"
                     checked={filters.status === 'completed'}
                     onChange={(e) => updateFilter('status', e.target.value)}
-                    className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
+                    className="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                   />
                   <span className="text-sm font-bold text-gray-700">Completed</span>
                 </label>
@@ -193,7 +193,7 @@ const FinanceReport = () => {
                     value="cancelled"
                     checked={filters.status === 'cancelled'}
                     onChange={(e) => updateFilter('status', e.target.value)}
-                    className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
+                    className="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                   />
                   <span className="text-sm font-bold text-gray-700">Cancelled</span>
                 </label>
@@ -280,10 +280,10 @@ const FinanceReport = () => {
             <button
               onClick={handleDownload}
               disabled={!isFormValid || isDownloading}
-              className={`flex items-center gap-3 px-8 py-3.5 rounded-xl text-[15px] font-bold tracking-wide transition-all active:scale-95 shadow-lg ${
+              className={`flex items-center gap-3 px-8 py-3.5 rounded-xl text-[15px] font-bold tracking-wide transition-all shadow-sm ${
                 (!isFormValid || isDownloading)
                   ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                  : 'bg-[#38CA6E] text-white hover:bg-[#30A35A] shadow-green-200'
+                  : 'bg-[#38CA6E] text-white hover:bg-[#30A35A] shadow-blue-200'
               }`}
             >
               {isDownloading ? (

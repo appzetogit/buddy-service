@@ -23,7 +23,7 @@ const TYPES = [
 const STATUSES = ['new', 'contacted', 'closed'];
 
 const STATUS_STYLES = {
-  new: 'bg-yellow-100 text-yellow-800',
+  new: 'bg-blue-100 text-blue-800',
   contacted: 'bg-blue-100 text-blue-800',
   closed: 'bg-gray-100 text-gray-600',
 };
@@ -99,7 +99,7 @@ export default function WebsiteEnquiries() {
             onClick={() => setType(item.key)}
             className={`text-sm rounded-lg px-3 py-1.5 border transition-colors ${
               type === item.key
-                ? 'bg-yellow-400 border-yellow-400 text-gray-900 font-semibold'
+                ? 'bg-blue-600 border-blue-600 text-gray-900 font-semibold'
                 : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
             }`}
           >

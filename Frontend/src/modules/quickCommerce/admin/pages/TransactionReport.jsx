@@ -125,7 +125,7 @@ const TransactionReport = () => {
         return (
             <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
                 <Loader2 className="h-12 w-12 text-blue-600 animate-spin" />
-                <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Loading Report...</p>
+                <p className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Loading Report...</p>
             </div>
         );
     }
@@ -137,9 +137,9 @@ const TransactionReport = () => {
                 <div>
                     <div className="flex items-center gap-2 mb-2">
                         <FileText className="h-4 w-4 text-blue-600" />
-                        <span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">Finance Reports</span>
+                        <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Finance Reports</span>
                     </div>
-                    <h1 className="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">
+                    <h1 className="text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight">
                         Transaction Report
                     </h1>
                     <p className="text-sm font-medium text-slate-500 mt-1">Detailed breakdown of all marketplace order transactions</p>
@@ -147,7 +147,7 @@ const TransactionReport = () => {
                 <div className="flex items-center gap-3">
                     <button
                         onClick={() => fetchTransactions(1)}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-white ring-1 ring-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm"
+                        className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm"
                     >
                         <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
                         Refresh
@@ -155,7 +155,7 @@ const TransactionReport = () => {
                     <button
                         onClick={handleExport}
                         disabled={isExporting}
-                        className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition-all shadow-lg active:scale-95 group disabled:opacity-50"
+                        className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-sm  group disabled:opacity-50"
                     >
                         {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4 group-hover:-translate-y-0.5 transition-transform" />}
                         Export CSV
@@ -165,26 +165,26 @@ const TransactionReport = () => {
 
             {/* Stats Overview */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-                <Card className="px-5 py-4 border border-slate-100 shadow-sm bg-white rounded-[20px]">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total User Paid</p>
-                    <h3 className="text-2xl font-black text-indigo-600">₹{stats.totalUserPaid.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</h3>
+                <Card className="px-5 py-4 border border-slate-100 shadow-sm bg-white rounded-xl">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total User Paid</p>
+                    <h3 className="text-2xl font-bold text-blue-600">₹{stats.totalUserPaid.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</h3>
                 </Card>
-                <Card className="px-5 py-4 border border-slate-100 shadow-sm bg-white rounded-[20px]">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Sellers Earning</p>
-                    <h3 className="text-2xl font-black text-emerald-500">₹{stats.totalSellerEarned.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</h3>
+                <Card className="px-5 py-4 border border-slate-100 shadow-sm bg-white rounded-xl">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Sellers Earning</p>
+                    <h3 className="text-2xl font-bold text-emerald-500">₹{stats.totalSellerEarned.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</h3>
                 </Card>
-                <Card className="px-5 py-4 border border-slate-100 shadow-sm bg-white rounded-[20px]">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Admin Earning</p>
-                    <h3 className="text-2xl font-black text-purple-600">₹{stats.adminEarned.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</h3>
+                <Card className="px-5 py-4 border border-slate-100 shadow-sm bg-white rounded-xl">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Admin Earning</p>
+                    <h3 className="text-2xl font-bold text-blue-600">₹{stats.adminEarned.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</h3>
                 </Card>
-                <Card className="px-5 py-4 border border-slate-100 shadow-sm bg-white rounded-[20px]">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Rider Earning</p>
-                    <h3 className="text-2xl font-black text-orange-500">₹{stats.deliveryEarned.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</h3>
+                <Card className="px-5 py-4 border border-slate-100 shadow-sm bg-white rounded-xl">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Rider Earning</p>
+                    <h3 className="text-2xl font-bold text-orange-500">₹{stats.deliveryEarned.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</h3>
                 </Card>
             </div>
 
             {/* Filter & Search Bar */}
-            <Card className="p-3 border border-slate-100 shadow-sm bg-white rounded-2xl mt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <Card className="p-3 border border-slate-100 shadow-sm bg-white rounded-xl mt-6 flex flex-col md:flex-row items-center justify-between gap-4">
                 <div className="relative w-full md:w-[400px]">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <input
@@ -216,20 +216,20 @@ const TransactionReport = () => {
             </Card>
 
             {/* Table Area */}
-            <Card className="border border-slate-100 shadow-sm overflow-hidden bg-white rounded-2xl mt-6">
+            <Card className="border border-slate-100 shadow-sm overflow-hidden bg-white rounded-xl mt-6">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse min-w-[1000px]">
                         <thead>
                             <tr className="bg-slate-50/50 border-b border-slate-100">
-                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-widest whitespace-nowrap">Order ID & Date</th>
-                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-widest">Customer</th>
-                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-widest">Seller</th>
-                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-widest whitespace-nowrap">Delivery Boy</th>
-                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-widest whitespace-nowrap">User Paid</th>
-                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-widest whitespace-nowrap">Seller Earned</th>
-                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-widest whitespace-nowrap">Rider Earned</th>
-                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-widest whitespace-nowrap">Admin Earned</th>
-                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-widest">Status</th>
+                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-wider whitespace-nowrap">Order ID & Date</th>
+                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-wider">Customer</th>
+                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-wider">Seller</th>
+                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-wider whitespace-nowrap">Delivery Boy</th>
+                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-wider whitespace-nowrap">User Paid</th>
+                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-wider whitespace-nowrap">Seller Earned</th>
+                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-wider whitespace-nowrap">Rider Earned</th>
+                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-wider whitespace-nowrap">Admin Earned</th>
+                                <th className="px-6 py-4 text-[10px] font-bold text-slate-700 uppercase tracking-wider">Status</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50">
@@ -266,7 +266,7 @@ const TransactionReport = () => {
                                     <tr key={order.id} className="hover:bg-slate-50/40 transition-colors">
                                         <td className="px-6 py-4">
                                             <div className="flex flex-col">
-                                                <span className="text-xs font-black text-slate-900">{order.orderId || order.orderNumber || order._id}</span>
+                                                <span className="text-xs font-bold text-slate-900">{order.orderId || order.orderNumber || order._id}</span>
                                                 <span className="text-[10px] font-semibold text-slate-500 mt-0.5">{dateStr}</span>
                                                 {hasReturn && (
                                                     <span className="text-[9px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 w-fit">
@@ -288,7 +288,7 @@ const TransactionReport = () => {
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex flex-col">
-                                                <span className="text-xs font-black text-slate-900 mb-1">₹{userPaid.toFixed(2)}</span>
+                                                <span className="text-xs font-bold text-slate-900 mb-1">₹{userPaid.toFixed(2)}</span>
                                                 {refundedAmount > 0 && (
                                                     <span className="text-[9px] font-semibold text-rose-600 mb-1">
                                                         Paid ₹{userPaidGross.toFixed(2)} − refund ₹{refundedAmount.toFixed(2)}
@@ -335,7 +335,7 @@ const TransactionReport = () => {
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className={cn(
-                                                "text-sm font-black",
+                                                "text-sm font-bold",
                                                 sellerEarned < 0 ? "text-rose-500" : "text-emerald-500",
                                             )}>₹{sellerEarned.toFixed(2)}</span>
                                             {packingFee > 0 && refundedAmount > 0 && (
@@ -347,7 +347,7 @@ const TransactionReport = () => {
                                             )}
                                         </td>
                                         <td className="px-6 py-4">
-                                            <span className="text-sm font-black text-indigo-600">₹{riderEarned.toFixed(2)}</span>
+                                            <span className="text-sm font-bold text-blue-600">₹{riderEarned.toFixed(2)}</span>
                                             {(deliveryRiderEarning > 0 || returnRiderEarning > 0) && (
                                                 <p className="text-[9px] font-medium text-slate-400 mt-0.5">
                                                     {returnRiderEarning > 0
@@ -358,8 +358,8 @@ const TransactionReport = () => {
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className={cn(
-                                                "text-sm font-black",
-                                                adminEarned < 0 ? "text-rose-600" : "text-purple-600",
+                                                "text-sm font-bold",
+                                                adminEarned < 0 ? "text-rose-600" : "text-blue-600",
                                             )}>₹{adminEarned.toFixed(2)}</span>
                                             {refundedTaxShare > 0 && (
                                                 <p className="text-[9px] font-medium text-rose-500 mt-0.5">after GST refund</p>

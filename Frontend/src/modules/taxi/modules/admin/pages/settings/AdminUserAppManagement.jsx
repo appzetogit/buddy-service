@@ -59,10 +59,10 @@ const defaultSettings = {
 };
 
 const SectionCard = ({ title, children }) => (
-  <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-8 flex flex-col">
+  <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-8 flex flex-col">
     {title && (
-      <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-        <h3 className="text-xs font-black text-gray-700 font-bold">{title}</h3>
+      <div className="px-6 py-4 border-b border-slate-200 bg-slate-50">
+        <h3 className="text-xs font-bold text-gray-700 font-bold">{title}</h3>
       </div>
     )}
     <div className="p-6 flex-grow">
@@ -419,7 +419,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center font-sans">
+      <div className="flex items-center justify-center font-sans">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-4 border-[#405189] border-t-transparent rounded-full animate-spin" />
           <span className="text-xs font-bold text-gray-500 font-bold">Loading Settings...</span>
@@ -429,11 +429,11 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 lg:p-10 font-sans">
+    <div className="space-y-5 font-sans">
       {/* Header Block */}
       <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-[15px] font-black text-gray-800 font-bold">User App Management</h1>
-        <div className="flex items-center gap-1.5 text-[11px] font-bold text-gray-400 font-bold">
+        <h1 className="text-xl font-bold text-slate-900">User App Management</h1>
+        <div className="flex items-center gap-1.5 text-xs font-bold text-gray-400 font-bold">
           <span>Settings</span>
           <ChevronRight size={12} strokeWidth={3} />
           <span className="text-gray-600">User App UI</span>
@@ -443,7 +443,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
       <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8 grid-rows-1">
         {/* Left Side: Navigation Tabs */}
         <div className="lg:col-span-1 space-y-2">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 space-y-1">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-1">
             {tabsConfig.map(tab => (
               <button
                 key={tab.id}
@@ -452,8 +452,8 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                   setEditItem(null);
                   setIsAdding(false);
                 }}
-                className={`w-full text-left px-4 py-3 rounded-xl text-[13px] font-bold transition-all flex items-center justify-between ${activeTab === tab.id
-                    ? 'bg-yellow-50 border-l-4 border-yellow-400 text-yellow-900 shadow-md'
+                className={`w-full text-left px-4 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-between ${activeTab === tab.id
+                    ? 'bg-blue-50 border-l-4 border-blue-400 text-blue-900 shadow-md'
                     : 'text-gray-600 hover:bg-gray-50'
                   }`}
               >
@@ -465,7 +465,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
 
           <button
             onClick={handleSave}
-            className="w-full flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-500 text-black text-sm font-bold shadow-sm transition-all"
+            className="w-full flex items-center justify-center gap-2 px-5 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-all"
           >
             <Save size={16} /> Save Changes
           </button>
@@ -475,15 +475,15 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
         <div className="lg:col-span-3">
           {activeTab === 'home-sections' && (
             <SectionCard title="Homepage Section Toggles">
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
                   <div>
-                    <div className="text-[15px] font-semibold text-gray-800">Everything In Minutes Grid</div>
-                    <p className="text-[11px] font-medium text-gray-400 mt-1">Masonry grid displaying main travel & parcel categories.</p>
+                    <div className="text-sm font-semibold text-gray-800">Everything In Minutes Grid</div>
+                    <p className="text-xs font-medium text-gray-400 mt-1">Masonry grid displaying main travel & parcel categories.</p>
                   </div>
                   <button
                     onClick={() => updateHomeSectionToggle('enableEverything')}
-                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableEverything ? 'bg-yellow-400' : 'bg-gray-300'}`}
+                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableEverything ? 'bg-blue-600' : 'bg-gray-300'}`}
                   >
                     <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-300 ${settings.homeSections.enableEverything ? 'right-1' : 'left-1'}`} />
                   </button>
@@ -491,12 +491,12 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
 
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
                   <div>
-                    <div className="text-[15px] font-semibold text-gray-800">Explore Horizontal Scroll</div>
-                    <p className="text-[11px] font-medium text-gray-400 mt-1">Explore all categories and active modules horizontally.</p>
+                    <div className="text-sm font-semibold text-gray-800">Explore Horizontal Scroll</div>
+                    <p className="text-xs font-medium text-gray-400 mt-1">Explore all categories and active modules horizontally.</p>
                   </div>
                   <button
                     onClick={() => updateHomeSectionToggle('enableExplore')}
-                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableExplore ? 'bg-yellow-400' : 'bg-gray-300'}`}
+                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableExplore ? 'bg-blue-600' : 'bg-gray-300'}`}
                   >
                     <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-300 ${settings.homeSections.enableExplore ? 'right-1' : 'left-1'}`} />
                   </button>
@@ -504,12 +504,12 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
 
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
                   <div>
-                    <div className="text-[15px] font-semibold text-gray-800">Promo Banner</div>
-                    <p className="text-[11px] font-medium text-gray-400 mt-1">Super Saver promotional card with action handler.</p>
+                    <div className="text-sm font-semibold text-gray-800">Promo Banner</div>
+                    <p className="text-xs font-medium text-gray-400 mt-1">Super Saver promotional card with action handler.</p>
                   </div>
                   <button
                     onClick={() => updateHomeSectionToggle('enablePromo')}
-                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enablePromo ? 'bg-yellow-400' : 'bg-gray-300'}`}
+                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enablePromo ? 'bg-blue-600' : 'bg-gray-300'}`}
                   >
                     <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-300 ${settings.homeSections.enablePromo ? 'right-1' : 'left-1'}`} />
                   </button>
@@ -517,12 +517,12 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
 
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
                   <div>
-                    <div className="text-[15px] font-semibold text-gray-800">Go Places Section</div>
-                    <p className="text-[11px] font-medium text-gray-400 mt-1">Airport, railway station, and outstation fast booking cards.</p>
+                    <div className="text-sm font-semibold text-gray-800">Go Places Section</div>
+                    <p className="text-xs font-medium text-gray-400 mt-1">Airport, railway station, and outstation fast booking cards.</p>
                   </div>
                   <button
                     onClick={() => updateHomeSectionToggle('enableGoPlaces')}
-                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableGoPlaces ? 'bg-yellow-400' : 'bg-gray-300'}`}
+                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableGoPlaces ? 'bg-blue-600' : 'bg-gray-300'}`}
                   >
                     <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-300 ${settings.homeSections.enableGoPlaces ? 'right-1' : 'left-1'}`} />
                   </button>
@@ -530,12 +530,12 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
 
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
                   <div>
-                    <div className="text-[15px] font-semibold text-gray-800">Footer Brand Illustration</div>
-                    <p className="text-[11px] font-medium text-gray-400 mt-1">Branded city silhouette footer with custom hashtag text.</p>
+                    <div className="text-sm font-semibold text-gray-800">Footer Brand Illustration</div>
+                    <p className="text-xs font-medium text-gray-400 mt-1">Branded city silhouette footer with custom hashtag text.</p>
                   </div>
                   <button
                     onClick={() => updateHomeSectionToggle('enableFooter')}
-                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableFooter ? 'bg-yellow-400' : 'bg-gray-300'}`}
+                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableFooter ? 'bg-blue-600' : 'bg-gray-300'}`}
                   >
                     <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-300 ${settings.homeSections.enableFooter ? 'right-1' : 'left-1'}`} />
                   </button>
@@ -553,7 +553,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                     type="text"
                     value={settings.footer.hashtag}
                     onChange={(e) => handleFooterChange('hashtag', e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#405189] text-[13px] font-semibold"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
                     placeholder="#goBuddy"
                   />
                 </div>
@@ -563,7 +563,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                     type="text"
                     value={settings.footer.line1}
                     onChange={(e) => handleFooterChange('line1', e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#405189] text-[13px] font-semibold"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
                     placeholder="Made for India"
                   />
                 </div>
@@ -573,7 +573,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                     type="text"
                     value={settings.footer.line2}
                     onChange={(e) => handleFooterChange('line2', e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#405189] text-[13px] font-semibold"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
                     placeholder="Crafted for riders"
                   />
                 </div>
@@ -584,7 +584,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                     type="text"
                     value={settings.footer.image || ''}
                     onChange={(e) => handleFooterChange('image', e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#405189] text-[13px] font-semibold"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
                     placeholder="e.g. /assets/user-app/city-mask.png"
                   />
                 </div>
@@ -594,11 +594,11 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                   <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Upload Footer Background Image</label>
 
                   {settings.footer.uploadedImage ? (
-                    <div className="relative rounded-2xl border border-gray-200 p-4 bg-gray-50 flex items-center gap-4">
+                    <div className="relative rounded-xl border border-slate-200 p-4 bg-gray-50 flex items-center gap-4">
                       <img
                         src={settings.footer.uploadedImage}
                         alt="Uploaded preview"
-                        className="w-16 h-16 object-contain rounded-lg border border-gray-200 bg-white"
+                        className="w-16 h-16 object-contain rounded-lg border border-slate-200 bg-white"
                       />
                       <div className="flex-grow min-w-0">
                         <p className="text-xs font-bold text-gray-800 truncate">{settings.footer.uploadedImage}</p>
@@ -607,7 +607,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                       <button
                         type="button"
                         onClick={() => handleFooterChange('uploadedImage', '')}
-                        className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-650 rounded-lg text-xs font-bold font-bold transition-all shrink-0"
+                        className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-650 rounded-lg text-xs font-bold transition-all shrink-0"
                       >
                         Remove
                       </button>
@@ -625,8 +625,8 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                           await processFooterFile(e.dataTransfer.files[0]);
                         }
                       }}
-                      className={`relative rounded-2xl border-2 border-dashed p-6 text-center cursor-pointer transition-all duration-200 ${dragActive
-                          ? 'border-[#405189] bg-yellow-50/20'
+                      className={`relative rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-all duration-200 ${dragActive
+                          ? 'border-[#405189] bg-blue-50/20'
                           : 'border-gray-300 hover:border-gray-400 bg-white'
                         }`}
                     >
@@ -645,13 +645,13 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                       <label htmlFor="footer-file-upload" className="cursor-pointer block w-full h-full">
                         {uploading ? (
                           <div className="flex flex-col items-center justify-center gap-2">
-                            <div className="w-6 h-6 border-2 border-yellow-500 border-t-transparent rounded-full animate-spin" />
-                            <span className="text-xs font-bold text-yellow-600 font-bold">Uploading to Cloudinary...</span>
+                            <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                            <span className="text-xs font-bold text-blue-600 font-bold">Uploading to Cloudinary...</span>
                           </div>
                         ) : (
                           <div className="flex flex-col items-center justify-center gap-1.5">
                             <Sparkles className="w-7 h-7 text-gray-400 mb-1" />
-                            <span className="text-xs font-bold text-gray-700">Drag & drop your footer image here, or <span className="text-yellow-600 hover:underline">browse</span></span>
+                            <span className="text-xs font-bold text-gray-700">Drag & drop your footer image here, or <span className="text-blue-600 hover:underline">browse</span></span>
                             <span className="text-[10px] text-gray-400 font-medium">Supports PNG, JPG, JPEG, GIF</span>
                           </div>
                         )}
@@ -662,9 +662,9 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
 
                 {/* Image Preview Block */}
                 {(settings.footer.uploadedImage || settings.footer.image) && (
-                  <div className="rounded-2xl border border-gray-250 p-4 bg-gray-50">
+                  <div className="rounded-xl border border-gray-250 p-4 bg-slate-50">
                     <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Footer Background Preview</label>
-                    <div className="w-full h-32 rounded-xl border border-gray-200 bg-white flex items-center justify-center p-4">
+                    <div className="w-full h-32 rounded-xl border border-slate-200 bg-white flex items-center justify-center p-4">
                       <img
                         src={settings.footer.uploadedImage || settings.footer.image}
                         alt="Preview"
@@ -685,22 +685,22 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                   <div className="mb-4 flex justify-end">
                     <button
                       onClick={() => setIsAdding(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-black rounded-xl text-xs font-bold font-bold transition-all"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all"
                     >
                       <Plus size={14} /> Add New Card
                     </button>
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-[13px] text-left">
+                    <table className="w-full text-sm text-left">
                       <thead>
-                        <tr className="border-b border-gray-200 text-gray-400 font-bold font-bold">
-                          <th className="pb-3 pl-2 w-24">Order</th>
-                          <th className="pb-3">Title</th>
-                          <th className="pb-3">Subtitle</th>
-                          <th className="pb-3">Route / Action</th>
-                          <th className="pb-3">Status</th>
-                          <th className="pb-3 text-right pr-2">Actions</th>
+                        <tr className="border-b border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                          <th className="py-3 px-2 pl-2 w-24">Order</th>
+                          <th className="py-3 px-2">Title</th>
+                          <th className="py-3 px-2">Subtitle</th>
+                          <th className="py-3 px-2">Route / Action</th>
+                          <th className="py-3 px-2">Status</th>
+                          <th className="py-3 px-2 text-right pr-2">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100 font-medium">
@@ -717,13 +717,13 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                                 <span className="ml-1 text-gray-800 font-bold">{item.order}</span>
                               </span>
                             </td>
-                            <td className="py-3.5 text-gray-900 font-bold">{item.title}</td>
+                            <td className="py-3.5 text-slate-900 font-bold">{item.title}</td>
                             <td className="py-3.5 text-gray-500">{item.subtitle || '-'}</td>
-                            <td className="py-3.5 font-mono text-xs text-yellow-600">{item.route || '-'}</td>
+                            <td className="py-3.5 font-mono text-xs text-blue-600">{item.route || '-'}</td>
                             <td className="py-3.5">
                               <button
                                 onClick={() => toggleItemStatus(item.id)}
-                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold font-bold ${item.status === 'active'
+                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${item.status === 'active'
                                     ? 'bg-emerald-50 text-emerald-700'
                                     : 'bg-red-50 text-red-700'
                                   }`}
@@ -735,7 +735,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                               <div className="inline-flex items-center gap-2">
                                 <button
                                   onClick={() => setEditItem(item)}
-                                  className="p-1 text-gray-400 hover:text-yellow-600 rounded"
+                                  className="p-1 text-gray-400 hover:text-blue-600 rounded"
                                 >
                                   <Edit2 size={14} />
                                 </button>
@@ -773,7 +773,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                         name="title"
                         required
                         defaultValue={editItem ? editItem.title : ''}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#405189] text-[13px] font-semibold"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
                         placeholder="e.g. Parcel"
                       />
                     </div>
@@ -784,7 +784,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                         type="text"
                         name="subtitle"
                         defaultValue={editItem ? editItem.subtitle : ''}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#405189] text-[13px] font-semibold"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
                         placeholder="e.g. Send anything"
                       />
                     </div>
@@ -795,7 +795,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                         type="text"
                         name="image"
                         defaultValue={editItem ? editItem.image : ''}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#405189] text-[13px] font-semibold"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
                         placeholder="e.g. /assets/user-app/bike.png"
                       />
                     </div>
@@ -805,11 +805,11 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                       <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Upload Image</label>
 
                       {uploadedImageUrl ? (
-                        <div className="relative rounded-2xl border border-gray-200 p-4 bg-gray-50 flex items-center gap-4">
+                        <div className="relative rounded-xl border border-slate-200 p-4 bg-gray-50 flex items-center gap-4">
                           <img
                             src={uploadedImageUrl}
                             alt="Uploaded preview"
-                            className="w-16 h-16 object-contain rounded-lg border border-gray-200 bg-white"
+                            className="w-16 h-16 object-contain rounded-lg border border-slate-200 bg-white"
                           />
                           <div className="flex-grow min-w-0">
                             <p className="text-xs font-bold text-gray-800 truncate">{uploadedImageUrl}</p>
@@ -818,7 +818,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                           <button
                             type="button"
                             onClick={handleRemoveImage}
-                            className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-650 rounded-lg text-xs font-bold font-bold transition-all shrink-0"
+                            className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-650 rounded-lg text-xs font-bold transition-all shrink-0"
                           >
                             Remove
                           </button>
@@ -829,8 +829,8 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                           onDragOver={handleDrag}
                           onDragLeave={handleDrag}
                           onDrop={handleDrop}
-                          className={`relative rounded-2xl border-2 border-dashed p-6 text-center cursor-pointer transition-all duration-200 ${dragActive
-                              ? 'border-[#405189] bg-yellow-50/20'
+                          className={`relative rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-all duration-200 ${dragActive
+                              ? 'border-[#405189] bg-blue-50/20'
                               : 'border-gray-300 hover:border-gray-400 bg-white'
                             }`}
                         >
@@ -845,13 +845,13 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                           <label htmlFor="file-upload" className="cursor-pointer block w-full h-full">
                             {uploading ? (
                               <div className="flex flex-col items-center justify-center gap-2">
-                                <div className="w-6 h-6 border-2 border-yellow-500 border-t-transparent rounded-full animate-spin" />
-                                <span className="text-xs font-bold text-yellow-600 font-bold">Uploading to Cloudinary...</span>
+                                <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                                <span className="text-xs font-bold text-blue-600 font-bold">Uploading to Cloudinary...</span>
                               </div>
                             ) : (
                               <div className="flex flex-col items-center justify-center gap-1.5">
                                 <Sparkles className="w-7 h-7 text-gray-400 mb-1" />
-                                <span className="text-xs font-bold text-gray-700">Drag & drop your image here, or <span className="text-yellow-600 hover:underline">browse</span></span>
+                                <span className="text-xs font-bold text-gray-700">Drag & drop your image here, or <span className="text-blue-600 hover:underline">browse</span></span>
                                 <span className="text-[10px] text-gray-400 font-medium">Supports PNG, JPG, JPEG, GIF</span>
                               </div>
                             )}
@@ -862,9 +862,9 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
 
                     {/* Image Preview Block */}
                     {(uploadedImageUrl || (editItem && editItem.image)) && (
-                      <div className="rounded-2xl border border-gray-250 p-4 bg-gray-50">
+                      <div className="rounded-xl border border-gray-250 p-4 bg-slate-50">
                         <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Image Preview</label>
-                        <div className="w-full h-32 rounded-xl border border-gray-200 bg-white flex items-center justify-center p-4">
+                        <div className="w-full h-32 rounded-xl border border-slate-200 bg-white flex items-center justify-center p-4">
                           <img
                             src={uploadedImageUrl || editItem.image}
                             alt="Preview"
@@ -880,7 +880,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                         type="text"
                         name="route"
                         defaultValue={editItem ? editItem.route : ''}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#405189] text-[13px] font-semibold"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
                         placeholder="e.g. /taxi/user/ride/select-location"
                       />
                     </div>
@@ -892,14 +892,14 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                           <select
                             name="imageDisplayMode"
                             defaultValue={editItem ? (editItem.imageMode || editItem.imageDisplayMode || 'illustration') : 'illustration'}
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#405189] text-[13px] font-bold"
+                            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-bold"
                           >
                             <option value="illustration">Illustration (Bottom-right, contain)</option>
                             <option value="cover">Full-card background (Fills card)</option>
                             <option value="full-card background">Full-card background (Legacy)</option>
                           </select>
                         </div>
-                        <p className="text-[11px] text-green-600 font-semibold leading-relaxed">
+                        <p className="text-xs text-blue-600 font-semibold leading-relaxed">
                           For Everything In Minutes, upload transparent PNG illustration 512x512 for best result. If uploading a full banner/card image, choose Full-card background mode.
                         </p>
                       </div>
@@ -910,7 +910,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                       <select
                         name="status"
                         defaultValue={editItem ? editItem.status : 'active'}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#405189] text-[13px] font-bold"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-bold"
                       >
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
@@ -920,7 +920,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                     <div className="flex items-center gap-3 pt-2">
                       <button
                         type="submit"
-                        className="px-5 py-2.5 bg-yellow-400 hover:bg-yellow-500 text-black rounded-xl text-xs font-bold font-bold transition-all"
+                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all"
                       >
                         {isAdding ? 'Add Item' : 'Update Item'}
                       </button>
@@ -930,7 +930,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                           setIsAdding(false);
                           setEditItem(null);
                         }}
-                        className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold font-bold transition-all"
+                        className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold transition-all"
                       >
                         Cancel
                       </button>

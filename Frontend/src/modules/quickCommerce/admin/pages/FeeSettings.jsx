@@ -19,11 +19,11 @@ const SPEED_ICONS = [
 ];
 
 const BADGE_COLOR_PRESETS = [
-  { id: "green", label: "Green", classes: "bg-green-50 text-green-700 border border-green-100" },
+  { id: "green", label: "Green", classes: "bg-emerald-50 text-emerald-700 border border-emerald-100" },
   { id: "orange", label: "Orange", classes: "bg-orange-50 text-orange-700 border border-orange-100" },
   { id: "amber", label: "Amber", classes: "bg-amber-50 text-amber-700 border border-amber-100" },
   { id: "blue", label: "Blue", classes: "bg-blue-50 text-blue-700 border border-blue-100" },
-  { id: "purple", label: "Purple", classes: "bg-purple-50 text-purple-700 border border-purple-100" },
+  { id: "purple", label: "Purple", classes: "bg-blue-50 text-blue-700 border border-blue-100" },
   { id: "slate", label: "Slate", classes: "bg-slate-100 text-slate-700 border border-slate-200" },
 ];
 
@@ -46,7 +46,7 @@ function Toggle({ checked, onChange, disabled }) {
       aria-pressed={checked}
       className={cn(
         "relative inline-flex h-6 w-11 items-center rounded-full transition-colors disabled:opacity-60",
-        checked ? "bg-primary" : "bg-slate-300",
+        checked ? "bg-blue-600" : "bg-slate-300",
       )}
     >
       <span className={cn("inline-block h-4 w-4 transform rounded-full bg-white transition-transform", checked ? "translate-x-6" : "translate-x-1")} />
@@ -64,7 +64,7 @@ function Field({ label, hint, children }) {
   );
 }
 
-const inputClass = "w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none text-sm";
+const inputClass = "w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-sm";
 
 /**
  * Quick Commerce counterpart of Food's "Delivery & Platform Fee" admin page — same 4 tabs,
@@ -299,7 +299,7 @@ export default function FeeSettings() {
   if (loading || !deliverySettings) {
     return (
       <div className="flex min-h-[300px] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
       </div>
     );
   }
@@ -322,7 +322,7 @@ export default function FeeSettings() {
               type="button"
               onClick={handleSaveFeesAndSpeed}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-white px-5 py-2.5 text-sm font-bold disabled:opacity-60 shrink-0"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-600/90 text-white px-5 py-2.5 text-sm font-bold disabled:opacity-60 shrink-0"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Save Settings
@@ -337,7 +337,7 @@ export default function FeeSettings() {
               onClick={() => setPageTab(tab.id)}
               className={cn(
                 "px-4 py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap transition-colors",
-                pageTab === tab.id ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-700",
+                pageTab === tab.id ? "border-blue-600 text-blue-600" : "border-transparent text-slate-500 hover:text-slate-700",
               )}
             >
               {tab.label}
@@ -387,13 +387,13 @@ export default function FeeSettings() {
             <div className="xl:col-span-3 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Gauge className="w-5 h-5 text-primary" />
+                  <Gauge className="w-5 h-5 text-blue-600" />
                   <div>
                     <h2 className="text-lg font-bold text-slate-900">Cart Delivery Speed</h2>
                     <p className="text-sm text-slate-500">Shown on user cart checkout</p>
                   </div>
                 </div>
-                <button type="button" onClick={addOption} className="px-3 py-2 rounded-lg bg-primary hover:bg-primary/90 text-white text-sm font-semibold flex items-center gap-1.5">
+                <button type="button" onClick={addOption} className="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-600/90 text-white text-sm font-semibold flex items-center gap-1.5">
                   <Plus className="w-4 h-4" /> Add
                 </button>
               </div>
@@ -402,7 +402,7 @@ export default function FeeSettings() {
                 <div className="text-center py-16 rounded-xl border-2 border-dashed border-slate-200 bg-white">
                   <Gauge className="w-10 h-10 text-slate-300 mx-auto mb-3" />
                   <p className="text-sm text-slate-500 mb-3">No speed options configured</p>
-                  <button type="button" onClick={addOption} className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold">
+                  <button type="button" onClick={addOption} className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold">
                     Add first option
                   </button>
                 </div>
@@ -412,7 +412,7 @@ export default function FeeSettings() {
                   return (
                     <div key={`${option.id}-${index}`} className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
                       <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 bg-slate-50/80">
-                        <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                        <div className="p-2 rounded-lg bg-blue-600/10 text-blue-600">
                           <IconComponent className="w-4 h-4" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -434,22 +434,22 @@ export default function FeeSettings() {
                       <div className="p-4 space-y-4">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <Field label="Name">
-                            <input type="text" value={option.name || ""} onChange={(e) => updateOption(index, "name", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none" />
+                            <input type="text" value={option.name || ""} onChange={(e) => updateOption(index, "name", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>
                           <Field label="Id">
-                            <input type="text" value={option.id || ""} onChange={(e) => updateOption(index, "id", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none" />
+                            <input type="text" value={option.id || ""} onChange={(e) => updateOption(index, "id", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>
                           <Field label="Badge">
-                            <input type="text" value={option.badge || ""} onChange={(e) => updateOption(index, "badge", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none" />
+                            <input type="text" value={option.badge || ""} onChange={(e) => updateOption(index, "badge", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>
                           <Field label="ETA">
-                            <input type="text" value={option.time || ""} onChange={(e) => updateOption(index, "time", e.target.value)} placeholder="10-15 mins" className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none" />
+                            <input type="text" value={option.time || ""} onChange={(e) => updateOption(index, "time", e.target.value)} placeholder="10-15 mins" className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>
                           <Field label="Est. minutes">
-                            <input type="number" min="1" value={option.estimatedTime ?? 30} onChange={(e) => updateOption(index, "estimatedTime", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none" />
+                            <input type="number" min="1" value={option.estimatedTime ?? 30} onChange={(e) => updateOption(index, "estimatedTime", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>
                           <Field label="Fee modifier (₹)" hint="Negative = admin bears · Zero = no split · Positive = configure driver/admin below">
-                            <input type="number" value={option.feeModifier ?? 0} onChange={(e) => updateOption(index, "feeModifier", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none" />
+                            <input type="number" value={option.feeModifier ?? 0} onChange={(e) => updateOption(index, "feeModifier", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>
                         </div>
                         {Number(option.feeModifier) > 0 ? (
@@ -464,7 +464,7 @@ export default function FeeSettings() {
                                   step="1"
                                   value={option.driverShareAmount ?? 0}
                                   onChange={(e) => updateOption(index, "driverShareAmount", e.target.value)}
-                                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none bg-white"
+                                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none bg-white"
                                 />
                               </Field>
                               <Field label="Admin share (₹)">
@@ -500,7 +500,7 @@ export default function FeeSettings() {
                               </button>
                             </div>
                           ) : (
-                            <label className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-200 text-slate-400 cursor-pointer hover:border-primary hover:text-primary">
+                            <label className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-200 text-slate-400 cursor-pointer hover:border-blue-600 hover:text-blue-600">
                               {uploadingImageIndex === index ? (
                                 <Loader2 className="w-5 h-5 animate-spin" />
                               ) : (
@@ -520,10 +520,10 @@ export default function FeeSettings() {
                           )}
                         </Field>
                         <Field label="Info popup title" hint="Shown as the heading when a customer taps the info icon on this option. Leave blank to hide the info icon.">
-                          <input type="text" value={option.detailTitle || ""} onChange={(e) => updateOption(index, "detailTitle", e.target.value)} placeholder="e.g. What is Priority Delivery?" className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none" />
+                          <input type="text" value={option.detailTitle || ""} onChange={(e) => updateOption(index, "detailTitle", e.target.value)} placeholder="e.g. What is Priority Delivery?" className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                         </Field>
                         <Field label="Description">
-                          <textarea rows={4} value={option.description || ""} onChange={(e) => updateOption(index, "description", e.target.value)} placeholder="Explain this option in full — shown both as a short line on the card and as the body text inside the info popup." className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none resize-y" />
+                          <textarea rows={4} value={option.description || ""} onChange={(e) => updateOption(index, "description", e.target.value)} placeholder="Explain this option in full — shown both as a short line on the card and as the body text inside the info popup." className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none resize-y" />
                         </Field>
                         <div>
                           <label className="block text-xs font-medium text-slate-500 mb-2">Icon</label>
@@ -535,7 +535,7 @@ export default function FeeSettings() {
                                 onClick={() => updateOption(index, "icon", id)}
                                 className={cn(
                                   "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium",
-                                  (option.icon || "bike") === id ? "border-primary bg-primary/10 text-primary" : "border-slate-200 text-slate-600",
+                                  (option.icon || "bike") === id ? "border-blue-600 bg-blue-600/10 text-blue-600" : "border-slate-200 text-slate-600",
                                 )}
                               >
                                 <Icon className="w-3.5 h-3.5" />
@@ -552,7 +552,7 @@ export default function FeeSettings() {
                                 key={preset.id}
                                 type="button"
                                 onClick={() => updateOption(index, "badgeColor", preset.classes)}
-                                className={cn("px-2 py-1 rounded text-xs font-bold", preset.classes, option.badgeColor === preset.classes ? "ring-2 ring-primary ring-offset-1" : "")}
+                                className={cn("px-2 py-1 rounded text-xs font-bold", preset.classes, option.badgeColor === preset.classes ? "ring-2 ring-blue-600 " : "")}
                               >
                                 {preset.label}
                               </button>
@@ -604,23 +604,23 @@ export default function FeeSettings() {
                         return (
                           <div
                             key={option.id}
-                            className={cn("flex items-center justify-between p-2.5 rounded-lg border text-left", isDefault ? "border-primary bg-primary/5" : "border-gray-100 bg-white")}
+                            className={cn("flex items-center justify-between p-2.5 rounded-lg border text-left", isDefault ? "border-blue-600 bg-blue-600/5" : "border-gray-100 bg-white")}
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <div className={cn("p-1 rounded", isDefault ? "bg-primary text-white" : "bg-gray-100 text-gray-500")}>
+                              <div className={cn("p-1 rounded", isDefault ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-500")}>
                                 <PreviewIcon className="w-3.5 h-3.5" />
                               </div>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1 flex-wrap">
                                   <span className="text-xs font-bold text-gray-900">{option.name || "Untitled"}</span>
-                                  {option.badge && <span className={cn("text-[9px] font-bold px-1 rounded border", option.badgeColor)}>{option.badge}</span>}
+                                  {option.badge && <span className={cn("text-[10px] font-bold px-1 rounded border", option.badgeColor)}>{option.badge}</span>}
                                 </div>
                                 <p className="text-[10px] text-gray-500 truncate">{option.description}</p>
                               </div>
                             </div>
                             <div className="text-right shrink-0 ml-2">
-                              <p className="text-[10px] font-bold text-primary">{option.time || "—"}</p>
-                              <p className="text-[9px] text-gray-400">{previewFee === 0 ? "FREE" : `₹${previewFee.toFixed(2)}`}</p>
+                              <p className="text-[10px] font-bold text-blue-600">{option.time || "—"}</p>
+                              <p className="text-[10px] text-gray-400">{previewFee === 0 ? "FREE" : `₹${previewFee.toFixed(2)}`}</p>
                             </div>
                           </div>
                         );

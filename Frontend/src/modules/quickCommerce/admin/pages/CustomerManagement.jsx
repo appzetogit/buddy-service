@@ -190,7 +190,7 @@ const CustomerManagement = () => {
                         <button
                             onClick={handleExport}
                             disabled={isExporting}
-                            className="ds-btn ds-btn-md bg-white ring-1 ring-gray-200 text-gray-700 hover:bg-gray-50"
+                            className="ds-btn ds-btn-md bg-white border border-slate-200 text-gray-700 hover:bg-gray-50"
                         >
                             {isExporting ? <RotateCw className="ds-icon-sm animate-spin" /> : <Download className="ds-icon-sm" />}
                             {isExporting ? 'EXPORTING...' : 'EXPORT'}
@@ -219,8 +219,8 @@ const CustomerManagement = () => {
                     label="New Today"
                     value={stats.newToday}
                     icon={UserPlus}
-                    color="text-indigo-600"
-                    bg="bg-indigo-50"
+                    color="text-blue-600"
+                    bg="bg-blue-50"
                 />
             </div>
 
@@ -228,7 +228,7 @@ const CustomerManagement = () => {
             <Card className="ds-card-compact">
                 <div className="flex flex-col lg:flex-row gap-3">
                     <div className="flex-1 relative group">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 ds-icon-sm text-gray-400 group-focus-within:text-primary transition-colors" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 ds-icon-sm text-gray-400 group-focus-within:text-blue-600 transition-colors" />
                         <input
                             type="text"
                             placeholder="Search by name, email or phone..."
@@ -252,7 +252,7 @@ const CustomerManagement = () => {
                                     onClick={() => setFilterStatus(status)}
                                     className={cn(
                                         "px-3 py-1.5 rounded-md ds-caption transition-all",
-                                        filterStatus === status ? "bg-white text-primary shadow-sm" : "text-gray-400 hover:text-gray-600"
+                                        filterStatus === status ? "bg-white text-blue-600 shadow-sm" : "text-gray-400 hover:text-gray-600"
                                     )}
                                 >
                                     {status}
@@ -268,7 +268,7 @@ const CustomerManagement = () => {
                 {loading && (
                     <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] z-10 flex items-center justify-center">
                         <div className="flex flex-col items-center gap-2">
-                            <Loader2 className="h-8 w-8 text-primary animate-spin" />
+                            <Loader2 className="h-8 w-8 text-blue-600 animate-spin" />
                             <p className="ds-caption text-gray-500 font-medium">Loading Customers...</p>
                         </div>
                     </div>
@@ -313,14 +313,14 @@ const CustomerManagement = () => {
                                                 <div>
                                                     <p
                                                         onClick={() => navigate(`/admin/quick-commerce/customers/${cust.id}`)}
-                                                        className="ds-h4 hover:text-primary cursor-pointer transition-colors"
+                                                        className="ds-h4 hover:text-blue-600 cursor-pointer transition-colors"
                                                     >
                                                         {cust.name}
                                                     </p>
                                                     <p className="ds-body-sm text-gray-500">{cust.email || 'No email'}</p>
                                                     <div className="flex items-center gap-1.5 mt-0.5">
                                                         <Phone className="ds-icon-sm text-gray-300" />
-                                                        <span className="text-[9px] text-gray-400">{cust.phone}</span>
+                                                        <span className="text-[10px] text-gray-400">{cust.phone}</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -328,7 +328,7 @@ const CustomerManagement = () => {
                                         <td className="ds-table-cell">
                                             <div>
                                                 <div className="flex items-center gap-1.5 ds-body font-semibold">
-                                                    <ShoppingBag className="ds-icon-sm text-primary" />
+                                                    <ShoppingBag className="ds-icon-sm text-blue-600" />
                                                     {cust.totalOrders} Orders
                                                 </div>
                                                 <p className="ds-body-sm text-gray-400 mt-0.5">Last: {getTimeAgo(cust.lastOrderDate)}</p>
@@ -349,7 +349,7 @@ const CustomerManagement = () => {
                                             <div className="flex items-center justify-end gap-2">
                                                 <button
                                                     onClick={() => navigate(`/admin/quick-commerce/customers/${cust.id}`)}
-                                                    className="p-2 bg-primary/10 text-primary rounded-lg hover:bg-primary hover:text-white transition-all"
+                                                    className="p-2 bg-primary/10 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition-all"
                                                 >
                                                     <Eye className="ds-icon-sm" />
                                                 </button>

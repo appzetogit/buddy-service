@@ -119,7 +119,7 @@ const ActiveSellers = () => {
         <button
           type="button"
           onClick={loadActiveSellers}
-          className="inline-flex items-center gap-2 rounded-2xl bg-red-600 px-4 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-white"
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-medium text-white"
         >
           <HiOutlineArrowPath className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
           Refresh List
@@ -147,13 +147,13 @@ const ActiveSellers = () => {
             tone: 'text-amber-600 bg-amber-50',
           },
         ].map((stat) => (
-          <Card key={stat.label} className="border-none shadow-sm ring-1 ring-slate-100 p-5">
+          <Card key={stat.label} className="border border-slate-200 shadow-sm p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="ds-label">{stat.label}</p>
                 <h4 className="ds-stat-medium mt-1">{stat.val}</h4>
               </div>
-              <div className={`h-12 w-12 rounded-2xl flex items-center justify-center shadow-inner ${stat.tone}`}>
+              <div className={`h-12 w-12 rounded-xl flex items-center justify-center shadow-inner ${stat.tone}`}>
                 <stat.icon className="h-6 w-6" />
               </div>
             </div>
@@ -161,7 +161,7 @@ const ActiveSellers = () => {
         ))}
       </div>
 
-      <Card className="border-none shadow-xl ring-1 ring-slate-100 overflow-hidden rounded-xl">
+      <Card className="border border-slate-200 shadow-sm overflow-hidden rounded-xl">
         <div className="p-6 border-b border-slate-50 flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white">
           <div className="relative flex-1 w-full max-w-md">
             <HiOutlineMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -170,10 +170,10 @@ const ActiveSellers = () => {
               placeholder="Search by shop, owner, email, phone, zone..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border-none rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-primary/10"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500/30"
             />
           </div>
-          <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2 ring-1 ring-emerald-100">
+          <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2 border border-emerald-100">
             <HiOutlineCheckCircle className="h-4 w-4 text-emerald-600" />
             <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-widest">
               Live approved seller accounts
@@ -213,7 +213,7 @@ const ActiveSellers = () => {
                           <div>
                             <p className="text-sm font-bold text-slate-900">{seller.shopName || 'Store'}</p>
                             <p className="text-[10px] font-bold text-slate-400">{seller.ownerName || 'Seller'}</p>
-                            <p className="mt-1 text-[11px] font-medium text-slate-500">
+                            <p className="mt-1 text-[10px] font-medium text-slate-500">
                               {seller.location || 'Location not added yet'}
                             </p>
                           </div>
@@ -237,7 +237,7 @@ const ActiveSellers = () => {
                         </Badge>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="inline-flex items-center gap-2 rounded-xl bg-sky-50 px-3 py-2 ring-1 ring-sky-100">
+                        <div className="inline-flex items-center gap-2 rounded-xl bg-sky-50 px-3 py-2 border border-sky-100">
                           <HiOutlineMapPin className="h-4 w-4 text-sky-600 shrink-0" />
                           <span className="text-xs font-bold text-slate-700">
                             {zoneName || 'Zone not set'}
@@ -245,8 +245,8 @@ const ActiveSellers = () => {
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="inline-flex items-center gap-2 rounded-xl bg-indigo-50 px-3 py-2 ring-1 ring-indigo-100">
-                          <HiOutlineCube className="h-4 w-4 text-indigo-600 shrink-0" />
+                        <div className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-2 border border-blue-100">
+                          <HiOutlineCube className="h-4 w-4 text-blue-600 shrink-0" />
                           <span className="text-xs font-bold text-slate-800">
                             {productCount}
                           </span>
@@ -266,7 +266,7 @@ const ActiveSellers = () => {
                           title="View seller"
                           aria-label={`View ${seller.shopName || 'seller'}`}
                           onClick={() => navigate(`/admin/quick-commerce/sellers/active/${seller._id || seller.id}`)}
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 ring-1 ring-slate-200 transition hover:bg-red-50 hover:text-red-600 hover:ring-red-100"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 border border-slate-200 transition hover:bg-red-50 hover:text-red-600 hover:ring-red-100"
                         >
                           <HiOutlineEye className="h-5 w-5" />
                         </button>

@@ -80,7 +80,7 @@ const FleetRadar = () => {
             Fleet Control Radar
             <div className="flex items-center gap-1.5 px-3 py-1 bg-rose-500/10 text-rose-500 rounded-full">
               <div className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-widest">
+              <span className="text-[10px] font-bold uppercase tracking-wider">
                 Live: {currentTime}
               </span>
             </div>
@@ -92,22 +92,22 @@ const FleetRadar = () => {
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-4">
             <div className="text-center">
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                 Active Riders
               </p>
-              <h4 className="text-xl font-black text-slate-900">42 / 50</h4>
+              <h4 className="text-xl font-bold text-slate-900">42 / 50</h4>
             </div>
             <div className="text-center">
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                 Avg Deliv. Time
               </p>
-              <h4 className="text-xl font-black text-emerald-600">14.2m</h4>
+              <h4 className="text-xl font-bold text-emerald-600">14.2m</h4>
             </div>
             <div className="text-center">
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                 SLA Health
               </p>
-              <h4 className="text-xl font-black text-primary">98.5%</h4>
+              <h4 className="text-xl font-bold text-blue-600">98.5%</h4>
             </div>
           </div>
         </div>
@@ -116,12 +116,12 @@ const FleetRadar = () => {
       <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0">
         {/* Fleet List Side Panel */}
         <div className="lg:w-80 flex flex-col gap-4 h-full shrink-0">
-          <Card className="flex-1 flex flex-col border-none shadow-xl ring-1 ring-slate-100 rounded-xl overflow-hidden bg-white">
+          <Card className="border border-slate-200 flex-1 flex flex-col shadow-sm rounded-xl overflow-hidden bg-white">
             <div className="p-5 border-b border-slate-50 flex items-center justify-between">
-              <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                 Active Units
               </h3>
-              <HiOutlineSignal className="h-4 w-4 text-primary animate-pulse" />
+              <HiOutlineSignal className="h-4 w-4 text-blue-600 animate-pulse" />
             </div>
             <div className="flex-1 overflow-y-auto p-2 space-y-1">
               {fleet.map((r) => (
@@ -129,9 +129,9 @@ const FleetRadar = () => {
                   key={r.id}
                   onClick={() => setSelectedRider(r)}
                   className={cn(
-                    "w-full text-left p-4 rounded-2xl transition-all group",
+                    "w-full text-left p-4 rounded-xl transition-all group",
                     selectedRider?.id === r.id
-                      ? "bg-red-600 text-white shadow-lg"
+                      ? "bg-blue-600 text-white shadow-sm"
                       : "hover:bg-slate-50 text-slate-700",
                   )}>
                   <div className="flex items-center gap-3">
@@ -147,13 +147,13 @@ const FleetRadar = () => {
                           "h-5 w-5",
                           r.status === "delayed"
                             ? "text-rose-500"
-                            : "text-primary",
+                            : "text-blue-600",
                         )}
                       />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <p className="text-[11px] font-black truncate">
+                        <p className="text-xs font-bold truncate">
                           {r.name}
                         </p>
                         <Badge
@@ -165,7 +165,7 @@ const FleetRadar = () => {
                                 : "secondary"
                           }
                           className={cn(
-                            "text-[7px] font-black uppercase",
+                            "text-[7px] font-bold uppercase",
                             selectedRider?.id === r.id &&
                               "bg-white/20 text-white border-none",
                           )}>
@@ -174,7 +174,7 @@ const FleetRadar = () => {
                       </div>
                       <p
                         className={cn(
-                          "text-[9px] font-bold opacity-60 mt-0.5",
+                          "text-[10px] font-bold opacity-60 mt-0.5",
                           selectedRider?.id === r.id
                             ? "text-white"
                             : "text-slate-500",
@@ -190,13 +190,13 @@ const FleetRadar = () => {
         </div>
 
         {/* Radar Map Area */}
-        <Card className="flex-1 border-none shadow-2xl ring-1 ring-slate-200 rounded-2xl overflow-hidden bg-red-600 relative">
+        <Card className="border border-slate-200 flex-1 shadow-sm rounded-xl overflow-hidden bg-red-600 relative">
           {/* Dark Map Grid Background */}
           <div className="absolute inset-0 opacity-20 bg-[url('https://api.dicebear.com/7.x/identicon/svg?seed=grid')] bg-[length:100px_100px]" />
           <div className="absolute inset-0 bg-gradient-to-tr from-slate-950 via-transparent to-slate-900" />
 
           {/* Scanning Line Animation */}
-          <div className="absolute inset-0 w-full h-[2px] bg-primary/20 shadow-[0_0_20px_rgba(37,99,235,0.5)] animate-scan-slow opacity-20" />
+          <div className="absolute inset-0 w-full h-[2px] bg-blue-600/20 shadow-[0_0_20px_rgba(37,99,235,0.5)] animate-scan-slow opacity-20" />
 
           {/* Radar Content */}
           <div className="relative w-full h-full p-5">
@@ -209,9 +209,9 @@ const FleetRadar = () => {
                 <div
                   onClick={() => setSelectedRider(r)}
                   className={cn(
-                    "relative h-10 w-10 rounded-2xl flex items-center justify-center cursor-pointer transition-all border-2",
+                    "relative h-10 w-10 rounded-xl flex items-center justify-center cursor-pointer transition-all border-2",
                     selectedRider?.id === r.id
-                      ? "bg-primary border-white shadow-[0_0_30px_rgba(37,99,235,0.6)]"
+                      ? "bg-blue-600 border-white shadow-[0_0_30px_rgba(37,99,235,0.6)]"
                       : "bg-slate-800 border-slate-700",
                   )}>
                   <HiOutlineTruck
@@ -221,11 +221,11 @@ const FleetRadar = () => {
                         ? "text-white"
                         : r.status === "delayed"
                           ? "text-rose-500"
-                          : "text-primary/60",
+                          : "text-blue-600/60",
                     )}
                   />
                   {r.status === "delivering" && (
-                    <div className="absolute inset-0 bg-primary/20 rounded-2xl animate-ping" />
+                    <div className="absolute inset-0 bg-blue-600/20 rounded-xl animate-ping" />
                   )}
                 </div>
               </motion.div>
@@ -242,11 +242,11 @@ const FleetRadar = () => {
                   <Card className="bg-slate-950/90 backdrop-blur-xl border border-white/10 p-6 rounded-xl text-white">
                     <div className="flex items-center justify-between mb-6">
                       <div className="flex items-center gap-3">
-                        <div className="h-12 w-12 rounded-2xl bg-primary/20 flex items-center justify-center text-primary">
+                        <div className="h-12 w-12 rounded-xl bg-blue-600/20 flex items-center justify-center text-blue-600">
                           <HiOutlineTruck className="h-6 w-6" />
                         </div>
                         <div>
-                          <h4 className="text-sm font-black">
+                          <h4 className="text-sm font-bold">
                             {selectedRider.name}
                           </h4>
                           <p className="text-[10px] font-bold text-white/40">
@@ -261,8 +261,8 @@ const FleetRadar = () => {
 
                     <div className="space-y-4">
                       <div className="grid grid-cols-2 gap-3">
-                        <div className="bg-white/5 p-3 rounded-2xl">
-                          <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                        <div className="bg-white/5 p-3 rounded-xl">
+                          <p className="text-[8px] font-bold text-white/30 uppercase tracking-wider">
                             Load
                           </p>
                           <div className="flex items-center gap-2 mt-1">
@@ -274,16 +274,16 @@ const FleetRadar = () => {
                                   : "text-emerald-500",
                               )}
                             />
-                            <span className="text-xs font-black">
+                            <span className="text-xs font-bold">
                               {selectedRider.battery}% Energy
                             </span>
                           </div>
                         </div>
-                        <div className="bg-white/5 p-3 rounded-2xl">
-                          <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                        <div className="bg-white/5 p-3 rounded-xl">
+                          <p className="text-[8px] font-bold text-white/30 uppercase tracking-wider">
                             Status
                           </p>
-                          <p className="text-xs font-black mt-1 uppercase text-primary tracking-tighter">
+                          <p className="text-xs font-bold mt-1 uppercase text-blue-600 tracking-tighter">
                             {selectedRider.status}
                           </p>
                         </div>
@@ -299,14 +299,14 @@ const FleetRadar = () => {
                             // Navigate to orders list or specific order (mocking destination)
                             navigate("/admin/orders");
                           }}
-                          className="p-4 bg-primary text-white rounded-2xl shadow-xl shadow-primary/20 flex items-center justify-between group cursor-pointer">
+                          className="p-4 bg-blue-600 text-white rounded-xl shadow-sm shadow-sm flex items-center justify-between group cursor-pointer">
                           <div className="flex items-center gap-3">
                             <HiOutlineClock className="h-4 w-4" />
                             <div>
-                              <p className="text-[8px] font-black opacity-60 uppercase">
+                              <p className="text-[8px] font-bold opacity-60 uppercase">
                                 Active Order
                               </p>
-                              <p className="text-xs font-black">
+                              <p className="text-xs font-bold">
                                 {selectedRider.order}
                               </p>
                             </div>
@@ -323,9 +323,9 @@ const FleetRadar = () => {
 
           {/* Legend (Bottom Right) */}
           <div className="absolute bottom-8 right-8 flex flex-col gap-2">
-            <div className="bg-slate-950/80 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/10 flex items-center gap-3">
-              <div className="h-2 w-2 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(37,99,235,0.8)]" />
-              <span className="text-[10px] font-black text-white/70 uppercase tracking-widest">
+            <div className="bg-slate-950/80 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/10 flex items-center gap-3">
+              <div className="h-2 w-2 rounded-full bg-blue-600 animate-pulse shadow-[0_0_10px_rgba(37,99,235,0.8)]" />
+              <span className="text-[10px] font-bold text-white/70 uppercase tracking-wider">
                 Real-time Telemetry Active
               </span>
             </div>

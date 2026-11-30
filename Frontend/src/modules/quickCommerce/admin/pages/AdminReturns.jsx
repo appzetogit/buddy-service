@@ -176,7 +176,7 @@ const AdminReturns = () => {
     <div className="space-y-6 pb-16">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 flex items-center gap-2">
             <Package className="w-7 h-7 text-red-500" />
             Returns Dashboard
           </h1>
@@ -203,42 +203,42 @@ const AdminReturns = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="p-4 border-none shadow-sm ring-1 ring-slate-100">
+        <Card className="p-4 border border-slate-200 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center">
               <AlertTriangle className="w-5 h-5 text-rose-600" />
             </div>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Negative seller balance</p>
-              <p className="text-2xl font-black text-slate-900">{negativeCount}</p>
+              <p className="text-2xl font-bold text-slate-900">{negativeCount}</p>
             </div>
           </div>
         </Card>
-        <Card className="p-4 border-none shadow-sm ring-1 ring-slate-100">
+        <Card className="p-4 border border-slate-200 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center">
               <Wallet className="w-5 h-5 text-amber-600" />
             </div>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Pending recoveries</p>
-              <p className="text-2xl font-black text-slate-900">{pendingRecoveries}</p>
+              <p className="text-2xl font-bold text-slate-900">{pendingRecoveries}</p>
             </div>
           </div>
         </Card>
-        <Card className="p-4 border-none shadow-sm ring-1 ring-slate-100">
+        <Card className="p-4 border border-slate-200 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
               <Package className="w-5 h-5 text-emerald-600" />
             </div>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Pending payouts</p>
-              <p className="text-2xl font-black text-slate-900">{pendingPayouts}</p>
+              <p className="text-2xl font-bold text-slate-900">{pendingPayouts}</p>
             </div>
           </div>
         </Card>
       </div>
 
-      <Card className="border-none shadow-xl ring-1 ring-slate-100 overflow-hidden">
+      <Card className="border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-100 bg-slate-50/50 space-y-3">
           <div className="flex flex-col lg:flex-row gap-3">
             <div className="relative flex-1">
@@ -284,7 +284,7 @@ const AdminReturns = () => {
                 className={cn(
                   "px-3 py-1.5 rounded-full text-xs font-bold border",
                   statusFilter === tab.id
-                    ? "bg-red-500 text-white border-red-500"
+                    ? "bg-blue-500 text-white border-red-500"
                     : "bg-white text-slate-600 border-slate-200",
                 )}
               >
@@ -319,7 +319,7 @@ const AdminReturns = () => {
                     <td className="px-4 py-3 font-bold text-slate-900">#{row.orderId}</td>
                     <td className="px-4 py-3">{row.customer?.name || "—"}</td>
                     <td className="px-4 py-3">
-                      <Badge variant="secondary" className="text-[10px] font-black uppercase">
+                      <Badge variant="secondary" className="text-[10px] font-bold uppercase">
                         {resolveReturnLifecycleLabel(row)}
                       </Badge>
                     </td>
@@ -360,10 +360,10 @@ const AdminReturns = () => {
 
       {selectedReturn && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
-          <div className="w-full max-w-3xl xl:max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="w-full max-w-3xl xl:max-w-4xl bg-white rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[92vh]">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
               <div>
-                <h3 className="font-black text-slate-900 text-lg">Return #{selectedReturn.orderId}</h3>
+                <h3 className="font-bold text-slate-900 text-lg">Return #{selectedReturn.orderId}</h3>
                 <p className="text-xs text-slate-500">
                   {resolveReturnLifecycleLabel(selectedReturn)} · {mapReturnStatusLabel(selectedReturn.returnStatus)}
                 </p>
@@ -381,15 +381,15 @@ const AdminReturns = () => {
               ) : (
                 <>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 space-y-1">
+                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 space-y-1">
                       <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Customer</p>
-                      <p className="font-black text-slate-900">{selectedReturn.customer?.name || "—"}</p>
+                      <p className="font-bold text-slate-900">{selectedReturn.customer?.name || "—"}</p>
                       <p className="text-xs text-slate-600">{selectedReturn.customer?.phone || "—"}</p>
                       {selectedReturn.customer?.email ? (
                         <p className="text-xs text-slate-500">{selectedReturn.customer.email}</p>
                       ) : null}
                     </div>
-                    <div className="rounded-2xl border border-slate-100 bg-white p-4 space-y-1 text-xs">
+                    <div className="rounded-xl border border-slate-100 bg-white p-4 space-y-1 text-xs">
                       <p className="font-bold text-slate-800">Refund status</p>
                       <p>
                         Method:{" "}
@@ -417,7 +417,7 @@ const AdminReturns = () => {
                   />
 
                   {selectedReturn.pickupFeeZeroWarning ? (
-                    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 flex items-start gap-2">
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 flex items-start gap-2">
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                       <p>
                         Return pickup rider fee is ₹0. Configure the pickup fee in Marketplace
@@ -427,7 +427,7 @@ const AdminReturns = () => {
                   ) : null}
 
                   {(selectedReturn.pricing || selectedReturn.refundPricing) && (
-                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 space-y-1 text-xs">
+                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 space-y-1 text-xs">
                       <p className="font-bold text-slate-800">Refund breakdown</p>
                       <p>
                         Customer paid: ₹
@@ -513,17 +513,17 @@ const AdminReturns = () => {
                     </div>
                   )}
 
-                  <div className="rounded-2xl border border-slate-100 bg-white p-4 space-y-1 text-xs">
+                  <div className="rounded-xl border border-slate-100 bg-white p-4 space-y-1 text-xs">
                     {selectedReturn.refundTransactionId ? (
                       <p>
                         Transaction ID:{" "}
-                        <span className="font-mono text-[11px]">{selectedReturn.refundTransactionId}</span>
+                        <span className="font-mono text-[10px]">{selectedReturn.refundTransactionId}</span>
                       </p>
                     ) : null}
                     {selectedReturn.refundReference ? (
                       <p>
                         Reference:{" "}
-                        <span className="font-mono text-[11px]">{selectedReturn.refundReference}</span>
+                        <span className="font-mono text-[10px]">{selectedReturn.refundReference}</span>
                       </p>
                     ) : null}
                     {selectedReturn.finance ? (

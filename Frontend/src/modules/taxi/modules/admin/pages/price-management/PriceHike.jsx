@@ -10,12 +10,12 @@ const PriceHike = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-[#F8FDFA] p-3 lg:p-4 font-sans">
+    <div className="space-y-5">
       <div className="mb-4 border-b border-gray-100 pb-2">
         <h1 className="text-xl font-bold text-[#1E293B]">Price Hike</h1>
-        <div className="flex items-center gap-1.5 text-[11px] text-gray-400 mt-1 font-medium">
+        <div className="flex items-center gap-1.5 text-xs text-gray-400 mt-1 font-medium">
           <span
-            className="cursor-pointer hover:text-green-600 transition-colors"
+            className="cursor-pointer hover:text-blue-600 transition-colors"
             onClick={() => navigate('/admin/pricing/set-price')}
           >
             Pricing
@@ -27,7 +27,7 @@ const PriceHike = () => {
 
       <AutomaticSurgePanel />
 
-      <p className="text-[11px] text-gray-500">
+      <p className="text-xs text-gray-500">
         While an area is surging, every vehicle&apos;s base fare, per-km rate and per-minute rate
         there are multiplied. Distance and time allowances, taxes and commissions are not changed.
       </p>

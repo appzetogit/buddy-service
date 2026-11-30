@@ -18,8 +18,8 @@ import { useNavigate, useParams } from '@taxi/shared/router';
 import api from '../../../../shared/api/axiosInstance';
 import { adminService } from '../../services/adminService';
 
-const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition-all focus:border-green-300 focus:ring-2 focus:ring-green-100';
-const labelClass = 'mb-2 block text-[12px] font-bold text-slate-700';
+const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30';
+const labelClass = 'mb-2 block text-xs font-bold text-slate-700';
 
 const defaultFormData = {
   name: '',
@@ -300,7 +300,7 @@ const GoodsTypes = ({ mode }) => {
 
   if (!isEditor) {
     return (
-      <div className="min-h-screen bg-[#f6f7fb] p-6 lg:p-8">
+      <div className="space-y-5">
         <div className="mb-6">
           <div className="mb-2 flex items-center gap-1.5 text-xs text-slate-400">
             <span>Pricing</span>
@@ -314,7 +314,7 @@ const GoodsTypes = ({ mode }) => {
             </div>
             <button
               onClick={() => navigate('/admin/pricing/goods-types/create')}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#ff6b4a] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-green-200 transition hover:bg-[#f55a37]"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm  transition hover:bg-[#f55a37]"
             >
               <Plus size={18} />
               Add Goods Type
@@ -328,7 +328,7 @@ const GoodsTypes = ({ mode }) => {
           </div>
         ) : null}
 
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 p-5">
             <div className="relative max-w-sm">
               <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -346,10 +346,10 @@ const GoodsTypes = ({ mode }) => {
             <table className="w-full text-left">
               <thead className="bg-slate-50">
                 <tr>
-                  <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Name</th>
-                  <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Compatible With</th>
-                  <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Status</th>
-                  <th className="px-6 py-4 text-right text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Action</th>
+                  <th className="px-6 py-4 text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Name</th>
+                  <th className="px-6 py-4 text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Compatible With</th>
+                  <th className="px-6 py-4 text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Status</th>
+                  <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -365,7 +365,7 @@ const GoodsTypes = ({ mode }) => {
                   <tr key={item.id} className="border-t border-slate-100">
                     <td className="px-6 py-5">
                       <div className="flex items-center gap-4">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-50">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50">
                           {item.icon ? (
                             <img src={item.icon} alt={item.name} className="h-10 w-10 object-contain" />
                           ) : (
@@ -410,7 +410,7 @@ const GoodsTypes = ({ mode }) => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] p-6 lg:p-8">
+    <div className="space-y-5">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <div className="mb-2 flex items-center gap-1.5 text-xs text-slate-400">
@@ -438,7 +438,7 @@ const GoodsTypes = ({ mode }) => {
         </div>
       ) : null}
 
-      <form onSubmit={handleSave} className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
+      <form onSubmit={handleSave} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="grid grid-cols-1 gap-8 p-6 lg:grid-cols-2 lg:p-8">
           <div>
             <label className={labelClass}>Goods Type Name *</label>
@@ -466,7 +466,7 @@ const GoodsTypes = ({ mode }) => {
 
           <div className="lg:col-span-2">
             <label className={labelClass}>Available For *</label>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
               {loading ? (
                 <p className="text-sm text-slate-400">Loading vehicle types...</p>
               ) : availableForOptions.length ? (
@@ -478,7 +478,7 @@ const GoodsTypes = ({ mode }) => {
                         key={option.id}
                         className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition-all ${
                           checked
-                            ? 'border-green-200 bg-green-50 text-green-700'
+                            ? 'border-blue-500 bg-blue-50 text-blue-600'
                             : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
                         }`}
                       >
@@ -486,7 +486,7 @@ const GoodsTypes = ({ mode }) => {
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleAvailableVehicle(option.value)}
-                          className="h-4 w-4 rounded border-slate-300"
+                          className="h-4 w-4 rounded-lg border-slate-300"
                         />
                         <span>{option.label}</span>
                       </label>
@@ -501,20 +501,20 @@ const GoodsTypes = ({ mode }) => {
 
           <div className="lg:col-span-2">
             <label className={labelClass}>Goods Icon</label>
-            <div className="flex flex-col gap-5 rounded-2xl border border-slate-200 p-5 lg:flex-row lg:items-center">
-              <div className="flex h-36 w-full max-w-[220px] items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50">
+            <div className="flex flex-col gap-5 rounded-xl border border-slate-200 p-5 lg:flex-row lg:items-center">
+              <div className="flex h-36 w-full max-w-[220px] items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-slate-50">
                 {previewIcon ? (
                   <img src={previewIcon} alt="Goods type preview" className="h-full w-full object-contain p-4" />
                 ) : (
                   <div className="text-center text-slate-400">
                     <Package size={28} className="mx-auto mb-2" />
-                    <p className="text-[11px] font-semibold uppercase tracking-wider">No Icon</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider">No Icon</p>
                   </div>
                 )}
               </div>
 
               <div className="flex-1 space-y-3">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#297D48] px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-white transition hover:bg-[#216239]">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#216239]">
                   <Upload size={15} />
                   Upload Icon
                   <input
@@ -524,12 +524,12 @@ const GoodsTypes = ({ mode }) => {
                     onChange={(e) => updateForm('iconFile', e.target.files?.[0] || null)}
                   />
                 </label>
-                <p className="text-[11px] text-slate-500">Upload a simple square icon for the admin and app listing screens.</p>
+                <p className="text-xs text-slate-500">Upload a simple square icon for the admin and app listing screens.</p>
                 {(formData.icon || formData.iconFile) ? (
                   <button
                     type="button"
                     onClick={() => setFormData((current) => ({ ...current, icon: '', iconFile: null }))}
-                    className="text-[11px] font-semibold text-rose-500 transition-colors hover:text-rose-600"
+                    className="text-xs font-semibold text-rose-500 transition-colors hover:text-rose-600"
                   >
                     Remove current icon
                   </button>
@@ -540,9 +540,9 @@ const GoodsTypes = ({ mode }) => {
         </div>
 
         <div className="grid grid-cols-1 gap-4 border-t border-slate-100 bg-slate-50/50 p-6 lg:grid-cols-[1fr_auto] lg:items-center">
-          <div className="flex items-start gap-3 rounded-2xl bg-green-50 px-4 py-3">
-            <Info size={16} className="mt-0.5 shrink-0 text-green-600" />
-            <p className="text-sm text-green-800">
+          <div className="flex items-start gap-3 rounded-xl bg-blue-50 px-4 py-3">
+            <Info size={16} className="mt-0.5 shrink-0 text-blue-600" />
+            <p className="text-sm text-blue-600">
               Assign each goods type only to compatible vehicle categories so dispatch and pricing stay consistent.
             </p>
           </div>
@@ -551,7 +551,7 @@ const GoodsTypes = ({ mode }) => {
             <button
               type="submit"
               disabled={saving || loading}
-              className="inline-flex min-w-[180px] items-center justify-center gap-2 rounded-xl bg-[#297D48] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#216239] disabled:opacity-60"
+              className="inline-flex min-w-[180px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#216239] disabled:opacity-60"
             >
               {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
               {saving ? 'Saving...' : id ? 'Update' : 'Create'}
@@ -573,7 +573,7 @@ const GoodsTypes = ({ mode }) => {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
-            className="fixed bottom-8 right-8 flex h-14 w-14 items-center justify-center rounded-full bg-[#14b8a6] text-white shadow-2xl"
+            className="fixed bottom-8 right-8 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm"
           >
             <CheckCircle2 size={24} />
           </motion.div>

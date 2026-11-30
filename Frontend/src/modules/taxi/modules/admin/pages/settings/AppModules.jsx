@@ -22,15 +22,15 @@ import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from "framer-motion";
 import { useTaxiTransportTypes } from '../../../../shared/hooks/useTaxiTransportTypes';
 
-const inputClass = "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition-colors";
+const inputClass = "w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-700 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors";
 const labelClass = "block text-xs font-semibold text-gray-500 mb-1.5";
-const selectClass = "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition-colors appearance-none cursor-pointer bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M6%209L12%2015L18%209%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:18px] bg-[right_12px_center] bg-no-repeat";
+const selectClass = "w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-700 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors appearance-none cursor-pointer bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M6%209L12%2015L18%209%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:18px] bg-[right_12px_center] bg-no-repeat";
 
 const StatusToggle = ({ active, onToggle }) => (
   <button
     type="button"
     onClick={(e) => { e.stopPropagation(); onToggle(); }}
-    className={`w-12 h-6.5 rounded-full transition-colors relative flex items-center px-1 ${active ? 'bg-yellow-400' : 'bg-gray-300'}`}
+    className={`w-12 h-6.5 rounded-full transition-colors relative flex items-center px-1 ${active ? 'bg-blue-600' : 'bg-gray-300'}`}
   >
     <div className={`w-4.5 h-4.5 rounded-full bg-white shadow-sm transition-transform ${active ? 'translate-x-5.5' : 'translate-x-0'}`} />
   </button>
@@ -211,11 +211,11 @@ const AppModules = ({ mode: propMode }) => {
 
   if (isList) {
     return (
-      <div className="min-h-screen bg-gray-50 animate-in fade-in duration-500 font-sans flex flex-col">
+      <div className="animate-in fade-in duration-500 font-sans flex flex-col">
         {/* Header matches Image 1 */}
-        <div className="bg-white border-b border-gray-100 px-8 py-5 flex items-center justify-between shrink-0">
-          <h1 className="text-lg font-bold text-slate-900">App Modules</h1>
-          <div className="flex items-center gap-2 text-[11px] font-bold text-gray-400">
+        <div className="bg-white border-b border-slate-200 px-8 py-5 flex items-center justify-between shrink-0">
+          <h1 className="text-xl font-bold text-slate-900">App Modules</h1>
+          <div className="flex items-center gap-2 text-xs font-bold text-gray-400">
             <span>App Modules</span>
             <ChevronRight size={12} className="opacity-30" />
             <span className="text-gray-500">App Modules</span>
@@ -225,16 +225,16 @@ const AppModules = ({ mode: propMode }) => {
         <div className="flex-1 overflow-y-auto p-8 lg:p-10">
           <motion.div 
             key="list" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="max-w-7xl mx-auto"
+            className="w-full"
           >
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden min-h-[500px]">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden min-h-[500px]">
               {/* Table Toolbar matches Image 1 */}
               <div className="p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div className="flex items-center gap-3 text-[13px] text-gray-400 font-medium">
+                <div className="flex items-center gap-3 text-sm text-gray-400 font-medium">
                   <span>show</span>
                   <select 
                     value={entriesPerPage} onChange={(e) => setEntriesPerPage(Number(e.target.value))}
-                    className="bg-white border border-gray-300 rounded-md px-2 py-1 text-slate-700 outline-none focus:border-yellow-400"
+                    className="bg-white border border-gray-300 rounded-md px-2 py-1 text-slate-700 outline-none focus:border-blue-500"
                   >
                     <option value={10}>10</option>
                     <option value={20}>20</option>
@@ -250,19 +250,19 @@ const AppModules = ({ mode: propMode }) => {
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       placeholder="Search modules"
-                      className="h-10 w-52 rounded-full border border-gray-200 bg-white pl-9 pr-4 text-[13px] font-medium text-slate-700 outline-none transition-colors focus:border-yellow-400"
+                      className="h-10 w-52 rounded-full border border-slate-200 bg-white pl-9 pr-4 text-sm font-medium text-slate-700 outline-none transition-colors focus:border-blue-500"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => setIsFilterOpen((current) => !current)}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 text-slate-700 hover:bg-gray-50 rounded-lg text-[13px] font-bold shadow-md hover:bg-gray-50 transition-colors"
+                    className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-gray-50 rounded-lg text-sm font-bold shadow-md hover:bg-gray-50 transition-colors"
                   >
                     <Filter size={16} /> {isFilterOpen ? 'Hide Filters' : 'Filters'}
                   </button>
                   <button 
                     onClick={() => navigate("create")}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-yellow-400 text-black rounded-lg text-[13px] font-bold shadow-md hover:bg-yellow-500 transition-colors"
+                    className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-bold shadow-md hover:bg-blue-700 transition-colors"
                   >
                     <Plus size={18} /> Add App Modules
                   </button>
@@ -275,7 +275,7 @@ const AppModules = ({ mode: propMode }) => {
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="overflow-hidden border-t border-gray-100"
+                    className="overflow-hidden border-t border-slate-200"
                   >
                     <div className="flex items-center justify-between px-8 pt-5">
                       <div className="text-sm font-semibold text-gray-500">
@@ -284,7 +284,7 @@ const AppModules = ({ mode: propMode }) => {
                       <button
                         type="button"
                         onClick={() => setIsFilterOpen(false)}
-                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-[12px] font-bold text-slate-600 transition-colors hover:bg-slate-50"
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition-colors hover:bg-slate-50"
                       >
                         <X size={14} /> Close
                       </button>
@@ -337,7 +337,7 @@ const AppModules = ({ mode: propMode }) => {
                         <button
                           type="button"
                           onClick={clearFilters}
-                          className="h-[42px] w-full rounded-lg border border-gray-200 bg-white px-4 text-sm font-bold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
+                          className="h-[42px] w-full rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
                         >
                           Reset Filters
                         </button>
@@ -352,36 +352,36 @@ const AppModules = ({ mode: propMode }) => {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left">
                     <thead>
-                      <tr className="bg-gray-50 border-y border-gray-200">
-                        <th className="px-6 py-4 text-[13px] font-bold text-slate-700">Name</th>
-                        <th className="px-6 py-4 text-[13px] font-bold text-slate-700">Module Service</th>
-                        <th className="px-6 py-4 text-[13px] font-bold text-slate-700">Transport Type</th>
-                        <th className="px-6 py-4 text-[13px] font-bold text-slate-700">Thumbnail</th>
-                        <th className="px-6 py-4 text-[13px] font-bold text-slate-700">Status</th>
-                        <th className="px-6 py-4 text-[13px] font-bold text-slate-700">Action</th>
+                      <tr className="bg-slate-50 border-b border-slate-200">
+                        <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Name</th>
+                        <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Module Service</th>
+                        <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Transport Type</th>
+                        <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Thumbnail</th>
+                        <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                        <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                       {loading ? (
                         <tr>
                           <td colSpan="6" className="py-24 text-center">
-                            <Loader2 className="animate-spin text-yellow-600 mx-auto" size={32} />
+                            <Loader2 className="animate-spin text-blue-600 mx-auto" size={32} />
                           </td>
                         </tr>
                       ) : paginatedModules.length > 0 ? (
                         paginatedModules.map(m => (
                           <tr key={m._id || m.id} className="hover:bg-gray-50/50 transition-colors group border-b border-gray-50 last:border-0">
                             <td className="px-6 py-5">
-                              <span className="text-[14px] font-bold text-slate-700 capitalize">{(m.name || '').toLowerCase()}</span>
+                              <span className="text-sm font-bold text-slate-700 capitalize">{(m.name || '').toLowerCase()}</span>
                             </td>
                             <td className="px-6 py-5">
-                              <span className="text-[14px] font-medium text-slate-600 capitalize">{m.service_type || 'Normal'}</span>
+                              <span className="text-sm font-medium text-slate-600 capitalize">{m.service_type || 'Normal'}</span>
                             </td>
                             <td className="px-6 py-5">
-                              <span className="text-[14px] font-medium text-slate-600 capitalize">{m.transport_type || 'Taxi'}</span>
+                              <span className="text-sm font-medium text-slate-600 capitalize">{m.transport_type || 'Taxi'}</span>
                             </td>
                             <td className="px-6 py-5">
-                              <div className="w-10 h-10 rounded bg-gray-50 border border-gray-100 flex items-center justify-center overflow-hidden">
+                              <div className="w-10 h-10 rounded bg-gray-50 border border-slate-200 flex items-center justify-center overflow-hidden">
                                 <img src={m.mobile_menu_icon || 'https://via.placeholder.com/40'} className="w-full h-full object-contain" alt="" />
                               </div>
                             </td>
@@ -396,7 +396,7 @@ const AppModules = ({ mode: propMode }) => {
                             </td>
                             <td className="px-6 py-5">
                               <div className="flex items-center gap-2">
-                                <button onClick={() => navigate(`edit/${m._id || m.id}`)} className="p-2 bg-green-50 text-green-400 hover:bg-green-100 rounded-lg transition-colors"><Edit2 size={16} /></button>
+                                <button onClick={() => navigate(`edit/${m._id || m.id}`)} className="p-2 bg-blue-50 text-blue-400 hover:bg-blue-100 rounded-lg transition-colors"><Edit2 size={16} /></button>
                                 <button onClick={() => handleDelete(m._id || m.id)} className="p-2 bg-rose-50 text-rose-400 hover:bg-rose-100 rounded-lg transition-colors"><Trash2 size={16} /></button>
                               </div>
                             </td>
@@ -413,7 +413,7 @@ const AppModules = ({ mode: propMode }) => {
                   </table>
                 </div>
 
-                <div className="mt-6 flex flex-col gap-4 border-t border-gray-100 pt-5 text-sm text-gray-500 md:flex-row md:items-center md:justify-between">
+                <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-5 text-sm text-gray-500 md:flex-row md:items-center md:justify-between">
                   <span>
                     Showing {paginatedModules.length ? (currentPage - 1) * entriesPerPage + 1 : 0} to{' '}
                     {(currentPage - 1) * entriesPerPage + paginatedModules.length} of {filteredModules.length} entries
@@ -423,7 +423,7 @@ const AppModules = ({ mode: propMode }) => {
                       type="button"
                       onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                       disabled={currentPage === 1}
-                      className="rounded-lg border border-gray-200 px-3 py-2 font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-lg border border-slate-200 px-3 py-2 font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Previous
                     </button>
@@ -434,7 +434,7 @@ const AppModules = ({ mode: propMode }) => {
                       type="button"
                       onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
                       disabled={currentPage === totalPages}
-                      className="rounded-lg border border-gray-200 px-3 py-2 font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-lg border border-slate-200 px-3 py-2 font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Next
                     </button>
@@ -449,12 +449,12 @@ const AppModules = ({ mode: propMode }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 animate-in fade-in duration-500 font-sans flex flex-col">
+    <div className="animate-in fade-in duration-500 font-sans flex flex-col">
       {/* Header matches Image 2 */}
-      <div className="bg-white border-b border-gray-200 px-8 py-4 flex items-center justify-between shrink-0 shadow-sm relative z-10">
-        <h1 className="text-lg font-bold text-slate-900">{isEdit ? 'Edit' : 'Create'}</h1>
-        <div className="flex items-center gap-2 text-[11px] font-bold text-gray-400">
-          <span className="hover:text-yellow-600 cursor-pointer" onClick={() => navigate("/admin/pricing/app-modules")}>App Modules</span>
+      <div className="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between shrink-0 shadow-sm relative z-10">
+        <h1 className="text-xl font-bold text-slate-900">{isEdit ? 'Edit' : 'Create'}</h1>
+        <div className="flex items-center gap-2 text-xs font-bold text-gray-400">
+          <span className="hover:text-blue-600 cursor-pointer" onClick={() => navigate("/admin/pricing/app-modules")}>App Modules</span>
           <ChevronRight size={12} className="opacity-50" />
           <span className="text-gray-700">{isEdit ? 'Edit' : 'Create'}</span>
         </div>
@@ -463,7 +463,7 @@ const AppModules = ({ mode: propMode }) => {
       <div className="flex-1 overflow-y-auto p-8 lg:p-10 shrink-0">
         <motion.div 
           key="form" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
-          className="max-w-[1400px] mx-auto bg-white rounded-xl shadow-sm border border-gray-200 p-8 lg:p-12 mb-20"
+          className="max-w-[1400px] mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-8 lg:p-12 mb-20"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
             <div className="space-y-1.5">
@@ -530,17 +530,17 @@ const AppModules = ({ mode: propMode }) => {
             <label className={labelClass}>Thumbnail (512px x 512px) *</label>
             <div 
               onClick={() => document.getElementById('module_icon_up').click()}
-              className="mt-2 w-full max-w-[400px] h-[300px] border-2 border-dashed border-gray-100 rounded-xl flex flex-col items-center justify-center bg-gray-50/30 hover:bg-gray-50 hover:border-green-400 transition-all cursor-pointer group group relative overflow-hidden shadow-inner"
+              className="mt-2 w-full max-w-[400px] h-[300px] border-2 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center bg-gray-50/30 hover:bg-gray-50 hover:border-blue-400 transition-all cursor-pointer group group relative overflow-hidden shadow-inner"
             >
               { (imagePreview || formData.mobile_menu_icon) ? (
                   <div className="relative w-full h-full p-8 flex items-center justify-center">
                     <img src={imagePreview || formData.mobile_menu_icon} className="max-w-full max-h-full object-contain" alt="Preview" />
-                    {imageUploading && <div className="absolute inset-0 bg-white/60 flex items-center justify-center backdrop-blur-sm"><Loader2 className="animate-spin text-yellow-600" /></div>}
+                    {imageUploading && <div className="absolute inset-0 bg-white/60 flex items-center justify-center backdrop-blur-sm"><Loader2 className="animate-spin text-blue-600" /></div>}
                   </div>
               ) : (
                 <div className="text-center">
-                   <div className="text-gray-400 mb-3 font-semibold group-hover:text-green-500 transition-colors">Upload Image</div>
-                   <div className="w-10 h-10 border border-gray-200 rounded-lg flex items-center justify-center mx-auto text-gray-300 group-hover:bg-green-50 group-hover:text-yellow-600 group-hover:border-green-100 transition-all">
+                   <div className="text-gray-400 mb-3 font-semibold group-hover:text-blue-500 transition-colors">Upload Image</div>
+                   <div className="w-10 h-10 border border-slate-200 rounded-lg flex items-center justify-center mx-auto text-gray-300 group-hover:bg-blue-50 group-hover:text-blue-600 group-hover:border-blue-100 transition-all">
                       <ImageIcon size={20} />
                    </div>
                 </div>
@@ -549,16 +549,16 @@ const AppModules = ({ mode: propMode }) => {
             </div>
           </div>
 
-          <div className="mt-12 flex justify-end gap-3 pt-8 border-t border-gray-100">
+          <div className="mt-12 flex justify-end gap-3 pt-8 border-t border-slate-200">
              <button 
                 onClick={() => navigate('/admin/pricing/app-modules')}
-                className="px-6 py-2.5 bg-gray-50 text-gray-500 border border-gray-200 rounded-lg text-sm font-semibold hover:bg-gray-100 transition-all active:scale-95"
+                className="px-6 py-2.5 bg-gray-50 text-gray-500 border border-slate-200 rounded-lg text-sm font-semibold hover:bg-gray-100 transition-all"
              >
                 Cancel
              </button>
              <button 
                 onClick={handleSubmit} disabled={submitting || imageUploading}
-                className="px-8 py-2.5 bg-yellow-400 text-white rounded-lg text-sm font-semibold hover:bg-yellow-500 transition-all shadow-md shadow-green-100 active:scale-95 flex items-center gap-2"
+                className="px-8 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-all shadow-md shadow-blue-100 flex items-center gap-2"
              >
                 {submitting ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 {isEdit ? 'Update Module' : 'Push to Production'}

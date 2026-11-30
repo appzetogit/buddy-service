@@ -260,11 +260,11 @@ const WithdrawalRequests = () => {
                 <div className="flex items-center gap-3">
                     <button
                         onClick={() => fetchData(sellerPage)}
-                        className="p-2.5 bg-white ring-1 ring-slate-200 text-slate-600 rounded-2xl hover:bg-slate-50 transition-all shadow-sm"
+                        className="p-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 transition-all shadow-sm"
                     >
                         <RotateCw className={cn("h-4 w-4", loading && "animate-spin")} />
                     </button>
-                    <button className="flex items-center gap-2 px-4 py-2.5 bg-white ring-1 ring-slate-200 text-slate-600 rounded-2xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm">
+                    <button className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm">
                         <Download className="h-4 w-4" />
                         EXPORT ALL
                     </button>
@@ -278,9 +278,9 @@ const WithdrawalRequests = () => {
                     { label: 'Pending Payout', value: `₹${(stats.unpaidWithdrawalPayout || 0).toLocaleString()}`, icon: Banknote, color: 'blue', bg: 'bg-blue-50', iconColor: 'text-blue-500' },
                     { label: 'Settled Today', value: stats.sellers.processed, icon: CheckCircle2, color: 'emerald', bg: 'bg-emerald-50', iconColor: 'text-emerald-500' },
                 ].map((stat, i) => (
-                    <Card key={i} className="p-6 border-none shadow-sm ring-1 ring-slate-100 bg-white">
+                    <Card key={i} className="p-6 border-none shadow-sm border border-slate-100 bg-white">
                         <div className="flex items-center gap-4">
-                            <div className={cn("p-3 rounded-2xl", stat.bg)}>
+                            <div className={cn("p-3 rounded-xl", stat.bg)}>
                                 <stat.icon className={cn("h-6 w-6", stat.iconColor)} />
                             </div>
                             <div>
@@ -292,10 +292,10 @@ const WithdrawalRequests = () => {
                 ))}
             </div>
 
-            <Card className="p-6 border-none shadow-sm ring-1 ring-slate-100 bg-white">
+            <Card className="p-6 border-none shadow-sm border border-slate-100 bg-white">
                 <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                     <div>
-                        <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Seller Withdrawal Limits</h2>
+                        <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Seller Withdrawal Limits</h2>
                         <p className="text-xs text-slate-500 mt-1">
                             Sellers can only request amounts between min and max. Set max to 0 for no upper limit.
                             Current: ₹{Number(withdrawalLimits.minWithdrawalAmount || 0).toLocaleString()}
@@ -307,32 +307,32 @@ const WithdrawalRequests = () => {
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
                         <div>
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Min amount (₹)</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Min amount (₹)</label>
                             <input
                                 type="number"
                                 min="0"
                                 value={limitDraft.minWithdrawalAmount}
                                 onChange={(e) => setLimitDraft((prev) => ({ ...prev, minWithdrawalAmount: e.target.value }))}
                                 disabled={!canEdit || savingLimits}
-                                className="w-full sm:w-36 px-3 py-2.5 bg-slate-50 ring-1 ring-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-primary/20"
+                                className="w-full sm:w-36 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-600/20"
                             />
                         </div>
                         <div>
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Max amount (₹)</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Max amount (₹)</label>
                             <input
                                 type="number"
                                 min="0"
                                 value={limitDraft.maxWithdrawalAmount}
                                 onChange={(e) => setLimitDraft((prev) => ({ ...prev, maxWithdrawalAmount: e.target.value }))}
                                 disabled={!canEdit || savingLimits}
-                                className="w-full sm:w-36 px-3 py-2.5 bg-slate-50 ring-1 ring-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-primary/20"
+                                className="w-full sm:w-36 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-600/20"
                             />
                         </div>
                         <button
                             type="button"
                             onClick={handleSaveWithdrawalLimits}
                             disabled={!canEdit || savingLimits}
-                            className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-700 disabled:opacity-50"
+                            className="px-5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-blue-700 disabled:opacity-50"
                         >
                             {savingLimits ? "Saving..." : "Save Limits"}
                         </button>
@@ -345,13 +345,13 @@ const WithdrawalRequests = () => {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-3 ml-auto">
                         <div className="relative group">
-                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
+                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
                             <input
                                 type="text"
                                 placeholder="Search by ID or Name..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="pl-10 pr-4 py-2.5 bg-white ring-1 ring-slate-200 rounded-2xl text-xs font-semibold outline-none focus:ring-2 focus:ring-primary/10 w-64 transition-all"
+                                className="pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-600/10 w-64 transition-all"
                             />
                         </div>
                         <div className="flex bg-slate-100 p-1 rounded-xl">
@@ -372,7 +372,7 @@ const WithdrawalRequests = () => {
                 </div>
 
                 {/* Content Area */}
-                <Card className="border-none shadow-2xl ring-1 ring-slate-100 overflow-hidden bg-white rounded-xl">
+                <Card className="border-none shadow-sm border border-slate-100 overflow-hidden bg-white rounded-xl">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>
@@ -390,13 +390,13 @@ const WithdrawalRequests = () => {
                                         <td className="px-6 py-5 pl-8">
                                             <div className="flex items-center gap-4">
                                                 <div className={cn(
-                                                    "h-12 w-12 rounded-2xl flex items-center justify-center shadow-inner",
-                                                    "bg-indigo-50 text-indigo-600"
+                                                    "h-12 w-12 rounded-xl flex items-center justify-center shadow-inner",
+                                                    "bg-blue-50 text-blue-600"
                                                 )}>
                                                     <Building2 className="h-6 w-6" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-sm font-bold text-slate-900 group-hover:text-primary transition-colors cursor-pointer" onClick={() => setSelectedRequest(req)}>
+                                                    <p className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors cursor-pointer" onClick={() => setSelectedRequest(req)}>
                                                         {req.user?.shopName || req.user?.name || "Unknown"}
                                                     </p>
                                                     <div className="flex items-center gap-2 mt-1">
@@ -411,12 +411,12 @@ const WithdrawalRequests = () => {
                                             <span className="text-[10px] font-mono font-bold text-slate-500">{req.reference || req._id}</span>
                                         </td>
                                         <td className="px-6 py-5 text-center">
-                                            <p className="text-sm font-black text-slate-900">₹{Math.abs(req.amount).toLocaleString()}</p>
+                                            <p className="text-sm font-bold text-slate-900">₹{Math.abs(req.amount).toLocaleString()}</p>
                                         </td>
                                         <td className="px-6 py-5">
                                             <Badge
                                                 variant={req.status === 'Pending' ? 'warning' : req.status === 'Settled' ? 'success' : req.status === 'Processing' ? 'primary' : 'danger'}
-                                                className="text-[9px] font-black px-3 py-1 uppercase tracking-wider"
+                                                className="text-[9px] font-bold px-3 py-1 uppercase tracking-wider"
                                             >
                                                 {req.status}
                                             </Badge>
@@ -427,13 +427,13 @@ const WithdrawalRequests = () => {
                                                     <>
                                                         <button
                                                             onClick={() => handleAction('approve', req)}
-                                                            className="p-2 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-500 hover:text-white transition-all active:scale-90"
+                                                            className="p-2 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-500 hover:text-white transition-all "
                                                         >
                                                             <CheckCircle className="h-4 w-4" />
                                                         </button>
                                                         <button
                                                             onClick={() => handleAction('reject', req)}
-                                                            className="p-2 bg-rose-50 text-rose-600 rounded-xl hover:bg-rose-500 hover:text-white transition-all active:scale-90"
+                                                            className="p-2 bg-rose-50 text-rose-600 rounded-xl hover:bg-rose-500 hover:text-white transition-all "
                                                         >
                                                             <XCircle className="h-4 w-4" />
                                                         </button>
@@ -441,7 +441,7 @@ const WithdrawalRequests = () => {
                                                 )}
                                                 <button
                                                     onClick={() => setSelectedRequest(req)}
-                                                    className="p-2 bg-slate-50 text-slate-400 rounded-xl hover:bg-red-600 hover:text-white transition-all active:scale-90"
+                                                    className="p-2 bg-slate-50 text-slate-400 rounded-xl hover:bg-red-600 hover:text-white transition-all "
                                                 >
                                                     <Eye className="h-4 w-4" />
                                                 </button>
@@ -493,12 +493,12 @@ const WithdrawalRequests = () => {
                         <div className="flex items-center gap-6 p-6 bg-slate-50 rounded-xl border border-slate-100">
                             <div className={cn(
                                 "h-20 w-20 rounded-xl flex items-center justify-center shadow-xl",
-                                "bg-indigo-600 text-white"
+                                "bg-blue-600 text-white"
                             )}>
                                 <Building2 className="h-10 w-10" />
                             </div>
                             <div>
-                                <h3 className="text-2xl font-black text-slate-900 tracking-tight">{selectedRequest.user?.shopName || selectedRequest.user?.name || "Unknown"}</h3>
+                                <h3 className="text-2xl font-bold text-slate-900 tracking-tight">{selectedRequest.user?.shopName || selectedRequest.user?.name || "Unknown"}</h3>
                                 <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mt-1">{selectedRequest._id}</p>
                                 <div className="flex items-center gap-2 mt-3">
                                     <Badge variant={selectedRequest.status === 'Pending' ? 'warning' : 'success'}>
@@ -510,20 +510,20 @@ const WithdrawalRequests = () => {
                         </div>
 
                         <div className="grid grid-cols-1 gap-4">
-                            <Card className="p-5 border-none bg-slate-50 ring-1 ring-slate-100 rounded-xl">
+                            <Card className="p-5 border-none bg-slate-50 border border-slate-100 rounded-xl">
                                 <p className="ds-label mb-2">Request Amount</p>
-                                <h4 className="text-2xl font-black text-slate-900">₹{Math.abs(selectedRequest.amount).toLocaleString()}</h4>
+                                <h4 className="text-2xl font-bold text-slate-900">₹{Math.abs(selectedRequest.amount).toLocaleString()}</h4>
                                 <p className="text-[10px] font-semibold text-slate-400 mt-1">Reference: {selectedRequest.reference}</p>
                                 <p className="text-[10px] font-semibold text-slate-400 mt-1 uppercase">
                                     Method: {selectedRequest.paymentMethod || selectedRequest.payoutDetails?.paymentMethod || 'N/A'}
                                 </p>
                             </Card>
 
-                            <Card className="p-5 border-none bg-white ring-1 ring-slate-100 rounded-xl space-y-3">
+                            <Card className="p-5 border-none bg-white border border-slate-100 rounded-xl space-y-3">
                                 <p className="ds-label">Payout Destination</p>
                                 {(selectedRequest.payoutDetails?.upiId || selectedRequest.bankDetails?.upiId) && (
                                     <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">UPI ID</p>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">UPI ID</p>
                                         <p className="text-sm font-bold text-slate-900">
                                             {selectedRequest.payoutDetails?.upiId || selectedRequest.bankDetails?.upiId}
                                         </p>
@@ -531,7 +531,7 @@ const WithdrawalRequests = () => {
                                 )}
                                 {(selectedRequest.payoutDetails?.upiQrImage || selectedRequest.bankDetails?.upiQrImage) && (
                                     <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">UPI QR</p>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">UPI QR</p>
                                         <img
                                             src={selectedRequest.payoutDetails?.upiQrImage || selectedRequest.bankDetails?.upiQrImage}
                                             alt="UPI QR"
@@ -541,7 +541,7 @@ const WithdrawalRequests = () => {
                                 )}
                                 {(selectedRequest.payoutDetails?.bankName || selectedRequest.bankDetails?.bankName) && (
                                     <div className="space-y-1">
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Bank</p>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Bank</p>
                                         <p className="text-sm font-bold text-slate-900">
                                             {selectedRequest.payoutDetails?.bankName || selectedRequest.bankDetails?.bankName}
                                         </p>
@@ -566,13 +566,13 @@ const WithdrawalRequests = () => {
                                 <>
                                     <button
                                         onClick={() => { setSelectedRequest(null); handleAction('approve', selectedRequest); }}
-                                        className="flex-1 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-indigo-200 transition-all active:scale-[0.98]"
+                                        className="flex-1 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs uppercase tracking-wider shadow-xl shadow-indigo-200 transition-all active:scale-[0.98]"
                                     >
                                         Authorize Transfer
                                     </button>
                                     <button
                                         onClick={() => { setSelectedRequest(null); handleAction('reject', selectedRequest); }}
-                                        className="flex-1 py-4 bg-white ring-1 ring-slate-200 text-slate-600 rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-slate-50 transition-all"
+                                        className="flex-1 py-4 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-slate-50 transition-all"
                                     >
                                         Deny Request
                                     </button>
@@ -580,7 +580,7 @@ const WithdrawalRequests = () => {
                             ) : (
                                 <button
                                     onClick={() => setSelectedRequest(null)}
-                                    className="w-full py-4 bg-red-600 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest"
+                                    className="w-full py-4 bg-blue-600 text-white rounded-xl font-bold text-xs uppercase tracking-wider"
                                 >
                                     Close Intelligence
                                 </button>
@@ -606,13 +606,13 @@ const WithdrawalRequests = () => {
                             {actionModal.type === 'approve' ? <CheckCircle className="h-8 w-8" /> : <XCircle className="h-8 w-8" />}
                         </div>
                         <div>
-                            <h3 className="text-xl font-black text-slate-900">Are you sure?</h3>
+                            <h3 className="text-xl font-bold text-slate-900">Are you sure?</h3>
                             <p className="text-sm font-medium text-slate-500 mt-2 px-6">
                                 You are about to {actionModal.type === 'approve' ? 'approve' : 'reject'} the withdrawal request for <b className="text-slate-900">₹{Math.abs(actionModal.request.amount).toLocaleString()}</b>.
                             </p>
                             {actionModal.type === 'reject' && (
                                 <div className="mt-4 px-6 text-left">
-                                    <label className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-1 block">Reason for Rejection *</label>
+                                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1 block">Reason for Rejection *</label>
                                     <textarea
                                         className="w-full p-3 border border-slate-200 rounded-xl text-sm outline-none focus:border-rose-500"
                                         placeholder="Please provide a valid reason..."
@@ -628,7 +628,7 @@ const WithdrawalRequests = () => {
                                 onClick={confirmAction}
                                 disabled={loading}
                                 className={cn(
-                                    "w-full py-4 rounded-2xl font-black text-[11px] uppercase tracking-widest transition-all shadow-xl flex items-center justify-center gap-2",
+                                    "w-full py-4 rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-xl flex items-center justify-center gap-2",
                                     actionModal.type === 'approve' ? "bg-emerald-500 text-white shadow-emerald-200" : "bg-rose-500 text-white shadow-rose-200"
                                 )}
                             >
@@ -638,7 +638,7 @@ const WithdrawalRequests = () => {
                             <button
                                 onClick={() => setActionModal({ isOpen: false, type: null, request: null })}
                                 disabled={loading}
-                                className="w-full py-4 bg-slate-50 text-slate-400 font-black text-[11px] uppercase tracking-widest rounded-2xl hover:bg-slate-100 transition-all"
+                                className="w-full py-4 bg-slate-50 text-slate-400 font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-slate-100 transition-all"
                             >
                                 CANCEL
                             </button>

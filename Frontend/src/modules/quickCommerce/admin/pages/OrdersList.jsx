@@ -313,9 +313,9 @@ const OrdersList = () => {
         switch (status.toLowerCase()) {
             case 'pending': return 'bg-amber-100 text-amber-600 border-amber-200';
             case 'confirmed': return 'bg-blue-100 text-blue-600 border-blue-200';
-            case 'packed': return 'bg-indigo-100 text-indigo-600 border-indigo-200';
+            case 'packed': return 'bg-blue-100 text-blue-600 border-blue-200';
             case 'ready_for_pickup': return 'bg-blue-100 text-blue-600 border-blue-200';
-            case 'out_for_delivery': return 'bg-purple-100 text-purple-600 border-purple-200';
+            case 'out_for_delivery': return 'bg-blue-100 text-blue-600 border-blue-200';
             case 'delivered': return 'bg-emerald-100 text-emerald-600 border-emerald-200';
             case 'cancelled': return 'bg-rose-100 text-rose-600 border-rose-200';
             case 'returned': return 'bg-slate-100 text-slate-600 border-slate-200';
@@ -378,8 +378,8 @@ const OrdersList = () => {
                 <div>
                     <h1 className="ds-h1 flex items-center gap-3">
                         {pageTitle}
-                        <div className="p-2 bg-fuchsia-100 rounded-xl">
-                            <ShoppingBag className="h-5 w-5 text-fuchsia-600" />
+                        <div className="p-2 bg-blue-100 rounded-xl">
+                            <ShoppingBag className="h-5 w-5 text-blue-600" />
                         </div>
                     </h1>
                     <p className="ds-description mt-1">View and manage all orders.</p>
@@ -387,7 +387,7 @@ const OrdersList = () => {
                 <div className="flex items-center gap-3">
                     <button
                         onClick={handleExport}
-                        className="flex items-center gap-2 px-5 py-3 bg-white ring-1 ring-slate-200 text-slate-700 rounded-2xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm"
+                        className="flex items-center gap-2 px-5 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm"
                     >
                         <Download className="h-4 w-4 text-sky-500" />
                         EXPORT
@@ -399,13 +399,13 @@ const OrdersList = () => {
                                 setShowDateMenu((prev) => !prev);
                                 setShowFilterMenu(false);
                             }}
-                            className="flex items-center gap-2 px-5 py-3 bg-white ring-1 ring-slate-200 text-slate-700 rounded-2xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm"
+                            className="flex items-center gap-2 px-5 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm"
                         >
                             <Calendar className="h-4 w-4 text-emerald-500" />
                             {dateRange}
                         </button>
                         {showDateMenu && (
-                            <div className="absolute right-0 top-full mt-2 w-44 rounded-2xl bg-white shadow-xl ring-1 ring-slate-200 p-2 z-20">
+                            <div className="absolute right-0 top-full mt-2 w-44 rounded-xl bg-white shadow-xl border border-slate-200 p-2 z-20">
                                 {DATE_RANGE_OPTIONS.map((option) => (
                                     <button
                                         key={option.id}
@@ -431,7 +431,7 @@ const OrdersList = () => {
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {stats.map((stat, i) => (
-                    <Card key={i} className="p-5 border-none shadow-sm ring-1 ring-slate-100 bg-white group hover:ring-fuchsia-200 transition-all text-left">
+                    <Card key={i} className="border border-slate-200 p-5 shadow-sm bg-white group transition-all text-left">
                         <div className="flex items-center justify-between mb-4">
                             <div className={cn("p-2 rounded-xl", `bg-${stat.color}-50`)}>
                                 <stat.icon className={cn("h-5 w-5", `text-${stat.color}-600`)} />
@@ -443,30 +443,30 @@ const OrdersList = () => {
                             )}
                         </div>
                         <div>
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{stat.label}</p>
-                            <h3 className="text-2xl font-black text-slate-900">{stat.value}</h3>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">{stat.label}</p>
+                            <h3 className="text-2xl font-bold text-slate-900">{stat.value}</h3>
                         </div>
                     </Card>
                 ))}
             </div>
 
             {/* Orders Table Section */}
-            <Card className="border-none shadow-2xl ring-1 ring-slate-100/50 bg-white rounded-xl overflow-hidden">
+            <Card className="border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden">
                 <div className="p-6 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="relative group flex-1 max-w-md">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-fuchsia-500 transition-colors" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-blue-500 transition-colors" />
                         <input
                             type="text"
                             placeholder="Search by Order ID, Customer, or Shop..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-11 pr-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-semibold outline-none focus:ring-2 focus:ring-fuchsia-500/10 transition-all"
+                            className="w-full pl-11 pr-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500/10 transition-all"
                         />
                     </div>
                     <div className="flex items-center gap-2">
                         {isRefreshing && (
-                            <div className="flex items-center gap-2 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                                <div className="h-3.5 w-3.5 border-2 border-fuchsia-500 border-t-transparent rounded-full animate-spin" />
+                            <div className="flex items-center gap-2 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                <div className="h-3.5 w-3.5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
                                 Syncing
                             </div>
                         )}
@@ -480,7 +480,7 @@ const OrdersList = () => {
                             <Filter className="h-4 w-4" />
                         </button>
                         {showFilterMenu && (
-                            <div className="absolute right-6 top-[88px] w-52 rounded-2xl bg-white shadow-xl ring-1 ring-slate-200 p-2 z-20">
+                            <div className="absolute right-6 top-[88px] w-52 rounded-xl bg-white shadow-xl border border-slate-200 p-2 z-20">
                                 {PAYMENT_FILTER_OPTIONS.map((option) => (
                                     <button
                                         key={option.id}
@@ -490,7 +490,7 @@ const OrdersList = () => {
                                         }}
                                         className={cn(
                                             "w-full rounded-xl px-3 py-2 text-left text-xs font-bold transition-colors",
-                                            paymentFilter === option.id ? "bg-fuchsia-50 text-fuchsia-700" : "text-slate-600 hover:bg-slate-50"
+                                            paymentFilter === option.id ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50"
                                         )}
                                     >
                                         {option.label}
@@ -505,13 +505,13 @@ const OrdersList = () => {
                     <table className="w-full text-left">
                         <thead>
                             <tr className="bg-slate-50/50">
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Order Details</th>
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Customer</th>
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Seller</th>
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</th>
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Payment</th>
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Amount</th>
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Action</th>
+                                <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Order Details</th>
+                                <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Customer</th>
+                                <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Seller</th>
+                                <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                                <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Payment</th>
+                                <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right">Amount</th>
+                                <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right">Action</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50">
@@ -519,8 +519,8 @@ const OrdersList = () => {
                                 <tr>
                                     <td colSpan="7" className="px-4 py-20 text-center">
                                         <div className="flex justify-center flex-col items-center gap-2">
-                                            <div className="h-8 w-8 border-4 border-fuchsia-600 border-t-transparent rounded-full animate-spin"></div>
-                                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Loading Orders...</p>
+                                            <div className="h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Loading Orders...</p>
                                         </div>
                                     </td>
                                 </tr>
@@ -532,11 +532,11 @@ const OrdersList = () => {
                                 >
                                     <td className="px-4 py-5">
                                         <div className="flex items-center gap-4">
-                                            <div className="p-3 bg-slate-50 rounded-2xl group-hover:bg-white group-hover:shadow-sm transition-all text-slate-400 group-hover:text-fuchsia-500 font-bold text-xs">
+                                            <div className="p-3 bg-slate-50 rounded-xl group-hover:bg-white group-hover:shadow-sm transition-all text-slate-400 group-hover:text-blue-500 font-bold text-xs">
                                                 <Package className="h-5 w-5" />
                                             </div>
                                             <div>
-                                                <h4 className="text-sm font-black text-slate-900 flex items-center gap-2">
+                                                <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                                                     #{order.id}
                                                     <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-all text-slate-400" />
                                                 </h4>
@@ -544,7 +544,7 @@ const OrdersList = () => {
                                                     <Badge
                                                         variant={order.orderType === 'mixed' ? 'secondary' : 'outline'}
                                                         className={cn(
-                                                            "text-[9px] font-bold py-0.5 uppercase",
+                                                            "text-[10px] font-bold py-0.5 uppercase",
                                                             order.orderType === 'mixed'
                                                                 ? "bg-blue-50 text-blue-700 border-blue-200"
                                                                 : "border-slate-200 text-slate-400"
@@ -552,11 +552,11 @@ const OrdersList = () => {
                                                     >
                                                         {order.orderType}
                                                     </Badge>
-                                                    <Badge variant="outline" className="text-[9px] font-bold border-slate-200 text-slate-400 py-0.5">
+                                                    <Badge variant="outline" className="text-[10px] font-bold border-slate-200 text-slate-400 py-0.5">
                                                         {order.items} {order.items > 1 ? 'Items' : 'Item'}
                                                     </Badge>
                                                     {order.hasReturn || order.returnStatus ? (
-                                                        <Badge className="text-[9px] font-bold bg-amber-50 text-amber-700 border-amber-200 py-0.5 uppercase">
+                                                        <Badge className="text-[10px] font-bold bg-amber-50 text-amber-700 border-amber-200 py-0.5 uppercase">
                                                             {order.returnStatusLabel || String(order.returnStatus || 'Return').replace(/_/g, ' ')}
                                                         </Badge>
                                                     ) : null}
@@ -569,18 +569,18 @@ const OrdersList = () => {
                                     <td className="px-4 py-5">
                                         <div className="flex items-center gap-2">
                                             <div className="h-2 w-2 rounded-full bg-blue-500" />
-                                            <span className="text-xs font-black text-slate-700">{order.customer}</span>
+                                            <span className="text-xs font-bold text-slate-700">{order.customer}</span>
                                         </div>
                                     </td>
                                     <td className="px-4 py-5">
                                         <div className="flex items-center gap-2">
                                             <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                                            <span className="text-xs font-black text-slate-700">{order.seller}</span>
+                                            <span className="text-xs font-bold text-slate-700">{order.seller}</span>
                                         </div>
                                     </td>
                                     <td className="px-4 py-5">
                                         <div className={cn(
-                                            "inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[10px] font-black uppercase tracking-wider shadow-sm",
+                                            "inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[10px] font-bold uppercase tracking-wider shadow-sm",
                                             getStatusStyles(order.status)
                                         )}>
                                             {getStatusIcon(order.status)}
@@ -617,7 +617,7 @@ const OrdersList = () => {
                                     </td>
                                     <td className="px-4 py-5 text-right">
                                         <div className="flex flex-col items-end">
-                                            <span className="text-sm font-black text-slate-900">
+                                            <span className="text-sm font-bold text-slate-900">
                                                 ₹{(order.refundedAmount > 0 ? order.netAfterReturn : order.amount).toLocaleString()}
                                             </span>
                                             {order.refundedAmount > 0 ? (
@@ -636,7 +636,7 @@ const OrdersList = () => {
                                                     e.stopPropagation();
                                                     navigate(`/admin/quick-commerce/orders/view/${order.id}`);
                                                 }}
-                                                className="p-2.5 bg-slate-50 text-slate-400 hover:text-fuchsia-600 hover:bg-fuchsia-50 rounded-xl transition-all"
+                                                className="p-2.5 bg-slate-50 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"
                                             >
                                                 <Eye className="h-4 w-4" />
                                             </button>
@@ -651,7 +651,7 @@ const OrdersList = () => {
                                                 <Search className="h-10 w-10 text-slate-200" />
                                             </div>
                                             <div>
-                                                <h4 className="text-lg font-black text-slate-300 uppercase tracking-tight">No Orders Found</h4>
+                                                <h4 className="text-lg font-bold text-slate-300 uppercase tracking-tight">No Orders Found</h4>
                                                 <p className="text-sm font-bold text-slate-300 mt-1">We couldn't find any orders matching your search.</p>
                                             </div>
                                         </div>

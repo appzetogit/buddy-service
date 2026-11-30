@@ -36,12 +36,12 @@ const HeaderFooter = () => {
     }, 1000);
   };
 
-  const inputClass = "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-green-500 focus:ring-1 focus:ring-green-500 outline-none transition-colors";
+  const inputClass = "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors";
   const labelClass = "block text-xs font-semibold text-gray-500 mb-1.5";
   const cardClass = "bg-white rounded-xl border border-gray-200 p-6";
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 lg:p-8 font-sans pb-20">
+    <div className="font-sans">
       
       {/* Header Area */}
       <div className="mb-6">
@@ -55,7 +55,7 @@ const HeaderFooter = () => {
         </div>
       </div>
 
-      <div className="space-y-8 max-w-6xl mx-auto">
+      <div className="space-y-5">
         
         {/* Colors Selection Card */}
         <div className={cardClass}>
@@ -74,7 +74,7 @@ const HeaderFooter = () => {
               <input 
                 value="#0ab39c" 
                 readOnly
-                className="w-24 border border-gray-200 rounded-md px-2 py-1.5 text-xs font-black text-gray-400 text-center bg-white outline-none" 
+                className="w-24 border border-gray-200 rounded-md px-2 py-1.5 text-xs font-bold text-gray-400 text-center bg-white outline-none" 
               />
               <span className="text-xs font-semibold text-gray-400 italic">
                 (You can choose and copy color code from here and paste to below input fields)
@@ -136,19 +136,19 @@ const HeaderFooter = () => {
                  {appLogo ? (
                    <img src={appLogo} alt={`${appName} logo`} className="h-5 opacity-80" />
                  ) : (
-                   <span className="text-sm font-black tracking-tight text-slate-900">{appName}</span>
+                   <span className="text-sm font-bold tracking-tight text-slate-900">{appName}</span>
                  )}
                  <nav className="flex gap-8">
-                    <span className="text-[11px] font-bold text-green-600 uppercase tracking-widest underline decoration-2 underline-offset-8 cursor-pointer">Home</span>
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest cursor-pointer hover:text-gray-600 transition-colors">About Us</span>
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest cursor-pointer hover:text-gray-600 transition-colors">Driver</span>
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest cursor-pointer hover:text-gray-600 transition-colors">User</span>
+                    <span className="text-xs font-bold text-green-600 uppercase tracking-wider underline decoration-2 underline-offset-8 cursor-pointer">Home</span>
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-600 transition-colors">About Us</span>
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-600 transition-colors">Driver</span>
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-600 transition-colors">User</span>
                  </nav>
                  <div className="flex items-center gap-4">
                     <div className="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center border border-green-100">
                        <Loader2 size={12} className="text-green-600 animate-spin-slow" />
                     </div>
-                    <button className="bg-green-600 text-white text-[10px] font-bold px-5 py-2 rounded-lg uppercase tracking-widest shadow-sm">Reserve Your Ride</button>
+                    <button className="bg-green-600 text-white text-[10px] font-bold px-5 py-2 rounded-lg uppercase tracking-wider shadow-sm">Reserve Your Ride</button>
                  </div>
               </div>
               <div className="h-1 bg-gray-900/5 mt-4 rounded-full w-full"></div>
@@ -169,9 +169,9 @@ const HeaderFooter = () => {
               <table className="w-full text-left border-collapse">
                  <thead className="bg-[#F9FAFB] border-b border-gray-100">
                     <tr>
-                       <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Title</th>
-                       <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">Language</th>
-                       <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">Actions</th>
+                       <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Title</th>
+                       <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-center">Language</th>
+                       <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">Actions</th>
                     </tr>
                  </thead>
                  <tbody className="divide-y divide-gray-100">
@@ -179,7 +179,7 @@ const HeaderFooter = () => {
                        <tr key={idx} className="hover:bg-gray-50/50 transition-all group">
                           <td className="px-6 py-5 text-sm font-semibold text-gray-700">{row.title}</td>
                           <td className="px-6 py-5 text-sm font-medium text-gray-500 text-center">
-                             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-[11px] font-bold text-gray-500 border border-gray-200">
+                             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-xs font-bold text-gray-500 border border-gray-200">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                 {row.language}
                              </span>

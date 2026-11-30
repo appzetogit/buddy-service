@@ -97,41 +97,41 @@ export default function OrderDispatchPanel({ order, onChanged, showToast }) {
 
     return (
         <>
-            <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-xl p-6 text-left">
+            <Card className="border border-slate-200 shadow-sm bg-white rounded-xl p-6 text-left">
                 <div className="flex flex-col gap-4">
                     <div className="flex items-center justify-between">
-                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                        <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                             <Truck className="h-3.5 w-3.5" /> Dispatch Control
                         </h4>
-                        <Badge className="bg-slate-100 text-slate-700 border-none text-[8px] font-black uppercase tracking-widest">
+                        <Badge className="bg-slate-100 text-slate-700 border-none text-[8px] font-bold uppercase tracking-wider">
                             {String(dispatch.status || 'unassigned').replace(/_/g, ' ')}
                         </Badge>
                     </div>
 
                     {order.scheduledAt ? (
-                        <div className="flex items-center gap-2 rounded-xl bg-indigo-50 px-3 py-2 text-[11px] font-bold text-indigo-700">
+                        <div className="flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700">
                             <Clock className="h-3.5 w-3.5" />
                             Scheduled for {formatDateTime(order.scheduledAt)}
                         </div>
                     ) : null}
 
                     {order.delayContext?.reason ? (
-                        <div className="rounded-xl bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-800">
+                        <div className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
                             Delay reported by {String(order.delayContext.reportedBy || '').toLowerCase()}: {order.delayContext.reason}
                         </div>
                     ) : null}
 
-                    <div className="grid grid-cols-2 gap-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                        <div>Hunt rounds<p className="text-sm font-black text-slate-900 normal-case">{dispatch.dispatchAttempt || 0}</p></div>
-                        <div>Riders asked<p className="text-sm font-black text-slate-900 normal-case">{dispatch.offeredCount || 0}</p></div>
+                    <div className="grid grid-cols-2 gap-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <div>Hunt rounds<p className="text-sm font-bold text-slate-900 normal-case">{dispatch.dispatchAttempt || 0}</p></div>
+                        <div>Riders asked<p className="text-sm font-bold text-slate-900 normal-case">{dispatch.offeredCount || 0}</p></div>
                     </div>
 
                     {hasSecond ? (
                         <div className="rounded-xl border border-slate-100 p-3">
-                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
                                 <Users className="h-3.5 w-3.5" /> Second rider
                             </p>
-                            <p className="mt-1 text-sm font-black text-slate-900">{sharedBoy?.name || 'Delivery Partner'}</p>
+                            <p className="mt-1 text-sm font-bold text-slate-900">{sharedBoy?.name || 'Delivery Partner'}</p>
                             <p className="text-[10px] font-bold text-slate-400">
                                 {sharedBoy?.phone || ''} · Primary ₹{order.riderEarning ?? 0} / Second ₹{order.sharedRiderEarning ?? 0}
                             </p>
@@ -143,7 +143,7 @@ export default function OrderDispatchPanel({ order, onChanged, showToast }) {
                             type="button"
                             disabled={!canReassign || busy}
                             onClick={() => openPicker('primary')}
-                            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-white disabled:opacity-40"
+                            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-white disabled:opacity-40"
                         >
                             <Truck className="h-3.5 w-3.5" />
                             {hasPrimary ? 'Reassign rider' : 'Assign rider'}
@@ -152,7 +152,7 @@ export default function OrderDispatchPanel({ order, onChanged, showToast }) {
                             type="button"
                             disabled={!canAddSecond || busy}
                             onClick={() => openPicker('second')}
-                            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-slate-700 ring-1 ring-slate-200 disabled:opacity-40"
+                            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-700 border border-slate-200 disabled:opacity-40"
                         >
                             <UserPlus className="h-3.5 w-3.5" />
                             Add second rider
@@ -161,7 +161,7 @@ export default function OrderDispatchPanel({ order, onChanged, showToast }) {
                             type="button"
                             disabled={closed || busy}
                             onClick={() => setCancelOpen(true)}
-                            className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-white disabled:opacity-40"
+                            className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-white disabled:opacity-40"
                         >
                             <Ban className="h-3.5 w-3.5" />
                             Cancel order
@@ -172,9 +172,9 @@ export default function OrderDispatchPanel({ order, onChanged, showToast }) {
 
             {picker ? (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4">
-                    <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+                    <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">
+                            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
                                 {picker === 'second' ? 'Choose second rider' : 'Choose rider'}
                             </h3>
                             <button type="button" onClick={() => setPicker(null)} className="text-slate-400"><X className="h-4 w-4" /></button>
@@ -194,12 +194,12 @@ export default function OrderDispatchPanel({ order, onChanged, showToast }) {
                                         className="flex w-full items-center justify-between rounded-xl border border-slate-100 px-3 py-2.5 text-left hover:bg-slate-50 disabled:opacity-50"
                                     >
                                         <span>
-                                            <span className="block text-sm font-black text-slate-900">{rider.name}</span>
+                                            <span className="block text-sm font-bold text-slate-900">{rider.name}</span>
                                             <span className="block text-[10px] font-bold text-slate-400">
                                                 {rider.phone} {rider.vehicleType ? `· ${rider.vehicleType}` : ''}
                                             </span>
                                         </span>
-                                        <span className="text-[10px] font-black text-slate-500">
+                                        <span className="text-[10px] font-bold text-slate-500">
                                             {rider.distanceKm != null ? `${Number(rider.distanceKm).toFixed(1)} km` : '-'}
                                         </span>
                                     </button>
@@ -212,8 +212,8 @@ export default function OrderDispatchPanel({ order, onChanged, showToast }) {
 
             {cancelOpen ? (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4">
-                    <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
-                        <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Cancel this order?</h3>
+                    <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
+                        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">Cancel this order?</h3>
                         <p className="mt-1 text-xs font-bold text-slate-500">
                             The customer is refunded where they paid, the store and rider are released, and stock is restored.
                         </p>
@@ -225,14 +225,14 @@ export default function OrderDispatchPanel({ order, onChanged, showToast }) {
                             className="mt-3 w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-rose-400"
                         />
                         <div className="mt-4 flex justify-end gap-2">
-                            <button type="button" onClick={() => setCancelOpen(false)} className="rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                            <button type="button" onClick={() => setCancelOpen(false)} className="rounded-lg px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                                 Keep order
                             </button>
                             <button
                                 type="button"
                                 disabled={busy}
                                 onClick={confirmCancel}
-                                className="rounded-xl bg-rose-600 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white disabled:opacity-50"
+                                className="rounded-xl bg-rose-600 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-white disabled:opacity-50"
                             >
                                 {busy ? 'Cancelling...' : 'Cancel order'}
                             </button>

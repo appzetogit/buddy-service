@@ -199,9 +199,9 @@ export default function HeroCategoriesPerPage() {
   };
 
   return (
-    <div className="p-4 md:p-6 max-w-4xl">
+    <div className="p-4 md:p-6 ">
       <div className="mb-6">
-        <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">
+        <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
           Hero & categories per page
         </h1>
         <p className="text-sm text-slate-500 mt-1">
@@ -219,16 +219,16 @@ export default function HeroCategoriesPerPage() {
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-slate-100">
-                  <th className="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <th className="pb-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     Page
                   </th>
-                  <th className="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <th className="pb-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     Hero (top banners)
                   </th>
-                  <th className="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <th className="pb-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     Categories below hero
                   </th>
-                  <th className="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <th className="pb-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     Action
                   </th>
                 </tr>
@@ -317,7 +317,7 @@ export default function HeroCategoriesPerPage() {
           <div className="space-y-6">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                   Hero banners
                 </label>
                 <button
@@ -331,7 +331,7 @@ export default function HeroCategoriesPerPage() {
               </div>
               <div className="space-y-3 max-h-48 overflow-y-auto">
                 {formBanners.map((item, idx) => (
-                  <Card key={idx} className="p-3 bg-white border-slate-100">
+                  <Card key={idx} className="border border-slate-200 p-3 bg-white border-slate-100">
                     <div className="flex items-start gap-3">
                       <div className="flex-1 space-y-2">
                         <div className="flex items-center gap-3">
@@ -391,7 +391,7 @@ export default function HeroCategoriesPerPage() {
             </div>
 
             <div>
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
                 Categories below hero
               </label>
               <div className="flex flex-wrap gap-2">
@@ -405,7 +405,7 @@ export default function HeroCategoriesPerPage() {
                       type="button"
                       onClick={() => toggleCategory(c._id)}
                       className={cn(
-                        "px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all",
+                        "px-3 py-1.5 rounded-full text-xs font-bold border transition-all",
                         isSelected
                           ? "bg-[#0c831f] text-white border-[#0c831f]"
                           : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-white"

@@ -6,7 +6,7 @@ import api from '../../../../shared/api/axiosInstance';
 import { HAS_VALID_GOOGLE_MAPS_KEY, useBaseGoogleMapsLoader } from '../../utils/googleMaps';
 
 const inputClass =
-  'w-full border border-gray-200 rounded-md px-2 py-1 text-xs text-gray-800 bg-white focus:border-green-500 focus:ring-1 focus:ring-green-500 outline-none transition-colors shadow-sm';
+  'w-full border border-gray-200 rounded-lg px-2 py-1 text-xs text-gray-800 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors shadow-sm';
 const labelClass = 'block text-[10px] font-semibold text-gray-500 mb-1';
 const BENGALURU = { lat: 12.9716, lng: 77.5946 };
 const REFRESH_MS = 60 * 1000;
@@ -165,7 +165,7 @@ const AutomaticSurgePanel = () => {
   if (loading || !state || !values) {
     return (
       <div className="bg-white border border-gray-100 rounded-lg p-6 mb-4 flex items-center justify-center">
-        <Loader2 size={18} className="animate-spin text-green-500" />
+        <Loader2 size={18} className="animate-spin text-blue-600" />
       </div>
     );
   }
@@ -176,14 +176,14 @@ const AutomaticSurgePanel = () => {
       key={key}
       type="button"
       onClick={() => setTab(key)}
-      className={`shrink-0 flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md border transition-colors ${
-        tab === key ? 'border-green-500 bg-green-50 text-green-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'
+      className={`shrink-0 flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border transition-colors ${
+        tab === key ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-gray-200 text-gray-600 hover:border-gray-300'
       } ${muted ? 'opacity-60' : ''}`}
       title={own ? 'Has its own surge settings' : 'Follows Default'}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${on ? 'bg-emerald-500' : 'bg-gray-300'}`} />
+      <span className={`h-1.5 w-1.5 rounded-full ${on ? 'bg-blue-600' : 'bg-gray-300'}`} />
       {label}
-      {drafts[key] && <span className="text-green-500" title="Unsaved changes">•</span>}
+      {drafts[key] && <span className="text-blue-600" title="Unsaved changes">•</span>}
     </button>
   );
 
@@ -191,9 +191,9 @@ const AutomaticSurgePanel = () => {
     <div className="bg-white border border-gray-100 rounded-lg p-3 shadow-sm mb-5">
       <div className="mb-2">
         <h2 className="text-sm font-bold text-[#1E293B] flex items-center gap-1.5">
-          <Zap size={14} className="text-green-500" /> Automatic surge
+          <Zap size={14} className="text-blue-600" /> Automatic surge
         </h2>
-        <p className="text-[11px] text-gray-500 mt-0.5 max-w-3xl">
+        <p className="text-xs text-gray-500 mt-0.5 max-w-3xl">
           Like Rapido and Uber: the city is split into hexagons, and every minute each one compares the
           riders asking for a price there with the free drivers nearby. Every vehicle follows <b>Default</b>{' '}
           unless you give it its own settings: then it surges on its own drivers and limits, and saving one
@@ -223,12 +223,12 @@ const AutomaticSurgePanel = () => {
             {!isDefault && !vehicle?.active && <span className="ml-1 text-[10px] font-normal text-gray-400">(inactive vehicle)</span>}
           </p>
           {!isDefault && !hasOwn && (
-            <p className="text-[11px] text-green-600 mt-0.5">
+            <p className="text-xs text-blue-600 mt-0.5">
               Follows Default now (values below are Default&apos;s). Change them and Save to give {vehicle?.name} its own surge.
             </p>
           )}
           {!isDefault && hasOwn && (
-            <p className="text-[11px] text-gray-500 mt-0.5">
+            <p className="text-xs text-gray-500 mt-0.5">
               Own settings: surges on {vehicle?.name} drivers only, whatever Default does.
             </p>
           )}
@@ -236,7 +236,7 @@ const AutomaticSurgePanel = () => {
         <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 shrink-0 cursor-pointer">
           <input
             type="checkbox"
-            className="h-4 w-4 accent-green-600"
+            className="h-4 w-4 accent-blue-600"
             checked={Boolean(values.enabled)}
             disabled={saving}
             onChange={(e) => setField('enabled', e.target.checked)}
@@ -278,7 +278,7 @@ const AutomaticSurgePanel = () => {
       <div className="flex flex-wrap items-center justify-end gap-2 mt-3">
         <button
           onClick={() => load()}
-          className="flex items-center gap-1 text-[11px] font-semibold text-gray-600 hover:text-gray-900 px-2 py-1"
+          className="flex items-center gap-1 text-xs font-semibold text-gray-600 hover:text-gray-900 px-2 py-1"
         >
           <RefreshCw size={11} /> Refresh
         </button>
@@ -286,7 +286,7 @@ const AutomaticSurgePanel = () => {
           <button
             onClick={followDefault}
             disabled={saving}
-            className="text-[11px] font-semibold text-gray-600 hover:text-red-600 px-2 py-1 disabled:opacity-50"
+            className="text-xs font-semibold text-gray-600 hover:text-red-600 px-2 py-1 disabled:opacity-50"
           >
             Use Default settings
           </button>
@@ -294,7 +294,7 @@ const AutomaticSurgePanel = () => {
         <button
           onClick={resetTab}
           disabled={!dirty || saving}
-          className="flex items-center gap-1 border border-gray-200 text-gray-700 text-[11px] font-semibold px-3 py-1 rounded-md hover:bg-gray-50 disabled:opacity-40"
+          className="flex items-center gap-1 border border-gray-200 text-gray-700 text-xs font-semibold px-3 py-1 rounded-lg hover:bg-gray-50 disabled:opacity-40"
           title="Discard unsaved changes on this tab"
         >
           <RotateCcw size={11} /> Reset
@@ -302,7 +302,7 @@ const AutomaticSurgePanel = () => {
         <button
           onClick={save}
           disabled={saving || (!dirty && hasOwn)}
-          className="flex items-center gap-1 bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold px-3 py-1 rounded-md transition-colors disabled:opacity-50"
+          className="flex items-center gap-1 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3 py-1 rounded-lg transition-colors disabled:opacity-50"
         >
           {saving && <Loader2 size={11} className="animate-spin" />}
           Save {tabName}
@@ -338,7 +338,7 @@ const AutomaticSurgePanel = () => {
                     }}
                   />
                   <OverlayViewF position={area.center} mapPaneName={OVERLAY_MOUSE_TARGET}>
-                    <div className="-translate-x-1/2 -translate-y-1/2 bg-emerald-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded shadow">
+                    <div className="-translate-x-1/2 -translate-y-1/2 bg-blue-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-lg shadow">
                       {area.multiplier.toFixed(2)}x
                     </div>
                   </OverlayViewF>
@@ -350,7 +350,7 @@ const AutomaticSurgePanel = () => {
 
         {tabAreas.length > 0 ? (
           <div className="mt-2 overflow-x-auto">
-            <table className="w-full text-[11px]">
+            <table className="w-full text-xs">
               <thead>
                 <tr className="text-left text-gray-400">
                   <th className="py-1 pr-3 font-semibold">Multiplier</th>
@@ -376,7 +376,7 @@ const AutomaticSurgePanel = () => {
             </table>
           </div>
         ) : (
-          <p className="text-[11px] text-gray-400 mt-2">
+          <p className="text-xs text-gray-400 mt-2">
             {saved.enabled
               ? 'No area is busy enough to surge right now.'
               : `Surge is off for ${tabName}.`}

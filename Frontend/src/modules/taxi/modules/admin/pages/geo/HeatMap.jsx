@@ -91,8 +91,8 @@ const HeatMap = () => {
 
   const { isLoaded, loadError } = useBaseGoogleMapsLoader();
 
-  const inputClass = "w-full border border-gray-200 rounded-md px-2 py-1.5 text-xs text-gray-800 bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition-colors";
-  const labelClass = "block text-[11px] font-bold text-gray-500 mb-1";
+  const inputClass = "w-full border border-gray-200 rounded-md px-2 py-1.5 text-xs text-gray-800 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors";
+  const labelClass = "block text-xs font-bold text-gray-500 mb-1";
 
   useEffect(() => {
     // Load filter options
@@ -204,7 +204,7 @@ const HeatMap = () => {
   const circleRadiusMeters = Math.max(250, radius * 140);
 
   return (
-    <div className="min-h-screen bg-slate-50/50 p-3 lg:p-4 mx-auto w-full max-w-[1600px] font-sans">
+    <div className="w-full font-sans">
       
       {/* 1. Header Block */}
       <div className="mb-2 flex flex-col md:flex-row md:items-center justify-between gap-2">
@@ -254,7 +254,7 @@ const HeatMap = () => {
                    </GoogleMap>
                    {requestOverlays.length === 0 && !loading && (
                      <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-[2px] pointer-events-none">
-                       <div className="bg-white px-6 py-4 rounded-2xl shadow-lg border border-slate-100 flex flex-col items-center text-center max-w-sm">
+                       <div className="bg-white px-6 py-4 rounded-xl shadow-sm border border-slate-100 flex flex-col items-center text-center max-w-sm">
                          <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center text-slate-400 mb-3">
                            <MapPinOff size={24} />
                          </div>
@@ -266,15 +266,15 @@ const HeatMap = () => {
                  </>
               ) : (
                 <div className="h-[400px] flex flex-col items-center justify-center bg-slate-50 gap-4">
-                   <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-sm text-yellow-500"><MapIcon size={32} /></div>
-                   <p className="text-[10px] font-black text-slate-400 tracking-[0.2em]">MAP API KEY REQUIRED</p>
+                   <div className="w-16 h-16 bg-white rounded-xl flex items-center justify-center shadow-sm text-blue-600"><MapIcon size={32} /></div>
+                   <p className="text-[10px] font-bold text-slate-400 tracking-[0.2em]">MAP API KEY REQUIRED</p>
                 </div>
               )}
               
               {/* Floating Action Badge */}
               <div className="absolute top-4 right-4 flex items-center gap-2">
                  <button onClick={fetchHeatmapData} disabled={loading} className="w-10 h-10 bg-white rounded-xl shadow-md flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors border border-slate-200 disabled:opacity-50">
-                    <RefreshCw size={18} className={loading ? 'animate-spin text-yellow-500' : ''} />
+                    <RefreshCw size={18} className={loading ? 'animate-spin text-blue-600' : ''} />
                  </button>
               </div>
            </div>
@@ -289,7 +289,7 @@ const HeatMap = () => {
                    <Settings2 size={16} />
                 </div>
                 <div>
-                   <h3 className="text-xs font-black text-slate-900 tracking-tight">Data & Visibility</h3>
+                   <h3 className="text-xs font-bold text-slate-900 tracking-tight">Data & Visibility</h3>
                    <p className="text-[10px] text-slate-500 font-medium">Select source, filters & overlay</p>
                 </div>
               </div>
@@ -395,8 +395,8 @@ const HeatMap = () => {
                  <Navigation size={16} />
               </div>
               <div>
-                 <p className="text-[9px] font-bold text-slate-400 tracking-wider mb-0.5">Coverage</p>
-                 <p className="text-base font-black text-slate-900 tracking-tight leading-none">{requestOverlays.length} Hotspots</p>
+                 <p className="text-[10px] font-bold text-slate-400 tracking-wider mb-0.5">Coverage</p>
+                 <p className="text-base font-bold text-slate-900 tracking-tight leading-none">{requestOverlays.length} Hotspots</p>
               </div>
            </div>
 
@@ -405,18 +405,18 @@ const HeatMap = () => {
                  <Activity size={16} />
               </div>
               <div>
-                 <p className="text-[9px] font-bold text-slate-400 tracking-wider mb-0.5">Live Data</p>
-                 <p className="text-base font-black text-slate-900 tracking-tight leading-none">{filteredData.length} Points</p>
+                 <p className="text-[10px] font-bold text-slate-400 tracking-wider mb-0.5">Live Data</p>
+                 <p className="text-base font-bold text-slate-900 tracking-tight leading-none">{filteredData.length} Points</p>
               </div>
            </div>
 
            <div className="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-3 shadow-sm hover:border-slate-300 transition-colors">
               <div className="w-8 h-8 bg-slate-50 flex items-center justify-center rounded-md text-slate-400">
-                 <Zap size={16} className={loading ? "text-yellow-500 animate-pulse" : ""} />
+                 <Zap size={16} className={loading ? "text-blue-600 animate-pulse" : ""} />
               </div>
               <div>
-                 <p className="text-[9px] font-bold text-slate-400 tracking-wider mb-0.5">Sync State</p>
-                 <p className="text-[11px] font-black text-slate-900 tracking-tight leading-tight">
+                 <p className="text-[10px] font-bold text-slate-400 tracking-wider mb-0.5">Sync State</p>
+                 <p className="text-xs font-bold text-slate-900 tracking-tight leading-tight">
                    {loading ? 'Syncing...' : lastSync ? `Synced ${lastSync.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}` : 'Pending'}
                  </p>
               </div>

@@ -153,7 +153,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
         <button
           type="button"
           onClick={handleAdd}
-          className="px-4 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-white text-sm font-semibold shadow-sm"
+          className="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-600/90 text-white text-sm font-semibold shadow-sm"
         >
           Add Distance Rule
         </button>
@@ -179,7 +179,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
           placeholder="Search by name or distance..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 pr-4 py-2.5 w-full text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary"
+          className="pl-10 pr-4 py-2.5 w-full text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
         />
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
       </div>
@@ -188,13 +188,13 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
         <table className="w-full">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase">Name</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase">Distance Slab</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase">User Fee (₹)</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase">DB Per KM (₹)</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase">DB Base Pay (₹)</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase">Status</th>
-              <th className="px-6 py-4 text-center text-[10px] font-bold text-slate-700 uppercase">Action</th>
+              <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-700 uppercase">Name</th>
+              <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-700 uppercase">Distance Slab</th>
+              <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-700 uppercase">User Fee (₹)</th>
+              <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-700 uppercase">DB Per KM (₹)</th>
+              <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-700 uppercase">DB Base Pay (₹)</th>
+              <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-700 uppercase">Status</th>
+              <th className="px-4 py-3 text-center text-[10px] font-bold text-slate-700 uppercase">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -217,7 +217,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
                       type="button"
                       onClick={() => toggleStatus(range._index)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                        range.status !== false ? "bg-primary" : "bg-slate-300"
+                        range.status !== false ? "bg-blue-600" : "bg-slate-300"
                       }`}
                     >
                       <span
@@ -229,7 +229,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
                   </td>
                   <td className="px-6 py-4 text-center">
                     <div className="flex items-center justify-center gap-2">
-                      <button type="button" onClick={() => handleEdit(range, range._index)} className="p-1.5 rounded text-primary hover:bg-primary/10">
+                      <button type="button" onClick={() => handleEdit(range, range._index)} className="p-1.5 rounded text-blue-600 hover:bg-blue-600/10">
                         <Edit className="w-4 h-4" />
                       </button>
                       <button type="button" onClick={() => handleDelete(range._index)} className="p-1.5 rounded text-red-600 hover:bg-red-50">
@@ -256,7 +256,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none"
+                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none"
                 placeholder="e.g., 0-3 km"
               />
             </div>
@@ -268,7 +268,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
                 min="0"
                 value={formData.minDistance}
                 onChange={(e) => setFormData({ ...formData, minDistance: e.target.value })}
-                className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none ${formErrors.minDistance ? "border-red-500" : "border-slate-200"}`}
+                className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none ${formErrors.minDistance ? "border-red-500" : "border-slate-200"}`}
               />
               {formErrors.minDistance && <p className="text-xs text-red-500 mt-1">{formErrors.minDistance}</p>}
             </div>
@@ -289,7 +289,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
                 value={formData.maxDistance}
                 disabled={Boolean(formData.maxDistanceUnlimited)}
                 onChange={(e) => setFormData({ ...formData, maxDistanceUnlimited: false, maxDistance: e.target.value })}
-                className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none disabled:bg-slate-100 ${formErrors.maxDistance ? "border-red-500" : "border-slate-200"}`}
+                className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none disabled:bg-slate-100 ${formErrors.maxDistance ? "border-red-500" : "border-slate-200"}`}
               />
               {formErrors.maxDistance && <p className="text-xs text-red-500 mt-1">{formErrors.maxDistance}</p>}
             </div>
@@ -301,7 +301,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
                 min="0"
                 value={formData.fee}
                 onChange={(e) => setFormData({ ...formData, fee: e.target.value })}
-                className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none ${formErrors.fee ? "border-red-500" : "border-slate-200"}`}
+                className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none ${formErrors.fee ? "border-red-500" : "border-slate-200"}`}
                 placeholder="Charged to customer"
               />
               {formErrors.fee && <p className="text-xs text-red-500 mt-1">{formErrors.fee}</p>}
@@ -315,7 +315,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
                 disabled={Number(formData.deliveryBoyBasePay) > 0}
                 value={formData.deliveryBoyPerKm}
                 onChange={(e) => setFormData({ ...formData, deliveryBoyPerKm: e.target.value, deliveryBoyBasePay: "0" })}
-                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none disabled:bg-slate-100"
+                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none disabled:bg-slate-100"
               />
             </div>
             <div>
@@ -327,7 +327,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
                 disabled={Number(formData.deliveryBoyPerKm) > 0}
                 value={formData.deliveryBoyBasePay}
                 onChange={(e) => setFormData({ ...formData, deliveryBoyBasePay: e.target.value, deliveryBoyPerKm: "0" })}
-                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none disabled:bg-slate-100"
+                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none disabled:bg-slate-100"
               />
               {formErrors.deliveryBoyPerKm && <p className="text-xs text-red-500 mt-1">{formErrors.deliveryBoyPerKm}</p>}
             </div>
@@ -340,7 +340,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="px-4 py-2 text-sm rounded-lg bg-primary text-white disabled:opacity-50 flex items-center gap-2"
+              className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50 flex items-center gap-2"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               {editingIndex !== null ? "Update" : "Add"}

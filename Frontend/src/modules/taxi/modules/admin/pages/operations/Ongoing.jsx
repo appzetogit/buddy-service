@@ -14,10 +14,10 @@ const STATUS_STYLES = {
 };
 
 const PAYMENT_STYLES = {
-  CASH: 'bg-gray-100 text-gray-700 border border-gray-200',
+  CASH: 'bg-slate-100 text-slate-700 border border-slate-200',
   ONLINE: 'bg-blue-50 text-blue-600 border border-blue-100',
   UPI: 'bg-green-50 text-green-600 border border-green-100',
-  CARD: 'bg-purple-50 text-purple-600 border border-purple-100',
+  CARD: 'bg-blue-50 text-blue-600 border border-blue-100',
   WALLET: 'bg-teal-50 text-teal-600 border border-teal-100',
   COD: 'bg-amber-50 text-amber-700 border border-amber-100',
 };
@@ -36,11 +36,11 @@ const formatDate = (dateStr) => {
 const RequestDetailsModal = ({ request, onClose }) => {
   if (!request) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-md shadow-2xl flex flex-col rounded-xl overflow-hidden max-h-[90vh] animate-in slide-in-from-bottom-4">
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-5">
-          <h2 className="text-xl font-bold text-gray-900 tracking-tight">Request Details</h2>
-          <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-600/40 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+      <div className="bg-white w-full max-w-md shadow-xl flex flex-col rounded-xl overflow-hidden max-h-[90vh] animate-in slide-in-from-bottom-4">
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Request Details</h2>
+          <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -48,51 +48,51 @@ const RequestDetailsModal = ({ request, onClose }) => {
           
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Request ID</p>
-              <p className="text-[14px] font-bold text-gray-900 font-mono">{request.requestId || 'N/A'}</p>
+              <p className="text-xs uppercase tracking-wider font-bold text-slate-400 mb-1">Request ID</p>
+              <p className="text-sm font-bold text-slate-900 font-mono">{request.requestId || 'N/A'}</p>
             </div>
-            <span className={`inline-flex items-center px-3 py-1 text-[11px] font-bold rounded-full capitalize tracking-wide ${STATUS_STYLES[request.tripStatus] || 'bg-gray-100 text-gray-600'}`}>
+            <span className={`inline-flex items-center px-3 py-1 text-xs font-bold rounded-full capitalize tracking-wide ${STATUS_STYLES[request.tripStatus] || 'bg-slate-100 text-slate-600'}`}>
               {String(request.tripStatus || '').toLowerCase()}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-y-6 gap-x-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
+          <div className="grid grid-cols-2 gap-y-6 gap-x-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
             <div>
-              <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Date & Time</p>
-              <p className="text-[13px] font-bold text-gray-900">{formatDate(request.date)}</p>
+              <p className="text-xs uppercase tracking-wider font-bold text-slate-400 mb-1">Date & Time</p>
+              <p className="text-sm font-bold text-slate-900">{formatDate(request.date)}</p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Transport</p>
-              <p className="text-[13px] font-bold text-gray-900 capitalize flex items-center gap-1">
-                <Truck size={14} className="text-gray-400"/>
+              <p className="text-xs uppercase tracking-wider font-bold text-slate-400 mb-1">Transport</p>
+              <p className="text-sm font-bold text-slate-900 capitalize flex items-center gap-1">
+                <Truck size={14} className="text-slate-400"/>
                 {String(request.transportType || '').toLowerCase()}
               </p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Customer</p>
-              <p className="text-[13px] font-bold text-gray-900 flex items-center gap-1">
-                <User size={14} className="text-gray-400"/>
+              <p className="text-xs uppercase tracking-wider font-bold text-slate-400 mb-1">Customer</p>
+              <p className="text-sm font-bold text-slate-900 flex items-center gap-1">
+                <User size={14} className="text-slate-400"/>
                 {request.userName || 'N/A'}
               </p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Driver</p>
-              <p className="text-[13px] font-bold text-gray-900 flex items-center gap-1">
-                <User size={14} className="text-gray-400"/>
+              <p className="text-xs uppercase tracking-wider font-bold text-slate-400 mb-1">Driver</p>
+              <p className="text-sm font-bold text-slate-900 flex items-center gap-1">
+                <User size={14} className="text-slate-400"/>
                 {request.driverName || 'N/A'}
               </p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Payment Option</p>
-              <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded capitalize tracking-wide ${PAYMENT_STYLES[request.paymentOption] || 'bg-gray-100 text-gray-600'}`}>
+              <p className="text-xs uppercase tracking-wider font-bold text-slate-400 mb-1">Payment Option</p>
+              <span className={`inline-flex items-center px-2 py-0.5 text-xs font-bold rounded capitalize tracking-wide ${PAYMENT_STYLES[request.paymentOption] || 'bg-slate-100 text-slate-600'}`}>
                 {String(request.paymentOption || '').toLowerCase()}
               </span>
             </div>
           </div>
           
         </div>
-        <div className="border-t border-gray-100 p-5 bg-white flex justify-end gap-3">
-          <button onClick={onClose} className="px-5 py-2 text-sm font-bold text-white bg-black rounded-lg shadow-sm hover:bg-gray-900 transition-colors">
+        <div className="border-t border-slate-100 p-5 bg-white flex justify-end gap-3">
+          <button onClick={onClose} className="px-5 py-2 text-sm font-bold text-white bg-blue-600 rounded-lg shadow-sm hover:bg-blue-700 transition-colors">
             Close
           </button>
         </div>
@@ -129,40 +129,40 @@ const ActionMenu = ({ row, onViewDetails, onDelete }) => {
     <div className="relative" ref={menuRef}>
       <button 
         onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}
-        className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400"
+        className="p-1.5 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/30"
       >
         <MoreVertical size={18} />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-1.5 z-50">
+        <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-sm border border-slate-100 py-1.5 z-50">
           <button 
             onClick={() => { setIsOpen(false); onViewDetails(); }}
-            className="w-full text-left px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-yellow-50 hover:text-yellow-900 flex items-center gap-2"
+            className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-yellow-900 flex items-center gap-2"
           >
             <Eye size={14} /> View Details
           </button>
           <button 
             disabled={isCompleted || isCancelled || isOngoing || hasDriver}
             onClick={() => handleNotImplemented('Assign Driver')}
-            className="w-full text-left px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-yellow-50 hover:text-yellow-900 flex items-center gap-2 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-gray-700"
+            className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-yellow-900 flex items-center gap-2 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-700"
           >
             <UserPlus size={14} /> Assign Driver
           </button>
           <button 
             onClick={() => handleNotImplemented('Change Status')}
-            className="w-full text-left px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-yellow-50 hover:text-yellow-900 flex items-center gap-2"
+            className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-yellow-900 flex items-center gap-2"
           >
             <CheckCircle size={14} /> Change Status
           </button>
           <button 
             disabled={!isOngoing}
             onClick={() => handleNotImplemented('Track Request')}
-            className="w-full text-left px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-yellow-50 hover:text-yellow-900 flex items-center gap-2 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-gray-700"
+            className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-yellow-900 flex items-center gap-2 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-700"
           >
             <MapPin size={14} /> Track Request
           </button>
-          <div className="h-px bg-gray-100 my-1"></div>
+          <div className="h-px bg-slate-100 my-1"></div>
           <button 
             disabled={isCompleted || isCancelled}
             onClick={() => handleNotImplemented('Cancel Request')}
@@ -280,34 +280,34 @@ const Ongoing = () => {
   const activeFilterCount = Object.values(activeFilters).filter(Boolean).length;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
+    <div className="bg-slate-50 flex flex-col font-sans">
       <div className="px-4 py-2 md:px-6 md:pt-2 md:pb-6 space-y-3 max-w-full">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2.5 bg-white rounded-xl shadow-sm border border-gray-100">
+        <div className="flex items-center justify-between px-4 py-2.5 bg-white rounded-xl shadow-sm border border-slate-100">
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-gray-900">Ongoing Requests</h1>
-            <p className="text-xs text-gray-500 mt-0.5 font-medium">Manage and track active rides and deliveries.</p>
+            <h1 className="text-lg font-bold tracking-tight text-slate-900">Ongoing Requests</h1>
+            <p className="text-xs text-slate-500 mt-0.5 font-medium">Manage and track active rides and deliveries.</p>
           </div>
-          <div className="hidden md:flex items-center gap-2 text-xs font-medium text-gray-400">
+          <div className="hidden md:flex items-center gap-2 text-xs font-medium text-slate-400">
             <span>Operations</span>
-            <ChevronRight size={14} className="text-gray-300" />
-            <span className="text-gray-600">Ongoing Requests</span>
+            <ChevronRight size={14} className="text-slate-300" />
+            <span className="text-slate-600">Ongoing Requests</span>
           </div>
         </div>
 
         {/* Main Content Box */}
-        <div className="rounded-xl border border-gray-200 bg-white shadow-sm flex flex-col relative">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col relative">
           
           {/* Controls Bar */}
-          <div className="flex flex-col gap-3 border-b border-gray-100 px-4 py-2.5 lg:flex-row lg:items-center">
+          <div className="flex flex-col gap-3 border-b border-slate-100 px-4 py-2.5 lg:flex-row lg:items-center">
             
-            <div className="flex items-center gap-2 text-xs font-medium text-gray-500 shrink-0">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500 shrink-0">
               <span>Show</span>
               <select
                 value={limit}
                 onChange={(e) => setLimit(Number(e.target.value))}
-                className="h-8 w-14 border border-gray-200 rounded-md bg-gray-50 px-1.5 outline-none focus:ring-1 focus:ring-yellow-400 focus:border-yellow-400 text-gray-700 font-bold text-[11px]"
+                className="h-8 w-14 border border-slate-200 rounded-md bg-slate-50 px-1.5 outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 text-slate-700 font-bold text-xs"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -317,18 +317,18 @@ const Ongoing = () => {
             </div>
 
             {/* Tabs */}
-            <div className="flex flex-1 items-center gap-1 overflow-x-auto no-scrollbar border-b border-gray-100 lg:border-b-0 pb-1 lg:pb-0 lg:justify-center">
+            <div className="flex flex-1 items-center gap-1 overflow-x-auto no-scrollbar border-b border-slate-100 lg:border-b-0 pb-1 lg:pb-0 lg:justify-center">
               {['All', 'Accepted', 'Upcoming', 'Ongoing'].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`relative px-3 py-1.5 text-xs font-bold transition-colors whitespace-nowrap rounded-t-md lg:rounded-md ${
-                    activeTab === tab ? 'text-gray-900 bg-yellow-50 lg:bg-transparent' : 'text-gray-400 hover:text-gray-700 hover:bg-gray-50'
+                    activeTab === tab ? 'text-slate-900 bg-yellow-50 lg:bg-transparent' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   {tab}
                   {activeTab === tab && (
-                    <div className="absolute -bottom-1 lg:-bottom-2 left-0 right-0 h-0.5 bg-yellow-400 rounded-t-full hidden lg:block" />
+                    <div className="absolute -bottom-1 lg:-bottom-2 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full hidden lg:block" />
                   )}
                 </button>
               ))}
@@ -336,21 +336,21 @@ const Ongoing = () => {
 
             <div className="flex items-center gap-2 shrink-0">
               <div className="relative w-full sm:w-40">
-                <Search size={12} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                <Search size={12} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search requests..."
-                  className="h-7 w-full rounded-md border border-gray-200 bg-gray-50 pl-7 pr-2 text-[10px] outline-none focus:bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition-all font-medium"
+                  className="h-7 w-full rounded-md border border-slate-200 bg-slate-50 pl-7 pr-2 text-xs outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition-all font-medium"
                 />
               </div>
               <button 
                 onClick={() => setShowFilters(!showFilters)}
-                className={`flex h-7 items-center gap-1 px-2.5 rounded-md text-[10px] font-bold transition-colors border relative ${activeFilterCount > 0 ? 'bg-yellow-400 text-black border-yellow-400 shadow-sm' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'}`}
+                className={`flex h-7 items-center gap-1 px-2.5 rounded-md text-xs font-bold transition-colors border relative ${activeFilterCount > 0 ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}`}
               >
                 <Filter size={12} /> Filters
                 {activeFilterCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-black text-white text-[8px] rounded-full flex items-center justify-center font-bold">
+                  <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-blue-600 text-white text-[8px] rounded-full flex items-center justify-center font-bold">
                     {activeFilterCount}
                   </span>
                 )}
@@ -360,19 +360,19 @@ const Ongoing = () => {
 
           {/* Filter Dropdown */}
           {showFilters && (
-            <div className="absolute right-0 top-[110px] lg:top-[60px] z-40 bg-white border border-gray-200 shadow-xl rounded-xl p-4 w-[400px] max-w-[calc(100vw-2rem)] mr-4 lg:mr-6 animate-in slide-in-from-top-2">
+            <div className="absolute right-0 top-[110px] lg:top-[60px] z-40 bg-white border border-slate-200 shadow-xl rounded-xl p-4 w-[400px] max-w-[calc(100vw-2rem)] mr-4 lg:mr-6 animate-in slide-in-from-top-2">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-bold text-gray-900 border-l-2 border-yellow-400 pl-2">Advanced Filters</h3>
-                <button onClick={() => setShowFilters(false)} className="text-gray-400 hover:text-gray-800"><X size={16}/></button>
+                <h3 className="text-sm font-bold text-slate-900 border-l-2 border-blue-600 pl-2">Advanced Filters</h3>
+                <button onClick={() => setShowFilters(false)} className="text-slate-400 hover:text-slate-800"><X size={16}/></button>
               </div>
               
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 mb-1">Status</label>
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1">Status</label>
                   <select 
                     value={draftFilters.status} 
                     onChange={e => setDraftFilters({...draftFilters, status: e.target.value})}
-                    className="w-full h-8 border border-gray-200 rounded-md bg-gray-50 px-2 text-xs outline-none focus:border-yellow-400 font-medium"
+                    className="w-full h-8 border border-slate-200 rounded-md bg-slate-50 px-2 text-xs outline-none focus:border-blue-500 font-medium"
                   >
                     <option value="">All Statuses</option>
                     <option value="accepted">Accepted</option>
@@ -382,11 +382,11 @@ const Ongoing = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 mb-1">Transport Type</label>
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1">Transport Type</label>
                   <select 
                     value={draftFilters.transportType} 
                     onChange={e => setDraftFilters({...draftFilters, transportType: e.target.value})}
-                    className="w-full h-8 border border-gray-200 rounded-md bg-gray-50 px-2 text-xs outline-none focus:border-yellow-400 font-medium"
+                    className="w-full h-8 border border-slate-200 rounded-md bg-slate-50 px-2 text-xs outline-none focus:border-blue-500 font-medium"
                   >
                     <option value="">All Types</option>
                     <option value="taxi">Taxi</option>
@@ -396,11 +396,11 @@ const Ongoing = () => {
                 </div>
                 
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 mb-1">Payment Type</label>
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1">Payment Type</label>
                   <select 
                     value={draftFilters.paymentType} 
                     onChange={e => setDraftFilters({...draftFilters, paymentType: e.target.value})}
-                    className="w-full h-8 border border-gray-200 rounded-md bg-gray-50 px-2 text-xs outline-none focus:border-yellow-400 font-medium"
+                    className="w-full h-8 border border-slate-200 rounded-md bg-slate-50 px-2 text-xs outline-none focus:border-blue-500 font-medium"
                   >
                     <option value="">All Methods</option>
                     <option value="cash">Cash</option>
@@ -410,27 +410,27 @@ const Ongoing = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 mb-1">Driver Assignment</label>
-                  <div className="flex bg-gray-50 p-1 rounded-md border border-gray-200 h-8 items-center">
-                    <button onClick={() => setDraftFilters({...draftFilters, driverAssigned: ''})} className={`flex-1 py-1 text-[11px] font-bold rounded ${draftFilters.driverAssigned === '' ? 'bg-white shadow-sm text-gray-900 border border-gray-100' : 'text-gray-500'}`}>All</button>
-                    <button onClick={() => setDraftFilters({...draftFilters, driverAssigned: 'assigned'})} className={`flex-1 py-1 text-[11px] font-bold rounded ${draftFilters.driverAssigned === 'assigned' ? 'bg-white shadow-sm text-gray-900 border border-gray-100' : 'text-gray-500'}`}>Assigned</button>
-                    <button onClick={() => setDraftFilters({...draftFilters, driverAssigned: 'unassigned'})} className={`flex-1 py-1 text-[11px] font-bold rounded ${draftFilters.driverAssigned === 'unassigned' ? 'bg-white shadow-sm text-gray-900 border border-gray-100' : 'text-gray-500'}`}>Unassigned</button>
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1">Driver Assignment</label>
+                  <div className="flex bg-slate-50 p-1 rounded-md border border-slate-200 h-8 items-center">
+                    <button onClick={() => setDraftFilters({...draftFilters, driverAssigned: ''})} className={`flex-1 py-1 text-xs font-bold rounded ${draftFilters.driverAssigned === '' ? 'bg-white shadow-sm text-slate-900 border border-slate-100' : 'text-slate-500'}`}>All</button>
+                    <button onClick={() => setDraftFilters({...draftFilters, driverAssigned: 'assigned'})} className={`flex-1 py-1 text-xs font-bold rounded ${draftFilters.driverAssigned === 'assigned' ? 'bg-white shadow-sm text-slate-900 border border-slate-100' : 'text-slate-500'}`}>Assigned</button>
+                    <button onClick={() => setDraftFilters({...draftFilters, driverAssigned: 'unassigned'})} className={`flex-1 py-1 text-xs font-bold rounded ${draftFilters.driverAssigned === 'unassigned' ? 'bg-white shadow-sm text-slate-900 border border-slate-100' : 'text-slate-500'}`}>Unassigned</button>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 mb-1">Date From</label>
-                  <input type="date" value={draftFilters.dateFrom} onChange={e => setDraftFilters({...draftFilters, dateFrom: e.target.value})} className="w-full h-8 border border-gray-200 rounded-md bg-gray-50 px-2 text-[10px] outline-none focus:border-yellow-400 font-medium" />
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1">Date From</label>
+                  <input type="date" value={draftFilters.dateFrom} onChange={e => setDraftFilters({...draftFilters, dateFrom: e.target.value})} className="w-full h-8 border border-slate-200 rounded-md bg-slate-50 px-2 text-xs outline-none focus:border-blue-500 font-medium" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 mb-1">Date To</label>
-                  <input type="date" value={draftFilters.dateTo} onChange={e => setDraftFilters({...draftFilters, dateTo: e.target.value})} className="w-full h-8 border border-gray-200 rounded-md bg-gray-50 px-2 text-[10px] outline-none focus:border-yellow-400 font-medium" />
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1">Date To</label>
+                  <input type="date" value={draftFilters.dateTo} onChange={e => setDraftFilters({...draftFilters, dateTo: e.target.value})} className="w-full h-8 border border-slate-200 rounded-md bg-slate-50 px-2 text-xs outline-none focus:border-blue-500 font-medium" />
                 </div>
               </div>
 
               <div className="mt-3 flex items-center gap-2">
-                <button onClick={resetFilters} className="flex-1 py-1 bg-gray-100 text-gray-700 rounded text-[10px] font-bold hover:bg-gray-200 transition-colors">Clear Filters</button>
-                <button onClick={applyFilters} className="flex-1 py-1 bg-black text-white rounded text-[10px] font-bold hover:bg-gray-900 transition-colors shadow-sm">Apply Filters</button>
+                <button onClick={resetFilters} className="flex-1 py-1 bg-slate-100 text-slate-700 rounded text-xs font-bold hover:bg-slate-200 transition-colors">Clear Filters</button>
+                <button onClick={applyFilters} className="flex-1 py-1 bg-blue-600 text-white rounded text-xs font-bold hover:bg-blue-700 transition-colors shadow-sm">Apply Filters</button>
               </div>
             </div>
           )}
@@ -439,9 +439,9 @@ const Ongoing = () => {
           <div className="overflow-x-auto min-h-[400px]">
             <table className="w-full text-left border-collapse whitespace-nowrap">
               <thead className="sticky top-0 z-10 bg-white">
-                <tr className="bg-gray-50/80 border-b border-gray-100">
+                <tr className="bg-slate-50/80 border-b border-slate-100">
                   {['Request ID', 'Date', 'User Name', 'Driver Name', 'Transport Type', 'Trip Status', 'Payment Option', 'Action'].map((heading, i) => (
-                    <th key={heading} className={`px-4 py-2.5 text-[11px] font-bold text-gray-600 tracking-wide ${i === 7 ? 'text-right pr-6' : ''}`}>
+                    <th key={heading} className={`px-4 py-2.5 text-xs font-bold text-slate-600 tracking-wide ${i === 7 ? 'text-right pr-6' : ''}`}>
                       {heading}
                     </th>
                   ))}
@@ -451,8 +451,8 @@ const Ongoing = () => {
                 {loading ? (
                   <tr>
                     <td colSpan={8} className="py-24 text-center">
-                      <Loader2 className="animate-spin text-yellow-400 mx-auto" size={32} />
-                      <p className="mt-3 text-xs font-bold text-gray-400 uppercase tracking-widest">Loading Requests...</p>
+                      <Loader2 className="animate-spin text-blue-600 mx-auto" size={32} />
+                      <p className="mt-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Loading Requests...</p>
                     </td>
                   </tr>
                 ) : error ? (
@@ -471,27 +471,27 @@ const Ongoing = () => {
                   <tr>
                     <td colSpan={8} className="py-24 text-center">
                       <div className="mx-auto flex flex-col items-center justify-center opacity-50">
-                        <Truck size={48} className="text-gray-300 mb-3" />
-                        <p className="text-sm font-bold text-gray-500">No Ongoing Requests Found</p>
-                        <p className="text-xs text-gray-400 font-medium mt-1">Try adjusting your filters or search term.</p>
+                        <Truck size={48} className="text-slate-300 mb-3" />
+                        <p className="text-sm font-bold text-slate-500">No Ongoing Requests Found</p>
+                        <p className="text-xs text-slate-400 font-medium mt-1">Try adjusting your filters or search term.</p>
                       </div>
                     </td>
                   </tr>
                 ) : (
                   rows.map((row) => (
-                    <tr key={row.id || row.requestId || Math.random()} className="hover:bg-yellow-50/30 transition-colors group cursor-pointer" onClick={() => setSelectedRequest(row)}>
-                      <td className="px-4 py-2 text-[13px] font-bold text-gray-900 font-mono">{row.requestId || '-'}</td>
-                      <td className="px-4 py-2 text-[12px] font-medium text-gray-600">{formatDate(row.date)}</td>
-                      <td className="px-4 py-2 text-[13px] font-bold text-gray-800">{row.userName || '-'}</td>
-                      <td className="px-4 py-2 text-[13px] font-medium text-gray-700">{row.driverName || '--'}</td>
-                      <td className="px-4 py-2 text-[13px] font-bold text-gray-700 capitalize">{String(row.transportType || '').toLowerCase()}</td>
+                    <tr key={row.id || row.requestId || Math.random()} className="hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => setSelectedRequest(row)}>
+                      <td className="px-4 py-2 text-sm font-bold text-slate-900 font-mono">{row.requestId || '-'}</td>
+                      <td className="px-4 py-2 text-xs font-medium text-slate-600">{formatDate(row.date)}</td>
+                      <td className="px-4 py-2 text-sm font-bold text-slate-800">{row.userName || '-'}</td>
+                      <td className="px-4 py-2 text-sm font-medium text-slate-700">{row.driverName || '--'}</td>
+                      <td className="px-4 py-2 text-sm font-bold text-slate-700 capitalize">{String(row.transportType || '').toLowerCase()}</td>
                       <td className="px-4 py-2">
-                        <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded capitalize tracking-wide ${STATUS_STYLES[row.tripStatus] || 'bg-gray-100 text-gray-600 border border-gray-200'}`}>
+                        <span className={`inline-flex items-center px-2 py-0.5 text-xs font-bold rounded capitalize tracking-wide ${STATUS_STYLES[row.tripStatus] || 'bg-slate-100 text-slate-600 border border-slate-200'}`}>
                           {row.tripStatus ? String(row.tripStatus).replace('_', ' ').toLowerCase() : 'Unknown'}
                         </span>
                       </td>
                       <td className="px-4 py-2">
-                        <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded capitalize tracking-wide ${PAYMENT_STYLES[row.paymentOption] || 'bg-gray-100 text-gray-600 border border-gray-200'}`}>
+                        <span className={`inline-flex items-center px-2 py-0.5 text-xs font-bold rounded capitalize tracking-wide ${PAYMENT_STYLES[row.paymentOption] || 'bg-slate-100 text-slate-600 border border-slate-200'}`}>
                           {row.paymentOption ? String(row.paymentOption).toLowerCase() : 'Cash'}
                         </span>
                       </td>

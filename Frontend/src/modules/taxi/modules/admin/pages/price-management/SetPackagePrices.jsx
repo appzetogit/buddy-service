@@ -6,7 +6,7 @@ import { adminService } from '../../services/adminService';
 
 const badgeClass = (value) =>
   value === 'available'
-    ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+    ? 'bg-blue-50 text-blue-600 border-blue-200'
     : 'bg-rose-50 text-rose-700 border-rose-100';
 
 const statusClass = (active) =>
@@ -67,20 +67,20 @@ const SetPackagePrices = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F4F9] p-4 font-sans">
+    <div className="space-y-5">
       <div className="flex flex-col gap-3 border-b border-gray-100 pb-3 mb-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-[#1E293B]">Package Pricing</h1>
           <p className="mt-1 text-xs text-slate-500">Manage package name, destination, availability, and vehicle-wise pricing in one place.</p>
         </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium tracking-tight">
+        <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium tracking-tight">
           <span className="hover:text-slate-600 transition-colors cursor-pointer" onClick={() => navigate('/admin/pricing/package-pricing')}>Package Pricing</span>
           <ChevronRight size={10} className="text-slate-300" />
           <span className="text-slate-800 font-bold">Listing</span>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="flex flex-col gap-4 border-b border-gray-100 p-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
@@ -88,12 +88,12 @@ const SetPackagePrices = () => {
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search package or destination"
-              className="w-full lg:w-80 rounded-lg border border-gray-200 pl-10 pr-4 py-2 text-sm text-slate-700 outline-none focus:border-green-400 focus:ring-1 focus:ring-green-400 font-medium bg-white shadow-sm"
+              className="w-full lg:w-80 rounded-lg border border-gray-200 pl-10 pr-4 py-2 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 font-medium bg-white shadow-sm"
             />
           </div>
           <button
             onClick={() => navigate('/admin/pricing/package-pricing/create')}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-400 px-5 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-green-500 shadow-sm"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 shadow-sm"
           >
             <Plus size={16} />
             Add Package Pricing
@@ -117,7 +117,7 @@ const SetPackagePrices = () => {
               {loading ? (
                 <tr>
                   <td colSpan="7" className="px-4 py-10 text-center">
-                    <Loader2 className="mx-auto h-8 w-8 animate-spin text-green-500" />
+                    <Loader2 className="mx-auto h-8 w-8 animate-spin text-blue-600" />
                     <p className="mt-3 text-sm font-medium text-slate-400">Loading package pricing...</p>
                   </td>
                 </tr>
@@ -136,7 +136,7 @@ const SetPackagePrices = () => {
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2 text-sm text-slate-700">
-                        <MapPin size={14} className="text-green-500" />
+                        <MapPin size={14} className="text-blue-600" />
                         <span>{item.package_destination || 'No destination'}</span>
                       </div>
                     </td>
@@ -159,7 +159,7 @@ const SetPackagePrices = () => {
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => navigate(`/admin/pricing/package-pricing/edit/${item.id}`)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-50 text-green-400 transition hover:bg-green-100"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition hover:bg-blue-50"
                         >
                           <Edit2 size={14} />
                         </button>

@@ -19,7 +19,7 @@ const InputField = ({ label, name, value, onChange, placeholder, type = "text" }
       value={value || ''}
       onChange={(e) => onChange(name, e.target.value)}
       placeholder={placeholder}
-      className="w-full bg-white border border-gray-200 rounded-lg py-2.5 px-4 text-sm text-gray-900 focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition-all outline-none shadow-sm"
+      className="w-full bg-white border border-slate-200 rounded-lg py-2.5 px-4 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition-all outline-none shadow-sm"
     />
   </div>
 );
@@ -65,37 +65,37 @@ const TransportRideSettings = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="flex items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-10 h-10 text-yellow-500 animate-spin" />
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest">Loading Settings...</p>
+          <Loader2 className="w-10 h-10 text-blue-500 animate-spin" />
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Loading Settings...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8 font-sans pb-32">
-      <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-700">
+    <div className="space-y-5 pb-24">
+      <div className="w-full space-y-6 animate-in fade-in duration-700">
         
         {/* Header Breadcrumb */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-end gap-4">
            <div className="flex items-center gap-1.5 text-xs font-medium text-gray-500">
              <span>Transport Ride Settings</span>
              <ChevronRight size={14} />
-             <span className="text-gray-900">Transport Ride Settings</span>
+             <span className="text-slate-900">Transport Ride Settings</span>
            </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-           <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3 bg-gray-50/30">
-              <div className="w-1 h-5 bg-yellow-400 rounded-full"></div>
-              <h3 className="text-[13px] font-bold text-gray-700 uppercase tracking-tight">Transport Ride Settings</h3>
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+           <div className="px-6 py-4 border-b border-slate-200 flex items-center gap-3 bg-gray-50/30">
+              <div className="w-1 h-5 bg-blue-600 rounded-full"></div>
+              <h3 className="text-sm font-bold text-gray-700 uppercase tracking-tight">Transport Ride Settings</h3>
            </div>
            
            <div className="p-6 pb-8">
-             <div className="mb-8 rounded-xl border border-gray-200 bg-gray-50/50 px-5 py-4">
-               <p className="text-sm font-semibold text-gray-900">Regular ride search behavior is controlled from this page.</p>
+             <div className="mb-8 rounded-xl border border-slate-200 bg-gray-50/50 px-5 py-4">
+               <p className="text-sm font-semibold text-slate-900">Regular ride search behavior is controlled from this page.</p>
                <p className="mt-1 text-sm text-gray-500">
                  Every setting on this page is read by the live dispatch flow.
                </p>
@@ -103,13 +103,13 @@ const TransportRideSettings = () => {
              
              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
                 {/* Left Column */}
-                <div className="space-y-6">
+                <div className="space-y-5">
                    <div className="space-y-1.5">
                       <label className="text-sm font-medium text-gray-700 block ml-0.5">Trip Dispatch Type</label>
                       <select 
                        value={settings.trip_dispatch_type || '1'} 
                        onChange={(e) => handleChange('trip_dispatch_type', e.target.value)}
-                       className="w-full bg-white border border-gray-200 rounded-lg py-2.5 px-4 text-sm text-gray-900 focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition-all outline-none shadow-sm"
+                       className="w-full bg-white border border-slate-200 rounded-lg py-2.5 px-4 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition-all outline-none shadow-sm"
                       >
                          <option value="1">One By One</option>
                          <option value="2">Broadcast</option>
@@ -134,7 +134,7 @@ const TransportRideSettings = () => {
                 </div>
 
                 {/* Right Column */}
-                <div className="space-y-6">
+                <div className="space-y-5">
                    <InputField 
                       label="Driver Search Radius in Kilometer" 
                       name="driver_search_radius" 
@@ -157,7 +157,7 @@ const TransportRideSettings = () => {
                       <select 
                        value={settings.require_admin_approval_to_end_rental || '0'} 
                        onChange={(e) => handleChange('require_admin_approval_to_end_rental', e.target.value)}
-                       className="w-full bg-white border border-gray-200 rounded-lg py-2.5 px-4 text-sm text-gray-900 focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition-all outline-none shadow-sm"
+                       className="w-full bg-white border border-slate-200 rounded-lg py-2.5 px-4 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition-all outline-none shadow-sm"
                       >
                          <option value="0">No (Auto-complete ride)</option>
                          <option value="1">Yes (Awaiting confirmation)</option>
@@ -166,15 +166,15 @@ const TransportRideSettings = () => {
                 </div>
              </div>
 
-             <div className="mt-10 pt-8 border-t border-gray-100">
-                <h4 className="text-[13px] font-bold text-gray-700 uppercase tracking-tight mb-1">Bidding rides</h4>
+             <div className="mt-10 pt-8 border-t border-slate-200">
+                <h4 className="text-sm font-bold text-gray-700 uppercase tracking-tight mb-1">Bidding rides</h4>
                 <p className="text-sm text-gray-500 mb-6">
                    A ride being bid on runs on its own clock. Leave these equal to the regular
                    values above if you want both kinds searched the same way.
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
-                   <div className="space-y-6">
+                   <div className="space-y-5">
                       <InputField 
                          label="Maximum Time For Find Drivers For Bidding Ride (Seconds)" 
                          name="maximum_time_for_find_drivers_for_bitting_ride" 
@@ -194,7 +194,7 @@ const TransportRideSettings = () => {
                       />
                    </div>
 
-                   <div className="space-y-6">
+                   <div className="space-y-5">
                       <InputField 
                          label="Maximum Ride Distance For Bidding in Kilometer (0 = no limit)" 
                          name="bidding_ride_maximum_distance" 
@@ -211,11 +211,11 @@ const TransportRideSettings = () => {
                 </div>
              </div>
 
-             <div className="mt-10 flex justify-end pt-6 border-t border-gray-100">
+             <div className="mt-10 flex justify-end pt-6 border-t border-slate-200">
                 <button 
                   onClick={handleUpdate}
                   disabled={saving}
-                  className="bg-yellow-400 text-black px-8 py-2.5 rounded-lg text-sm font-semibold shadow-sm flex items-center gap-2 hover:bg-yellow-500 active:scale-95 transition-all disabled:opacity-50"
+                  className="bg-blue-600 text-white px-8 py-2.5 rounded-lg text-sm font-semibold shadow-sm flex items-center gap-2 hover:bg-blue-700 transition-all disabled:opacity-50"
                 >
                   {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
                   {saving ? 'Saving...' : 'Update Settings'}
@@ -228,7 +228,7 @@ const TransportRideSettings = () => {
       {/* Floating Scroll Top */}
       <button
          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-         className="fixed bottom-10 right-10 bg-white text-gray-600 border border-gray-200 w-12 h-12 rounded-full flex items-center justify-center shadow-md hover:bg-gray-50 hover:text-black transition-all z-50 hover:-translate-y-1"
+         className="fixed bottom-10 right-10 bg-white text-gray-600 border border-slate-200 w-12 h-12 rounded-full flex items-center justify-center shadow-md hover:bg-gray-50 hover:text-black transition-all z-50 hover:-translate-y-1"
       >
          <ChevronUp size={20} />
       </button>

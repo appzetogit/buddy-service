@@ -762,7 +762,7 @@ const DriverDetails = () => {
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-4 border-green-100 border-t-green-600 rounded-full animate-spin"></div>
-          <p className="text-sm text-gray-500">Loading driver profile...</p>
+          <p className="text-sm text-slate-500">Loading driver profile...</p>
         </div>
       </div>
     );
@@ -775,7 +775,7 @@ const DriverDetails = () => {
           <p className="text-sm font-semibold text-rose-600">{error || 'Driver not found'}</p>
           <button
             onClick={() => navigate(-1)}
-            className="px-4 py-2 text-sm text-white bg-green-600 rounded-lg"
+            className="px-4 py-2 text-sm text-white bg-blue-600 rounded-lg"
           >
             Go Back
           </button>
@@ -785,28 +785,28 @@ const DriverDetails = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] p-4 lg:p-6 font-sans text-gray-900">
+    <div className="space-y-5 text-slate-900">
       <div className="mb-6">
-        <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-2">
+        <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2">
           <span>Drivers</span>
           <ChevronRight size={12} />
-          <span className="text-gray-700">Driver Profile</span>
+          <span className="text-slate-700">Driver Profile</span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <h1 className="text-xl text-gray-900 font-bold">Driver Profile</h1>
+          <h1 className="text-xl text-slate-900 font-bold">Driver Profile</h1>
           <button
             onClick={() => navigate(backRoute)}
-            className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
           >
             <ArrowLeft size={16} /> Back
           </button>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 mb-4">
         <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100 border border-gray-200">
+            <div className="w-16 h-16 rounded-full overflow-hidden bg-slate-100 border border-slate-200">
               {profileImage && !avatarFailed ? (
                 <img
                   src={profileImage}
@@ -822,12 +822,12 @@ const DriverDetails = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg text-gray-900 font-bold">{profile.name}</h2>
-                <span className="font-mono font-bold text-[10px] uppercase tracking-wider text-black bg-yellow-400 px-2 py-0.5 rounded shadow-sm">
+                <h2 className="text-lg text-slate-900 font-bold">{profile.name}</h2>
+                <span className="font-mono font-bold text-[10px] uppercase tracking-wider text-white bg-blue-600 px-2 py-0.5 rounded shadow-sm">
                   {profile.driver_code || profile.referralCode || (profile.phone ? `DRV${String(profile.phone).slice(-4)}${String(profile._id || profile.id || '').slice(-6).toUpperCase()}`.replace(/\W/g, '') : 'N/A')}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-gray-500 font-medium">
+              <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-slate-500 font-medium">
                 <div className="flex items-center gap-1"><Phone size={12} /> {profile.phone || profile.mobile || 'N/A'}</div>
                 <div className="flex items-center gap-1"><Mail size={12} /> {profile.email || 'N/A'}</div>
                 <div className="flex items-center gap-1"><MapPin size={12} /> {profile.city || 'India'}</div>
@@ -835,35 +835,35 @@ const DriverDetails = () => {
             </div>
           </div>
           <div className="flex items-center gap-3 sm:ml-auto">
-             <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 border border-gray-200">
+             <div className="w-12 h-12 rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
               <img
                 src={profile.vehicle_image || ''}
                 alt="Vehicle"
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="text-xs text-gray-600">
-              <p className="text-gray-900 font-bold">{profile.vehicle?.type || 'Vehicle'}</p>
+            <div className="text-xs text-slate-600">
+              <p className="text-slate-900 font-bold">{profile.vehicle?.type || 'Vehicle'}</p>
               <p>{profile.vehicle?.make} {profile.vehicle?.model}</p>
             </div>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-start gap-3 border-t border-gray-100 pt-4">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${profile.isOnline ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500'}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${profile.isOnline ? 'bg-green-500' : 'bg-gray-400'}`} />
+        <div className="mt-4 flex flex-wrap items-start gap-3 border-t border-slate-100 pt-4">
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${profile.isOnline ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-500'}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${profile.isOnline ? 'bg-green-500' : 'bg-slate-400'}`} />
             {profile.isOnline ? 'Driver Online' : 'Driver Offline'}
           </span>
 
           {onlineSelfieImage ? (
-            <div className="flex items-center gap-3 rounded-2xl border border-green-100 bg-green-50/60 px-3 py-2">
+            <div className="flex items-center gap-3 rounded-xl border border-green-100 bg-green-50/60 px-3 py-2">
               <img
                 src={onlineSelfieImage}
                 alt={`${profile.name} online selfie`}
                 className="h-14 w-14 rounded-xl object-cover border border-green-100 bg-white"
               />
               <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-widest text-green-500">Daily online selfie</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-green-500">Daily online selfie</p>
                 <p className="break-words text-xs font-semibold leading-relaxed text-slate-700">
                   {profile?.online_selfie?.forDate || 'Latest check-in'}
                 </p>
@@ -880,8 +880,8 @@ const DriverDetails = () => {
             onClick={() => setActiveTab(tab)}
             className={`px-4 py-2 text-xs font-bold rounded-full transition-colors ${
               activeTab === tab
-                ? 'bg-yellow-400 text-black shadow-sm'
-                : 'bg-white text-gray-500 border border-gray-200 hover:bg-gray-50'
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
             }`}
           >
             {tab}
@@ -893,32 +893,32 @@ const DriverDetails = () => {
         <>
           {activeTab === 'Request List' && (
             <div className="space-y-6">
-              <div className="bg-white rounded-xl border border-gray-200 p-6">
+              <div className="bg-white rounded-xl border border-slate-200 p-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="border border-gray-100 rounded-lg p-4">
-                    <p className="text-sm text-gray-500">Completed Rides</p>
-                    <p className="text-2xl font-semibold text-gray-900">{stats.completed_trips || 0}</p>
+                  <div className="border border-slate-100 rounded-lg p-4">
+                    <p className="text-sm text-slate-500">Completed Rides</p>
+                    <p className="text-2xl font-semibold text-slate-900">{stats.completed_trips || 0}</p>
                   </div>
-                  <div className="border border-gray-100 rounded-lg p-4">
-                    <p className="text-sm text-gray-500">Acceptance Rate</p>
-                    <p className="text-2xl font-semibold text-gray-900">{acceptanceRate}%</p>
+                  <div className="border border-slate-100 rounded-lg p-4">
+                    <p className="text-sm text-slate-500">Acceptance Rate</p>
+                    <p className="text-2xl font-semibold text-slate-900">{acceptanceRate}%</p>
                   </div>
-                  <div className="border border-gray-100 rounded-lg p-4">
-                    <p className="text-sm text-gray-500">Cancellation Rate</p>
-                    <p className="text-2xl font-semibold text-gray-900">{cancellationRate}%</p>
+                  <div className="border border-slate-100 rounded-lg p-4">
+                    <p className="text-sm text-slate-500">Cancellation Rate</p>
+                    <p className="text-2xl font-semibold text-slate-900">{cancellationRate}%</p>
                   </div>
-                  <div className="border border-gray-100 rounded-lg p-4">
-                    <p className="text-sm text-gray-500">Cancelled Rides</p>
-                    <p className="text-2xl font-semibold text-gray-900">{stats.cancelled_trips || 0}</p>
+                  <div className="border border-slate-100 rounded-lg p-4">
+                    <p className="text-sm text-slate-500">Cancelled Rides</p>
+                    <p className="text-2xl font-semibold text-slate-900">{stats.cancelled_trips || 0}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left">
                     <thead>
-                      <tr className="bg-gray-50 border-b border-gray-100 text-xs text-gray-500">
+                      <tr className="bg-slate-50 border-b border-slate-100 text-xs text-slate-500">
                         <th className="px-6 py-3">Request Id</th>
                         <th className="px-4 py-3">Date</th>
                         <th className="px-4 py-3">User Name</th>
@@ -928,10 +928,10 @@ const DriverDetails = () => {
                         <th className="px-4 py-3">Payment Option</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100 text-sm text-gray-700">
+                    <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
                       {requests.length === 0 ? (
                         <tr>
-                          <td colSpan="7" className="px-6 py-12 text-center text-gray-400">No data found.</td>
+                          <td colSpan="7" className="px-6 py-12 text-center text-slate-400">No data found.</td>
                         </tr>
                       ) : (
                         requests.map((item) => (
@@ -957,41 +957,41 @@ const DriverDetails = () => {
 
           {activeTab === 'Payment History' && (
             <div className="space-y-6">
-              <div className="bg-white rounded-xl border border-gray-200 p-6">
+              <div className="bg-white rounded-xl border border-slate-200 p-6">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="border border-gray-100 rounded-lg p-4">
-                    <p className="text-sm text-gray-500">Total Credited</p>
-                    <p className="text-2xl font-semibold text-gray-900">₹ {wallet.total_credits || 0}</p>
+                  <div className="border border-slate-100 rounded-lg p-4">
+                    <p className="text-sm text-slate-500">Total Credited</p>
+                    <p className="text-2xl font-semibold text-slate-900">₹ {wallet.total_credits || 0}</p>
                   </div>
-                  <div className="border border-gray-100 rounded-lg p-4">
-                    <p className="text-sm text-gray-500">Total Debited</p>
-                    <p className="text-2xl font-semibold text-gray-900">₹ {wallet.total_debits || 0}</p>
+                  <div className="border border-slate-100 rounded-lg p-4">
+                    <p className="text-sm text-slate-500">Total Debited</p>
+                    <p className="text-2xl font-semibold text-slate-900">₹ {wallet.total_debits || 0}</p>
                   </div>
-                  <div className="border border-gray-100 rounded-lg p-4">
-                    <p className="text-sm text-gray-500">Available Balance</p>
-                    <p className="text-2xl font-semibold text-gray-900">₹ {wallet.balance || 0}</p>
+                  <div className="border border-slate-100 rounded-lg p-4">
+                    <p className="text-sm text-slate-500">Available Balance</p>
+                    <p className="text-2xl font-semibold text-slate-900">₹ {wallet.balance || 0}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                <div className="px-6 py-4 border-b border-gray-100">
-                  <h3 className="text-sm text-gray-900 font-bold">Wallet Transactions</h3>
+              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-100">
+                  <h3 className="text-sm text-slate-900 font-bold">Wallet Transactions</h3>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left">
                     <thead>
-                      <tr className="bg-gray-50 border-b border-gray-100 text-xs text-gray-500">
+                      <tr className="bg-slate-50 border-b border-slate-100 text-xs text-slate-500">
                         <th className="px-6 py-3">Date</th>
                         <th className="px-4 py-3">Type</th>
                         <th className="px-4 py-3">Amount</th>
                         <th className="px-4 py-3">Description</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100 text-sm text-gray-700">
+                    <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
                       {walletHistory.length === 0 ? (
                         <tr>
-                          <td colSpan="4" className="px-6 py-12 text-center text-gray-400">No wallet transactions found.</td>
+                          <td colSpan="4" className="px-6 py-12 text-center text-slate-400">No wallet transactions found.</td>
                         </tr>
                       ) : (
                         walletHistory.map((item) => (
@@ -1013,11 +1013,11 @@ const DriverDetails = () => {
           )}
 
           {activeTab === 'Withdrawal History' && (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="bg-gray-50 border-b border-gray-100 text-xs text-gray-500">
+                    <tr className="bg-slate-50 border-b border-slate-100 text-xs text-slate-500">
                       <th className="px-6 py-3">Date</th>
                       <th className="px-4 py-3">Name</th>
                       <th className="px-4 py-3">Mobile Number</th>
@@ -1026,10 +1026,10 @@ const DriverDetails = () => {
                       <th className="px-4 py-3">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 text-sm text-gray-700">
+                  <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
                     {withdrawals.length === 0 ? (
                       <tr>
-                        <td colSpan="6" className="px-6 py-12 text-center text-gray-400">No data found.</td>
+                        <td colSpan="6" className="px-6 py-12 text-center text-slate-400">No data found.</td>
                       </tr>
                     ) : (
                       withdrawals.map((item) => (
@@ -1050,11 +1050,11 @@ const DriverDetails = () => {
           )}
 
           {activeTab === 'Review History' && (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="bg-gray-50 border-b border-gray-100 text-xs text-gray-500">
+                    <tr className="bg-slate-50 border-b border-slate-100 text-xs text-slate-500">
                       <th className="px-6 py-3">Request Id</th>
                       <th className="px-4 py-3">Date</th>
                       <th className="px-4 py-3">Rider Name</th>
@@ -1062,10 +1062,10 @@ const DriverDetails = () => {
                       <th className="px-4 py-3">Feedback / Comment</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 text-sm text-gray-700">
+                  <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
                     {reviews.length === 0 ? (
                       <tr>
-                        <td colSpan="5" className="px-6 py-12 text-center text-gray-400">No reviews found.</td>
+                        <td colSpan="5" className="px-6 py-12 text-center text-slate-400">No reviews found.</td>
                       </tr>
                     ) : (
                       reviews.map((rev) => (
@@ -1074,13 +1074,13 @@ const DriverDetails = () => {
                           <td className="px-4 py-3 text-xs">
                             {rev.date ? new Date(rev.date).toLocaleString('en-IN') : 'N/A'}
                           </td>
-                          <td className="px-4 py-3 font-medium text-gray-900">{rev.user_name || 'Rider'}</td>
+                          <td className="px-4 py-3 font-medium text-slate-900">{rev.user_name || 'Rider'}</td>
                           <td className="px-4 py-3">
                             <span className="inline-flex items-center gap-1 font-semibold text-amber-500">
                               ★ {rev.rating || 0}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-gray-600">{rev.comment || 'No comment provided'}</td>
+                          <td className="px-4 py-3 text-slate-600">{rev.comment || 'No comment provided'}</td>
                         </tr>
                       ))
                     )}
@@ -1092,18 +1092,18 @@ const DriverDetails = () => {
 
           {activeTab === 'Documents' && (
             <div className="space-y-6">
-              <div className="bg-white rounded-xl border border-gray-200 p-6">
+              <div className="bg-white rounded-xl border border-slate-200 p-6">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div>
-                    <h3 className="text-base text-gray-900 font-bold">Vehicle Onboarding Details</h3>
-                    <p className="mt-1 text-sm text-gray-500">
+                    <h3 className="text-base text-slate-900 font-bold">Vehicle Onboarding Details</h3>
+                    <p className="mt-1 text-sm text-slate-500">
                       These values mirror the fields collected from the driver on the vehicle setup step.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigate(`/admin/drivers/edit/${id}`, { state: { from: location.pathname + location.search } })}
-                    className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
                   >
                     <PencilLine size={15} />
                     Edit Driver Fields
@@ -1112,9 +1112,9 @@ const DriverDetails = () => {
 
                 <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
                   {vehicleFieldSummary.map((item) => (
-                    <div key={item.label} className="rounded-xl border border-gray-100 bg-gray-50/70 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{item.label}</p>
-                      <p className="mt-2 text-sm font-semibold text-gray-900">{item.value || 'Not set'}</p>
+                    <div key={item.label} className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{item.label}</p>
+                      <p className="mt-2 text-sm font-semibold text-slate-900">{item.value || 'Not set'}</p>
                     </div>
                   ))}
                 </div>
@@ -1194,11 +1194,11 @@ const DriverDetails = () => {
                       ? 'bg-red-100 text-red-700'
                       : 'bg-green-100 text-green-700';
                 return (
-                  <div className="bg-white rounded-xl border border-gray-200 p-6">
+                  <div className="bg-white rounded-xl border border-slate-200 p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <h3 className="text-base text-gray-900 font-bold">Payment UPI / QR</h3>
-                        <p className="mt-1 text-sm text-gray-500">
+                        <h3 className="text-base text-slate-900 font-bold">Payment UPI / QR</h3>
+                        <p className="mt-1 text-sm text-slate-500">
                           Shown to riders at ride-end for direct payment. Verify before it goes live.
                         </p>
                       </div>
@@ -1208,7 +1208,7 @@ const DriverDetails = () => {
                           <button
                             type="button"
                             onClick={() => { setUpiEditing(true); setUpiIdDraft(pay.upiId || ''); setQrDraft(''); }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
                           >
                             <PencilLine size={13} /> Edit
                           </button>
@@ -1218,23 +1218,23 @@ const DriverDetails = () => {
                     {upiEditing ? (
                       <div className="mt-5 space-y-4">
                         <div>
-                          <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">UPI ID</label>
+                          <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">UPI ID</label>
                           <input
                             type="text"
                             value={upiIdDraft}
                             onChange={(e) => setUpiIdDraft(e.target.value)}
                             placeholder="name@bank"
-                            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                           />
                         </div>
                         <div>
-                          <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">QR scanner image</label>
+                          <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">QR scanner image</label>
                           <input type="file" accept="image/*" onChange={onQrFile} className="mt-1 block text-sm" />
                           {(qrDraft || pay.qrCodeImage) ? (
                             <img
                               src={qrDraft || resolveUrl(pay.qrCodeImage)}
                               alt="QR preview"
-                              className="mt-3 h-36 w-36 rounded-lg border border-gray-200 object-contain bg-white"
+                              className="mt-3 h-36 w-36 rounded-lg border border-slate-200 object-contain bg-white"
                             />
                           ) : null}
                         </div>
@@ -1251,7 +1251,7 @@ const DriverDetails = () => {
                             type="button"
                             disabled={upiActionBusy}
                             onClick={() => { setUpiEditing(false); setQrDraft(''); }}
-                            className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                           >
                             Cancel
                           </button>
@@ -1260,20 +1260,20 @@ const DriverDetails = () => {
                     ) : hasUpi ? (
                       <div className="mt-5 flex flex-col gap-5 md:flex-row md:items-start">
                         <div className="flex-1 space-y-2">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">UPI ID</p>
-                          <p className="text-sm font-semibold text-gray-900 break-all">{pay.upiId}</p>
+                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">UPI ID</p>
+                          <p className="text-sm font-semibold text-slate-900 break-all">{pay.upiId}</p>
                           {pay.verifiedName ? (
-                            <p className="text-xs text-gray-500">Name: {pay.verifiedName}</p>
+                            <p className="text-xs text-slate-500">Name: {pay.verifiedName}</p>
                           ) : null}
                           {pay.verifiedAt ? (
-                            <p className="text-xs text-gray-500">Verified: {formatDateTime(pay.verifiedAt)}</p>
+                            <p className="text-xs text-slate-500">Verified: {formatDateTime(pay.verifiedAt)}</p>
                           ) : null}
                           <div className="flex gap-3 pt-3">
                             <button
                               type="button"
                               disabled={upiActionBusy || status === 'verified'}
                               onClick={() => setUpiStatus('verified')}
-                              className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-green-700 disabled:opacity-50"
+                              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
                             >
                               <CheckCircle2 size={15} /> Verify
                             </button>
@@ -1291,12 +1291,12 @@ const DriverDetails = () => {
                           <img
                             src={resolveUrl(pay.qrCodeImage)}
                             alt="Driver UPI QR"
-                            className="h-40 w-40 rounded-lg border border-gray-200 object-contain bg-white"
+                            className="h-40 w-40 rounded-lg border border-slate-200 object-contain bg-white"
                           />
                         ) : null}
                       </div>
                     ) : (
-                      <div className="mt-5 text-sm text-gray-400">Driver has not added a payment UPI yet.</div>
+                      <div className="mt-5 text-sm text-slate-400">Driver has not added a payment UPI yet.</div>
                     )}
                   </div>
                 );
@@ -1304,17 +1304,17 @@ const DriverDetails = () => {
 
               <div className="space-y-4">
                 {documents.length === 0 ? (
-                  <div className="bg-white rounded-xl border border-gray-200 p-12 text-center text-gray-400">
+                  <div className="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-400">
                     No documents found.
                   </div>
                 ) : (
                   documents.map((doc, idx) => (
-                    <div key={`${doc.name}-${idx}`} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                    <div key={`${doc.name}-${idx}`} className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                       {/* Header */}
-                      <div className="px-5 py-3 border-b border-gray-100 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3">
+                      <div className="px-5 py-3 border-b border-slate-100 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <h4 className="text-sm font-semibold text-gray-900">{doc.label || toTitleCase(doc.verificationLabel || doc.name)}</h4>
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${
+                          <h4 className="text-sm font-semibold text-slate-900">{doc.label || toTitleCase(doc.verificationLabel || doc.name)}</h4>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-medium ${
                             String(doc.status || '').toLowerCase() === 'approved' 
                               ? 'bg-emerald-50 text-emerald-700' 
                               : String(doc.status || '').toLowerCase() === 'rejected' || String(doc.status || '').toLowerCase() === 'declined'
@@ -1331,37 +1331,37 @@ const DriverDetails = () => {
                       <div className="p-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         {/* Column 1: Document Details */}
                         <div>
-                          <h5 className="text-sm font-semibold text-gray-900 mb-4">Document details</h5>
+                          <h5 className="text-sm font-semibold text-slate-900 mb-4">Document details</h5>
                           {editingDocKey === doc.sourceKey ? (
                             <div className="space-y-3">
                               <label className="block text-sm">
-                                <span className="text-gray-500 font-medium">Identify number</span>
+                                <span className="text-slate-500 font-medium">Identify number</span>
                                 <input
                                   type="text"
                                   value={docDraft.identify_number}
                                   onChange={(e) => setDocDraft((draft) => ({ ...draft, identify_number: e.target.value }))}
-                                  className="mt-1 w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-green-400 focus:outline-none"
+                                  className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
                                 />
                               </label>
                               <label className="block text-sm">
-                                <span className="text-gray-500 font-medium">Expiry date</span>
+                                <span className="text-slate-500 font-medium">Expiry date</span>
                                 <input
                                   type="date"
                                   value={docDraft.expiry_date}
                                   onChange={(e) => setDocDraft((draft) => ({ ...draft, expiry_date: e.target.value }))}
-                                  className="mt-1 w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-green-400 focus:outline-none"
+                                  className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
                                 />
                               </label>
                               <label className="block text-sm">
-                                <span className="text-gray-500 font-medium">Replace document image (optional)</span>
+                                <span className="text-slate-500 font-medium">Replace document image (optional)</span>
                                 <input
                                   type="file"
                                   accept="image/*"
                                   onChange={(e) => pickReplacementDocument(e.target.files?.[0])}
-                                  className="mt-1 block w-full text-xs text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-gray-700 hover:file:bg-gray-200"
+                                  className="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200"
                                 />
                                 {docDraft.image && (
-                                  <img src={docDraft.image} alt="New document preview" className="mt-2 h-24 rounded-md border border-gray-200 object-contain" />
+                                  <img src={docDraft.image} alt="New document preview" className="mt-2 h-24 rounded-lg border border-slate-200 object-contain" />
                                 )}
                               </label>
                               <div className="flex gap-2 pt-1">
@@ -1369,7 +1369,7 @@ const DriverDetails = () => {
                                   type="button"
                                   onClick={() => saveDocumentEdit(doc)}
                                   disabled={documentActionKey.length > 0}
-                                  className="flex-1 py-2 text-xs font-semibold rounded-md text-white bg-green-600 hover:bg-green-700 disabled:opacity-50"
+                                  className="flex-1 py-2 text-xs font-semibold rounded-lg text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
                                 >
                                   {documentActionKey === `${doc.sourceKey}:edit` ? 'Saving...' : 'Save'}
                                 </button>
@@ -1377,7 +1377,7 @@ const DriverDetails = () => {
                                   type="button"
                                   onClick={() => setEditingDocKey('')}
                                   disabled={documentActionKey.length > 0}
-                                  className="flex-1 py-2 text-xs font-semibold rounded-md text-gray-700 bg-gray-100 hover:bg-gray-200 disabled:opacity-50"
+                                  className="flex-1 py-2 text-xs font-semibold rounded-lg text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-50"
                                 >
                                   Cancel
                                 </button>
@@ -1385,13 +1385,13 @@ const DriverDetails = () => {
                             </div>
                           ) : (
                           <div className="space-y-3">
-                            <div className="flex justify-between items-start text-sm border-b border-gray-50 pb-2">
-                              <span className="text-gray-500 font-medium">Identify number</span>
-                              <span className="font-semibold text-gray-900">{doc.identify_number || '-'}</span>
+                            <div className="flex justify-between items-start text-sm border-b border-slate-50 pb-2">
+                              <span className="text-slate-500 font-medium">Identify number</span>
+                              <span className="font-semibold text-slate-900">{doc.identify_number || '-'}</span>
                             </div>
-                            <div className="flex justify-between items-start text-sm border-b border-gray-50 pb-2">
-                              <span className="text-gray-500 font-medium">Expiry date</span>
-                              <span className="font-semibold text-gray-900">{doc.expiry_date || '-'}</span>
+                            <div className="flex justify-between items-start text-sm border-b border-slate-50 pb-2">
+                              <span className="text-slate-500 font-medium">Expiry date</span>
+                              <span className="font-semibold text-slate-900">{doc.expiry_date || '-'}</span>
                             </div>
                             {doc.isReuploaded && (
                               <div className="mt-2 text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded inline-block">
@@ -1404,8 +1404,8 @@ const DriverDetails = () => {
                               <div className="mt-4 flex items-start gap-2">
                                 <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
                                 <div>
-                                  <p className="text-sm font-semibold text-gray-900">{doc.providerMessage}</p>
-                                  {doc.verifiedAt && <p className="text-xs text-gray-500">Checked: {formatDateTime(doc.verifiedAt)}</p>}
+                                  <p className="text-sm font-semibold text-slate-900">{doc.providerMessage}</p>
+                                  {doc.verifiedAt && <p className="text-xs text-slate-500">Checked: {formatDateTime(doc.verifiedAt)}</p>}
                                 </div>
                               </div>
                             )}
@@ -1420,7 +1420,7 @@ const DriverDetails = () => {
                             )}
                             {!['rejected', 'declined'].includes(String(doc.status || '').toLowerCase()) && doc.comment && (
                               <div className="mt-4 flex items-start gap-2">
-                                <div className="text-xs text-gray-600 font-medium">
+                                <div className="text-xs text-slate-600 font-medium">
                                   <span className="font-semibold">Comment:</span> {doc.comment}
                                 </div>
                               </div>
@@ -1431,28 +1431,28 @@ const DriverDetails = () => {
 
                         {/* Column 2: Verification Data */}
                         <div>
-                          <h5 className="text-sm font-semibold text-gray-900 mb-4">Verification details</h5>
+                          <h5 className="text-sm font-semibold text-slate-900 mb-4">Verification details</h5>
                           <div className="space-y-3">
                             {doc.verificationFacts?.map((fact) => (
-                              <div key={`${doc.sourceKey}-${fact.label}`} className="flex justify-between items-start text-sm border-b border-gray-50 pb-2">
-                                <span className="text-gray-500 font-medium pr-4">{toSentenceCase(fact.label)}</span>
-                                <span className="font-semibold text-gray-900 text-right">{toTitleCase(toDisplayValue(fact.value)) || '-'}</span>
+                              <div key={`${doc.sourceKey}-${fact.label}`} className="flex justify-between items-start text-sm border-b border-slate-50 pb-2">
+                                <span className="text-slate-500 font-medium pr-4">{toSentenceCase(fact.label)}</span>
+                                <span className="font-semibold text-slate-900 text-right">{toTitleCase(toDisplayValue(fact.value)) || '-'}</span>
                               </div>
                             ))}
                             {doc.rcChecks?.map((check) => (
-                              <div key={`${doc.sourceKey}-${check.label}`} className="flex justify-between items-start text-sm border-b border-gray-50 pb-2">
-                                <span className="text-gray-500 font-medium pr-4">{toSentenceCase(check.label)}</span>
-                                <span className="font-semibold text-gray-900 text-right">{toTitleCase(toDisplayValue(check.value)) || '-'}</span>
+                              <div key={`${doc.sourceKey}-${check.label}`} className="flex justify-between items-start text-sm border-b border-slate-50 pb-2">
+                                <span className="text-slate-500 font-medium pr-4">{toSentenceCase(check.label)}</span>
+                                <span className="font-semibold text-slate-900 text-right">{toTitleCase(toDisplayValue(check.value)) || '-'}</span>
                               </div>
                             ))}
                             {doc.verificationReferenceId && (
-                               <div className="flex justify-between items-start text-sm border-b border-gray-50 pb-2">
-                                 <span className="text-gray-500 font-medium pr-4">Verification reference</span>
-                                 <span className="font-semibold text-gray-900 text-right">{doc.verificationReferenceId}</span>
+                               <div className="flex justify-between items-start text-sm border-b border-slate-50 pb-2">
+                                 <span className="text-slate-500 font-medium pr-4">Verification reference</span>
+                                 <span className="font-semibold text-slate-900 text-right">{doc.verificationReferenceId}</span>
                                </div>
                             )}
                             {(!doc.verificationFacts?.length && !doc.rcChecks?.length && !doc.verificationReferenceId) && (
-                              <div className="text-sm text-gray-400 py-2">No verification data available</div>
+                              <div className="text-sm text-slate-400 py-2">No verification data available</div>
                             )}
                           </div>
                         </div>
@@ -1460,17 +1460,17 @@ const DriverDetails = () => {
                         {/* Column 3: Activity & Actions */}
                         <div className="flex flex-col justify-between">
                           <div>
-                            <h5 className="text-sm font-semibold text-gray-900 mb-4">Activity</h5>
+                            <h5 className="text-sm font-semibold text-slate-900 mb-4">Activity</h5>
                             <div className="space-y-4">
                               {doc.uploadedAt && (
                                 <div className="flex gap-3 text-sm">
                                   <div className="flex flex-col items-center">
                                     <div className="w-2 h-2 rounded-full bg-emerald-500 mt-1.5"></div>
-                                    <div className="w-px h-full bg-gray-200 mt-1"></div>
+                                    <div className="w-px h-full bg-slate-200 mt-1"></div>
                                   </div>
                                   <div className="pb-1">
-                                    <p className="font-semibold text-gray-900">Uploaded</p>
-                                    <p className="text-xs text-gray-500">{formatDateTime(doc.uploadedAt)}</p>
+                                    <p className="font-semibold text-slate-900">Uploaded</p>
+                                    <p className="text-xs text-slate-500">{formatDateTime(doc.uploadedAt)}</p>
                                   </div>
                                 </div>
                               )}
@@ -1478,11 +1478,11 @@ const DriverDetails = () => {
                                 <div className="flex gap-3 text-sm">
                                   <div className="flex flex-col items-center">
                                     <div className="w-2 h-2 rounded-full bg-emerald-500 mt-1.5"></div>
-                                    <div className="w-px h-full bg-gray-200 mt-1"></div>
+                                    <div className="w-px h-full bg-slate-200 mt-1"></div>
                                   </div>
                                   <div className="pb-1">
-                                    <p className="font-semibold text-gray-900">API Verified</p>
-                                    <p className="text-xs text-gray-500">{formatDateTime(doc.verifiedAt)}</p>
+                                    <p className="font-semibold text-slate-900">API Verified</p>
+                                    <p className="text-xs text-slate-500">{formatDateTime(doc.verifiedAt)}</p>
                                   </div>
                                 </div>
                               )}
@@ -1492,23 +1492,23 @@ const DriverDetails = () => {
                                     <div className="w-2 h-2 rounded-full bg-emerald-500 mt-1.5"></div>
                                   </div>
                                   <div>
-                                    <p className="font-semibold text-gray-900">Reviewed</p>
-                                    <p className="text-xs text-gray-500">{formatDateTime(doc.reviewedAt)}</p>
+                                    <p className="font-semibold text-slate-900">Reviewed</p>
+                                    <p className="text-xs text-slate-500">{formatDateTime(doc.reviewedAt)}</p>
                                   </div>
                                 </div>
                               )}
                               {(!doc.uploadedAt && !doc.verifiedAt && !doc.reviewedAt) && (
-                                <p className="text-xs text-gray-400">No activity logged.</p>
+                                <p className="text-xs text-slate-400">No activity logged.</p>
                               )}
                             </div>
                           </div>
                           
-                          <div className="mt-6 pt-4 border-t border-gray-100 flex gap-2 w-full">
+                          <div className="mt-6 pt-4 border-t border-slate-100 flex gap-2 w-full">
                             <button
                                 type="button"
                                 onClick={() => doc.images?.length && window.open(doc.images[0], '_blank', 'noopener,noreferrer')}
                                 disabled={!doc.images?.length}
-                                className="flex-1 py-2 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors disabled:opacity-50"
+                                className="flex-1 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors disabled:opacity-50"
                             >
                                 View doc
                             </button>
@@ -1516,7 +1516,7 @@ const DriverDetails = () => {
                               type="button"
                               onClick={() => startEditingDocument(doc)}
                               disabled={documentActionKey.length > 0 || !doc.sourceKey || editingDocKey === doc.sourceKey}
-                              className="flex-1 py-2 text-xs font-semibold text-green-700 bg-green-50 hover:bg-green-100 rounded-md transition-colors disabled:opacity-50"
+                              className="flex-1 py-2 text-xs font-semibold text-green-700 bg-green-50 hover:bg-green-100 rounded-lg transition-colors disabled:opacity-50"
                             >
                               Edit
                             </button>
@@ -1579,11 +1579,11 @@ const DriverDetails = () => {
                                 !doc.images?.length ||
                                 String(doc.status || '').toLowerCase() === 'approved'
                               }
-                              className={`flex-1 py-2 text-xs font-semibold rounded-md transition-colors text-center ${
+                              className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors text-center ${
                                 documentActionKey === `${doc.sourceKey}:approve`
                                   ? 'bg-emerald-100 text-emerald-500'
                                   : !doc.images?.length || String(doc.status || '').toLowerCase() === 'approved' || documentActionKey.length > 0
-                                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                                     : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100'
                               }`}
                             >
@@ -1652,11 +1652,11 @@ const DriverDetails = () => {
                                 !doc.images?.length ||
                                 ['rejected', 'declined'].includes(String(doc.status || '').toLowerCase())
                               }
-                              className={`flex-1 py-2 text-xs font-semibold rounded-md transition-colors text-center ${
+                              className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors text-center ${
                                 documentActionKey === `${doc.sourceKey}:reject`
                                   ? 'bg-rose-100 text-rose-500'
                                   : !doc.images?.length || ['rejected', 'declined'].includes(String(doc.status || '').toLowerCase()) || documentActionKey.length > 0
-                                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                                     : 'text-rose-700 bg-rose-50 hover:bg-rose-100'
                               }`}
                             >
@@ -1675,27 +1675,27 @@ const DriverDetails = () => {
         </>
       ) : (
         <>
-          <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-            <h3 className="text-sm text-gray-900 mb-3 font-bold">Wallet Overview</h3>
+          <div className="bg-white rounded-xl border border-slate-200 p-4 mb-4">
+            <h3 className="text-sm text-slate-900 mb-3 font-bold">Wallet Overview</h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Wallet Balance</p>
-                <p className="text-xl font-bold text-gray-900 mt-1">₹ {wallet.balance || 0}</p>
+              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Wallet Balance</p>
+                <p className="text-xl font-bold text-slate-900 mt-1">₹ {wallet.balance || 0}</p>
               </div>
-              <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Cash Limit</p>
-                <p className="text-xl font-bold text-gray-900 mt-1">₹ {wallet.cash_limit || 0}</p>
+              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Cash Limit</p>
+                <p className="text-xl font-bold text-slate-900 mt-1">₹ {wallet.cash_limit || 0}</p>
               </div>
-              <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Total Credited</p>
-                <p className="text-xl font-bold text-gray-900 mt-1">₹ {wallet.total_credits || 0}</p>
+              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Credited</p>
+                <p className="text-xl font-bold text-slate-900 mt-1">₹ {wallet.total_credits || 0}</p>
               </div>
-              <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Total Debited</p>
-                <p className="text-xl font-bold text-gray-900 mt-1">₹ {wallet.total_debits || 0}</p>
+              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Debited</p>
+                <p className="text-xl font-bold text-slate-900 mt-1">₹ {wallet.total_debits || 0}</p>
               </div>
-              <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Wallet Status</p>
+              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Wallet Status</p>
                 <p className={`text-xl font-bold mt-1 ${wallet.is_blocked ? 'text-red-600' : 'text-green-600'}`}>
                   {wallet.is_blocked ? 'Blocked' : 'Active'}
                 </p>
@@ -1704,15 +1704,15 @@ const DriverDetails = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6"> 
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
-              <h3 className="text-base text-gray-900 mb-4 font-bold">Driver Location</h3>
-              <div className="h-80 rounded-xl overflow-hidden border border-gray-100">
+            <div className="bg-white rounded-xl border border-slate-200 p-6">
+              <h3 className="text-base text-slate-900 mb-4 font-bold">Driver Location</h3>
+              <div className="h-80 rounded-xl overflow-hidden border border-slate-100">
                 {loadError ? (
-                  <div className="h-full flex items-center justify-center text-sm text-gray-500 bg-gray-50">
+                  <div className="h-full flex items-center justify-center text-sm text-slate-500 bg-slate-50">
                     Map unavailable.
                   </div>
                 ) : !profile?.location ? (
-                  <div className="h-full flex items-center justify-center text-sm text-gray-500 bg-gray-50">
+                  <div className="h-full flex items-center justify-center text-sm text-slate-500 bg-slate-50">
                     Live driver location is not available yet.
                   </div>
                 ) : shouldLoadMap && HAS_VALID_GOOGLE_MAPS_KEY && isLoaded ? (
@@ -1725,12 +1725,12 @@ const DriverDetails = () => {
                     <MarkerF position={mapCenter} icon={vehicleMarkerIcon} />
                   </GoogleMap>
                 ) : (
-                  <div className="h-full flex items-center justify-center text-sm text-gray-500 bg-gray-50">
+                  <div className="h-full flex items-center justify-center text-sm text-slate-500 bg-slate-50">
                     {HAS_VALID_GOOGLE_MAPS_KEY ? 'Loading map...' : 'Configure `VITE_GOOGLE_MAPS_API_KEY` to show map.'}
                   </div>
                 )}
               </div>
-              <div className="mt-3 flex items-center justify-between gap-3 text-xs text-gray-500">
+              <div className="mt-3 flex items-center justify-between gap-3 text-xs text-slate-500">
                 <span>
                   {profile?.vehicle?.type || 'Vehicle'} marker
                 </span>
@@ -1742,9 +1742,9 @@ const DriverDetails = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
-              <h3 className="text-base text-gray-900 mb-4 font-bold">Earnings</h3>
-              <div className="h-52 rounded-xl border border-dashed border-gray-200 bg-gray-50 p-4">
+            <div className="bg-white rounded-xl border border-slate-200 p-6">
+              <h3 className="text-base text-slate-900 mb-4 font-bold">Earnings</h3>
+              <div className="h-52 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4">
                 <div className="relative h-full">
                   <ChartGrid height={170} />
                   <svg viewBox="0 0 400 170" className="absolute inset-0 w-full h-full">
@@ -1756,44 +1756,44 @@ const DriverDetails = () => {
                     />
                   </svg>
                 </div>
-                <div className="mt-3 grid grid-cols-4 text-xs text-gray-400">
+                <div className="mt-3 grid grid-cols-4 text-xs text-slate-400">
                   {(chart.months || []).map((m) => (
                     <span key={m} className="text-center">{m}</span>
                   ))}
                 </div>
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
-                <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Today Earnings</p>
-                  <p className="text-lg font-bold text-gray-900 mt-1">₹ {earnings.today_earnings || 0}</p>
+                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Today Earnings</p>
+                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.today_earnings || 0}</p>
                 </div>
-                <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Admin Commission</p>
-                  <p className="text-lg font-bold text-gray-900 mt-1">₹ {earnings.admin_commission || 0}</p>
+                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Admin Commission</p>
+                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.admin_commission || 0}</p>
                 </div>
-                <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Drivers Earnings</p>
-                  <p className="text-lg font-bold text-gray-900 mt-1">₹ {earnings.driver_earnings || 0}</p>
+                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Drivers Earnings</p>
+                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.driver_earnings || 0}</p>
                 </div>
-                <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">By Cash</p>
-                  <p className="text-lg font-bold text-gray-900 mt-1">₹ {earnings.by_cash || 0}</p>
+                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">By Cash</p>
+                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.by_cash || 0}</p>
                 </div>
-                <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">By Wallet</p>
-                  <p className="text-lg font-bold text-gray-900 mt-1">₹ {earnings.by_wallet || 0}</p>
+                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">By Wallet</p>
+                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.by_wallet || 0}</p>
                 </div>
-                <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">By Card/Online</p>
-                  <p className="text-lg font-bold text-gray-900 mt-1">₹ {earnings.by_card || 0}</p>
+                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">By Card/Online</p>
+                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.by_card || 0}</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6">
-            <h3 className="text-base text-gray-900 mb-4 font-bold">Trips</h3>
-            <div className="h-52 rounded-xl border border-dashed border-gray-200 bg-gray-50 p-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-6">
+            <h3 className="text-base text-slate-900 mb-4 font-bold">Trips</h3>
+            <div className="h-52 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4">
               <div className="relative h-full">
                 <ChartGrid height={170} />
                 <svg viewBox="0 0 400 170" className="absolute inset-0 w-full h-full">
@@ -1811,12 +1811,12 @@ const DriverDetails = () => {
                   />
                 </svg>
               </div>
-              <div className="mt-3 grid grid-cols-4 text-xs text-gray-400">
+              <div className="mt-3 grid grid-cols-4 text-xs text-slate-400">
                 {(chart.months || []).map((m) => (
                   <span key={m} className="text-center">{m}</span>
                 ))}
               </div>
-              <div className="mt-2 flex items-center gap-4 text-xs text-gray-500">
+              <div className="mt-2 flex items-center gap-4 text-xs text-slate-500">
                 <span className="flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                   Completed
@@ -1828,13 +1828,13 @@ const DriverDetails = () => {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3 mt-4">
-              <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Completed Trips</p>
-                <p className="text-lg font-bold text-gray-900 mt-1">{stats.completed_trips || 0}</p>
+              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Completed Trips</p>
+                <p className="text-lg font-bold text-slate-900 mt-1">{stats.completed_trips || 0}</p>
               </div>
-              <div className="border border-gray-100 bg-gray-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Cancelled Trips</p>
-                <p className="text-lg font-bold text-gray-900 mt-1">{stats.cancelled_trips || 0}</p>
+              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Cancelled Trips</p>
+                <p className="text-lg font-bold text-slate-900 mt-1">{stats.cancelled_trips || 0}</p>
               </div>
             </div>
           </div>

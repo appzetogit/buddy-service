@@ -599,14 +599,14 @@ const ProductManagement = () => {
             {/* Quick Stats */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                    { label: 'All Items', val: stats.total, icon: HiOutlineCube, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+                    { label: 'All Items', val: stats.total, icon: HiOutlineCube, color: 'text-blue-600', bg: 'bg-blue-50' },
                     { label: 'Active Items', val: stats.active, icon: HiOutlineCheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50' },
                     { label: 'Low Stock', val: stats.lowStock, icon: HiOutlineExclamationCircle, color: 'text-amber-600', bg: 'bg-amber-50' },
                     { label: 'Out of Stock', val: stats.outOfStock, icon: HiOutlineArchiveBox, color: 'text-rose-600', bg: 'bg-rose-50' }
                 ].map((stat, i) => (
-                    <Card key={i} className="border-none shadow-sm ring-1 ring-slate-100 p-4 relative overflow-hidden group">
+                    <Card key={i} className="border-none shadow-sm border border-slate-100 p-4 relative overflow-hidden group">
                         <div className="flex items-center gap-3">
-                            <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 duration-300", stat.bg, stat.color)}>
+                            <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center transition-transform  duration-300", stat.bg, stat.color)}>
                                 <stat.icon className="h-5 w-5" />
                             </div>
                             <div>
@@ -619,23 +619,23 @@ const ProductManagement = () => {
             </div>
 
             {/* Toolbox */}
-            <Card className="border-none shadow-sm ring-1 ring-slate-100 p-3 bg-white/60 backdrop-blur-xl">
+            <Card className="border-none shadow-sm border border-slate-100 p-3 bg-white/60 backdrop-blur-xl">
                 <div className="flex flex-col lg:flex-row gap-3 items-center">
                     <div className="relative flex-1 group w-full">
-                        <HiOutlineMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-all" />
+                        <HiOutlineMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-600 transition-all" />
                         <input
                             type="text"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder="Search by name, SKU or slug..."
-                            className="w-full pl-10 pr-4 py-2.5 bg-slate-100/50 border-none rounded-xl text-xs font-semibold text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-primary/5 transition-all outline-none"
+                            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-600/5 transition-all outline-none"
                         />
                     </div>
                     <div className="flex gap-2 shrink-0 w-full lg:w-auto flex-wrap">
                         <select
                             value={filterSeller}
                             onChange={(e) => setFilterSeller(e.target.value)}
-                            className="flex-1 lg:flex-none min-w-[160px] px-4 py-2.5 bg-white ring-1 ring-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:ring-2 focus:ring-primary/5 outline-none appearance-none cursor-pointer"
+                            className="flex-1 lg:flex-none min-w-[160px] px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:ring-2 focus:ring-blue-600/5 outline-none appearance-none cursor-pointer"
                         >
                             <option value="all">All Sellers</option>
                             {sellerOptions.map((seller) => (
@@ -647,7 +647,7 @@ const ProductManagement = () => {
                         <select
                             value={filterCategory}
                             onChange={(e) => setFilterCategory(e.target.value)}
-                            className="flex-1 lg:flex-none px-4 py-2.5 bg-white ring-1 ring-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:ring-2 focus:ring-primary/5 outline-none appearance-none cursor-pointer"
+                            className="flex-1 lg:flex-none px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:ring-2 focus:ring-blue-600/5 outline-none appearance-none cursor-pointer"
                         >
                             <option value="all">All Categories</option>
                             {categories.map(h => (
@@ -668,7 +668,7 @@ const ProductManagement = () => {
                                 "flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap",
                                 filterStatus === 'active' ? "bg-emerald-500 text-white shadow-md shadow-emerald-100" :
                                     filterStatus === 'inactive' ? "bg-amber-500 text-white shadow-md shadow-amber-100" :
-                                        "bg-white ring-1 ring-slate-200 text-slate-600 hover:bg-slate-50"
+                                        "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
                             )}
                         >
                             <HiOutlineFunnel className="h-4 w-4" />
@@ -683,7 +683,7 @@ const ProductManagement = () => {
             </Card>
 
             {/* Product Table */}
-            <Card className="border-none shadow-xl ring-1 ring-slate-100 overflow-hidden rounded-xl">
+            <Card className="border-none shadow-xl border border-slate-100 overflow-hidden rounded-xl">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
@@ -704,25 +704,25 @@ const ProductManagement = () => {
                                 <tr>
                                     <td colSpan="9" className="px-6 py-20 text-center">
                                         <div className="flex flex-col items-center gap-3">
-                                            <HiOutlineArrowPath className="h-8 w-8 text-primary animate-spin" />
-                                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Loading Products...</p>
+                                            <HiOutlineArrowPath className="h-8 w-8 text-blue-600 animate-spin" />
+                                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Loading Products...</p>
                                         </div>
                                     </td>
                                 </tr>
                             ) : productsList.length === 0 ? (
                                 <tr>
-                                    <td colSpan="9" className="px-6 py-20 text-center text-slate-400 font-bold text-xs uppercase tracking-widest">No products found</td>
+                                    <td colSpan="9" className="px-6 py-20 text-center text-slate-400 font-bold text-xs uppercase tracking-wider">No products found</td>
                                 </tr>
                             ) : productsList.map((p) => (
                                 <tr key={p._id} className="hover:bg-slate-50/30 transition-colors group">
                                     {/* Product Column */}
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="h-10 w-10 rounded-lg overflow-hidden bg-slate-100 ring-1 ring-slate-200">
+                                            <div className="h-10 w-10 rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
                                                 <ProductImage
                                                     product={p}
                                                     alt={p.name}
-                                                    className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                                    className="h-full w-full object-cover  transition-transform duration-500"
                                                 />
                                             </div>
                                             <div>
@@ -744,7 +744,7 @@ const ProductManagement = () => {
 
                                     {/* Variant Column */}
                                     <td
-                                        className="px-6 py-4 cursor-pointer hover:bg-purple-50/50 transition-colors group/variant"
+                                        className="px-6 py-4 cursor-pointer hover:bg-blue-50/50 transition-colors group/variant"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             setViewingVariants(p);
@@ -753,8 +753,8 @@ const ProductManagement = () => {
                                     >
                                         {p.variants && p.variants.length > 0 ? (
                                             <div className="flex items-center gap-1.5">
-                                                <HiOutlineSwatch className="h-3.5 w-3.5 text-purple-500 group-hover/variant:scale-110 transition-transform" />
-                                                <span className="text-xs font-bold text-purple-700 underline underline-offset-4 decoration-purple-200 group-hover/variant:decoration-purple-500">{p.variants.length} Variant{p.variants.length > 1 ? 's' : ''}</span>
+                                                <HiOutlineSwatch className="h-3.5 w-3.5 text-blue-500 group-hover/variant: transition-transform" />
+                                                <span className="text-xs font-bold text-blue-700 underline underline-offset-4 decoration-purple-200 group-hover/variant:decoration-purple-500">{p.variants.length} Variant{p.variants.length > 1 ? 's' : ''}</span>
                                             </div>
                                         ) : (
                                             <span className="text-xs font-semibold text-slate-400">No variants</span>
@@ -781,7 +781,7 @@ const ProductManagement = () => {
                                                 const showSale = sale > 0 && sale < price;
                                                 return (
                                                     <>
-                                                        <span className={cn("text-xs font-bold", showSale ? "text-slate-400 line-through scale-90" : "text-slate-900")}>₹{price}</span>
+                                                        <span className={cn("text-xs font-bold", showSale ? "text-slate-400 line-through " : "text-slate-900")}>₹{price}</span>
                                                         {showSale && <span className="text-xs font-bold text-emerald-600">₹{sale}</span>}
                                                     </>
                                                 );
@@ -811,7 +811,7 @@ const ProductManagement = () => {
                                         <div className="flex items-center justify-end gap-2">
                                             <button
                                                 onClick={() => openEditModal(p, true)}
-                                                className="p-1.5 hover:bg-slate-100 hover:text-slate-600 rounded-lg transition-all text-gray-400 shadow-sm ring-1 ring-gray-100"
+                                                className="p-1.5 hover:bg-slate-100 hover:text-slate-600 rounded-lg transition-all text-gray-400 shadow-sm border border-gray-100"
                                                 title="View Details"
                                             >
                                                 <HiOutlineEye className="h-3.5 w-3.5" />
@@ -819,7 +819,7 @@ const ProductManagement = () => {
                                             {canEdit && (
                                                 <button
                                                     onClick={() => openEditModal(p, false)}
-                                                    className="p-1.5 hover:bg-red-50 hover:text-red-600 rounded-lg transition-all text-gray-400 shadow-sm ring-1 ring-gray-100"
+                                                    className="p-1.5 hover:bg-red-50 hover:text-red-600 rounded-lg transition-all text-gray-400 shadow-sm border border-gray-100"
                                                     title="Edit Product"
                                                 >
                                                     <HiOutlinePencilSquare className="h-3.5 w-3.5" />
@@ -863,12 +863,12 @@ const ProductManagement = () => {
                             initial={{ opacity: 0, scale: 0.95, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                            className="w-full max-w-5xl relative z-10 bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col"
+                            className="w-full max-w-5xl relative z-10 bg-white rounded-xl shadow-sm overflow-hidden flex flex-col"
                         >
                             {/* Modal Header */}
                             <div className="flex items-center justify-between p-6 border-b border-slate-100">
                                 <div className="flex items-center space-x-3">
-                                    <div className="h-10 w-10 bg-red-600 text-white rounded-xl flex items-center justify-center">
+                                    <div className="h-10 w-10 bg-blue-600 text-white rounded-xl flex items-center justify-center">
                                         <HiOutlineCube className="h-5 w-5" />
                                     </div>
                                     <div>
@@ -876,13 +876,13 @@ const ProductManagement = () => {
                                             {isViewMode ? 'Product Details' : 'Edit Product'}
                                         </h3>
                                         <div className="flex items-center space-x-2 mt-0.5">
-                                            <Badge variant="primary" className="text-[7px] font-bold uppercase tracking-widest px-1">SYSTEM</Badge>
+                                            <Badge variant="primary" className="text-[7px] font-bold uppercase tracking-wider px-1">SYSTEM</Badge>
                                             <HiOutlineChevronRight className="h-2.5 w-2.5 text-slate-300" />
-                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{formData.sku || 'PENDING SKU'}</span>
+                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{formData.sku || 'PENDING SKU'}</span>
                                             {(editingItem?.storeName || editingItem?.seller?.shopName || editingItem?.restaurantName) && (
                                                 <>
                                                     <HiOutlineChevronRight className="h-2.5 w-2.5 text-slate-300" />
-                                                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest truncate max-w-[160px]">
+                                                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate max-w-[160px]">
                                                         {editingItem.storeName || editingItem.seller?.shopName || editingItem.restaurantName}
                                                     </span>
                                                 </>
@@ -905,7 +905,7 @@ const ProductManagement = () => {
                                             className={cn(
                                                 "w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-xs font-bold transition-all",
                                                 modalTab === tab.id
-                                                    ? "bg-white text-primary shadow-sm ring-1 ring-slate-100"
+                                                    ? "bg-white text-blue-600 shadow-sm border border-slate-100"
                                                     : "text-slate-500 hover:bg-slate-100"
                                             )}
                                         >
@@ -915,8 +915,8 @@ const ProductManagement = () => {
                                     ))}
 
                                     <div className="pt-8 px-4">
-                                        <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
-                                            <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Status</p>
+                                        <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                                            <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider mb-1">Status</p>
                                             <select
                                                 value={formData.status === 'inactive' ? 'inactive' : 'active'}
                                                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
@@ -932,13 +932,13 @@ const ProductManagement = () => {
                                                 </p>
                                             )}
                                         </div>
-                                        <div className="mt-3 p-4 bg-amber-50 rounded-2xl border border-amber-100">
-                                            <p className="text-[9px] font-bold text-amber-600 uppercase tracking-widest mb-1">Approval</p>
+                                        <div className="mt-3 p-4 bg-amber-50 rounded-xl border border-amber-100">
+                                            <p className="text-[9px] font-bold text-amber-600 uppercase tracking-wider mb-1">Approval</p>
                                             <p className="text-xs font-bold text-amber-700 uppercase">{formData.approvalStatus || 'approved'}</p>
                                         </div>
-                                        <div className="mt-3 p-4 bg-indigo-50 rounded-2xl border border-indigo-100 flex items-center justify-between">
-                                            <p className="text-[9px] font-bold text-indigo-600 uppercase tracking-widest">Featured</p>
-                                            <p className="text-xs font-bold text-indigo-700">{formData.isFeatured ? 'Yes' : 'No'}</p>
+                                        <div className="mt-3 p-4 bg-blue-50 rounded-xl border border-blue-100 flex items-center justify-between">
+                                            <p className="text-[9px] font-bold text-blue-600 uppercase tracking-wider">Featured</p>
+                                            <p className="text-xs font-bold text-blue-700">{formData.isFeatured ? 'Yes' : 'No'}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -949,17 +949,17 @@ const ProductManagement = () => {
                                         <div className="ds-section-spacing animate-in fade-in slide-in-from-right-2 duration-300">
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                 <div className="space-y-1.5 flex flex-col">
-                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-1">Product Title</label>
+                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider ml-1">Product Title</label>
                                                     <input
                                                         value={formData.name}
                                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                                        className="w-full px-4 py-2.5 bg-slate-100 border-none rounded-xl text-sm font-semibold outline-none ring-primary/5 focus:ring-2"
+                                                        className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold outline-none ring-blue-600/5 focus:ring-2"
                                                         placeholder="e.g. Premium Basmati Rice"
                                                         disabled={isViewMode}
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5 flex flex-col">
-                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-1">Web Address</label>
+                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider ml-1">Web Address</label>
                                                     <div className="flex items-center bg-slate-50 rounded-xl px-4 py-2.5">
                                                         <span className="text-[10px] text-slate-400 font-bold mr-1">/product/</span>
                                                         <input
@@ -973,34 +973,34 @@ const ProductManagement = () => {
                                                 </div>
                                             </div>
                                             <div className="space-y-1.5 flex flex-col">
-                                                <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-1">About this item</label>
+                                                <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider ml-1">About this item</label>
                                                 <textarea
                                                     value={formData.description}
                                                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                                                     onWheel={(e) => e.stopPropagation()}
                                                     onTouchMove={(e) => e.stopPropagation()}
-                                                    className="w-full px-4 py-3 bg-slate-100 border-none rounded-2xl text-sm font-semibold min-h-[160px] max-h-[260px] outline-none resize-none overflow-y-auto custom-scrollbar"
+                                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold min-h-[160px] max-h-[260px] outline-none resize-none overflow-y-auto custom-scrollbar"
                                                     placeholder="Describe the item here..."
                                                     disabled={isViewMode}
                                                 />
                                             </div>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                 <div className="space-y-1.5 flex flex-col">
-                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-1">Brand Name</label>
+                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider ml-1">Brand Name</label>
                                                     <input
                                                         value={formData.brand}
                                                         onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                                                        className="w-full px-4 py-2.5 bg-slate-100 border-none rounded-xl text-sm font-semibold outline-none ring-primary/5 focus:ring-2"
+                                                        className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold outline-none ring-blue-600/5 focus:ring-2"
                                                         placeholder="e.g. Amul"
                                                         disabled={isViewMode}
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5 flex flex-col">
-                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-1">Product Code</label>
+                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider ml-1">Product Code</label>
                                                     <input
                                                         value={formData.sku}
                                                         onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                                                        className="w-full px-4 py-2.5 bg-slate-100 border-none rounded-xl text-sm font-mono font-bold outline-none ring-primary/5 focus:ring-2"
+                                                        className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-mono font-bold outline-none ring-blue-600/5 focus:ring-2"
                                                         placeholder="AUTO-GENERATED"
                                                         disabled={isViewMode}
                                                     />
@@ -1013,12 +1013,12 @@ const ProductManagement = () => {
                                         <div className="ds-section-spacing animate-in fade-in slide-in-from-right-2 duration-300">
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                 <div className="space-y-1.5 flex flex-col">
-                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-1">Main Group (Header) <span className="text-rose-500">*</span></label>
+                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider ml-1">Main Group (Header) <span className="text-rose-500">*</span></label>
                                                     <select
                                                         value={formData.header}
                                                         onChange={(e) => setFormData({ ...formData, header: e.target.value, categoryId: '', subcategoryId: '' })}
                                                         disabled={isViewMode}
-                                                        className="w-full px-4 py-2.5 bg-slate-100 border-none rounded-xl text-sm font-bold outline-none cursor-pointer disabled:opacity-50"
+                                                        className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none cursor-pointer disabled:opacity-50"
                                                     >
                                                         <option value="">Select Main Group</option>
                                                         {categorySelectTree.map((h) => (
@@ -1029,12 +1029,12 @@ const ProductManagement = () => {
                                                     </select>
                                                 </div>
                                                 <div className="space-y-1.5 flex flex-col">
-                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-1">Specific Category <span className="text-rose-500">*</span></label>
+                                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider ml-1">Specific Category <span className="text-rose-500">*</span></label>
                                                     <select
                                                         value={formData.categoryId}
                                                         onChange={(e) => setFormData({ ...formData, categoryId: e.target.value, subcategoryId: '' })}
                                                         disabled={isViewMode || !formData.header}
-                                                        className="w-full px-4 py-2.5 bg-slate-100 border-none rounded-xl text-sm font-bold outline-none cursor-pointer disabled:opacity-50"
+                                                        className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none cursor-pointer disabled:opacity-50"
                                                     >
                                                         <option value="">Select Category</option>
                                                         {(selectedHeaderNode?.children || []).map((c) => (
@@ -1046,12 +1046,12 @@ const ProductManagement = () => {
                                                 </div>
                                             </div>
                                             <div className="space-y-1.5 flex flex-col">
-                                                <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-1">Sub-Category <span className="text-rose-500">*</span></label>
+                                                <label className="text-[9px] font-bold text-slate-400 uppercase tracking-wider ml-1">Sub-Category <span className="text-rose-500">*</span></label>
                                                 <select
                                                     value={formData.subcategoryId}
                                                     onChange={(e) => setFormData({ ...formData, subcategoryId: e.target.value })}
                                                     disabled={isViewMode || !formData.categoryId}
-                                                    className="w-full px-4 py-2.5 bg-slate-100 border-none rounded-xl text-sm font-bold outline-none cursor-pointer disabled:opacity-50"
+                                                    className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none cursor-pointer disabled:opacity-50"
                                                 >
                                                     <option value="">Select Sub-Category</option>
                                                     {(selectedCategoryNode?.children || []).map((sc) => (
@@ -1062,7 +1062,7 @@ const ProductManagement = () => {
                                                 </select>
                                             </div>
                                             {editingItem?.deactivatedByParentId && (
-                                                <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
+                                                <p className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
                                                     This product&apos;s category was deactivated. Choose an active category path before saving as Active.
                                                 </p>
                                             )}
@@ -1072,20 +1072,20 @@ const ProductManagement = () => {
 
                                     {modalTab === 'variants' && (
                                         <div className="space-y-6 animate-in fade-in slide-in-from-right-2 duration-300">
-                                            <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-5">
+                                            <div className="p-5 bg-slate-50 rounded-xl border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-5">
                                                 <div className="space-y-1.5 flex flex-col">
-                                                    <label className="text-[9px] font-bold text-slate-600 uppercase tracking-widest ml-1">Packing Fee (₹)</label>
+                                                    <label className="text-[9px] font-bold text-slate-600 uppercase tracking-wider ml-1">Packing Fee (₹)</label>
                                                     <input
                                                         type="number"
                                                         value={formData.packingFee}
                                                         onChange={(e) => setFormData({ ...formData, packingFee: e.target.value })}
-                                                        className="w-full px-4 py-2.5 bg-white shadow-sm ring-1 ring-slate-200 border-none rounded-xl text-sm font-bold outline-none"
+                                                        className="w-full px-4 py-2.5 bg-white shadow-sm border border-slate-200 border-none rounded-xl text-sm font-bold outline-none"
                                                         disabled={isViewMode}
                                                         placeholder="e.g. 10"
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5 flex flex-col">
-                                                    <label className="text-[9px] font-bold text-rose-500 uppercase tracking-widest ml-1">Low Stock Alert Level</label>
+                                                    <label className="text-[9px] font-bold text-rose-500 uppercase tracking-wider ml-1">Low Stock Alert Level</label>
                                                     <input
                                                         type="number"
                                                         value={formData.lowStockAlert}
@@ -1114,7 +1114,7 @@ const ProductManagement = () => {
                                                             });
                                                         }}
                                                         disabled={(formData.variants || []).length >= MAX_PRODUCT_VARIANTS}
-                                                        className="bg-primary/10 text-primary px-3 py-1 rounded-lg text-[10px] font-bold disabled:opacity-50"
+                                                        className="bg-blue-600/10 text-blue-600 px-3 py-1 rounded-lg text-[10px] font-bold disabled:opacity-50"
                                                     >
                                                         + ADD
                                                     </button>
@@ -1123,7 +1123,7 @@ const ProductManagement = () => {
                                             <div className="space-y-3">
                                                 {formData.variants?.length > 0 ? (
                                                     formData.variants.map((v, i) => (
-                                                    <div key={v.id || i} className="p-4 bg-slate-50 rounded-2xl border border-slate-100 grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
+                                                    <div key={v.id || i} className="p-4 bg-slate-50 rounded-xl border border-slate-100 grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
                                                         <input
                                                             value={v.name || ''}
                                                             onChange={(e) => {
@@ -1132,7 +1132,7 @@ const ProductManagement = () => {
                                                                 setFormData({ ...formData, variants: next });
                                                             }}
                                                             placeholder="Name"
-                                                            className="bg-white px-3 py-2 rounded-xl text-xs ring-1 ring-slate-100 outline-none"
+                                                            className="bg-white px-3 py-2 rounded-xl text-xs border border-slate-100 outline-none"
                                                             disabled={isViewMode}
                                                         />
                                                         <input
@@ -1144,7 +1144,7 @@ const ProductManagement = () => {
                                                                 setFormData({ ...formData, variants: next });
                                                             }}
                                                             placeholder="Price"
-                                                            className="bg-white px-3 py-2 rounded-xl text-xs ring-1 ring-slate-100 outline-none"
+                                                            className="bg-white px-3 py-2 rounded-xl text-xs border border-slate-100 outline-none"
                                                             disabled={isViewMode}
                                                         />
                                                         <input
@@ -1156,7 +1156,7 @@ const ProductManagement = () => {
                                                                 setFormData({ ...formData, variants: next });
                                                             }}
                                                             placeholder="Sale Price"
-                                                            className="bg-white px-3 py-2 rounded-xl text-xs ring-1 ring-slate-100 outline-none"
+                                                            className="bg-white px-3 py-2 rounded-xl text-xs border border-slate-100 outline-none"
                                                             disabled={isViewMode}
                                                         />
                                                         <input
@@ -1168,7 +1168,7 @@ const ProductManagement = () => {
                                                                 setFormData({ ...formData, variants: next });
                                                             }}
                                                             placeholder="Stock"
-                                                            className="bg-white px-3 py-2 rounded-xl text-xs ring-1 ring-slate-100 outline-none"
+                                                            className="bg-white px-3 py-2 rounded-xl text-xs border border-slate-100 outline-none"
                                                             disabled={isViewMode}
                                                         />
                                                         <div className="flex items-center gap-2">
@@ -1180,7 +1180,7 @@ const ProductManagement = () => {
                                                                     setFormData({ ...formData, variants: next });
                                                                 }}
                                                                 placeholder="SKU"
-                                                                className="bg-white px-3 py-2 rounded-xl text-xs ring-1 ring-slate-100 outline-none font-mono flex-1"
+                                                                className="bg-white px-3 py-2 rounded-xl text-xs border border-slate-100 outline-none font-mono flex-1"
                                                                 disabled={isViewMode}
                                                             />
                                                             {!isViewMode && (
@@ -1223,7 +1223,7 @@ const ProductManagement = () => {
                                                     </div>
                                                     ))
                                                 ) : (
-                                                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-xs font-semibold text-slate-500">
+                                                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs font-semibold text-slate-500">
                                                         No variants yet. Add at least one variant with name, price, and stock.
                                                     </div>
                                                 )}
@@ -1264,7 +1264,7 @@ const ProductManagement = () => {
                 size="lg"
             >
                 <div className="py-2">
-                    <div className="flex items-center gap-4 mb-6 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <div className="flex items-center gap-4 mb-6 p-4 bg-slate-50 rounded-xl border border-slate-100">
                         <div className="h-16 w-16 bg-white rounded-xl shadow-sm overflow-hidden flex items-center justify-center border border-slate-100">
                             <ProductImage
                                 product={viewingVariants}
@@ -1273,22 +1273,22 @@ const ProductManagement = () => {
                             />
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-slate-900 leading-tight">{viewingVariants?.name}</h3>
+                            <h3 className="text-lg font-bold text-slate-900 leading-tight">{viewingVariants?.name}</h3>
                             <div className="flex items-center gap-2 mt-1">
-                                <Badge variant="primary" className="text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5">{viewingVariants?.categoryId?.name || 'Category'}</Badge>
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Master SKU: {viewingVariants?.sku || viewingVariants?._id?.slice(-6).toUpperCase() || 'N/A'}</span>
+                                <Badge variant="primary" className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5">{viewingVariants?.categoryId?.name || 'Category'}</Badge>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Master SKU: {viewingVariants?.sku || viewingVariants?._id?.slice(-6).toUpperCase() || 'N/A'}</span>
                             </div>
                         </div>
                     </div>
 
-                    <div className="overflow-hidden rounded-2xl border border-slate-100 shadow-sm bg-white">
+                    <div className="overflow-hidden rounded-xl border border-slate-100 shadow-sm bg-white">
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-slate-50/50 border-b border-slate-100">
-                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Variant Specification</th>
-                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Unit Price</th>
-                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Available Stock</th>
-                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Variant SKU</th>
+                                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Variant Specification</th>
+                                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center">Unit Price</th>
+                                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center">Available Stock</th>
+                                    <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">Variant SKU</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-50">
@@ -1297,8 +1297,8 @@ const ProductManagement = () => {
                                         <td className="px-6 py-4">
                                             <div className="flex flex-col gap-2">
                                                 <div className="flex flex-col">
-                                                    <span className="text-xs font-black text-slate-700 group-hover:text-primary transition-colors">{v.name}</span>
-                                                    <span className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Variation {idx + 1}</span>
+                                                    <span className="text-xs font-bold text-slate-700 group-hover:text-blue-600 transition-colors">{v.name}</span>
+                                                    <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">Variation {idx + 1}</span>
                                                 </div>
                                                 {Array.isArray(v.images) && v.images.length > 0 && (
                                                     <div className="flex flex-wrap gap-1.5">
@@ -1316,12 +1316,12 @@ const ProductManagement = () => {
                                         </td>
                                         <td className="px-6 py-4 text-center">
                                             <div className="flex flex-col items-center">
-                                                <span className={cn("text-xs font-bold", v.salePrice > 0 ? "text-slate-400 line-through scale-90" : "text-slate-900")}>₹{v.price}</span>
+                                                <span className={cn("text-xs font-bold", v.salePrice > 0 ? "text-slate-400 line-through " : "text-slate-900")}>₹{v.price}</span>
                                                 {v.salePrice > 0 && <span className="text-xs font-bold text-emerald-600">₹{v.salePrice}</span>}
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 text-center">
-                                            <Badge variant={v.stock === 0 ? "rose" : v.stock <= 10 ? "amber" : "emerald"} className="text-[10px] font-black uppercase tracking-widest px-2 shadow-sm">
+                                            <Badge variant={v.stock === 0 ? "rose" : v.stock <= 10 ? "amber" : "emerald"} className="text-[10px] font-bold uppercase tracking-wider px-2 shadow-sm">
                                                 {v.stock === 0 ? 'OUT OF STOCK' : `${v.stock} UNITS`}
                                             </Badge>
                                         </td>
@@ -1339,7 +1339,7 @@ const ProductManagement = () => {
                     <div className="mt-8 flex justify-end">
                         <button
                             onClick={() => setIsVariantsViewModalOpen(false)}
-                            className="bg-red-600 text-white px-8 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl hover:-translate-y-0.5 transition-all active:scale-95"
+                            className="bg-blue-600 text-white px-8 py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-xl hover:-translate-y-0.5 transition-all "
                         >
                             CLOSE VIEWER
                         </button>

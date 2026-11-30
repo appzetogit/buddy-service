@@ -62,7 +62,7 @@ const hasUsableCoordinates = (latitude, longitude) => {
 
 // Generic white/black/yellow/grey theme classes
 const btnClass = "flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold rounded-lg transition-colors border shadow-sm";
-const btnPrimary = `${btnClass} bg-yellow-400 text-black border-yellow-500 hover:bg-yellow-500`;
+const btnPrimary = `${btnClass} bg-blue-600 text-white border-blue-600 hover:bg-blue-700`;
 const btnSecondary = `${btnClass} bg-white text-slate-800 border-slate-200 hover:bg-slate-50`;
 
 
@@ -231,7 +231,7 @@ const GodsEye = () => {
     const events = [];
     rides.forEach(r => {
       if (r.createdAt) {
-        events.push({ id: `r-${r._id}`, time: new Date(r.createdAt), type: 'Trip Started', desc: `Trip ${r._id?.slice(-4)} started.`, icon: <Activity size={14}/>, color: 'text-yellow-600' });
+        events.push({ id: `r-${r._id}`, time: new Date(r.createdAt), type: 'Trip Started', desc: `Trip ${r._id?.slice(-4)} started.`, icon: <Activity size={14}/>, color: 'text-blue-600' });
       }
     });
     alerts.forEach(a => {
@@ -294,24 +294,24 @@ const GodsEye = () => {
         {/* Dynamic Metrics Strip */}
         <div className="hidden lg:flex items-center gap-4">
            <div className="flex flex-col items-end">
-              <span className="text-[9px] font-bold text-gray-500 uppercase">Online</span>
-              <span className="text-xs font-black text-black">{metrics.online}</span>
+              <span className="text-[10px] font-bold text-gray-500 uppercase">Online</span>
+              <span className="text-xs font-bold text-black">{metrics.online}</span>
            </div>
            <div className="flex flex-col items-end">
-              <span className="text-[9px] font-bold text-gray-500 uppercase">Busy / Idle</span>
-              <span className="text-xs font-black text-black"><span className="text-yellow-600">{metrics.busy}</span> / {metrics.idle}</span>
+              <span className="text-[10px] font-bold text-gray-500 uppercase">Busy / Idle</span>
+              <span className="text-xs font-bold text-black"><span className="text-blue-600">{metrics.busy}</span> / {metrics.idle}</span>
            </div>
            <div className="flex flex-col items-end">
-              <span className="text-[9px] font-bold text-gray-500 uppercase">Live Trips</span>
-              <span className="text-xs font-black text-black">{metrics.liveTrips}</span>
+              <span className="text-[10px] font-bold text-gray-500 uppercase">Live Trips</span>
+              <span className="text-xs font-bold text-black">{metrics.liveTrips}</span>
            </div>
            <div className="flex flex-col items-end">
-              <span className="text-[9px] font-bold text-gray-500 uppercase">SOS Alerts</span>
-              <span className={`text-xs font-black ${metrics.sos > 0 ? 'text-red-500 animate-pulse' : 'text-black'}`}>{metrics.sos}</span>
+              <span className="text-[10px] font-bold text-gray-500 uppercase">SOS Alerts</span>
+              <span className={`text-xs font-bold ${metrics.sos > 0 ? 'text-red-500 animate-pulse' : 'text-black'}`}>{metrics.sos}</span>
            </div>
            <div className="flex flex-col items-end">
-              <span className="text-[9px] font-bold text-gray-500 uppercase">Revenue (Today)</span>
-              <span className="text-xs font-black text-black">₹{metrics.revenue.toLocaleString()}</span>
+              <span className="text-[10px] font-bold text-gray-500 uppercase">Revenue (Today)</span>
+              <span className="text-xs font-bold text-black">₹{metrics.revenue.toLocaleString()}</span>
            </div>
         </div>
       </div>
@@ -329,7 +329,7 @@ const GodsEye = () => {
                  placeholder="Search driver..." 
                  value={searchQuery}
                  onChange={(e) => setSearchQuery(e.target.value)}
-                 className="w-full pl-8 pr-2 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition-all placeholder:text-gray-400 text-black font-medium"
+                 className="w-full pl-8 pr-2 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-all placeholder:text-gray-400 text-black font-medium"
                />
             </div>
 
@@ -342,7 +342,7 @@ const GodsEye = () => {
                   <select 
                     value={filters.status} 
                     onChange={e => setFilters(prev => ({...prev, status: e.target.value}))}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-black outline-none focus:border-yellow-400"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-black outline-none focus:border-blue-500"
                   >
                      <option value="all">All Drivers</option>
                      <option value="online">Online Only</option>
@@ -357,7 +357,7 @@ const GodsEye = () => {
                   <select 
                     value={filters.vehicleType} 
                     onChange={e => setFilters(prev => ({...prev, vehicleType: e.target.value}))}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-black outline-none focus:border-yellow-400"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-black outline-none focus:border-blue-500"
                   >
                      <option value="all">All Types</option>
                      <option value="car">Car (Taxi)</option>
@@ -371,7 +371,7 @@ const GodsEye = () => {
                   <select 
                     value={filters.refreshMode} 
                     onChange={e => setFilters(prev => ({...prev, refreshMode: e.target.value}))}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-black outline-none focus:border-yellow-400"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-black outline-none focus:border-blue-500"
                   >
                      <option value="15">Every 15s</option>
                      <option value="30">Every 30s</option>
@@ -400,28 +400,28 @@ const GodsEye = () => {
             <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
                <button 
                   onClick={() => setControls(c => ({...c, cluster: !c.cluster}))}
-                  className={`p-2.5 rounded-lg shadow-md transition-colors ${controls.cluster ? 'bg-yellow-400 text-black' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                  className={`p-2.5 rounded-lg shadow-md transition-colors ${controls.cluster ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
                   title="Toggle Clustering"
                >
                   <Layers size={18} />
                </button>
                <button 
                   onClick={() => setControls(c => ({...c, traffic: !c.traffic}))}
-                  className={`p-2.5 rounded-lg shadow-md transition-colors ${controls.traffic ? 'bg-yellow-400 text-black' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                  className={`p-2.5 rounded-lg shadow-md transition-colors ${controls.traffic ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
                   title="Traffic Layer"
                >
                   <Navigation size={18} />
                </button>
                <button 
                   onClick={() => setControls(c => ({...c, heatmap: !c.heatmap}))}
-                  className={`p-2.5 rounded-lg shadow-md transition-colors ${controls.heatmap ? 'bg-yellow-400 text-black' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                  className={`p-2.5 rounded-lg shadow-md transition-colors ${controls.heatmap ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
                   title="Heatmap Layer"
                >
                   <Flame size={18} />
                </button>
                <button 
                   onClick={() => setControls(c => ({...c, autoFollow: !c.autoFollow}))}
-                  className={`p-2.5 rounded-lg shadow-md transition-colors ${controls.autoFollow ? 'bg-yellow-400 text-black' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                  className={`p-2.5 rounded-lg shadow-md transition-colors ${controls.autoFollow ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
                   title="Auto Follow Selected"
                >
                   <Crosshair size={18} />
@@ -448,7 +448,7 @@ const GodsEye = () => {
             {/* Google Map */}
             <div className="flex-1 w-full h-full relative">
                {loadError ? (
-                  <div className="absolute inset-0 flex items-center justify-center bg-gray-50 text-red-500 font-bold uppercase tracking-widest text-sm">Map Load Error</div>
+                  <div className="absolute inset-0 flex items-center justify-center bg-gray-50 text-red-500 font-bold uppercase tracking-wider text-sm">Map Load Error</div>
                ) : HAS_VALID_GOOGLE_MAPS_KEY && isLoaded ? (
                   <GoogleMap
                      mapContainerStyle={{ width: '100%', height: '100%' }} 
@@ -515,18 +515,18 @@ const GodsEye = () => {
                ) : (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-50">
                      <MapIcon size={48} className="text-gray-300 mb-4" />
-                     <p className="text-xs font-black text-gray-400 uppercase tracking-[0.2em]">Map Offline</p>
+                     <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Map Offline</p>
                   </div>
                )}
 
                {/* Empty State Overlay */}
                {filteredDrivers.length === 0 && !loading && (
                   <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-                     <div className="bg-white/90 backdrop-blur-sm px-6 py-4 rounded-2xl shadow-xl border border-gray-200 flex flex-col items-center text-center max-w-sm">
+                     <div className="bg-white/90 backdrop-blur-sm px-6 py-4 rounded-xl shadow-xl border border-gray-200 flex flex-col items-center text-center max-w-sm">
                         <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 mb-3">
                            <Car size={24} />
                         </div>
-                        <h3 className="text-base font-black text-black mb-1">No live fleet available</h3>
+                        <h3 className="text-base font-bold text-black mb-1">No live fleet available</h3>
                         <p className="text-xs text-gray-500 font-medium">Waiting for GPS updates or adjust your filters.</p>
                      </div>
                   </div>
@@ -536,7 +536,7 @@ const GodsEye = () => {
             {/* BOTTOM TIMELINE */}
             <div className="h-36 bg-white border-t border-gray-200 flex flex-col flex-shrink-0 z-10">
                <div className="px-3 py-1.5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-                  <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Real-Time Event Timeline</h3>
+                  <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Real-Time Event Timeline</h3>
                   <span className="text-[10px] font-bold text-gray-400">{timelineEvents.length} Recent Events</span>
                </div>
                <div className="flex-1 overflow-x-auto overflow-y-auto whitespace-nowrap p-3 flex items-start gap-3">
@@ -550,8 +550,8 @@ const GodsEye = () => {
                                  {evt.icon}
                               </div>
                               <div>
-                                 <p className="text-xs font-black text-black">{evt.type}</p>
-                                 <p className="text-[9px] text-gray-500 font-bold">{evt.time.toLocaleTimeString()}</p>
+                                 <p className="text-xs font-bold text-black">{evt.type}</p>
+                                 <p className="text-[10px] text-gray-500 font-bold">{evt.time.toLocaleTimeString()}</p>
                               </div>
                            </div>
                            <p className="text-[10px] text-gray-600 font-medium whitespace-normal leading-tight">{evt.desc}</p>
@@ -565,11 +565,11 @@ const GodsEye = () => {
 
          {/* RIGHT DRAWER - SELECTED MARKER */}
          {selectedDriver && (
-            <div className="w-72 bg-white border-l border-gray-200 flex flex-col z-20 shadow-2xl flex-shrink-0 absolute right-0 top-0 bottom-0 lg:relative slide-in-from-right animate-in duration-300">
+            <div className="w-72 bg-white border-l border-gray-200 flex flex-col z-20 shadow-xl flex-shrink-0 absolute right-0 top-0 bottom-0 lg:relative slide-in-from-right animate-in duration-300">
                {/* Drawer Header */}
-               <div className="px-3 py-2 border-b border-gray-100 flex items-center justify-between bg-yellow-400 text-black">
-                  <h2 className="text-xs font-black uppercase tracking-wider">Driver Telemetry</h2>
-                  <button onClick={() => setSelectedDriver(null)} className="p-1 hover:bg-yellow-500 rounded-md transition-colors">
+               <div className="px-3 py-2 border-b border-gray-100 flex items-center justify-between bg-blue-600 text-white">
+                  <h2 className="text-xs font-bold uppercase tracking-wider">Driver Telemetry</h2>
+                  <button onClick={() => setSelectedDriver(null)} className="p-1 hover:bg-blue-700 rounded-md transition-colors">
                      <X size={16} />
                   </button>
                </div>
@@ -586,7 +586,7 @@ const GodsEye = () => {
                         )}
                      </div>
                      <div>
-                        <h3 className="text-base font-black text-black leading-tight">{selectedDriver.name || 'Unknown Driver'}</h3>
+                        <h3 className="text-base font-bold text-black leading-tight">{selectedDriver.name || 'Unknown Driver'}</h3>
                         <p className="text-xs text-gray-500 font-medium">{selectedDriver.phone || 'No Phone'}</p>
                         {compassFromHeading(selectedDriver.heading) && (
                            <p className="text-xs text-gray-600 font-semibold mt-0.5">
@@ -599,7 +599,7 @@ const GodsEye = () => {
                            ) : (
                               <><XCircle size={12} className="text-gray-400" /><span className="text-[10px] font-bold text-gray-500">OFFLINE</span></>
                            )}
-                           {selectedDriver.isOnRide && <span className="text-[10px] font-bold text-yellow-600 ml-1">• ON TRIP</span>}
+                           {selectedDriver.isOnRide && <span className="text-[10px] font-bold text-blue-600 ml-1">• ON TRIP</span>}
                         </div>
                      </div>
                   </div>
@@ -608,15 +608,15 @@ const GodsEye = () => {
 
                   {/* Vehicle Info */}
                   <div className="space-y-2">
-                     <h4 className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Vehicle Information</h4>
+                     <h4 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Vehicle Information</h4>
                      <div className="bg-gray-50 rounded-lg p-2.5 flex flex-col gap-1.5 border border-gray-100">
                         <div className="flex justify-between items-center">
                            <span className="text-xs text-gray-500 font-medium">Model</span>
-                           <span className="text-xs font-black text-black">{selectedDriver.vehicle_model || selectedDriver.vehicle_type || 'N/A'}</span>
+                           <span className="text-xs font-bold text-black">{selectedDriver.vehicle_model || selectedDriver.vehicle_type || 'N/A'}</span>
                         </div>
                         <div className="flex justify-between items-center">
                            <span className="text-xs text-gray-500 font-medium">Number Plate</span>
-                           <span className="text-xs font-black text-black bg-yellow-100 px-1.5 py-0.5 rounded">{selectedDriver.vehicle_number || 'N/A'}</span>
+                           <span className="text-xs font-bold text-black bg-blue-100 px-1.5 py-0.5 rounded">{selectedDriver.vehicle_number || 'N/A'}</span>
                         </div>
                         <div className="flex justify-between items-center">
                            <span className="text-xs text-gray-500 font-medium">City / Zone</span>
@@ -627,34 +627,34 @@ const GodsEye = () => {
 
                   {/* Telemetry Stats */}
                   <div className="space-y-2">
-                     <h4 className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Live Telemetry</h4>
+                     <h4 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Live Telemetry</h4>
                      <div className="grid grid-cols-2 gap-2">
                         <div className="bg-white border border-gray-200 rounded-lg p-2.5 flex items-center gap-2 shadow-sm">
                            <div className="text-gray-400"><Gauge size={16} /></div>
                            <div>
-                              <p className="text-[9px] font-bold text-gray-400 uppercase">Speed</p>
-                              <p className="text-sm font-black text-black">{selectedDriver.speed || '0'} <span className="text-[10px]">km/h</span></p>
+                              <p className="text-[10px] font-bold text-gray-400 uppercase">Speed</p>
+                              <p className="text-sm font-bold text-black">{selectedDriver.speed || '0'} <span className="text-[10px]">km/h</span></p>
                            </div>
                         </div>
                         <div className="bg-white border border-gray-200 rounded-lg p-2.5 flex items-center gap-2 shadow-sm">
                            <div className="text-gray-400"><Navigation size={16} /></div>
                            <div>
-                              <p className="text-[9px] font-bold text-gray-400 uppercase">Heading</p>
-                              <p className="text-sm font-black text-black">{selectedDriver.heading || 'N/A'}°</p>
+                              <p className="text-[10px] font-bold text-gray-400 uppercase">Heading</p>
+                              <p className="text-sm font-bold text-black">{selectedDriver.heading || 'N/A'}°</p>
                            </div>
                         </div>
                         <div className="bg-white border border-gray-200 rounded-lg p-2.5 flex items-center gap-2 shadow-sm">
                            <div className="text-gray-400"><MapPin size={16} /></div>
                            <div>
-                              <p className="text-[9px] font-bold text-gray-400 uppercase">Accuracy</p>
-                              <p className="text-sm font-black text-black">± {selectedDriver.accuracy || '5'}m</p>
+                              <p className="text-[10px] font-bold text-gray-400 uppercase">Accuracy</p>
+                              <p className="text-sm font-bold text-black">± {selectedDriver.accuracy || '5'}m</p>
                            </div>
                         </div>
                         <div className="bg-white border border-gray-200 rounded-lg p-2.5 flex items-center gap-2 shadow-sm">
                            <div className="text-gray-400"><Battery size={16} /></div>
                            <div>
-                              <p className="text-[9px] font-bold text-gray-400 uppercase">Battery</p>
-                              <p className="text-sm font-black text-black">{selectedDriver.battery || 'N/A'}</p>
+                              <p className="text-[10px] font-bold text-gray-400 uppercase">Battery</p>
+                              <p className="text-sm font-bold text-black">{selectedDriver.battery || 'N/A'}</p>
                            </div>
                         </div>
                      </div>
@@ -663,15 +663,15 @@ const GodsEye = () => {
                   {/* Trip Info if on trip */}
                   {selectedDriver.isOnRide && (
                      <div className="space-y-2">
-                        <h4 className="text-[9px] font-bold text-gray-400 uppercase tracking-widest text-yellow-600">Active Trip</h4>
-                        <div className="bg-yellow-50 rounded-lg p-2.5 flex flex-col gap-1.5 border border-yellow-100">
+                        <h4 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider text-blue-600">Active Trip</h4>
+                        <div className="bg-blue-50 rounded-lg p-2.5 flex flex-col gap-1.5 border border-blue-100">
                            <div className="flex justify-between items-center">
-                              <span className="text-xs text-yellow-700 font-medium">Passenger</span>
-                              <span className="text-xs font-black text-black">{selectedDriver.passenger_name || 'N/A'}</span>
+                              <span className="text-xs text-blue-700 font-medium">Passenger</span>
+                              <span className="text-xs font-bold text-black">{selectedDriver.passenger_name || 'N/A'}</span>
                            </div>
                            <div className="flex justify-between items-center">
-                              <span className="text-xs text-yellow-700 font-medium">Started</span>
-                              <span className="text-xs font-black text-black">Just now</span>
+                              <span className="text-xs text-blue-700 font-medium">Started</span>
+                              <span className="text-xs font-bold text-black">Just now</span>
                            </div>
                         </div>
                      </div>

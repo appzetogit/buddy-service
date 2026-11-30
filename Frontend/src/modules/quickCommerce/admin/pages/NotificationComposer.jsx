@@ -195,9 +195,9 @@ export default function NotificationComposer() {
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-700 pb-16">
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
         <div className="flex items-start gap-4 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
             <BellRing className="w-6 h-6" />
           </div>
           <div>
@@ -216,7 +216,7 @@ export default function NotificationComposer() {
                 value={form.title}
                 onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))}
                 placeholder="Enter notification title"
-                className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
               />
             </label>
 
@@ -225,7 +225,7 @@ export default function NotificationComposer() {
               <select
                 value={form.targetType}
                 onChange={(event) => setForm((prev) => ({ ...prev, targetType: event.target.value }))}
-                className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
               >
                 {TARGET_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -243,13 +243,13 @@ export default function NotificationComposer() {
               onChange={(event) => setForm((prev) => ({ ...prev, message: event.target.value }))}
               placeholder="Enter notification message"
               rows={5}
-              className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 resize-y"
+              className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 resize-y"
             />
           </label>
 
           {form.targetType === "CUSTOM" && (
-            <div className="rounded-3xl border border-slate-200 bg-slate-50/80 p-4 space-y-4">
-              <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-4">
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
                 <Search className="w-4 h-4 text-slate-400" />
                 <input
                   value={search}
@@ -263,7 +263,7 @@ export default function NotificationComposer() {
                 Selected recipients: {selectedRecipients.length}
               </div>
 
-              <div className="max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
+              <div className="max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white divide-y divide-slate-100">
                 {recipientLoading ? (
                   <div className="p-6 text-sm text-slate-500 flex items-center gap-2">
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -307,7 +307,7 @@ export default function NotificationComposer() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-600/90 disabled:opacity-60"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               Send Broadcast
@@ -316,7 +316,7 @@ export default function NotificationComposer() {
         </form>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
         <div className="flex items-center justify-between gap-4 mb-4">
           <div>
             <h2 className="text-xl font-bold text-slate-900">History</h2>

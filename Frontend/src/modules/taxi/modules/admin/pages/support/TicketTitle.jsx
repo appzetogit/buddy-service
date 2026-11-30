@@ -114,7 +114,7 @@ const TicketTitle = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 lg:p-8">
+    <div className="space-y-5">
       <div className="mb-6">
         <div className="mb-2 flex items-center gap-1.5 text-xs text-gray-400">
           <span>Support Management</span>
@@ -122,7 +122,7 @@ const TicketTitle = () => {
           <span className="text-gray-700">Ticket Title</span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <h1 className="text-xl text-gray-900 font-bold">Ticket Title</h1>
+          <h1 className="text-xl text-slate-900 font-bold">Ticket Title</h1>
         </div>
       </div>
 
@@ -133,13 +133,13 @@ const TicketTitle = () => {
       ) : null}
 
       <div className="grid gap-6 xl:grid-cols-[380px_1fr]">
-        <form onSubmit={submitForm} className="rounded-xl border border-gray-200 bg-white p-6">
-          <div className="mb-6 flex items-center gap-3 border-b border-gray-100 pb-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-yellow-100 text-yellow-600">
+        <form onSubmit={submitForm} className="rounded-xl border border-slate-200 bg-white shadow-sm p-6">
+          <div className="mb-6 flex items-center gap-3 border-b border-slate-200 pb-4">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
               <Plus size={18} />
             </div>
             <div>
-              <h3 className="text-sm text-gray-900 font-bold">
+              <h3 className="text-sm text-slate-900 font-bold">
                 {editingId ? 'Update Ticket Title' : 'Add Ticket Title'}
               </h3>
               <p className="text-xs text-gray-400">Create support title for user/driver flows</p>
@@ -154,7 +154,7 @@ const TicketTitle = () => {
                 value={form.title}
                 onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))}
                 placeholder="e.g. Ride related issue"
-                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-gray-800 outline-none transition-colors focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
               />
             </div>
 
@@ -163,7 +163,7 @@ const TicketTitle = () => {
               <select
                 value={form.userType}
                 onChange={(event) => setForm((prev) => ({ ...prev, userType: event.target.value }))}
-                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-gray-800 outline-none transition-colors focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
               >
                 {USER_TYPES.map((type) => (
                   <option key={type} value={type}>
@@ -178,7 +178,7 @@ const TicketTitle = () => {
                 type="checkbox"
                 checked={form.active}
                 onChange={(event) => setForm((prev) => ({ ...prev, active: event.target.checked }))}
-                className="h-4 w-4 rounded border-gray-300 text-yellow-500 focus:ring-yellow-400"
+                className="h-4 w-4 rounded border-gray-300 text-blue-500 focus:ring-blue-400"
               />
               Active
             </label>
@@ -187,7 +187,7 @@ const TicketTitle = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 rounded-lg bg-yellow-400 px-4 py-2.5 text-sm font-bold text-black transition-colors hover:bg-yellow-500 disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
+                className="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
               >
                 {saving ? 'Saving...' : editingId ? 'Update' : 'Create'}
               </button>
@@ -195,7 +195,7 @@ const TicketTitle = () => {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
+                  className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
@@ -204,25 +204,25 @@ const TicketTitle = () => {
           </div>
         </form>
 
-        <div className="rounded-xl border border-gray-200 bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-4">
-            <h3 className="text-sm text-gray-900 font-bold">Ticket Title List</h3>
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
+            <h3 className="text-sm text-slate-900 font-bold">Ticket Title List</h3>
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search title..."
-              className="w-60 rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none transition-colors focus:border-green-500 focus:ring-1 focus:ring-green-500"
+              className="w-60 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
             />
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50">
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Title</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">User Type</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Status</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500">Action</th>
+                <tr className="border-b border-slate-200 bg-slate-50">
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Title</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">User Type</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -241,7 +241,7 @@ const TicketTitle = () => {
                 ) : (
                   filteredRows.map((row) => (
                     <tr key={row.id} className="border-b border-gray-50 last:border-b-0">
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">{row.title}</td>
+                      <td className="px-4 py-3 text-sm font-medium text-slate-900">{row.title}</td>
                       <td className="px-4 py-3 text-sm text-gray-600">{row.userType}</td>
                       <td className="px-4 py-3">
                         <button
@@ -261,7 +261,7 @@ const TicketTitle = () => {
                           <button
                             type="button"
                             onClick={() => onEdit(row)}
-                            className="rounded-md border border-gray-200 p-2 text-gray-500 hover:bg-gray-50"
+                            className="rounded-md border border-slate-200 p-2 text-gray-500 hover:bg-slate-50"
                           >
                             <Edit2 size={14} />
                           </button>

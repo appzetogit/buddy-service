@@ -516,7 +516,7 @@ export default function DeliveryBoyViewMap() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="bg-slate-50">
       <div className="p-4 lg:p-6">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
@@ -527,7 +527,7 @@ export default function DeliveryBoyViewMap() {
             <ArrowLeft className="w-5 h-5 text-slate-600" />
           </button>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-purple-500 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center">
               <Bike className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -606,7 +606,7 @@ export default function DeliveryBoyViewMap() {
                 )}
                 {deliveryBoys.length > 0 && (
                   <p>
-                    Click on any <span className="font-semibold text-green-600">green bike icon</span> to view delivery boy details. Online delivery boys: <strong>{deliveryBoys.length}</strong>
+                    Click on any <span className="font-semibold text-emerald-600">green bike icon</span> to view delivery boy details. Online delivery boys: <strong>{deliveryBoys.length}</strong>
                   </p>
                 )}
                 {deliveryBoys.length === 0 && (

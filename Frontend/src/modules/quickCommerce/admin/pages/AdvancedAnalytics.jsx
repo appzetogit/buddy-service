@@ -84,30 +84,30 @@ const AdvancedAnalytics = () => {
                 <div>
                     <h1 className="admin-h1 flex items-center gap-2">
                         Business Intel Hub
-                        <Badge variant="blue" className="text-[10px] font-black uppercase tracking-tighter">Enterprise v2.0</Badge>
+                        <Badge variant="blue" className="text-[10px] font-bold uppercase tracking-tighter">Enterprise v2.0</Badge>
                     </h1>
                     <p className="admin-description mt-1">Deep granular insights and real-time performance metrics.</p>
                 </div>
-                <div className="flex items-center gap-3 bg-white p-1.5 rounded-2xl shadow-sm ring-1 ring-slate-200">
+                <div className="flex items-center gap-3 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200">
                     {['24h', '7d', '30d', '90d'].map((range) => (
                         <button
                             key={range}
                             onClick={() => setTimeRange(range)}
                             className={cn(
-                                "px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
-                                timeRange === range ? "bg-red-600 text-white shadow-lg" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"
+                                "px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all",
+                                timeRange === range ? "bg-blue-600 text-white shadow-sm" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"
                             )}
                         >
                             {range}
                         </button>
                     ))}
                     <div className="w-px h-6 bg-slate-200 mx-1" />
-                    <button className="p-2 text-slate-400 hover:text-primary transition-colors">
+                    <button className="p-2 text-slate-400 hover:text-blue-600 transition-colors">
                         <HiOutlineCalendarDays className="h-5 w-5" />
                     </button>
                     <button
                         onClick={handleDownloadReport}
-                        className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-primary/20 transition-all"
+                        className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-blue-600 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-primary/20 transition-all"
                     >
                         <HiOutlineArrowDownTray className="h-4 w-4" />
                         REPORT
@@ -123,28 +123,28 @@ const AdvancedAnalytics = () => {
                     { label: 'Active Sellers', value: '84', trend: '+2', icon: HiOutlineUsers, color: 'amber' },
                     { label: 'Avg Order Value', value: '₹434', trend: '-2.1%', icon: HiOutlineBolt, color: 'rose' },
                 ].map((goal, i) => (
-                    <Card key={i} className="p-6 border-none shadow-xl ring-1 ring-slate-100 bg-white group hover:scale-[1.02] transition-all">
+                    <Card key={i} className="p-5 border border-slate-200 shadow-sm bg-white group transition-all">
                         <div className="flex items-center justify-between mb-4">
-                            <div className={cn("p-2.5 rounded-2xl",
-                                goal.color === 'indigo' && "bg-indigo-50 text-indigo-600",
+                            <div className={cn("p-2.5 rounded-xl",
+                                goal.color === 'indigo' && "bg-blue-50 text-blue-600",
                                 goal.color === 'emerald' && "bg-emerald-50 text-emerald-600",
                                 goal.color === 'amber' && "bg-amber-50 text-amber-600",
                                 goal.color === 'rose' && "bg-rose-50 text-rose-600",
                             )}>
                                 <goal.icon className="h-6 w-6" />
                             </div>
-                            <div className={cn("flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-black",
+                            <div className={cn("flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold",
                                 goal.trend.startsWith('+') ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
                             )}>
                                 {goal.trend.startsWith('+') ? <HiOutlineArrowTrendingUp className="h-3 w-3" /> : <HiOutlineArrowTrendingDown className="h-3 w-3" />}
                                 {goal.trend}
                             </div>
                         </div>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{goal.label}</p>
-                        <h3 className="text-2xl font-black text-slate-900 leading-none">{goal.value}</h3>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">{goal.label}</p>
+                        <h3 className="text-2xl font-bold text-slate-900 leading-none">{goal.value}</h3>
                         <div className="mt-4 h-1 w-full bg-slate-50 rounded-full overflow-hidden">
                             <div className={cn("h-full rounded-full animate-progress",
-                                goal.color === 'indigo' && "bg-indigo-500",
+                                goal.color === 'indigo' && "bg-blue-500",
                                 goal.color === 'emerald' && "bg-emerald-500",
                                 goal.color === 'amber' && "bg-amber-500",
                                 goal.color === 'rose' && "bg-rose-500",
@@ -157,20 +157,20 @@ const AdvancedAnalytics = () => {
             {/* Main Charts Area */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Revenue & Growth Trend */}
-                <Card className="lg:col-span-2 border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-[32px] p-8">
+                <Card className="lg:col-span-2 border border-slate-200 shadow-sm bg-white rounded-xl p-5">
                     <div className="flex items-center justify-between mb-8">
                         <div>
-                            <h4 className="text-sm font-black text-slate-900 uppercase tracking-tight">Financial Performance Trend</h4>
+                            <h4 className="text-sm font-bold text-slate-900 uppercase tracking-tight">Financial Performance Trend</h4>
                             <p className="text-[10px] font-bold text-slate-400 mt-0.5">Revenue and order volume metrics over time.</p>
                         </div>
                         <div className="flex items-center gap-4">
                             <div className="flex items-center gap-2">
-                                <div className="h-2.5 w-2.5 rounded-full bg-indigo-500" />
-                                <span className="text-[10px] font-black text-slate-600">REVENUE</span>
+                                <div className="h-2.5 w-2.5 rounded-full bg-blue-500" />
+                                <span className="text-[10px] font-bold text-slate-600">REVENUE</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="h-2.5 w-2.5 rounded-full bg-indigo-100" />
-                                <span className="text-[10px] font-black text-slate-600">BENCHMARK</span>
+                                <div className="h-2.5 w-2.5 rounded-full bg-blue-100" />
+                                <span className="text-[10px] font-bold text-slate-600">BENCHMARK</span>
                             </div>
                         </div>
                     </div>
@@ -215,8 +215,8 @@ const AdvancedAnalytics = () => {
                 </Card>
 
                 {/* Category Mix */}
-                <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-[32px] p-8">
-                    <h4 className="text-sm font-black text-slate-900 uppercase tracking-tight mb-8">Category Revenue Mix</h4>
+                <Card className="border border-slate-200 shadow-sm bg-white rounded-xl p-5">
+                    <h4 className="text-sm font-bold text-slate-900 uppercase tracking-tight mb-8">Category Revenue Mix</h4>
                     <div className="h-[250px] w-full relative">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
@@ -237,8 +237,8 @@ const AdvancedAnalytics = () => {
                             </PieChart>
                         </ResponsiveContainer>
                         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <span className="text-[10px] font-black text-slate-400 uppercase">Top category</span>
-                            <span className="text-xl font-black text-slate-900">Grocery</span>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase">Top category</span>
+                            <span className="text-xl font-bold text-slate-900">Grocery</span>
                         </div>
                     </div>
                     <div className="mt-8 space-y-4">
@@ -246,9 +246,9 @@ const AdvancedAnalytics = () => {
                             <div key={i} className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: cat.color }} />
-                                    <span className="text-[11px] font-bold text-slate-600 uppercase">{cat.name}</span>
+                                    <span className="text-[10px] font-bold text-slate-600 uppercase">{cat.name}</span>
                                 </div>
-                                <span className="text-[11px] font-black text-slate-900">{cat.value}%</span>
+                                <span className="text-[10px] font-bold text-slate-900">{cat.value}%</span>
                             </div>
                         ))}
                     </div>
@@ -258,20 +258,20 @@ const AdvancedAnalytics = () => {
             {/* Bottom Row Insights */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Delivery Performance Heatmap (Simple representation) */}
-                <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-[32px] p-8">
+                <Card className="border border-slate-200 shadow-sm bg-white rounded-xl p-5">
                     <div className="flex items-center justify-between mb-8">
                         <div>
-                            <h4 className="text-sm font-black text-slate-900 uppercase tracking-tight">Delivery Load Pulse</h4>
+                            <h4 className="text-sm font-bold text-slate-900 uppercase tracking-tight">Delivery Load Pulse</h4>
                             <p className="text-[10px] font-bold text-slate-400 mt-0.5">Peak traffic hours monitoring.</p>
                         </div>
-                        <HiOutlineClock className="h-5 w-5 text-indigo-500" />
+                        <HiOutlineClock className="h-5 w-5 text-blue-500" />
                     </div>
                     <div className="space-y-6">
                         {hourlyHeatmap.map((item, i) => (
                             <div key={i} className="space-y-1.5">
                                 <div className="flex justify-between items-end">
-                                    <span className="text-[10px] font-black text-slate-500">{item.hour}</span>
-                                    <span className="text-[10px] font-black text-slate-900">{item.load}% CAPACITY</span>
+                                    <span className="text-[10px] font-bold text-slate-500">{item.hour}</span>
+                                    <span className="text-[10px] font-bold text-slate-900">{item.load}% CAPACITY</span>
                                 </div>
                                 <div className="h-1.5 w-full bg-slate-50 rounded-full overflow-hidden">
                                     <div
@@ -287,44 +287,44 @@ const AdvancedAnalytics = () => {
                 </Card>
 
                 {/* Customer Keeping Metrics */}
-                <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-red-600 rounded-[32px] p-8 text-white overflow-hidden relative group">
+                <Card className="border border-slate-200 shadow-sm bg-blue-600 rounded-xl p-5 text-white overflow-hidden relative group">
                     <div className="relative z-10">
-                        <h4 className="text-sm font-black opacity-60 uppercase tracking-tight mb-8">Keeping Customers</h4>
+                        <h4 className="text-sm font-bold opacity-60 uppercase tracking-tight mb-8">Keeping Customers</h4>
                         <div className="space-y-8">
                             <div>
                                 <div className="flex items-end justify-between mb-2">
-                                    <h5 className="text-3xl font-black">78.4%</h5>
+                                    <h5 className="text-3xl font-bold">78.4%</h5>
                                     <Badge variant="success" className="bg-emerald-500/20 text-emerald-400 border-none">+4.2%</Badge>
                                 </div>
-                                <p className="text-[10px] font-black opacity-50 uppercase tracking-[0.2em]">Customers Who Return</p>
+                                <p className="text-[10px] font-bold opacity-50 uppercase tracking-wider">Customers Who Return</p>
                             </div>
 
                             <div className="grid grid-cols-2 gap-6">
                                 <div>
-                                    <h6 className="text-lg font-black">₹2.4k</h6>
-                                    <p className="text-[9px] font-black opacity-50 uppercase tracking-widest mt-1">Average Spent</p>
+                                    <h6 className="text-lg font-bold">₹2.4k</h6>
+                                    <p className="text-[10px] font-bold opacity-50 uppercase tracking-widest mt-1">Average Spent</p>
                                 </div>
                                 <div>
-                                    <h6 className="text-lg font-black">12m</h6>
-                                    <p className="text-[9px] font-black opacity-50 uppercase tracking-widest mt-1">Avg Life Span</p>
+                                    <h6 className="text-lg font-bold">12m</h6>
+                                    <p className="text-[10px] font-bold opacity-50 uppercase tracking-widest mt-1">Avg Life Span</p>
                                 </div>
                             </div>
 
                             <button
                                 onClick={handleViewSegmentation}
-                                className="w-full py-4 bg-white text-slate-900 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl hover:scale-[1.02] active:scale-95 transition-all"
+                                className="w-full py-4 bg-white text-slate-900 rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-sm transition-all"
                             >
                                 VIEW SEGMENTATION
                             </button>
                         </div>
                     </div>
-                    <HiOutlineArrowTrendingUp className="absolute -bottom-10 -right-10 h-48 w-48 opacity-5 group-hover:scale-110 transition-transform duration-1000" />
+                    <HiOutlineArrowTrendingUp className="absolute -bottom-10 -right-10 h-48 w-48 opacity-5 transition-transform duration-1000" />
                 </Card>
 
                 {/* Best Performing Zones */}
-                <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-[32px] p-8">
+                <Card className="border border-slate-200 shadow-sm bg-white rounded-xl p-5">
                     <div className="flex items-center justify-between mb-8">
-                        <h4 className="text-sm font-black text-slate-900 uppercase tracking-tight">Top Growth Regions</h4>
+                        <h4 className="text-sm font-bold text-slate-900 uppercase tracking-tight">Top Growth Regions</h4>
                         <HiOutlineGlobeAsiaAustralia className="h-5 w-5 text-sky-500" />
                     </div>
                     <div className="space-y-3">
@@ -334,14 +334,14 @@ const AdvancedAnalytics = () => {
                             { name: 'Whitefield, BLR', sales: '₹620k', growth: '+34%', status: 'Burst' },
                             { name: 'Hitech City, HYD', sales: '₹410k', growth: '+12%', status: 'Steady' },
                         ].map((zone, i) => (
-                            <div key={i} className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between group hover:bg-red-600 hover:text-white transition-all">
+                            <div key={i} className="p-4 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between group hover:bg-blue-600 hover:text-white transition-all">
                                 <div>
-                                    <p className="text-[11px] font-black uppercase">{zone.name}</p>
-                                    <p className="text-[9px] font-bold text-slate-400 group-hover:text-white/50">{zone.sales} Total GMV</p>
+                                    <p className="text-[10px] font-bold uppercase">{zone.name}</p>
+                                    <p className="text-[10px] font-bold text-slate-400 group-hover:text-white/50">{zone.sales} Total GMV</p>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-xs font-black text-emerald-500 group-hover:text-emerald-400">{zone.growth}</p>
-                                    <span className="text-[8px] font-black opacity-40 uppercase tracking-widest">{zone.status}</span>
+                                    <p className="text-xs font-bold text-emerald-500 group-hover:text-emerald-400">{zone.growth}</p>
+                                    <span className="text-[10px] font-bold opacity-40 uppercase tracking-widest">{zone.status}</span>
                                 </div>
                             </div>
                         ))}

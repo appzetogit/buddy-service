@@ -324,7 +324,7 @@ const HeaderCategories = () => {
         {canCreate && (
           <button
             onClick={openAddModal}
-            className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
             <Plus className="w-5 h-5" />
             Add New Header
           </button>
@@ -348,7 +348,7 @@ const HeaderCategories = () => {
               placeholder="Search header categories..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
         </div>
@@ -360,7 +360,7 @@ const HeaderCategories = () => {
                 <th className="w-12 py-3 px-4 text-left">
                   <input
                     type="checkbox"
-                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                     checked={
                       selectedItems.length > 0 &&
                       categories.length > 0 &&
@@ -419,7 +419,7 @@ const HeaderCategories = () => {
                     <td className="py-3 px-4">
                       <input
                         type="checkbox"
-                        className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                         checked={selectedItems.includes(cat._id || cat.id)}
                         onChange={() => handleSelect(cat._id || cat.id)}
                       />
@@ -433,7 +433,7 @@ const HeaderCategories = () => {
                             className="w-full h-full object-cover"
                           />
                         ) : cat.iconId && iconComponents[cat.iconId] ? (
-                          <div className="w-6 h-6 text-indigo-600 flex items-center justify-center">
+                          <div className="w-6 h-6 text-blue-600 flex items-center justify-center">
                             {(() => {
                               const IconComp = iconComponents[cat.iconId];
                               return <IconComp fontSize="medium" />;
@@ -441,7 +441,7 @@ const HeaderCategories = () => {
                           </div>
                         ) : cat.iconId && getIconSvg(cat.iconId) ? (
                           <div
-                            className="w-6 h-6 text-indigo-600"
+                            className="w-6 h-6 text-blue-600"
                             dangerouslySetInnerHTML={{
                               __html: getIconSvg(cat.iconId),
                             }}
@@ -486,7 +486,7 @@ const HeaderCategories = () => {
                       {canEdit && (
                         <button
                           onClick={() => openEditModal(cat)}
-                          className="p-1 text-gray-500 hover:text-indigo-600 transition-colors">
+                          className="p-1 text-gray-500 hover:text-blue-600 transition-colors">
                           <Edit className="w-5 h-5" />
                         </button>
                       )}
@@ -553,12 +553,12 @@ const HeaderCategories = () => {
                 <div className="flex flex-col items-center gap-3">
                   <div
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-24 h-24 rounded-full bg-gray-50 border-2 border-dashed border-indigo-200 flex items-center justify-center cursor-pointer hover:border-indigo-500 overflow-hidden transition-colors"
+                    className="w-24 h-24 rounded-full bg-gray-50 border-2 border-dashed border-blue-200 flex items-center justify-center cursor-pointer hover:border-blue-500 overflow-hidden transition-colors"
                   >
                     {previewUrl ? (
                       <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
                     ) : formData.iconId && iconComponents[formData.iconId] ? (
-                      <div className="w-12 h-12 text-indigo-600 flex items-center justify-center">
+                      <div className="w-12 h-12 text-blue-600 flex items-center justify-center">
                         {(() => {
                           const IconComp = iconComponents[formData.iconId];
                           return <IconComp fontSize="large" />;
@@ -581,7 +581,7 @@ const HeaderCategories = () => {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-3 py-1.5 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                    className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                     {previewUrl ? "Change Image" : "Upload Image"}
                   </button>
                   <p className="text-xs text-gray-500 text-center">
@@ -627,7 +627,7 @@ const HeaderCategories = () => {
                           headerColor: e.target.value,
                         })
                       }
-                      className="w-28 px-2 py-2 rounded-lg border border-gray-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                      className="w-28 px-2 py-2 rounded-lg border border-gray-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                       placeholder="#FF1E1E"
                     />
                   </div>
@@ -643,7 +643,7 @@ const HeaderCategories = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, name: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                     placeholder="e.g., Electronics"
                   />
                 </div>
@@ -658,7 +658,7 @@ const HeaderCategories = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, slug: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                     placeholder="e.g., electronics"
                   />
                 </div>
@@ -672,7 +672,7 @@ const HeaderCategories = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, status: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                   </select>
@@ -700,7 +700,7 @@ const HeaderCategories = () => {
                           adminCommission: e.target.value,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                       placeholder="e.g., 10"
                     />
                     <p className="text-xs text-gray-400">0 – 100</p>
@@ -721,7 +721,7 @@ const HeaderCategories = () => {
                           gst: e.target.value,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                       placeholder="e.g., 18"
                     />
                     <p className="text-xs text-gray-400">0 – 100</p>
@@ -745,7 +745,7 @@ const HeaderCategories = () => {
                           returnsEnabled: e.target.checked,
                         })
                       }
-                      className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                      className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                     />
                     <span className="text-sm font-medium text-gray-700">Enable Returns</span>
                   </label>
@@ -762,7 +762,7 @@ const HeaderCategories = () => {
                           className={cn(
                             "rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors",
                             Number(formData.returnWindowDays) === days
-                              ? "border-indigo-600 bg-indigo-600 text-white"
+                              ? "border-blue-600 bg-blue-600 text-white"
                               : "border-gray-200 bg-white text-gray-700 hover:border-gray-300",
                           )}
                         >
@@ -787,7 +787,7 @@ const HeaderCategories = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, businessType: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     <option value="quick_commerce">Marketplace (Products)</option>
                   </select>
                   <p className="text-xs text-gray-400">
@@ -805,7 +805,7 @@ const HeaderCategories = () => {
                 <button
                   onClick={handleSave}
                   disabled={isSaving}
-                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium disabled:opacity-50 flex items-center gap-2">
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50 flex items-center gap-2">
                   {isSaving && (
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   )}

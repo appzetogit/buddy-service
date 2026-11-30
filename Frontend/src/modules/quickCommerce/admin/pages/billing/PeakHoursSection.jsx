@@ -241,7 +241,7 @@ export default function PeakHoursSection({ onRuleChange }) {
           <h2 className="text-xl font-bold text-slate-900">Peak Hours</h2>
           <p className="text-sm text-slate-500 mt-0.5">Extra charge during busy time windows or festival days</p>
         </div>
-        <button type="button" onClick={handleAdd} className="px-4 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-white text-sm font-semibold shadow-sm">
+        <button type="button" onClick={handleAdd} className="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-600/90 text-white text-sm font-semibold shadow-sm">
           Add Peak Hour Rule
         </button>
       </div>
@@ -268,7 +268,7 @@ export default function PeakHoursSection({ onRuleChange }) {
           placeholder="Search by name or day..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 pr-4 py-2.5 w-full text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary"
+          className="pl-10 pr-4 py-2.5 w-full text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
         />
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
       </div>
@@ -277,12 +277,12 @@ export default function PeakHoursSection({ onRuleChange }) {
         <table className="w-full">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase">Name</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase">Days / Dates</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase">Time Window</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase">Charge (₹)</th>
-              <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase">Status</th>
-              <th className="px-6 py-4 text-center text-[10px] font-bold text-slate-700 uppercase">Action</th>
+              <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-700 uppercase">Name</th>
+              <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-700 uppercase">Days / Dates</th>
+              <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-700 uppercase">Time Window</th>
+              <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-700 uppercase">Charge (₹)</th>
+              <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-700 uppercase">Status</th>
+              <th className="px-4 py-3 text-center text-[10px] font-bold text-slate-700 uppercase">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -306,7 +306,7 @@ export default function PeakHoursSection({ onRuleChange }) {
                   <td className="px-6 py-4 text-sm text-slate-700">
                     {rule.dateMode === "dates" ? (
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-100">FESTIVAL</span>
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">FESTIVAL</span>
                         {formatDateRange(rule.startDate, rule.endDate)}
                       </span>
                     ) : (
@@ -319,14 +319,14 @@ export default function PeakHoursSection({ onRuleChange }) {
                     <button
                       type="button"
                       onClick={() => handleToggleStatus(rule)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full ${rule.status ? "bg-primary" : "bg-slate-300"}`}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full ${rule.status ? "bg-blue-600" : "bg-slate-300"}`}
                     >
                       <span className={`inline-block h-4 w-4 transform rounded-full bg-white ${rule.status ? "translate-x-6" : "translate-x-1"}`} />
                     </button>
                   </td>
                   <td className="px-6 py-4 text-center">
                     <div className="flex items-center justify-center gap-2">
-                      <button type="button" onClick={() => handleEdit(rule)} className="p-1.5 rounded text-primary hover:bg-primary/10">
+                      <button type="button" onClick={() => handleEdit(rule)} className="p-1.5 rounded text-blue-600 hover:bg-blue-600/10">
                         <Edit className="w-4 h-4" />
                       </button>
                       <button type="button" onClick={() => handleDelete(rule)} className="p-1.5 rounded text-red-600 hover:bg-red-50">
@@ -353,7 +353,7 @@ export default function PeakHoursSection({ onRuleChange }) {
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none"
+                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none"
                 placeholder="e.g., Lunch Rush or Diwali"
               />
             </div>
@@ -365,7 +365,7 @@ export default function PeakHoursSection({ onRuleChange }) {
                   type="button"
                   onClick={() => setFormData({ ...formData, dateMode: "recurring" })}
                   className={`px-3 py-2 rounded-lg border text-sm font-semibold ${
-                    !isDatesMode ? "border-primary bg-primary/10 text-primary" : "border-slate-200 text-slate-600"
+                    !isDatesMode ? "border-blue-600 bg-blue-600/10 text-blue-600" : "border-slate-200 text-slate-600"
                   }`}
                 >
                   Recurring
@@ -374,7 +374,7 @@ export default function PeakHoursSection({ onRuleChange }) {
                   type="button"
                   onClick={() => setFormData({ ...formData, dateMode: "dates" })}
                   className={`px-3 py-2 rounded-lg border text-sm font-semibold ${
-                    isDatesMode ? "border-primary bg-primary/10 text-primary" : "border-slate-200 text-slate-600"
+                    isDatesMode ? "border-blue-600 bg-blue-600/10 text-blue-600" : "border-slate-200 text-slate-600"
                   }`}
                 >
                   Festival dates
@@ -390,7 +390,7 @@ export default function PeakHoursSection({ onRuleChange }) {
                     type="date"
                     value={formData.startDate}
                     onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                    className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none ${formErrors.startDate ? "border-red-500" : "border-slate-200"}`}
+                    className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none ${formErrors.startDate ? "border-red-500" : "border-slate-200"}`}
                   />
                   {formErrors.startDate && <p className="text-xs text-red-500 mt-1">{formErrors.startDate}</p>}
                 </div>
@@ -400,7 +400,7 @@ export default function PeakHoursSection({ onRuleChange }) {
                     type="date"
                     value={formData.endDate}
                     onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                    className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none ${formErrors.endDate ? "border-red-500" : "border-slate-200"}`}
+                    className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none ${formErrors.endDate ? "border-red-500" : "border-slate-200"}`}
                   />
                   {formErrors.endDate && <p className="text-xs text-red-500 mt-1">{formErrors.endDate}</p>}
                 </div>
@@ -415,7 +415,7 @@ export default function PeakHoursSection({ onRuleChange }) {
                       type="button"
                       onClick={() => toggleDay(day.value)}
                       className={`px-3 py-1.5 rounded-lg border text-xs font-semibold ${
-                        formData.days.includes(day.value) ? "border-primary bg-primary/10 text-primary" : "border-slate-200 text-slate-600"
+                        formData.days.includes(day.value) ? "border-blue-600 bg-blue-600/10 text-blue-600" : "border-slate-200 text-slate-600"
                       }`}
                     >
                       {day.label}
@@ -446,7 +446,7 @@ export default function PeakHoursSection({ onRuleChange }) {
                 min="0"
                 value={formData.charge}
                 onChange={(e) => setFormData({ ...formData, charge: e.target.value })}
-                className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none ${formErrors.charge ? "border-red-500" : "border-slate-200"}`}
+                className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none ${formErrors.charge ? "border-red-500" : "border-slate-200"}`}
                 placeholder="Added to delivery fee"
               />
               <p className="text-xs text-slate-500 mt-1">Added on top of the delivery fee while this rule is active. Kept entirely by the platform.</p>
@@ -461,7 +461,7 @@ export default function PeakHoursSection({ onRuleChange }) {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="px-4 py-2 text-sm rounded-lg bg-primary text-white disabled:opacity-50 flex items-center gap-2"
+              className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50 flex items-center gap-2"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               {selectedRule ? "Update" : "Add"}

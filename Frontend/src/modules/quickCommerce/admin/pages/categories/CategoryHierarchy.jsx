@@ -160,10 +160,10 @@ const CategoryHierarchy = () => {
 
   const ListItem = ({ item, isSelected, onClick, hasChildren, type }) => {
     const activeClass = isSelected
-      ? "bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm z-10"
+      ? "bg-blue-50 border-blue-200 text-blue-700 shadow-sm z-10"
       : "hover:bg-gray-50 border-transparent text-gray-600";
 
-    const iconColor = isSelected ? "text-indigo-500" : "text-gray-400";
+    const iconColor = isSelected ? "text-blue-500" : "text-gray-400";
 
     return (
       <motion.div
@@ -182,7 +182,7 @@ const CategoryHierarchy = () => {
                         ${isSelected ? "bg-white shadow-sm" : "bg-gray-100 group-hover:bg-white group-hover:shadow-sm"}
                     `}>
             {item.iconId && iconComponents[item.iconId] ? (
-              <div className="w-5 h-5 text-indigo-600 flex items-center justify-center">
+              <div className="w-5 h-5 text-blue-600 flex items-center justify-center">
                 {(() => {
                   const IconComp = iconComponents[item.iconId];
                   return <IconComp fontSize="small" />;
@@ -190,7 +190,7 @@ const CategoryHierarchy = () => {
               </div>
             ) : item.iconId && getIconSvg(item.iconId) ? (
               <div
-                className="w-5 h-5 text-indigo-600"
+                className="w-5 h-5 text-blue-600"
                 dangerouslySetInnerHTML={{
                   __html: getIconSvg(item.iconId),
                 }}
@@ -219,7 +219,7 @@ const CategoryHierarchy = () => {
 
         {hasChildren && (
           <ChevronRight
-            className={`w-4 h-4 ${isSelected ? "text-indigo-400" : "text-gray-300"}`}
+            className={`w-4 h-4 ${isSelected ? "text-blue-400" : "text-gray-300"}`}
           />
         )}
       </motion.div>
@@ -229,10 +229,10 @@ const CategoryHierarchy = () => {
   return (
     <div className="h-[calc(100vh-100px)] flex flex-col gap-4 animate-in fade-in duration-500">
       {/* Top Bar */}
-      <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-gray-100 shadow-sm shrink-0">
+      <div className="flex items-center justify-between bg-white p-4 rounded-xl border border-gray-100 shadow-sm shrink-0">
         <div>
           <h1 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-            <Layers className="w-6 h-6 text-indigo-600" />
+            <Layers className="w-6 h-6 text-blue-600" />
             Category Hierarchy Explorer
           </h1>
           <p className="text-gray-500 text-sm mt-1">
@@ -243,14 +243,14 @@ const CategoryHierarchy = () => {
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-4 text-sm text-gray-500 bg-gray-50 px-4 py-2 rounded-xl">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
+              <span className="w-2 h-2 rounded-full bg-blue-500"></span>
               <span>
                 Headers: <b>{stats.headers}</b>
               </span>
             </div>
             <div className="w-px h-4 bg-gray-300"></div>
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+              <span className="w-2 h-2 rounded-full bg-blue-500"></span>
               <span>
                 Level 2: <b>{stats.l2}</b>
               </span>
@@ -269,7 +269,7 @@ const CategoryHierarchy = () => {
       {/* Miller Columns View */}
       <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 md:grid-rows-[minmax(0,1fr)] gap-4 overflow-hidden">
         {/* Column 1: Headers */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col overflow-hidden min-h-0 h-full">
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden min-h-0 h-full">
           <ColumnHeader
             title="Header Categories"
             icon={LayoutGrid}
@@ -285,7 +285,7 @@ const CategoryHierarchy = () => {
                 placeholder="Filter headers..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-gray-50 border-none rounded-lg text-sm focus:ring-2 focus:ring-indigo-100 transition-all"
+                className="w-full pl-9 pr-4 py-2 bg-gray-50 border-none rounded-lg text-sm focus:ring-2 focus:ring-blue-100 transition-all"
               />
             </div>
           </div>
@@ -324,7 +324,7 @@ const CategoryHierarchy = () => {
         </div>
 
         {/* Column 2: Level 2 */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col overflow-hidden min-h-0 h-full transition-all duration-300">
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden min-h-0 h-full transition-all duration-300">
           <ColumnHeader
             title="Level 2 Categories"
             icon={Folder}
@@ -376,7 +376,7 @@ const CategoryHierarchy = () => {
         </div>
 
         {/* Column 3: Subcategories */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col overflow-hidden min-h-0 h-full">
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden min-h-0 h-full">
           <ColumnHeader
             title="Subcategories"
             icon={Tag}

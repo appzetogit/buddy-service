@@ -177,7 +177,7 @@ export default function SellerCouponRequest() {
     return (
       <div className="space-y-6 font-sans">
         <div className="p-4 rounded-xl border border-slate-100 bg-slate-50/50">
-          <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">
+          <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-3">
             Seller Information
           </h3>
           <div className="flex items-center gap-3">
@@ -329,11 +329,11 @@ export default function SellerCouponRequest() {
         {/* Header Block */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-green-600 text-white flex items-center justify-center shadow-lg shadow-green-500/25 border border-green-500">
+            <div className="w-12 h-12 rounded-xl bg-green-600 text-white flex items-center justify-center shadow-sm shadow-green-500/25 border border-green-500">
               <Tag className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-slate-900">Seller Coupon Requests</h1>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900">Seller Coupon Requests</h1>
               <p className="text-sm text-slate-500 font-medium">Verify, approve, reject or toggle seller requested coupon campaigns</p>
             </div>
           </div>
@@ -355,9 +355,9 @@ export default function SellerCouponRequest() {
             { label: "Approved Coupons", count: requests.filter(r => r.status === "Approved").length, color: "text-emerald-600 bg-emerald-50 border-emerald-200/50" },
             { label: "Rejected / Deactivated", count: requests.filter(r => r.status === "Rejected").length, color: "text-rose-600 bg-rose-50 border-rose-200/50" },
           ].map((card, idx) => (
-            <div key={idx} className={`p-4 rounded-xl border ${card.color} shadow-sm transition-all hover:scale-[1.01]`}>
+            <div key={idx} className={`p-4 rounded-xl border ${card.color} shadow-sm transition-all`}>
               <p className="text-xs font-bold uppercase tracking-wider opacity-75">{card.label}</p>
-              <p className="text-2xl font-black mt-1">{card.count}</p>
+              <p className="text-2xl font-bold mt-1">{card.count}</p>
             </div>
           ))}
         </div>
@@ -475,7 +475,7 @@ export default function SellerCouponRequest() {
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-800">
                           {request.discountType === "percentage" ? `${request.discountValue}% OFF` : request.discountType === 'free_delivery' ? 'Free Delivery' : `₹${request.discountValue} FLAT OFF`}
                           {request.firstOrderOnly && (
-                            <p className="text-[10px] font-medium text-indigo-600 mt-0.5">First order only</p>
+                            <p className="text-[10px] font-medium text-blue-600 mt-0.5">First order only</p>
                           )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -568,11 +568,11 @@ export default function SellerCouponRequest() {
       </div>
 
       <Dialog open={showDetailsModal} onOpenChange={setShowDetailsModal}>
-        <DialogContent className="w-[95vw] sm:max-w-2xl max-h-[90vh] flex flex-col bg-white border border-slate-200 rounded-xl shadow-2xl p-0 overflow-hidden gap-0">
+        <DialogContent className="w-[95vw] sm:max-w-2xl max-h-[90vh] flex flex-col bg-white border border-slate-200 rounded-xl shadow-sm p-0 overflow-hidden gap-0">
           <DialogHeader className="px-6 pt-5 pb-4 border-b border-slate-100 bg-slate-50/50 shrink-0">
             <div className="flex items-center justify-between">
               <div>
-                <DialogTitle className="text-lg font-black text-slate-800">Seller Coupon Request Details</DialogTitle>
+                <DialogTitle className="text-lg font-bold text-slate-800">Seller Coupon Request Details</DialogTitle>
                 <p className="text-xs text-slate-400 font-semibold mt-0.5">Campaign approval review queue</p>
               </div>
             </div>

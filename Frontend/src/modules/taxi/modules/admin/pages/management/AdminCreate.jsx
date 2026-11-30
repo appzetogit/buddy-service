@@ -6,8 +6,8 @@ import { adminService } from '../../services/adminService';
 import { ADMIN_PERMISSION_GROUPS } from '../../constants/adminAccess';
 
 const inputClass =
-  'w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-4 focus:ring-blue-100';
-const labelClass = 'mb-2 block text-xs font-black uppercase tracking-[0.18em] text-slate-500';
+  'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-4 focus:ring-blue-100';
+const labelClass = 'mb-2 block text-xs font-bold uppercase tracking-[0.18em] text-slate-500';
 
 const initialForm = {
   name: '',
@@ -27,7 +27,7 @@ const PermissionCheckbox = ({ checked, label, onChange }) => (
   <button
     type="button"
     onClick={onChange}
-    className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all ${
+    className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-all ${
       checked
         ? 'border-blue-200 bg-blue-50 text-blue-900'
         : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
@@ -214,18 +214,18 @@ const AdminCreate = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-[60vh] items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-3">
           <Loader2 size={30} className="animate-spin text-blue-600" />
-          <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-400">Preparing access form</p>
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-slate-400">Preparing access form</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,_#EFF6FF_0%,_#F8FAFC_32%)] p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div>
+      <div className="space-y-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.22em] text-slate-400">
@@ -233,7 +233,7 @@ const AdminCreate = () => {
               <ChevronRight size={12} />
               <span className="text-slate-700">{isEdit ? 'Edit Admin' : 'Create Subadmin'}</span>
             </div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-950">
+            <h1 className="text-3xl font-bold tracking-tight text-slate-950">
               {isEdit ? 'Update Scoped Access' : 'Create Scoped Subadmin'}
             </h1>
             <p className="mt-2 max-w-2xl text-sm font-semibold text-slate-500">
@@ -244,7 +244,7 @@ const AdminCreate = () => {
           <button
             type="button"
             onClick={() => navigate('/admin/management/admins')}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-700 transition-all hover:bg-slate-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition-all hover:bg-slate-50"
           >
             <ArrowLeft size={16} />
             Back to Admins
@@ -253,13 +253,13 @@ const AdminCreate = () => {
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 xl:grid-cols-12">
           <div className="space-y-6 xl:col-span-4">
-            <div className="rounded-[30px] border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="mb-6 flex items-center gap-3">
-                <div className="rounded-2xl bg-blue-50 p-3 text-blue-700">
+                <div className="rounded-xl bg-blue-50 p-3 text-blue-700">
                   <UserRound size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black uppercase tracking-[0.18em] text-slate-900">Identity</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-[0.18em] text-slate-900">Identity</h3>
                   <p className="text-xs font-semibold text-slate-500">Who will use this access profile</p>
                 </div>
               </div>
@@ -276,7 +276,7 @@ const AdminCreate = () => {
                         key={option.key}
                         type="button"
                         onClick={() => setField('admin_type', option.key)}
-                        className={`rounded-2xl border px-4 py-3 text-sm font-black uppercase tracking-[0.14em] transition-all ${
+                        className={`rounded-xl border px-4 py-3 text-sm font-bold uppercase tracking-[0.14em] transition-all ${
                           form.admin_type === option.key
                             ? 'border-blue-200 bg-blue-50 text-blue-700'
                             : 'border-slate-200 bg-white text-slate-500'
@@ -309,14 +309,14 @@ const AdminCreate = () => {
                   <button
                     type="button"
                     onClick={() => setField('active', !form.active)}
-                    className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-sm font-bold transition-all ${
+                    className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-sm font-bold transition-all ${
                       form.active
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                         : 'border-rose-200 bg-rose-50 text-rose-700'
                     }`}
                   >
                     <span>{form.active ? 'Active account' : 'Inactive account'}</span>
-                    <span className="text-xs font-black uppercase tracking-[0.18em]">
+                    <span className="text-xs font-bold uppercase tracking-[0.18em]">
                       {form.active ? 'Enabled' : 'Disabled'}
                     </span>
                   </button>
@@ -324,13 +324,13 @@ const AdminCreate = () => {
               </div>
             </div>
 
-            <div className="rounded-[30px] border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="mb-6 flex items-center gap-3">
-                <div className="rounded-2xl bg-slate-100 p-3 text-slate-700">
+                <div className="rounded-xl bg-slate-100 p-3 text-slate-700">
                   <LockKeyhole size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black uppercase tracking-[0.18em] text-slate-900">Credentials</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-[0.18em] text-slate-900">Credentials</h3>
                   <p className="text-xs font-semibold text-slate-500">
                     {isEdit ? 'Leave blank to keep the current password.' : 'Set initial login password.'}
                   </p>
@@ -361,26 +361,26 @@ const AdminCreate = () => {
           </div>
 
           <div className="space-y-6 xl:col-span-8">
-            <div className="rounded-[30px] border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="mb-6 flex items-center gap-3">
-                <div className="rounded-2xl bg-violet-50 p-3 text-violet-700">
+                <div className="rounded-xl bg-violet-50 p-3 text-violet-700">
                   <Shield size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black uppercase tracking-[0.18em] text-slate-900">Sidebar Permissions</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-[0.18em] text-slate-900">Sidebar Permissions</h3>
                   <p className="text-xs font-semibold text-slate-500">Choose which menu groups and modules the admin can access.</p>
                 </div>
               </div>
 
               {form.admin_type === 'superadmin' ? (
-                <div className="rounded-3xl border border-green-100 bg-green-50 px-5 py-4 text-sm font-bold text-green-800">
+                <div className="rounded-xl border border-green-100 bg-green-50 px-5 py-4 text-sm font-bold text-green-800">
                   Superadmin inherits all sidebar menus and API permissions automatically.
                 </div>
               ) : (
                 <div className="space-y-6">
                   {ADMIN_PERMISSION_GROUPS.map((group) => (
                     <div key={group.title} className="space-y-3">
-                      <div className="text-xs font-black uppercase tracking-[0.18em] text-slate-400">{group.title}</div>
+                      <div className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">{group.title}</div>
                       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                         {group.items.map((permission) => (
                           <PermissionCheckbox
@@ -397,19 +397,19 @@ const AdminCreate = () => {
               )}
             </div>
 
-            <div className="rounded-[30px] border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="mb-6 flex items-center gap-3">
-                <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
+                <div className="rounded-xl bg-emerald-50 p-3 text-emerald-700">
                   <MapPinned size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black uppercase tracking-[0.18em] text-slate-900">Service Location Scope</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-[0.18em] text-slate-900">Service Location Scope</h3>
                   <p className="text-xs font-semibold text-slate-500">Subadmins only see records inside the locations and zones selected here.</p>
                 </div>
               </div>
 
               {form.admin_type === 'superadmin' ? (
-                <div className="rounded-3xl border border-blue-100 bg-blue-50 px-5 py-4 text-sm font-bold text-blue-800">
+                <div className="rounded-xl border border-blue-100 bg-blue-50 px-5 py-4 text-sm font-bold text-blue-800">
                   Superadmin scope stays global, so no location or zone limits are applied.
                 </div>
               ) : (
@@ -457,18 +457,18 @@ const AdminCreate = () => {
               )}
             </div>
 
-            <div className="flex flex-col gap-3 rounded-[30px] border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50 sm:flex-row sm:justify-end">
+            <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => navigate('/admin/management/admins')}
-                className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-black text-slate-700 transition-all hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition-all hover:bg-slate-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#1D4ED8] px-6 py-3 text-sm font-black text-white shadow-lg shadow-blue-200 transition-all hover:-translate-y-0.5 hover:bg-[#1EAF53] disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-blue-200 transition-all hover:-translate-y-0.5 hover:bg-[#1EAF53] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : null}
                 {isEdit ? 'Update Admin Access' : 'Create Admin Access'}

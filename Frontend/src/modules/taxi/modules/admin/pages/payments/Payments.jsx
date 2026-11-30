@@ -40,7 +40,7 @@ const STATUS_STYLES = {
 };
 
 const inputClass =
-  'border border-gray-200 rounded-md px-2.5 py-1.5 text-xs text-gray-800 bg-white focus:border-green-500 focus:ring-1 focus:ring-green-500 outline-none';
+  'border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none';
 
 const isoDay = (date) => date.toISOString().slice(0, 10);
 const rupees = (value) => `₹${Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
@@ -185,25 +185,25 @@ const Payments = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FDFA] p-3 lg:p-4 font-sans">
-      <div className="mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-gray-100 pb-2">
+    <div className="space-y-5 font-sans">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[#1E293B]">Payments</h1>
-          <p className="text-[11px] text-gray-500 mt-0.5">
+          <h1 className="text-xl font-bold text-slate-900">Payments</h1>
+          <p className="text-sm text-slate-500 mt-0.5">
             Every ride fare and wallet top-up, with an invoice for each.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={load}
-            className="flex items-center gap-1 text-[11px] font-semibold text-gray-600 hover:text-gray-900 px-2 py-1.5"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
           >
             <RefreshCw size={12} /> Refresh
           </button>
           <button
             onClick={exportCsv}
             disabled={exporting}
-            className="flex items-center gap-1 bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-md disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50"
           >
             {exporting ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />} Export CSV
           </button>
@@ -211,38 +211,38 @@ const Payments = () => {
       </div>
 
       <>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((card) => (
-          <div key={card.label} className="bg-white border border-gray-100 rounded-lg p-3 shadow-sm">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">{card.label}</p>
-            <p className="text-lg font-bold text-gray-900 mt-1">{rupees(card.value)}</p>
-            <p className="text-[10px] text-gray-400 mt-0.5 leading-tight">{card.note}</p>
+          <div key={card.label} className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{card.label}</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">{rupees(card.value)}</p>
+            <p className="text-[10px] text-slate-400 mt-0.5 leading-tight">{card.note}</p>
           </div>
         ))}
       </div>
 
-      <div className="bg-white border border-gray-100 rounded-lg p-3 shadow-sm mb-3 flex flex-wrap items-end gap-2">
-        <label className="text-[10px] font-semibold text-gray-500">
+      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-wrap items-end gap-2">
+        <label className="text-[10px] font-semibold text-slate-500">
           From
           <input type="date" className={`${inputClass} block mt-1`} value={filters.from} onChange={(e) => setFilter('from', e.target.value)} />
         </label>
-        <label className="text-[10px] font-semibold text-gray-500">
+        <label className="text-[10px] font-semibold text-slate-500">
           To
           <input type="date" className={`${inputClass} block mt-1`} value={filters.to} onChange={(e) => setFilter('to', e.target.value)} />
         </label>
-        <label className="text-[10px] font-semibold text-gray-500">
+        <label className="text-[10px] font-semibold text-slate-500">
           Type
           <select className={`${inputClass} block mt-1`} value={filters.kind} onChange={(e) => setFilter('kind', e.target.value)}>
             {KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
           </select>
         </label>
-        <label className="text-[10px] font-semibold text-gray-500">
+        <label className="text-[10px] font-semibold text-slate-500">
           Method
           <select className={`${inputClass} block mt-1`} value={filters.method} onChange={(e) => setFilter('method', e.target.value)}>
             {METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
           </select>
         </label>
-        <label className="text-[10px] font-semibold text-gray-500" title="Rides of this vehicle, and passes and top-ups of drivers who drive it">
+        <label className="text-[10px] font-semibold text-slate-500" title="Rides of this vehicle, and passes and top-ups of drivers who drive it">
           Vehicle
           <select className={`${inputClass} block mt-1`} value={filters.vehicle_type_id} onChange={(e) => setFilter('vehicle_type_id', e.target.value)}>
             <option value="">All vehicles</option>
@@ -251,10 +251,10 @@ const Payments = () => {
             ))}
           </select>
         </label>
-        <label className="text-[10px] font-semibold text-gray-500 flex-1 min-w-[180px]">
+        <label className="text-[10px] font-semibold text-slate-500 flex-1 min-w-[180px]">
           Search
           <span className="relative block mt-1">
-            <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               className={`${inputClass} w-full pl-6`}
               placeholder="Name, phone, payment ID…"
@@ -265,10 +265,10 @@ const Payments = () => {
         </label>
       </div>
 
-      <div className="bg-white border border-gray-100 rounded-lg shadow-sm overflow-x-auto">
+      <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="text-left text-[10px] uppercase tracking-wide text-gray-500 border-b border-gray-100">
+            <tr className="text-left text-[10px] uppercase tracking-wide text-slate-500 border-b border-slate-100">
               <th className="px-3 py-2 font-semibold">Date</th>
               <th className="px-3 py-2 font-semibold">Type</th>
               <th className="px-3 py-2 font-semibold">Paid by</th>
@@ -288,46 +288,46 @@ const Payments = () => {
               </tr>
             ) : data.results.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-10 text-center text-gray-400">No payments for these filters.</td>
+                <td colSpan={8} className="py-10 text-center text-slate-400">No payments for these filters.</td>
               </tr>
             ) : (
               data.results.map((row) => (
-                <tr key={row.id} className="border-b border-gray-50 align-top">
-                  <td className="px-3 py-2 whitespace-nowrap text-gray-600">{when(row.date)}</td>
-                  <td className="px-3 py-2 whitespace-nowrap font-semibold text-gray-800">{row.kind_label}</td>
+                <tr key={row.id} className="border-b border-slate-50 align-top">
+                  <td className="px-3 py-2 whitespace-nowrap text-slate-600">{when(row.date)}</td>
+                  <td className="px-3 py-2 whitespace-nowrap font-semibold text-slate-800">{row.kind_label}</td>
                   <td className="px-3 py-2">
-                    <p className="font-semibold text-gray-800">{row.payer.name}</p>
-                    <p className="text-[10px] text-gray-400 capitalize">{row.payer.role}{row.payer.phone ? ` · ${row.payer.phone}` : ''}</p>
+                    <p className="font-semibold text-slate-800">{row.payer.name}</p>
+                    <p className="text-[10px] text-slate-400 capitalize">{row.payer.role}{row.payer.phone ? ` · ${row.payer.phone}` : ''}</p>
                   </td>
                   <td className="px-3 py-2 max-w-[240px]">
-                    <p className="text-gray-700 truncate" title={row.description}>{row.description}</p>
+                    <p className="text-slate-700 truncate" title={row.description}>{row.description}</p>
                     {row.kind === 'ride' && row.payee?.name ? (
-                      <p className="text-[10px] text-gray-400">Driver: {row.payee.name}</p>
+                      <p className="text-[10px] text-slate-400">Driver: {row.payee.name}</p>
                     ) : null}
                     {row.vehicle_names?.length ? (
-                      <p className="text-[10px] text-gray-500">Vehicle: {row.vehicle_names.join(', ')}</p>
+                      <p className="text-[10px] text-slate-500">Vehicle: {row.vehicle_names.join(', ')}</p>
                     ) : null}
                   </td>
                   <td className="px-3 py-2">
-                    <span className={`inline-flex px-1.5 py-0.5 rounded border text-[10px] font-bold ${METHOD_STYLES[row.method] || 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+                    <span className={`inline-flex px-1.5 py-0.5 rounded border text-xs font-bold ${METHOD_STYLES[row.method] || 'bg-slate-50 text-slate-600 border-slate-200'}`}>
                       {row.method_label}
                     </span>
-                    <p className="text-[10px] text-gray-500 mt-0.5 max-w-[200px]">{row.detail}</p>
-                    <p className={`text-[10px] font-semibold capitalize ${STATUS_STYLES[row.status] || 'text-gray-500'}`}>{row.status}</p>
+                    <p className="text-[10px] text-slate-500 mt-0.5 max-w-[200px]">{row.detail}</p>
+                    <p className={`text-[10px] font-semibold capitalize ${STATUS_STYLES[row.status] || 'text-slate-500'}`}>{row.status}</p>
                   </td>
-                  <td className="px-3 py-2 font-mono text-[10px] text-gray-500 break-all max-w-[160px]">{row.reference || '-'}</td>
-                  <td className="px-3 py-2 text-right font-bold text-gray-900 whitespace-nowrap">{rupees(row.amount)}</td>
+                  <td className="px-3 py-2 font-mono text-xs text-slate-500 break-all max-w-[160px]">{row.reference || '-'}</td>
+                  <td className="px-3 py-2 text-right font-bold text-slate-900 whitespace-nowrap">{rupees(row.amount)}</td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <button
                       onClick={() => downloadInvoice(row)}
                       disabled={downloading === row.id}
-                      className="flex items-center gap-1 text-[11px] font-semibold text-green-600 hover:text-green-800 disabled:opacity-50"
+                      className="flex items-center gap-1 text-xs font-semibold text-green-600 hover:text-green-800 disabled:opacity-50"
                       title={row.invoice_number}
                     >
                       {downloading === row.id ? <Loader2 size={12} className="animate-spin" /> : <FileText size={12} />}
                       {row.kind === 'ride' ? 'Invoice' : 'Receipt'}
                     </button>
-                    <p className="text-[9px] text-gray-400 font-mono mt-0.5">{row.invoice_number}</p>
+                    <p className="text-xs text-slate-400 font-mono mt-0.5">{row.invoice_number}</p>
                   </td>
                 </tr>
               ))
@@ -336,7 +336,7 @@ const Payments = () => {
         </table>
       </div>
 
-      <div className="flex items-center justify-between mt-3 text-[11px] text-gray-500">
+      <div className="flex items-center justify-between mt-3 text-xs text-slate-500">
         <span>{data.total} payment{data.total === 1 ? '' : 's'}</span>
         <div className="flex items-center gap-2">
           <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className="p-1 disabled:opacity-30">

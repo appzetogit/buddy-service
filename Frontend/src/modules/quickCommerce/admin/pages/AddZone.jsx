@@ -757,8 +757,8 @@ export default function AddZone() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="p-4 lg:p-6 max-w-7xl mx-auto">
+    <div className="bg-slate-50">
+      <div className="p-4 lg:p-6">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
           <button
@@ -877,7 +877,7 @@ export default function AddZone() {
                     onClick={toggleDrawingMode}
                     className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                       isDrawing
-                        ? "bg-red-600 text-white hover:bg-red-700"
+                        ? "bg-blue-600 text-white hover:bg-blue-700"
                         : "bg-blue-600 text-white hover:bg-blue-700"
                     }`}
                   >

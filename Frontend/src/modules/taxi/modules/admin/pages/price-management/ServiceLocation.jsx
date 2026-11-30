@@ -42,7 +42,7 @@ const defaultFormData = {
   timezone: ''
 };
 
-const inputClass = "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm font-semibold text-gray-800 bg-white focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/20 outline-none transition-all placeholder:text-gray-300";
+const inputClass = "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm font-semibold text-gray-800 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none transition-all placeholder:text-gray-300";
 const labelClass = "block text-xs font-bold text-gray-500 mb-2";
 const getCountryName = (value) => {
   if (value == null) return '';
@@ -265,11 +265,11 @@ const ServiceLocation = ({ mode }) => {
 
   if (isJurisdictions) {
     return (
-      <div className="min-h-screen bg-gray-50 p-3 lg:p-4 animate-in fade-in duration-500 font-sans">
+      <div className="space-y-5">
         <div className="max-w-7xl mx-auto space-y-6">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-2 font-medium uppercase tracking-widest">
+              <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-2 font-medium uppercase tracking-wider">
                 <span>Pricing</span>
                 <ChevronRight size={12} />
                 <button
@@ -291,7 +291,7 @@ const ServiceLocation = ({ mode }) => {
             <button
               type="button"
               onClick={() => navigate('/admin/pricing/service-location')}
-              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition-all hover:border-yellow- hover:text-yellow-"
+              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition-all hover:border-blue-500 hover:text-blue-600"
             >
               <ArrowLeft size={16} />
               Back To Locations
@@ -299,17 +299,17 @@ const ServiceLocation = ({ mode }) => {
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <div className="rounded-lg border border-yellow- bg-white p-3 shadow-sm">
-              <p className="text-[10px] font-black uppercase tracking-widest text-yellow-">Jurisdictions</p>
-              <h3 className="mt-2 text-xl font-black text-gray-900">{jurisdictionSummary.length}</h3>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600">Jurisdictions</p>
+              <h3 className="mt-2 text-xl font-bold text-gray-900">{jurisdictionSummary.length}</h3>
             </div>
-            <div className="rounded-lg border border-emerald-100 bg-white p-3 shadow-sm">
-              <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500">Covered Hubs</p>
-              <h3 className="mt-2 text-xl font-black text-gray-900">{locations.length}</h3>
+            <div className="rounded-lg border border-blue-200 bg-white p-3 shadow-sm">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600">Covered Hubs</p>
+              <h3 className="mt-2 text-xl font-bold text-gray-900">{locations.length}</h3>
             </div>
-            <div className="rounded-lg border border-yellow- bg-white p-3 shadow-sm">
-              <p className="text-[10px] font-black uppercase tracking-widest text-yellow-">Currency Profiles</p>
-              <h3 className="mt-2 text-xl font-black text-gray-900">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600">Currency Profiles</p>
+              <h3 className="mt-2 text-xl font-bold text-gray-900">
                 {[...new Set(jurisdictionSummary.flatMap((item) => item.currencies))].filter(Boolean).length}
               </h3>
             </div>
@@ -324,28 +324,28 @@ const ServiceLocation = ({ mode }) => {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search jurisdictions..."
-                  className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-4 text-sm font-medium transition-all focus:border-yellow- focus:outline-none focus:ring-2 focus:ring-yellow-/10"
+                  className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-4 text-sm font-medium transition-all focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/10"
                 />
               </div>
             </div>
 
             {loading ? (
               <div className="flex flex-col items-center justify-center gap-3 py-24">
-                <Loader2 className="animate-spin text-yellow-" size={32} />
-                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Loading Jurisdictions</p>
+                <Loader2 className="animate-spin text-blue-600" size={32} />
+                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Loading Jurisdictions</p>
               </div>
             ) : filteredJurisdictions.length > 0 ? (
               <div className="space-y-5 p-3">
                 {selectedJurisdiction ? (
-                  <div className="rounded-xl border border-yellow- bg-gradient-to-br from-yellow- via-white to-yellow- p-3 shadow-sm">
+                  <div className="rounded-xl border border-blue-500 bg-gradient-to-br from-blue-50 via-white to-blue-50 p-3 shadow-sm">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                       <div className="flex items-start gap-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-yellow- bg-white text-yellow- shadow-sm">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-blue-500 bg-white text-blue-600 shadow-sm">
                           <Globe2 size={24} />
                         </div>
                         <div>
-                          <p className="text-[10px] font-black uppercase tracking-widest text-yellow-">Selected Jurisdiction</p>
-                          <h2 className="mt-1 text-2xl font-black text-gray-900">{selectedJurisdiction.name}</h2>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600">Selected Jurisdiction</p>
+                          <h2 className="mt-1 text-2xl font-bold text-gray-900">{selectedJurisdiction.name}</h2>
                           <p className="mt-2 text-xs font-medium text-gray-500">
                             This jurisdiction currently contains {selectedJurisdiction.locationCount} service location{selectedJurisdiction.locationCount === 1 ? '' : 's'}.
                           </p>
@@ -354,37 +354,37 @@ const ServiceLocation = ({ mode }) => {
 
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                         <div className="rounded-xl border border-white/80 bg-white px-4 py-3 shadow-sm">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Locations</p>
-                          <p className="mt-1 text-xl font-black text-gray-900">{selectedJurisdiction.locationCount}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Locations</p>
+                          <p className="mt-1 text-xl font-bold text-gray-900">{selectedJurisdiction.locationCount}</p>
                         </div>
                         <div className="rounded-xl border border-white/80 bg-white px-4 py-3 shadow-sm">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Currencies</p>
-                          <p className="mt-1 text-xl font-black text-gray-900">{selectedJurisdiction.currencies.length}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Currencies</p>
+                          <p className="mt-1 text-xl font-bold text-gray-900">{selectedJurisdiction.currencies.length}</p>
                         </div>
                         <div className="rounded-xl border border-white/80 bg-white px-4 py-3 shadow-sm">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Timezones</p>
-                          <p className="mt-1 text-xl font-black text-gray-900">{selectedJurisdiction.timezones.length}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Timezones</p>
+                          <p className="mt-1 text-xl font-bold text-gray-900">{selectedJurisdiction.timezones.length}</p>
                         </div>
                       </div>
                     </div>
 
                     <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-                      <div className="rounded-lg border border-yellow- bg-white p-3 shadow-sm">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Currency Coverage</p>
+                      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Currency Coverage</p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           {selectedJurisdiction.currencies.length ? selectedJurisdiction.currencies.map((currency) => (
-                            <span key={currency} className="rounded-full bg-yellow- px-3 py-1.5 text-xs font-bold text-yellow-">
+                            <span key={currency} className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-600">
                               {currency}
                             </span>
                           )) : <span className="text-xs font-semibold text-gray-400">No currencies mapped</span>}
                         </div>
                       </div>
 
-                      <div className="rounded-lg border border-emerald-100 bg-white p-3 shadow-sm">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Timezone Coverage</p>
+                      <div className="rounded-lg border border-blue-200 bg-white p-3 shadow-sm">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Timezone Coverage</p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           {selectedJurisdiction.timezones.length ? selectedJurisdiction.timezones.map((timezone) => (
-                            <span key={timezone} className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                            <span key={timezone} className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-600">
                               {timezone}
                             </span>
                           )) : <span className="text-xs font-semibold text-gray-400">No timezones mapped</span>}
@@ -393,21 +393,21 @@ const ServiceLocation = ({ mode }) => {
                     </div>
 
                     <div className="mt-6 rounded-lg border border-gray-100 bg-white p-3 shadow-sm">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Service Locations In This Jurisdiction</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Service Locations In This Jurisdiction</p>
                       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
                         {selectedJurisdictionLocations.map((location) => (
                           <button
                             key={location._id || location.id}
                             type="button"
                             onClick={() => navigate(`/admin/pricing/service-location/edit/${location._id || location.id}`)}
-                            className="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50/70 px-4 py-3 text-left transition-all hover:border-yellow- hover:bg-yellow-/40"
+                            className="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50/70 px-4 py-3 text-left transition-all hover:border-blue-500 hover:bg-blue-50/40"
                           >
                             <div>
                               <p className="text-sm font-bold text-gray-900">{location.name || location.service_location_name}</p>
                               <p className="mt-1 text-xs font-medium text-gray-500">{location.timezone || 'Timezone not set'}</p>
                             </div>
                             <div className="text-right">
-                              <p className="text-xs font-black uppercase tracking-widest text-yellow-">{location.currency_code || 'N/A'}</p>
+                              <p className="text-xs font-bold uppercase tracking-wider text-blue-600">{location.currency_code || 'N/A'}</p>
                               <p className="mt-1 text-xs font-semibold text-gray-400">{location.currency_symbol || 'No symbol'}</p>
                             </div>
                           </button>
@@ -425,33 +425,33 @@ const ServiceLocation = ({ mode }) => {
                     onClick={() => navigate(`/admin/pricing/service-location/jurisdictions/${encodeURIComponent(item.name)}`)}
                     className={`rounded-lg border p-3 text-left shadow-sm transition-all ${
                       selectedJurisdiction?.name === item.name
-                        ? 'border-yellow- bg-yellow-/70'
-                        : 'border-gray-100 bg-gray-50/60 hover:border-[#16A34A] hover:bg-[#16A34A]/10'
+                        ? 'border-blue-500 bg-blue-50/70'
+                        : 'border-gray-100 bg-gray-50/60 hover:border-blue-600 hover:bg-blue-600/10'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-yellow- bg-yellow- text-yellow-">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-500 bg-blue-50 text-blue-600">
                           <Globe2 size={20} />
                         </div>
                         <div>
-                          <p className="text-[10px] font-black uppercase tracking-widest text-yellow-">Jurisdiction</p>
-                          <h3 className="text-lg font-black text-gray-900">{item.name}</h3>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600">Jurisdiction</p>
+                          <h3 className="text-lg font-bold text-gray-900">{item.name}</h3>
                         </div>
                       </div>
 
                       <div className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-right">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Locations</p>
-                        <p className="text-lg font-black text-gray-900">{item.locationCount}</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Locations</p>
+                        <p className="text-lg font-bold text-gray-900">{item.locationCount}</p>
                       </div>
                     </div>
 
                     <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                       <div className="rounded-xl border border-gray-200 bg-white p-4">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Currencies</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Currencies</p>
                         <div className="mt-2 flex flex-wrap gap-2">
                           {item.currencies.length ? item.currencies.map((currency) => (
-                            <span key={currency} className="rounded-full bg-yellow- px-2.5 py-1 text-[11px] font-bold text-yellow-">
+                            <span key={currency} className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-600">
                               {currency}
                             </span>
                           )) : <span className="text-xs font-semibold text-gray-400">Not assigned</span>}
@@ -459,10 +459,10 @@ const ServiceLocation = ({ mode }) => {
                       </div>
 
                       <div className="rounded-xl border border-gray-200 bg-white p-4">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Timezones</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Timezones</p>
                         <div className="mt-2 flex flex-wrap gap-2">
                           {item.timezones.length ? item.timezones.map((timezone) => (
-                            <span key={timezone} className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                            <span key={timezone} className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-600">
                               {timezone}
                             </span>
                           )) : <span className="text-xs font-semibold text-gray-400">Not assigned</span>}
@@ -492,11 +492,11 @@ const ServiceLocation = ({ mode }) => {
 
   if (isList) {
     return (
-      <div className="min-h-screen bg-gray-50 p-3 lg:p-4 animate-in fade-in duration-500 font-sans">
+      <div className="space-y-5">
         <div className="max-w-7xl mx-auto space-y-4">
           {/* Header */}
           <div>
-            <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-2 font-medium uppercase tracking-widest">
+            <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-2 font-medium uppercase tracking-wider">
               <span>Pricing</span>
               <ChevronRight size={12} />
               <span className="text-gray-700">Service Locations</span>
@@ -508,7 +508,7 @@ const ServiceLocation = ({ mode }) => {
               </div>
               <button 
                 onClick={() => navigate('/admin/pricing/service-location/add')}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[#16A34A] text-[#0B1220] rounded-xl text-sm font-semibold hover:brightness-95 transition-all shadow-md active:scale-95"
+                className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-all shadow-sm "
               >
                 <Plus size={18} /> Add Location
               </button>
@@ -528,16 +528,16 @@ const ServiceLocation = ({ mode }) => {
                 onClick={i === 0 ? () => navigate('/admin/pricing/service-location/jurisdictions') : undefined}
                 className={`bg-white p-2 rounded-lg border border-gray-100 shadow-sm flex items-center gap-4 group transition-colors text-left ${
                   i === 0
-                    ? 'cursor-pointer hover:border-[#16A34A] hover:bg-[#16A34A]/10 active:scale-[0.99]'
+                    ? 'cursor-pointer hover:border-blue-600 hover:bg-blue-600/10 '
                     : 'cursor-default'
                 }`}
               >
-                <div className={`w-8 h-8 rounded-lg bg-[#16A34A]/10 flex items-center justify-center text-[#16A34A] border border-[#16A34A]/20 shadow-sm group-hover:scale-110 transition-transform`}>
+                <div className={`w-8 h-8 rounded-lg bg-blue-600/10 flex items-center justify-center text-blue-600 border border-blue-600/20 shadow-sm group-transition-transform`}>
                   <stat.icon size={16} />
                 </div>
                 <div>
-                  <p className={`text-[10px] font-black uppercase tracking-widest ${i === 0 ? 'text-[#16A34A]' : 'text-gray-400'}`}>{stat.label}</p>
-                  <h3 className="text-xl font-black text-gray-900">{stat.value}</h3>
+                  <p className={`text-[10px] font-bold uppercase tracking-wider ${i === 0 ? 'text-blue-600' : 'text-gray-400'}`}>{stat.label}</p>
+                  <h3 className="text-xl font-bold text-gray-900">{stat.value}</h3>
                 </div>
               </button>
             ))}
@@ -551,7 +551,7 @@ const ServiceLocation = ({ mode }) => {
                 <input 
                   type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search locations..." 
-                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-yellow-/10 focus:border-yellow- transition-all font-medium"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium"
                 />
               </div>
             </div>
@@ -559,13 +559,13 @@ const ServiceLocation = ({ mode }) => {
             <div className="overflow-x-auto">
               {loading ? (
                  <div className="flex flex-col items-center justify-center py-24 gap-3">
-                    <Loader2 className="animate-spin text-yellow-" size={32} />
-                    <p className="text-[10px] uppercase font-black text-gray-400 tracking-widest">Validating Market Access</p>
+                    <Loader2 className="animate-spin text-blue-600" size={32} />
+                    <p className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Validating Market Access</p>
                  </div>
               ) : filteredLocations.length > 0 ? (
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="bg-gray-50/50 border-b border-gray-100 text-[10px] uppercase font-bold text-gray-400 tracking-widest">
+                    <tr className="bg-gray-50/50 border-b border-gray-100 text-[10px] uppercase font-bold text-gray-400 tracking-wider">
                       <th className="px-4 py-3">Sector Name</th>
                       <th className="px-4 py-3">Jurisdiction</th>
                       <th className="px-4 py-3 text-center">Settlement</th>
@@ -578,7 +578,7 @@ const ServiceLocation = ({ mode }) => {
                       <tr key={l._id || l.id} className="hover:bg-gray-50/20 transition-colors group">
                         <td className="px-4 py-3">
                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-xl bg-[#16A34A]/10 flex items-center justify-center text-[#16A34A] border border-[#16A34A]/20 shadow-sm group-hover:rotate-6 transition-transform"><MapPin size={18} /></div>
+                              <div className="w-10 h-10 rounded-xl bg-blue-600/10 flex items-center justify-center text-blue-600 border border-blue-600/20 shadow-sm group-hover:rotate-6 transition-transform"><MapPin size={18} /></div>
                               <span className="text-sm font-bold text-gray-900 leading-tight">{l.name || l.service_location_name}</span>
                            </div>
                         </td>
@@ -593,7 +593,7 @@ const ServiceLocation = ({ mode }) => {
                         </td>
                         <td className="px-4 py-3 text-center">
                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gray-50 border border-gray-100 rounded-lg">
-                              <span className="text-[10px] font-black text-gray-900">{l.currency_code}</span>
+                              <span className="text-[10px] font-bold text-gray-900">{l.currency_code}</span>
                               <span className="text-xs font-bold text-gray-400">{l.currency_symbol}</span>
                            </div>
                         </td>
@@ -605,7 +605,7 @@ const ServiceLocation = ({ mode }) => {
                         </td>
                         <td className="px-4 py-3">
                            <div className="flex items-center justify-end gap-2">
-                             <button onClick={() => navigate(`/admin/pricing/service-location/edit/${l._id || l.id}`)} className="p-2 text-gray-400 hover:text-[#0B1220] hover:bg-[#16A34A] rounded-xl transition-all shadow-sm"><Edit2 size={16} /></button>
+                             <button onClick={() => navigate(`/admin/pricing/service-location/edit/${l._id || l.id}`)} className="p-2 text-gray-400 hover:text-white hover:bg-blue-600 rounded-xl transition-all shadow-sm"><Edit2 size={16} /></button>
                              <button onClick={() => handleDelete(l._id || l.id)} className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all shadow-sm"><Trash2 size={16} /></button>
                            </div>
                         </td>
@@ -628,12 +628,12 @@ const ServiceLocation = ({ mode }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3 lg:p-4 animate-in fade-in duration-500 font-sans">
+    <div className="space-y-5">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header - Matching Image */}
         <div className="flex items-center justify-between mb-4">
-            <h1 className="text-lg font-black text-gray-900 tracking-tight">{isCreate ? 'Create Service Location' : 'Edit Service Location'}</h1>
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-gray-400 uppercase tracking-widest">
+            <h1 className="text-lg font-bold text-gray-900 tracking-tight">{isCreate ? 'Create Service Location' : 'Edit Service Location'}</h1>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-gray-400 uppercase tracking-wider">
               <span>Service Location</span>
               <ChevronRight size={12} className="text-gray-300" />
               <span className="text-gray-900">{isCreate ? 'Create' : 'Edit'}</span>
@@ -641,18 +641,18 @@ const ServiceLocation = ({ mode }) => {
         </div>
 
         {/* Form Card - Matching Image */}
-        <div className="bg-white rounded-[32px] border border-gray-100 shadow-xl shadow-gray-200/20 overflow-hidden p-10">
+        <div className="bg-white rounded-xl border border-gray-100 shadow-xl  overflow-hidden p-10">
            {/* Language Tabs */}
            <div className="flex items-center gap-4 border-b border-gray-100 mb-10 overflow-x-auto whitespace-nowrap hide-scrollbar">
               {ADMIN_LANGUAGE_OPTIONS.map(lang => (
                 <button 
                   key={lang}
                   onClick={() => setActiveLangTab(lang)}
-                  className={`pb-4 text-[13px] font-bold transition-all relative ${activeLangTab === lang ? 'text-emerald-500' : 'text-gray-400 hover:text-gray-600'}`}
+                  className={`pb-4 text-sm font-bold transition-all relative ${activeLangTab === lang ? 'text-emerald-500' : 'text-gray-400 hover:text-gray-600'}`}
                 >
                   {lang}
                   {activeLangTab === lang && (
-                    <motion.div layoutId="lang-tab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500" />
+                    <motion.div layoutId="lang-tab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />
                   )}
                 </button>
               ))}
@@ -731,7 +731,7 @@ const ServiceLocation = ({ mode }) => {
               <div className="pt-10 flex justify-end">
                  <button 
                     type="submit" disabled={saving}
-                    className="px-10 py-3 bg-yellow-400 text-black rounded-lg text-sm font-bold hover:bg-yellow-500 transition-all shadow-sm active:scale-95 flex items-center gap-2"
+                    className="px-10 py-3 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition-all shadow-sm flex items-center gap-2"
                  >
                     {saving ? <Loader2 size={16} className="animate-spin" /> : null}
                     {isEdit ? 'Update' : 'Save'}

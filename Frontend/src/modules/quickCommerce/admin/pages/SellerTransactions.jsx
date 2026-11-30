@@ -144,7 +144,7 @@ const SellerTransactions = () => {
                         <Loader2 />
                     </div>
                 </div>
-                <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Synchronizing Ledger...</p>
+                <p className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Synchronizing Ledger...</p>
             </div>
         );
     }
@@ -166,12 +166,12 @@ const SellerTransactions = () => {
                     <button
                         onClick={handleExport}
                         disabled={isExporting}
-                        className="flex items-center gap-2 px-5 py-3 bg-white ring-1 ring-slate-200 text-slate-700 rounded-2xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm disabled:opacity-50"
+                        className="flex items-center gap-2 px-5 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm disabled:opacity-50"
                     >
                         {isExporting ? <RotateCw className="h-4 w-4 animate-spin text-red-500" /> : <Download className="h-4 w-4" />}
                         {isExporting ? 'Generating Report...' : 'Download Master Ledger'}
                     </button>
-                    <button className="flex items-center gap-2 px-5 py-3 bg-red-600 text-white rounded-2xl text-xs font-bold hover:bg-red-700 transition-all shadow-lg active:scale-95 group">
+                    <button className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-sm  group">
                         <TrendingUp className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                         Revenue Insights
                     </button>
@@ -186,9 +186,9 @@ const SellerTransactions = () => {
                     { label: 'Total Paid Out', value: `₹${stats.totalPayouts.toLocaleString()}`, icon: Banknote, bg: 'bg-blue-50', color: 'text-blue-600' },
                     { label: 'Pending Total', value: `₹${stats.pendingSettlements.toLocaleString()}`, icon: Clock, bg: 'bg-amber-50', color: 'text-amber-600' },
                 ].map((stat, i) => (
-                    <Card key={i} className="px-5 py-4 border-none shadow-sm ring-1 ring-slate-100 hover:ring-red-200 transition-all bg-white group overflow-hidden relative">
+                    <Card key={i} className="px-5 py-4 border-none shadow-sm border border-slate-100 hover:border-red-200 transition-all bg-white group overflow-hidden relative">
                         <div className="relative z-10">
-                            <div className={cn("p-2 rounded-xl w-fit mb-4 transition-transform group-hover:scale-110", stat.bg)}>
+                            <div className={cn("p-2 rounded-xl w-fit mb-4 transition-transform ", stat.bg)}>
                                 <stat.icon className={cn("h-5 w-5", stat.color)} />
                             </div>
                             <p className="ds-label mb-1">{stat.label}</p>
@@ -202,7 +202,7 @@ const SellerTransactions = () => {
             </div>
 
             {/* Filter & Search Bar */}
-            <Card className="p-4 border-none shadow-xl ring-1 ring-slate-100/50 bg-white/80 backdrop-blur-xl rounded-xl">
+            <Card className="p-4 border-none shadow-xl border border-slate-100 bg-white/80 backdrop-blur-xl rounded-xl">
                 <div className="flex flex-col lg:flex-row gap-4">
                     <div className="flex-1 relative group">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-red-500 transition-colors" />
@@ -211,12 +211,12 @@ const SellerTransactions = () => {
                             placeholder="Filter by Store, Order ID, or Txn Reference..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-11 pr-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-semibold outline-none focus:ring-2 focus:ring-red-500/10 transition-all"
+                            className="w-full pl-11 pr-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-red-500/10 transition-all"
                         />
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
-                        <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl ring-1 ring-slate-100">
+                        <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
                             <Filter className="h-3.5 w-3.5 text-slate-400" />
                             <select
                                 value={filterType}
@@ -230,7 +230,7 @@ const SellerTransactions = () => {
                             </select>
                         </div>
 
-                        <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl ring-1 ring-slate-100">
+                        <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
                             <Building2 className="h-3.5 w-3.5 text-slate-400" />
                             <select
                                 value={selectedSeller}
@@ -248,7 +248,7 @@ const SellerTransactions = () => {
                                     key={status}
                                     onClick={() => setFilterStatus(status)}
                                     className={cn(
-                                        "px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-tight transition-all",
+                                        "px-4 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-tight transition-all",
                                         filterStatus === status ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-slate-600"
                                     )}
                                 >
@@ -261,7 +261,7 @@ const SellerTransactions = () => {
             </Card>
 
             {/* Master Table Area */}
-            <Card className="border-none shadow-2xl ring-1 ring-slate-100 overflow-hidden bg-white rounded-xl">
+            <Card className="border-none shadow-sm border border-slate-100 overflow-hidden bg-white rounded-xl">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
@@ -287,7 +287,7 @@ const SellerTransactions = () => {
                                                 {txn.type === 'sale' ? <ShoppingCart className="h-5 w-5" /> : txn.type === 'payout' ? <ArrowUpRight className="h-5 w-5" /> : <Undo2 className="h-5 w-5" />}
                                             </div>
                                             <div>
-                                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">{txn.id}</p>
+                                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{txn.id}</p>
                                                 <p className="text-xs font-bold text-slate-900 mt-0.5">{txn.date}</p>
                                             </div>
                                         </div>
@@ -300,13 +300,13 @@ const SellerTransactions = () => {
                                     </td>
                                     <td className="px-6 py-5">
                                         <div className="flex flex-col gap-0.5">
-                                            <span className="text-[10px] font-black text-slate-400 uppercase">{txn.type}</span>
-                                            {txn.orderId && <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest">{txn.orderId}</span>}
+                                            <span className="text-[10px] font-bold text-slate-400 uppercase">{txn.type}</span>
+                                            {txn.orderId && <span className="text-[10px] font-bold text-red-500 uppercase tracking-wider">{txn.orderId}</span>}
                                         </div>
                                     </td>
                                     <td className="px-6 py-5 text-center">
                                         <p className={cn(
-                                            "text-sm font-black",
+                                            "text-sm font-bold",
                                             txn.amount > 0 ? "text-slate-900" : "text-rose-600"
                                         )}>
                                             ₹{Math.abs(txn.amount).toLocaleString()}
@@ -316,7 +316,7 @@ const SellerTransactions = () => {
                                         {txn.type === 'sale' ? (
                                             <div className="flex flex-col items-center">
                                                 <span className="text-[9px] font-bold text-rose-500">(-₹{txn.commissionAmount})</span>
-                                                <span className="text-xs font-black text-emerald-600 pt-0.5">₹{txn.netPayable.toLocaleString()}</span>
+                                                <span className="text-xs font-bold text-emerald-600 pt-0.5">₹{txn.netPayable.toLocaleString()}</span>
                                             </div>
                                         ) : (
                                             <span className="text-slate-300 font-bold text-[10px]">---</span>
@@ -325,7 +325,7 @@ const SellerTransactions = () => {
                                     <td className="px-6 py-5 text-center">
                                         <Badge
                                             variant={txn.status === 'settled' || txn.status === 'processed' || txn.status === 'completed' ? 'success' : 'warning'}
-                                            className="text-[8px] font-black px-2 py-0.5 uppercase tracking-widest"
+                                            className="text-[8px] font-bold px-2 py-0.5 uppercase tracking-wider"
                                         >
                                             {txn.status}
                                         </Badge>
@@ -333,7 +333,7 @@ const SellerTransactions = () => {
                                     <td className="px-6 py-5 text-right pr-8">
                                         <button
                                             onClick={() => setSelectedTxn(txn)}
-                                            className="p-2 hover:bg-white hover:shadow-md rounded-xl text-slate-400 hover:text-red-500 transition-all active:scale-90"
+                                            className="p-2 hover:bg-white hover:shadow-md rounded-xl text-slate-400 hover:text-red-500 transition-all "
                                         >
                                             <Eye className="h-4 w-4" />
                                         </button>
@@ -378,12 +378,12 @@ const SellerTransactions = () => {
                     <div className="ds-section-spacing">
                         <div className="flex flex-col items-center text-center p-6 bg-slate-50 rounded-xl border border-slate-100">
                             <div className={cn(
-                                "h-16 w-16 rounded-2xl flex items-center justify-center shadow-lg mb-4 text-white",
+                                "h-16 w-16 rounded-xl flex items-center justify-center shadow-sm mb-4 text-white",
                                 selectedTxn.type === 'sale' ? "bg-red-500" : selectedTxn.type === 'payout' ? "bg-emerald-500" : "bg-rose-500"
                             )}>
                                 {selectedTxn.type === 'sale' ? <ShoppingCart className="h-8 w-8" /> : selectedTxn.type === 'payout' ? <ArrowUpRight className="h-8 w-8" /> : <Undo2 className="h-8 w-8" />}
                             </div>
-                            <h2 className="text-3xl font-black text-slate-900 tracking-tight">
+                            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
                                 {selectedTxn.amount > 0 ? '' : '-'}₹{Math.abs(selectedTxn.amount).toLocaleString()}
                             </h2>
                             <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">{selectedTxn.id}</p>
@@ -422,8 +422,8 @@ const SellerTransactions = () => {
 
                             {selectedTxn.type === 'sale' && (
                                 <div className="space-y-4">
-                                    <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest px-4">Financial Drill-Down</h4>
-                                    <div className="bg-red-600 rounded-xl p-6 text-white space-y-4">
+                                    <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider px-4">Financial Drill-Down</h4>
+                                    <div className="bg-blue-600 rounded-xl p-6 text-white space-y-4">
                                         <div className="flex justify-between items-center text-sm font-medium">
                                             <span className="opacity-60">Base Subtotal</span>
                                             <span>₹{selectedTxn.amount}</span>
@@ -433,8 +433,8 @@ const SellerTransactions = () => {
                                             <span className="text-red-400">-₹{selectedTxn.commissionAmount}</span>
                                         </div>
                                         <div className="pt-4 border-t border-white/10 flex justify-between items-center">
-                                            <span className="text-xs font-black uppercase tracking-widest">Merchant Net Payable</span>
-                                            <span className="text-lg font-black text-emerald-400">₹{selectedTxn.netPayable}</span>
+                                            <span className="text-xs font-bold uppercase tracking-wider">Merchant Net Payable</span>
+                                            <span className="text-lg font-bold text-emerald-400">₹{selectedTxn.netPayable}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -442,20 +442,20 @@ const SellerTransactions = () => {
 
                             {selectedTxn.type === 'payout' && (
                                 <div className="space-y-4">
-                                    <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest px-4">Transfer Intel</h4>
-                                    <div className="bg-emerald-50 ring-1 ring-emerald-100 rounded-[24px] p-6 space-y-4">
+                                    <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider px-4">Transfer Intel</h4>
+                                    <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-6 space-y-4">
                                         <div className="flex items-center gap-3">
                                             <Info className="h-5 w-5 text-emerald-600" />
-                                            <p className="text-xs font-bold text-emerald-800 uppercase tracking-widest">Successful Disbursement</p>
+                                            <p className="text-xs font-bold text-emerald-800 uppercase tracking-wider">Successful Disbursement</p>
                                         </div>
                                         <div className="space-y-2">
                                             <div className="flex justify-between">
                                                 <span className="text-[10px] font-bold text-emerald-600/60 uppercase">Reference Identifier</span>
-                                                <span className="text-xs font-mono font-black text-emerald-900 line-clamp-1">{selectedTxn.referenceId}</span>
+                                                <span className="text-xs font-mono font-bold text-emerald-900 line-clamp-1">{selectedTxn.referenceId}</span>
                                             </div>
                                             <div className="flex justify-between">
                                                 <span className="text-[10px] font-bold text-emerald-600/60 uppercase">Settlement Target</span>
-                                                <span className="text-xs font-black text-emerald-900">{selectedTxn.bankDetails}</span>
+                                                <span className="text-xs font-bold text-emerald-900">{selectedTxn.bankDetails}</span>
                                             </div>
                                         </div>
                                     </div>

@@ -34,7 +34,7 @@ const PROMO_TRANSPORT_OPTIONS = [
 ];
 
 const inputClass =
-  'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] outline-none transition-colors disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed';
+  'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed';
 const labelClass = 'block text-xs font-medium text-gray-500 mb-1.5';
 
 const createInitialFormData = () => ({
@@ -124,7 +124,7 @@ const LocationMultiSelect = ({ locations, selectedIds, onChange }) => {
   return (
     <div className="relative" ref={wrapperRef}>
       <div 
-        className="min-h-[42px] w-full border border-gray-200 rounded-lg px-3 py-2 bg-white flex flex-wrap gap-2 cursor-pointer focus-within:border-[#16A34A] focus-within:ring-1 focus-within:ring-[#16A34A] transition-colors"
+        className="min-h-[42px] w-full border border-gray-200 rounded-lg px-3 py-2 bg-white flex flex-wrap gap-2 cursor-pointer focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/30 transition-colors"
         onClick={() => setIsOpen(true)}
       >
         {selectedIds.length === 0 && (
@@ -133,7 +133,7 @@ const LocationMultiSelect = ({ locations, selectedIds, onChange }) => {
         {selectedIds.map(id => {
           const loc = locations.find(l => String(l._id) === String(id));
           return loc ? (
-            <span key={id} className="inline-flex items-center gap-1.5 bg-[#16A34A]/10 text-[#0B1220] px-2.5 py-1 rounded-md text-xs font-medium border border-[#16A34A]/20 transition-colors hover:bg-[#16A34A]/20">
+            <span key={id} className="inline-flex items-center gap-1.5 bg-[#2563EB]/10 text-[#0B1220] px-2.5 py-1 rounded-md text-xs font-medium border border-[#2563EB]/20 transition-colors hover:bg-[#2563EB]/20">
               {loc.service_location_name || loc.name}
               <button type="button" onClick={(e) => removeLocation(e, id)} className="text-[#0B1220]/50 hover:text-[#0B1220] focus:outline-none">
                 <X size={12} strokeWidth={3} />
@@ -151,7 +151,7 @@ const LocationMultiSelect = ({ locations, selectedIds, onChange }) => {
       </div>
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-sm max-h-60 overflow-y-auto">
           {filteredLocations.length === 0 ? (
             <div className="p-3 text-sm text-gray-500 text-center">No locations found.</div>
           ) : (
@@ -163,7 +163,7 @@ const LocationMultiSelect = ({ locations, selectedIds, onChange }) => {
                   onClick={() => toggleSelection(String(loc._id))}
                   className="flex items-center gap-3 px-3 py-2 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0"
                 >
-                  <input type="checkbox" checked={isSelected} readOnly className="w-4 h-4 text-[#0B1220] rounded border-gray-300 focus:ring-[#16A34A] cursor-pointer" />
+                  <input type="checkbox" checked={isSelected} readOnly className="w-4 h-4 text-[#0B1220] rounded border-gray-300 focus:ring-[#2563EB] cursor-pointer" />
                   <span className="text-sm text-gray-700">{loc.service_location_name || loc.name}</span>
                 </div>
               );
@@ -203,7 +203,7 @@ const HeaderBlock = ({ isCreateRoute, isEditRoute, onBack }) => {
 const SectionCard = ({ icon: Icon, title, description, children }) => (
   <div className="bg-white rounded-xl border border-gray-200 p-4">
     <div className="flex items-center gap-3 mb-4 pb-3 border-b border-gray-100">
-      <div className="w-9 h-9 rounded-lg bg-[#16A34A]/10 flex items-center justify-center text-[#0B1220]">
+      <div className="w-9 h-9 rounded-lg bg-[#2563EB]/10 flex items-center justify-center text-[#0B1220]">
         <Icon size={18} />
       </div>
       <div>
@@ -244,7 +244,7 @@ const getStatusInfo = (promo) => {
   const from = new Date(promo.from);
   const to = new Date(promo.to);
 
-  if (now < from) return { label: 'Scheduled', color: 'bg-[#16A34A]/10 text-[#0B1220] border border-[#16A34A]/30' };
+  if (now < from) return { label: 'Scheduled', color: 'bg-[#2563EB]/10 text-[#0B1220] border border-[#2563EB]/30' };
   if (now > to) return { label: 'Expired', color: 'bg-rose-50 text-rose-700 border border-rose-200' };
   return { label: 'Active', color: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
 };
@@ -517,7 +517,7 @@ const PromoCodes = () => {
                   <button
                     type="button"
                     onClick={() => navigate(CREATE_PATH)}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#16A34A] border border-[#16A34A] rounded-lg hover:bg-[#19CC5B] transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#2563EB] border border-[#2563EB] rounded-lg hover:bg-[#19CC5B] transition-colors"
                   >
                     <Plus size={16} /> Add Promo Code
                   </button>
@@ -604,7 +604,7 @@ const PromoCodes = () => {
                       <tr>
                         <td colSpan="6" className="px-6 py-16 text-center text-sm font-medium text-gray-500">
                           <div className="flex items-center justify-center gap-3">
-                            <Loader2 className="animate-spin text-[#16A34A]" size={24} />
+                            <Loader2 className="animate-spin text-[#2563EB]" size={24} />
                             Loading Promo Codes...
                           </div>
                         </td>
@@ -628,16 +628,16 @@ const PromoCodes = () => {
                     ) : (
                       filteredPromos.map((promo) => (
                         <tr key={promo._id} className="hover:bg-gray-50 transition-colors">
-                          <td className="px-4 py-2 whitespace-nowrap text-[13px] font-semibold text-gray-900">
+                          <td className="px-4 py-2 whitespace-nowrap text-sm font-semibold text-gray-900">
                             {promo.code}
                           </td>
-                          <td className="px-4 py-2 whitespace-nowrap text-[13px] text-gray-600">
+                          <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-600">
                             {getTransportTypeLabel(promo.transport_type)}
                           </td>
-                          <td className="px-4 py-2 whitespace-nowrap text-[13px] text-gray-600 max-w-[200px] truncate">
+                          <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-600 max-w-[200px] truncate">
                             {getPromoLocationLabel(promo)}
                           </td>
-                          <td className="px-4 py-2 whitespace-nowrap text-[13px] text-gray-600">
+                          <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-600">
                             {formatDate(promo.from)} - {formatDate(promo.to)}
                           </td>
                           <td className="px-4 py-2 whitespace-nowrap">
@@ -645,7 +645,7 @@ const PromoCodes = () => {
                               const statusInfo = getStatusInfo(promo);
                               return (
                                 <span
-                                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold ${statusInfo.color}`}
+                                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusInfo.color}`}
                                 >
                                   {statusInfo.label}
                                 </span>
@@ -668,7 +668,7 @@ const PromoCodes = () => {
                               <button
                                 type="button"
                                 onClick={() => navigate(`/admin/promotions/promo-codes/edit/${promo._id}`)}
-                                className="p-1.5 text-[#0B1220] bg-[#16A34A]/10 rounded hover:bg-[#16A34A]/20 transition-colors"
+                                className="p-1.5 text-[#0B1220] bg-[#2563EB]/10 rounded hover:bg-[#2563EB]/20 transition-colors"
                                 title="Edit"
                               >
                                 <Pencil size={16} />
@@ -760,7 +760,7 @@ const PromoCodes = () => {
                         type="checkbox"
                         checked={formData.user_specific}
                         onChange={(e) => handleUserSpecificChange(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#0B1220] focus:ring-[#16A34A] cursor-pointer"
+                        className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#0B1220] focus:ring-[#2563EB] cursor-pointer"
                       />
                       <div>
                         <p className="text-sm font-medium text-gray-800">Apply for selected user only</p>
@@ -895,7 +895,7 @@ const PromoCodes = () => {
                         type="checkbox"
                         checked={formData.active}
                         onChange={(e) => handleFieldChange('active', e.target.checked)}
-                        className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#0B1220] focus:ring-[#16A34A] cursor-pointer"
+                        className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#0B1220] focus:ring-[#2563EB] cursor-pointer"
                       />
                       <div>
                         <p className="text-sm font-medium text-gray-800">Promo is active</p>
@@ -912,7 +912,7 @@ const PromoCodes = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 bg-[#16A34A] text-white rounded-lg text-sm font-medium hover:bg-[#19CC5B] transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-[#2563EB] text-white rounded-lg text-sm font-medium hover:bg-[#19CC5B] transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
                   {submitting ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
                   {isEditRoute ? 'Update Promo Code' : 'Save Promo Code'}

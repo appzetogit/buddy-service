@@ -247,14 +247,14 @@ const CouponManagement = () => {
                 <div>
                     <h1 className="ds-h1 flex items-center gap-3">
                         Promo Engine
-                        <Badge variant="primary" className="text-[10px] font-black uppercase tracking-widest">v4.2 PRO</Badge>
+                        <Badge variant="primary" className="text-[10px] font-bold uppercase tracking-widest">v4.2 PRO</Badge>
                     </h1>
                     <p className="ds-description mt-1">Design, deploy, and track high-conversion discount campaigns.</p>
                 </div>
                 {canCreate && (
                     <button
                         onClick={() => handleOpenModal()}
-                        className="flex items-center gap-2 px-6 py-3.5 bg-red-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl hover:scale-[1.02] active:scale-95 transition-all"
+                        className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium shadow-sm transition-all"
                     >
                         <HiOutlinePlus className="h-5 w-5" />
                         CREATE NEW PROMO
@@ -270,10 +270,10 @@ const CouponManagement = () => {
                     { label: 'Redemptions', value: stats.totalRedeemed.toLocaleString(), icon: HiOutlineUsers, color: 'amber' },
                     { label: 'Expiring Soon', value: stats.expiringSoon, icon: HiOutlineClock, color: 'rose' },
                 ].map((s, i) => (
-                    <Card key={i} className="p-6 border-none shadow-xl ring-1 ring-slate-100 bg-white group hover:ring-primary/20 transition-all">
+                    <Card key={i} className="p-5 border border-slate-200 shadow-sm bg-white group hover:border-blue-300 transition-all">
                         <div className="flex items-center justify-between mb-4">
-                            <div className={cn("p-2.5 rounded-2xl",
-                                s.color === 'indigo' && "bg-indigo-50 text-indigo-600",
+                            <div className={cn("p-2.5 rounded-xl",
+                                s.color === 'indigo' && "bg-blue-50 text-blue-600",
                                 s.color === 'emerald' && "bg-emerald-50 text-emerald-600",
                                 s.color === 'amber' && "bg-amber-50 text-amber-600",
                                 s.color === 'rose' && "bg-rose-50 text-rose-600",
@@ -281,34 +281,34 @@ const CouponManagement = () => {
                                 <s.icon className="h-6 w-6" />
                             </div>
                         </div>
-                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{s.label}</h4>
-                        <h3 className="text-2xl font-black text-slate-900">{s.value}</h3>
+                        <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">{s.label}</h4>
+                        <h3 className="text-2xl font-bold text-slate-900">{s.value}</h3>
                     </Card>
                 ))}
             </div>
 
             {/* Main Content Area */}
-            <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-xl overflow-hidden">
+            <Card className="border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden">
                 {/* Table Filters */}
                 <div className="p-4 border-b border-slate-50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex items-center gap-4 flex-1">
                         <div className="relative group flex-1 max-w-md">
-                            <HiOutlineMagnifyingGlass className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
+                            <HiOutlineMagnifyingGlass className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
                             <input
                                 type="text"
                                 placeholder="Search by code or description..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border-none rounded-2xl text-xs font-bold outline-none ring-1 ring-transparent focus:ring-primary/10 transition-all"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none border border-slate-200 focus:ring-blue-500/30 transition-all"
                             />
                         </div>
-                        <div className="flex bg-slate-100 p-1.5 rounded-2xl">
+                        <div className="flex bg-slate-100 p-1.5 rounded-xl">
                             {['all', 'active', 'expired'].map((filter) => (
                                 <button
                                     key={filter}
                                     onClick={() => setStatusFilter(filter)}
                                     className={cn(
-                                        "px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
+                                        "px-5 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all",
                                         statusFilter === filter ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-slate-600"
                                     )}
                                 >
@@ -324,12 +324,12 @@ const CouponManagement = () => {
                     <table className="w-full text-left">
                         <thead>
                             <tr className="bg-slate-50/50 border-b border-slate-50">
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Coupon Code</th>
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Offerings</th>
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Performance</th>
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Validity</th>
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Status</th>
-                                <th className="px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                                <th className="px-4 py-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Coupon Code</th>
+                                <th className="px-4 py-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Offerings</th>
+                                <th className="px-4 py-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Performance</th>
+                                <th className="px-4 py-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Validity</th>
+                                <th className="px-4 py-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Status</th>
+                                <th className="px-4 py-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50">
@@ -344,37 +344,37 @@ const CouponManagement = () => {
                                 <tr key={c._id} className="group hover:bg-slate-50/30 transition-colors">
                                     <td className="px-4 py-6">
                                         <div className="flex items-center gap-4">
-                                            <div className="h-12 w-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                            <div className="h-12 w-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                                                 <HiOutlineTicket className="h-6 w-6" />
                                             </div>
                                             <div>
-                                                <span className="text-sm font-black text-slate-900 tracking-wider bg-slate-100 px-2 py-1 rounded-lg border-2 border-dashed border-slate-300">{c.code}</span>
+                                                <span className="text-sm font-bold text-slate-900 tracking-wider bg-slate-100 px-2 py-1 rounded-lg border-2 border-dashed border-slate-300">{c.code}</span>
                                                 <p className="text-[10px] font-medium text-slate-400 mt-1 line-clamp-2">{c.description}</p>
                                             </div>
                                         </div>
                                     </td>
                                     <td className="px-4 py-6">
                                         <div className="space-y-1">
-                                            <p className="text-xs font-black text-slate-900">
+                                            <p className="text-xs font-bold text-slate-900">
                                                 {c.discountType === 'percentage' ? `${c.discountValue}% OFF` : c.discountType === 'free_delivery' ? 'Free Delivery' : `₹${c.discountValue} OFF`}
                                             </p>
                                             {c.minOrderValue > 0 && (
                                                 <p className="text-[10px] font-bold text-slate-400">Min. Order: ₹{c.minOrderValue}</p>
                                             )}
                                             {c.firstOrderOnly && (
-                                                <p className="text-[10px] font-bold text-indigo-600">First order only</p>
+                                                <p className="text-[10px] font-bold text-blue-600">First order only</p>
                                             )}
                                         </div>
                                     </td>
                                     <td className="px-4 py-6">
                                         <div className="space-y-2">
                                             <div className="flex justify-between items-end">
-                                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Redeemed</span>
-                                                <span className="text-xs font-black text-slate-900">{c.usedCount || 0}{c.usageLimit ? `/${c.usageLimit}` : ''}</span>
+                                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Redeemed</span>
+                                                <span className="text-xs font-bold text-slate-900">{c.usedCount || 0}{c.usageLimit ? `/${c.usageLimit}` : ''}</span>
                                             </div>
                                             <div className="h-1.5 w-32 bg-slate-100 rounded-full overflow-hidden">
                                                 <div
-                                                    className="h-full bg-indigo-500 rounded-full transition-all duration-1000"
+                                                    className="h-full bg-blue-500 rounded-full transition-all duration-1000"
                                                     style={{ width: c.usageLimit ? `${((c.usedCount || 0) / c.usageLimit) * 100}%` : '0%' }}
                                                 />
                                             </div>
@@ -393,7 +393,7 @@ const CouponManagement = () => {
                                             const status = getCouponDisplayStatus(c);
                                             const meta = couponStatusMeta[status] || couponStatusMeta.inactive;
                                             return (
-                                                <Badge variant={meta.variant} className="text-[9px] font-black uppercase">
+                                                <Badge variant={meta.variant} className="text-[10px] font-bold uppercase">
                                                     {meta.label}
                                                 </Badge>
                                             );
@@ -414,7 +414,7 @@ const CouponManagement = () => {
                                             {canEdit && (
                                                 <button
                                                     onClick={() => handleOpenModal(c)}
-                                                    className="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
+                                                    className="p-2 text-slate-400 hover:text-blue-600 hover:bg-primary/5 rounded-xl transition-all"
                                                 >
                                                     <HiOutlinePencilSquare className="h-5 w-5" />
                                                 </button>
@@ -440,7 +440,7 @@ const CouponManagement = () => {
                         <div className="h-20 w-20 bg-slate-50 rounded-xl flex items-center justify-center mx-auto mb-6">
                             <HiOutlineTicket className="h-10 w-10 text-slate-200" />
                         </div>
-                        <h3 className="text-lg font-black text-slate-900">No codes found</h3>
+                        <h3 className="text-lg font-bold text-slate-900">No codes found</h3>
                         <p className="text-sm font-bold text-slate-400 mt-2">Try adjusting your filters or create a new promotion.</p>
                     </div>
                 )}
@@ -494,21 +494,21 @@ const CouponManagement = () => {
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-2 gap-6">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Promo Code</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Promo Code</label>
                             <input
                                 required
                                 value={formData.code}
                                 onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                                 placeholder="E.G. SUMMER50"
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-black uppercase tracking-widest outline-none ring-1 ring-transparent focus:ring-primary/20"
+                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold uppercase tracking-widest outline-none border border-slate-200 focus:ring-blue-500/30"
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Discount Type</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Discount Type</label>
                             <select
                                 value={formData.discountType}
                                 onChange={(e) => setFormData({ ...formData, discountType: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-black outline-none"
+                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none"
                             >
                                 <option value="percentage">Percentage (%)</option>
                                 <option value="fixed">Fixed Amount (₹)</option>
@@ -520,7 +520,7 @@ const CouponManagement = () => {
                     <div className="grid grid-cols-2 gap-6">
                         {formData.discountType !== 'free_delivery' && (
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Discount Value</label>
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Discount Value</label>
                                 <input
                                     required
                                     type="number"
@@ -528,105 +528,105 @@ const CouponManagement = () => {
                                     step="1"
                                     value={formData.discountValue}
                                     onChange={(e) => setFormData({ ...formData, discountValue: e.target.value })}
-                                    className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-black outline-none"
+                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none"
                                 />
                             </div>
                         )}
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Min Order Value (₹)</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Min Order Value (₹)</label>
                             <input
                                 type="number"
                                 min="0"
                                 value={formData.minOrderValue}
                                 onChange={(e) => setFormData({ ...formData, minOrderValue: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-black outline-none"
+                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none"
                             />
                         </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-6">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Max Discount (optional)</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Discount (optional)</label>
                             <input
                                 type="number"
                                 min="0"
                                 value={formData.maxDiscount}
                                 disabled={formData.discountType === 'fixed' || formData.discountType === 'free_delivery'}
                                 onChange={(e) => setFormData({ ...formData, maxDiscount: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-black outline-none disabled:opacity-50"
+                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none disabled:opacity-50"
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Usage Limit (optional)</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Usage Limit (optional)</label>
                             <input
                                 type="number"
                                 min="1"
                                 step="1"
                                 value={formData.usageLimit}
                                 onChange={(e) => setFormData({ ...formData, usageLimit: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-black outline-none"
+                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none"
                             />
                         </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-6">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Per User Limit</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Per User Limit</label>
                             <input
                                 type="number"
                                 min={1}
                                 step="1"
                                 value={formData.perUserLimit}
                                 onChange={(e) => setFormData({ ...formData, perUserLimit: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-black outline-none"
+                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none"
                             />
                         </div>
                         <div className="space-y-2 flex items-end">
-                            <label className="flex items-center gap-3 w-full px-4 py-3 bg-slate-50 rounded-2xl cursor-pointer">
+                            <label className="flex items-center gap-3 w-full px-4 py-3 bg-slate-50 rounded-xl cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={Boolean(formData.firstOrderOnly)}
                                     onChange={(e) => setFormData({ ...formData, firstOrderOnly: e.target.checked })}
-                                    className="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-600"
+                                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
                                 />
-                                <span className="text-xs font-black text-slate-700 uppercase tracking-widest">First order only</span>
+                                <span className="text-xs font-bold text-slate-700 uppercase tracking-widest">First order only</span>
                             </label>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-6">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Start Date</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Start Date</label>
                             <input
                                 required
                                 type="date"
                                 value={formData.validFrom}
                                 onChange={(e) => setFormData({ ...formData, validFrom: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-black outline-none"
+                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none"
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">End Date</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">End Date</label>
                             <input
                                 required
                                 type="date"
                                 value={formData.validTill}
                                 min={formData.validFrom || undefined}
                                 onChange={(e) => setFormData({ ...formData, validTill: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-black outline-none"
+                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none"
                             />
                         </div>
                     </div>
                     <p className="text-[10px] text-slate-400 -mt-3">Same start and end date is allowed.</p>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Description</label>
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Description</label>
                         <textarea
                             rows={3}
                             value={formData.description}
                             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                             placeholder="Briefly describe the campaign..."
-                            className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-black outline-none resize-none"
+                            className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none resize-none"
                         />
                     </div>
 
@@ -634,13 +634,13 @@ const CouponManagement = () => {
                         <button
                             type="button"
                             onClick={() => setIsModalOpen(false)}
-                            className="flex-1 py-4 bg-slate-100 text-slate-400 rounded-2xl text-[10px] font-black uppercase tracking-widest"
+                            className="flex-1 py-4 bg-slate-100 text-slate-400 rounded-xl text-[10px] font-bold uppercase tracking-widest"
                         >
                             CANCEL
                         </button>
                         <button
                             type="submit"
-                            className="flex-1 py-4 bg-primary text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-primary/20"
+                            className="flex-1 py-4 bg-blue-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-sm shadow-primary/20"
                         >
                             {editingCoupon ? 'SAVE CHANGES' : 'LAUNCH CAMPAIGN'}
                         </button>

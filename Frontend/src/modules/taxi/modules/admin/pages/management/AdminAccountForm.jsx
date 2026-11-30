@@ -26,7 +26,7 @@ const Check = ({ checked, indeterminate = false, onChange, label, bold = false }
         if (el) el.indeterminate = indeterminate;
       }}
       onChange={onChange}
-      className="h-3.5 w-3.5 accent-[#16A34A]"
+      className="h-3.5 w-3.5 accent-[#2563EB]"
     />
     <span className={`text-xs ${bold ? 'font-semibold text-[#0B1220]' : 'text-slate-600'}`}>{label}</span>
   </label>
@@ -137,7 +137,7 @@ const AdminAccountForm = ({
         <div className="space-y-3">
           <div>
             <label className={labelClass}>Service locations <span className="text-rose-500">*</span></label>
-            <p className="text-[11px] text-slate-500 mb-2">The cities this admin can manage. At least one is required.</p>
+            <p className="text-xs text-slate-500 mb-2">The cities this admin can manage. At least one is required.</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 rounded-lg border border-[#E5E7EB] p-3 max-h-36 overflow-y-auto">
               {serviceLocations.length === 0 && <p className="text-xs text-slate-400 col-span-full">No service locations found.</p>}
               {serviceLocations.map((location) => (
@@ -154,7 +154,7 @@ const AdminAccountForm = ({
           {visibleZones.length > 0 && (
             <div>
               <label className={labelClass}>Zones (optional)</label>
-              <p className="text-[11px] text-slate-500 mb-2">Leave empty to allow every zone in the chosen locations.</p>
+              <p className="text-xs text-slate-500 mb-2">Leave empty to allow every zone in the chosen locations.</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 rounded-lg border border-[#E5E7EB] p-3 max-h-32 overflow-y-auto">
                 {visibleZones.map((zone) => (
                   <Check
@@ -174,12 +174,12 @@ const AdminAccountForm = ({
               <button
                 type="button"
                 onClick={() => setKeys(ALL_MENU_PERMISSION_KEYS, !allSelected)}
-                className="text-[11px] font-semibold text-[#1FB757] hover:underline"
+                className="text-xs font-semibold text-[#1FB757] hover:underline"
               >
                 {allSelected ? 'Clear all' : 'Select all'}
               </button>
             </div>
-            <p className="text-[11px] text-slate-500 mb-2">
+            <p className="text-xs text-slate-500 mb-2">
               Every menu and sub-menu in the sidebar. The admin sees only what is ticked. {selected.size} selected.
             </p>
             <div className="rounded-lg border border-[#E5E7EB] divide-y divide-[#F1F5F9]">
@@ -297,7 +297,7 @@ const AdminAccountForm = ({
         <button
           type="submit"
           disabled={saving}
-          className="admin-btn-primary h-10 min-w-[140px] !bg-[#16A34A] !text-[#0B1220]"
+          className="admin-btn-primary h-10 min-w-[140px] !bg-[#2563EB] !text-white"
         >
           {saving ? <Loader2 size={16} className="animate-spin" /> : mode === 'create' ? 'Create admin' : 'Save changes'}
         </button>

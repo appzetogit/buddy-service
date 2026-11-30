@@ -289,7 +289,7 @@ const FAQManagement = () => {
                     {(canCreate || canDelete) && (
                         <button
                             onClick={() => setIsCategoryModalOpen(true)}
-                            className="flex items-center gap-2 px-5 py-3 bg-white ring-1 ring-slate-200 text-slate-700 rounded-2xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm"
+                            className="flex items-center gap-2 px-5 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm"
                         >
                             <Layers className="h-4 w-4 text-sky-500" />
                             CATEGORIES
@@ -310,7 +310,7 @@ const FAQManagement = () => {
                                 }));
                                 setIsAddModalOpen(true);
                             }}
-                            className="flex items-center gap-2 px-5 py-3 bg-red-600 text-white rounded-2xl text-xs font-bold hover:bg-red-700 transition-all shadow-lg active:scale-95 shadow-red-200"
+                            className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-sm shadow-sm"
                         >
                             <Plus className="h-4 w-4" />
                             ADD FAQ
@@ -327,14 +327,14 @@ const FAQManagement = () => {
                     { label: 'Published', value: faqs.filter(f => f.status === 'published').length, icon: CheckCircle2, bg: 'bg-emerald-50', iconColor: 'text-emerald-600' },
                     { label: 'Drafts', value: faqs.filter(f => f.status === 'draft').length, icon: Edit3, bg: 'bg-amber-50', iconColor: 'text-amber-600' },
                 ].map((stat, i) => (
-                    <Card key={i} className="p-5 border-none shadow-sm ring-1 ring-slate-100 bg-white group hover:ring-red-200 transition-all overflow-hidden relative text-left">
+                    <Card key={i} className="border border-slate-200 p-5 shadow-sm bg-white group transition-all overflow-hidden relative text-left">
                         <div className="relative z-10 flex items-center gap-4">
-                            <div className={cn("p-3 rounded-2xl h-12 w-12 flex items-center justify-center", stat.bg)}>
+                            <div className={cn("p-3 rounded-xl h-12 w-12 flex items-center justify-center", stat.bg)}>
                                 <stat.icon className={cn("h-6 w-6", stat.iconColor)} />
                             </div>
                             <div>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{stat.label}</p>
-                                <h3 className="text-2xl font-black text-slate-900">{stat.value}</h3>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none mb-1">{stat.label}</p>
+                                <h3 className="text-2xl font-bold text-slate-900">{stat.value}</h3>
                             </div>
                         </div>
                     </Card>
@@ -344,36 +344,36 @@ const FAQManagement = () => {
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 {/* Left Sidebar: Categories */}
                 <div className="lg:col-span-1 space-y-4">
-                    <Card className="p-6 border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-xl text-left">
-                        <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-6">FAQ Categories</h4>
+                    <Card className="border border-slate-200 p-6 shadow-sm bg-white rounded-xl text-left">
+                        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-6">FAQ Categories</h4>
                         <div className="space-y-2">
                             <button
                                 onClick={() => setActiveCategory('All')}
                                 className={cn(
-                                    "w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-bold transition-all",
-                                    activeCategory === 'All' ? "bg-red-600 text-white shadow-lg" : "text-slate-600 hover:bg-slate-50"
+                                    "w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold transition-all",
+                                    activeCategory === 'All' ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-50"
                                 )}
                             >
                                 <span className="flex items-center gap-3">
                                     <Layers className="h-4 w-4 opacity-70" />
                                     All Topics
                                 </span>
-                                <span className="text-[10px] opacity-60 font-black">{faqs.length}</span>
+                                <span className="text-[10px] opacity-60 font-bold">{faqs.length}</span>
                             </button>
                             {categoriesWithCounts.map((cat) => (
                                 <button
                                     key={cat._id}
                                     onClick={() => setActiveCategory(cat.name)}
                                     className={cn(
-                                        "w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-bold transition-all",
-                                        activeCategory === cat.name ? "bg-red-600 text-white shadow-lg shadow-red-100" : "text-slate-600 hover:bg-slate-50"
+                                        "w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold transition-all",
+                                        activeCategory === cat.name ? "bg-blue-600 text-white shadow-sm shadow-sm" : "text-slate-600 hover:bg-slate-50"
                                     )}
                                 >
                                     <span className="flex items-center gap-3">
                                         <div className={cn("h-1.5 w-1.5 rounded-full", activeCategory === cat.name ? "bg-white" : `bg-${cat.color}-500`)} />
                                         {cat.name}
                                     </span>
-                                    <span className="text-[10px] opacity-60 font-black">{cat.count}</span>
+                                    <span className="text-[10px] opacity-60 font-bold">{cat.count}</span>
                                 </button>
                             ))}
                         </div>
@@ -383,7 +383,7 @@ const FAQManagement = () => {
                 {/* Main Content: FAQ List */}
                 <div className="lg:col-span-3 space-y-6">
                     {/* Filter & Search Bar */}
-                    <Card className="p-4 border-none shadow-xl ring-1 ring-slate-100/50 bg-white/80 backdrop-blur-xl rounded-xl flex flex-col md:flex-row gap-4 items-center">
+                    <Card className="border border-slate-200 p-4 shadow-sm bg-white/80 backdrop-blur-xl rounded-xl flex flex-col md:flex-row gap-4 items-center">
                         <div className="flex-1 relative group w-full text-left">
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-red-500 transition-colors" />
                             <input
@@ -391,15 +391,15 @@ const FAQManagement = () => {
                                 placeholder="Search questions or answers..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-11 pr-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-semibold outline-none focus:ring-2 focus:ring-red-500/10 transition-all"
+                                className="w-full pl-11 pr-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-red-500/10 transition-all"
                             />
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2">Sort:</span>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-2">Sort:</span>
                             <select
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value)}
-                                className="bg-slate-50 border-none px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest outline-none text-slate-600 cursor-pointer"
+                                className="bg-slate-50 border-none px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider outline-none text-slate-600 cursor-pointer"
                             >
                                 <option>Most Viewed</option>
                                 <option>Newest First</option>
@@ -421,21 +421,21 @@ const FAQManagement = () => {
                                     transition={{ duration: 0.3 }}
                                 >
                                     <Card className={cn(
-                                        "border-none shadow-lg ring-1 transition-all overflow-hidden rounded-xl text-left",
+                                        " shadow-sm transition-all overflow-hidden rounded-xl text-left",
                                         expandedId === faq.id ? "ring-red-200 bg-white" : "ring-slate-100 bg-white hover:ring-slate-200"
                                     )}>
                                         <div className="p-6">
                                             <div className="flex items-start gap-4">
-                                                <div className="p-3 bg-slate-50 rounded-2xl text-slate-300">
+                                                <div className="p-3 bg-slate-50 rounded-xl text-slate-300">
                                                     <GripVertical className="h-4 w-4" />
                                                 </div>
                                                 <div className="flex-1">
                                                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-2">
                                                         <div className="flex items-center gap-3">
-                                                            <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest border-slate-200 text-slate-400">
+                                                            <Badge variant="outline" className="text-[8px] font-bold uppercase tracking-wider border-slate-200 text-slate-400">
                                                                 {faq.id.substring(0, 8).toUpperCase()}
                                                             </Badge>
-                                                            <Badge variant={faq.status === 'published' ? 'success' : 'secondary'} className="text-[8px] font-black uppercase tracking-widest">
+                                                            <Badge variant={faq.status === 'published' ? 'success' : 'secondary'} className="text-[8px] font-bold uppercase tracking-wider">
                                                                 {faq.status}
                                                             </Badge>
                                                         </div>
@@ -475,7 +475,7 @@ const FAQManagement = () => {
                                                         onClick={() => setExpandedId(expandedId === faq.id ? null : faq.id)}
                                                         className="cursor-pointer group"
                                                     >
-                                                        <h3 className="text-base font-black text-slate-900 group-hover:text-red-600 transition-colors flex items-center justify-between">
+                                                        <h3 className="text-base font-bold text-slate-900 group-hover:text-red-600 transition-colors flex items-center justify-between">
                                                             {faq.question}
                                                             {expandedId === faq.id ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                                                         </h3>
@@ -499,11 +499,11 @@ const FAQManagement = () => {
                                                                 </p>
                                                             </div>
                                                             <div className="flex items-center justify-between mt-4">
-                                                                <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest flex items-center gap-2">
+                                                                <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
                                                                     <ArrowUpRight className="h-3 w-3" />
                                                                     Category: <span className="text-slate-500">{faq.category}</span>
                                                                 </span>
-                                                                <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">
+                                                                <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">
                                                                     Updated: {faq.lastUpdated}
                                                                 </span>
                                                             </div>
@@ -549,72 +549,72 @@ const FAQManagement = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-4">
                             <div>
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Category</label>
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Category</label>
                                 <select
                                     value={newFaq.category}
                                     onChange={(e) => setNewFaq({ ...newFaq, category: e.target.value })}
-                                    className="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm font-bold outline-none focus:ring-2 focus:ring-red-500/10 transition-all shadow-sm cursor-pointer"
+                                    className="w-full px-5 py-3.5 bg-slate-50 border-none rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-red-500/10 transition-all shadow-sm cursor-pointer"
                                 >
                                     {categories.map(c => <option key={c._id} value={c.name}>{c.name}</option>)}
                                 </select>
                             </div>
                             <div>
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Visibility State</label>
-                                <div className="flex bg-slate-100 p-1 rounded-2xl">
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Visibility State</label>
+                                <div className="flex bg-slate-100 p-1 rounded-xl">
                                     <button
                                         type="button"
                                         onClick={() => setNewFaq({ ...newFaq, status: 'published' })}
-                                        className={cn("flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all", newFaq.status === 'published' ? "bg-white text-red-600 shadow-sm" : "text-slate-400")}
+                                        className={cn("flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all", newFaq.status === 'published' ? "bg-white text-red-600 shadow-sm" : "text-slate-400")}
                                     >PUBLISHED</button>
                                     <button
                                         type="button"
                                         onClick={() => setNewFaq({ ...newFaq, status: 'draft' })}
-                                        className={cn("flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all", newFaq.status === 'draft' ? "bg-white text-red-600 shadow-sm" : "text-slate-400")}
+                                        className={cn("flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all", newFaq.status === 'draft' ? "bg-white text-red-600 shadow-sm" : "text-slate-400")}
                                     >DRAFT</button>
                                 </div>
                             </div>
                             <div>
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Audience</label>
-                                <div className="flex bg-slate-100 p-1 rounded-2xl">
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Audience</label>
+                                <div className="flex bg-slate-100 p-1 rounded-xl">
                                     <button
                                         type="button"
                                         onClick={() => setNewFaq({ ...newFaq, audience: 'customer' })}
-                                        className={cn("flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all", newFaq.audience === 'customer' ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400")}
+                                        className={cn("flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all", newFaq.audience === 'customer' ? "bg-white text-blue-600 shadow-sm" : "text-slate-400")}
                                     >CUSTOMER</button>
                                     <button
                                         type="button"
                                         onClick={() => setNewFaq({ ...newFaq, audience: 'seller' })}
-                                        className={cn("flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all", newFaq.audience === 'seller' ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400")}
+                                        className={cn("flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all", newFaq.audience === 'seller' ? "bg-white text-blue-600 shadow-sm" : "text-slate-400")}
                                     >SELLER</button>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div>
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Question</label>
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Question</label>
                         <input
                             type="text"
                             required
                             value={newFaq.question}
                             onChange={(e) => setNewFaq({ ...newFaq, question: e.target.value })}
                             placeholder="Enter the question..."
-                            className="w-full px-5 py-5 bg-slate-50 border-none rounded-2xl text-base font-black outline-none focus:ring-2 focus:ring-red-500/10 transition-all shadow-sm"
+                            className="w-full px-5 py-5 bg-slate-50 border-none rounded-xl text-base font-bold outline-none focus:ring-2 focus:ring-red-500/10 transition-all shadow-sm"
                         />
                     </div>
                     <div>
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Answer</label>
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Answer</label>
                         <textarea
                             rows={4}
                             required
                             value={newFaq.answer}
                             onChange={(e) => setNewFaq({ ...newFaq, answer: e.target.value })}
                             placeholder="Type the answer here..."
-                            className="w-full px-5 py-5 bg-slate-50 border-none rounded-2xl text-sm font-bold outline-none focus:ring-2 focus:ring-red-500/10 transition-all shadow-sm resize-none"
+                            className="w-full px-5 py-5 bg-slate-50 border-none rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-red-500/10 transition-all shadow-sm resize-none"
                         />
                     </div>
                     <div className="flex gap-4">
-                        <button type="button" onClick={() => setIsAddModalOpen(false)} className="flex-1 py-4 bg-slate-100 text-slate-600 rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-slate-200 transition-all">CANCEL</button>
-                        <button type="submit" className="flex-[2] py-4 bg-red-600 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-red-700 shadow-xl shadow-red-100 transition-all flex items-center justify-center gap-2">
+                        <button type="button" onClick={() => setIsAddModalOpen(false)} className="flex-1 py-4 bg-slate-100 text-slate-600 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-slate-200 transition-all">CANCEL</button>
+                        <button type="submit" className="flex-[2] py-4 bg-red-600 text-white rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-700 shadow-sm shadow-sm transition-all flex items-center justify-center gap-2">
                             <Save className="h-4 w-4" /> SAVE FAQ
                         </button>
                     </div>
@@ -629,10 +629,10 @@ const FAQManagement = () => {
                 <div className="space-y-6 text-left">
                     <div className="space-y-3">
                         {categories.map((cat) => (
-                            <div key={cat._id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                            <div key={cat._id} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
                                 <div className="flex items-center gap-4">
                                     <div className={cn("h-4 w-4 rounded-full shadow-sm", `bg-${cat.color}-500`)} />
-                                    <span className="text-sm font-black text-slate-900">{cat.name}</span>
+                                    <span className="text-sm font-bold text-slate-900">{cat.name}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <button onClick={() => handleDeleteCategory(cat._id)} className="p-2 text-slate-400 hover:text-rose-500 hover:bg-white rounded-lg transition-all"><Trash2 className="h-4 w-4" /></button>
@@ -648,10 +648,10 @@ const FAQManagement = () => {
                             onChange={(e) => setNewCategoryName(e.target.value)}
                             onKeyPress={(e) => e.key === 'Enter' && handleAddCategory()}
                             placeholder="New Category Label..."
-                            className="w-full pl-11 pr-4 py-4 bg-white ring-1 ring-slate-200 rounded-2xl text-[10px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-sky-500/10 transition-all"
+                            className="w-full pl-11 pr-4 py-4 bg-white border border-slate-200 rounded-xl text-[10px] font-bold uppercase tracking-wider outline-none focus:ring-2 focus:ring-sky-500/10 transition-all"
                         />
                     </div>
-                    <button onClick={handleAddCategory} className="w-full py-4 bg-red-600 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-red-700 transition-all">GENERATE NEW CATEGORY</button>
+                    <button onClick={handleAddCategory} className="w-full py-4 bg-blue-600 text-white rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-blue-700 transition-all">GENERATE NEW CATEGORY</button>
                 </div>
             </Modal>
         </div>

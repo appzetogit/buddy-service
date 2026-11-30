@@ -497,18 +497,18 @@ const ContentManager = () => {
                 <div>
                     <h1 className="ds-h1 flex items-center gap-3">
                         Experience Studio
-                        <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                        <div className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
                     </h1>
                     <p className="ds-description">Visual orchestrator for your customer-facing mobile application.</p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button className="flex items-center gap-2 px-5 py-3 bg-white text-slate-700 rounded-2xl text-[10px] font-black border border-slate-200 hover:bg-slate-50 transition-all">
+                    <button className="flex items-center gap-2 px-5 py-3 bg-white text-slate-700 rounded-xl text-[10px] font-bold border border-slate-200 hover:bg-slate-50 transition-all">
                         <HiOutlineEye className="h-4 w-4" />
                         PREVIEW APP
                     </button>
                     <button
                         onClick={openCreateModal}
-                        className="flex items-center gap-2 px-6 py-3 bg-red-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl hover:scale-105 transition-all"
+                        className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg text-sm font-medium shadow-sm transition-all"
                     >
                         <HiOutlinePlus className="h-5 w-5" />
                         ADD COMPONENT
@@ -531,7 +531,7 @@ const ContentManager = () => {
                             key={opt.id}
                             onClick={() => setPageType(opt.id)}
                             className={cn(
-                                "px-4 py-2 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all",
+                                "px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all",
                                 pageType === opt.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-slate-600"
                             )}
                         >
@@ -541,7 +541,7 @@ const ContentManager = () => {
                 </div>
                 {pageType === 'header' && (
                     <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Header Category</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Header Category</span>
                         <select
                             value={selectedHeaderId}
                             onChange={(e) => setSelectedHeaderId(e.target.value)}
@@ -554,7 +554,7 @@ const ContentManager = () => {
                         </select>
                     </div>
                 )}
-                <div className="text-[11px] font-semibold text-slate-500">
+                <div className="text-[10px] font-semibold text-slate-500">
                     {pageType === 'home'
                         ? 'Editing sections for Home / All only'
                         : `Editing sections for: ${selectedHeader?.name || 'pick a header'}`}
@@ -568,7 +568,7 @@ const ContentManager = () => {
                     {/* Section list */}
                     <div className="space-y-4">
                         <div className="flex items-center justify-between px-2">
-                            <h3 className="text-xs font-black text-slate-900 uppercase tracking-[0.2em]">
+                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                                 Configured Sections ({sections.length})
                             </h3>
                             {isLoading && (
@@ -577,7 +577,7 @@ const ContentManager = () => {
                         </div>
 
                         {sections.length === 0 && !isLoading && (
-                            <div className="text-center py-16 bg-slate-50/50 rounded-2xl border-2 border-dashed border-slate-100">
+                            <div className="text-center py-16 bg-slate-50/50 rounded-xl border-2 border-dashed border-slate-100">
                                 <HiOutlineSparkles className="h-10 w-10 text-slate-200 mx-auto mb-3" />
                                 <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">
                                     No sections configured yet
@@ -597,9 +597,9 @@ const ContentManager = () => {
                                 const subcategoriesCfg = getSubcategoriesConfig(section);
                                 const productsCfg = getProductsConfig(section);
                                 return (
-                                    <Card key={section._id} className="p-4 border-none shadow-lg ring-1 ring-slate-100 bg-white rounded-xl group">
+                                    <Card key={section._id} className="p-4 border border-slate-200 shadow-sm bg-white rounded-xl group">
                                         <div className="flex items-center gap-4">
-                                            <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 shrink-0 overflow-hidden border border-slate-100">
+                                            <div className="h-12 w-12 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 shrink-0 overflow-hidden border border-slate-100">
                                                 {section.displayType === 'banners' && (
                                                     bannerThumb ? (
                                                         <img
@@ -617,20 +617,20 @@ const ContentManager = () => {
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-2 mb-1">
-                                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                                         #{idx + 1} • {displayMeta?.label || section.displayType}
                                                     </span>
                                                     <Badge
                                                         variant={section.status === 'active' ? 'success' : 'secondary'}
-                                                        className="text-[8px] font-black uppercase"
+                                                        className="text-[10px] font-bold uppercase"
                                                     >
                                                         {section.status}
                                                     </Badge>
                                                 </div>
-                                                <h4 className="text-sm font-black text-slate-900 mb-1">
+                                                <h4 className="text-sm font-bold text-slate-900 mb-1">
                                                     {section.title || '(No heading)'}
                                                 </h4>
-                                                <p className="text-[11px] text-slate-500">
+                                                <p className="text-[10px] text-slate-500">
                                                     {section.displayType === 'banners' && `${bannerCount} banners configured`}
                                                     {section.displayType === 'categories' && `${(categoriesCfg.categoryIds || []).length} categories • ${categoriesCfg.rows || 1} rows`}
                                                     {section.displayType === 'subcategories' && `${(subcategoriesCfg.subcategoryIds || []).length} subcategories • ${subcategoriesCfg.rows || 1} rows`}
@@ -680,7 +680,7 @@ const ContentManager = () => {
                                                 <div className="flex items-center gap-2">
                                                     <button
                                                         onClick={() => openEditModal(section)}
-                                                        className="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
+                                                        className="p-2 text-slate-400 hover:text-blue-600 hover:bg-primary/5 rounded-xl transition-all"
                                                     >
                                                         <HiOutlinePencilSquare className="h-5 w-5" />
                                                     </button>
@@ -702,13 +702,13 @@ const ContentManager = () => {
 
                 {/* Mobile Device Mockup — only configured sections, no fake fallback content */}
                 <div className="lg:col-span-4 sticky top-4">
-                    <div className="relative mx-auto border-[8px] border-slate-900 rounded-[3rem] h-[650px] w-[320px] shadow-2xl overflow-hidden bg-white ring-8 ring-slate-100">
-                        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-red-600 rounded-b-2xl z-20" />
+                    <div className="relative mx-auto border-[8px] border-slate-900 rounded-[3rem] h-[650px] w-[320px] shadow-sm overflow-hidden bg-white ring-8 ring-slate-100">
+                        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-blue-600 rounded-b-2xl z-20" />
 
                         <div className="h-full overflow-y-auto pt-8 pb-20 no-scrollbar">
                             <div className="p-4 flex items-center justify-between mb-2">
                                 <div className="h-8 w-8 rounded-full bg-slate-100 border border-slate-200" />
-                                <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                                     {pageType === 'home' ? 'Home' : (selectedHeader?.name || 'Header')}
                                 </div>
                                 <div className="h-8 w-8" />
@@ -717,7 +717,7 @@ const ContentManager = () => {
                             {sections.length === 0 ? (
                                 <div className="px-6 py-16 text-center">
                                     <HiOutlineSparkles className="h-8 w-8 text-slate-200 mx-auto mb-3" />
-                                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                         No sections yet
                                     </p>
                                     <p className="text-[10px] text-slate-400 mt-2">
@@ -734,7 +734,7 @@ const ContentManager = () => {
                                             return (
                                                 <div key={section._id} className="space-y-2">
                                                     {section.title ? (
-                                                        <p className="text-[11px] font-black text-slate-800">{section.title}</p>
+                                                        <p className="text-[10px] font-bold text-slate-800">{section.title}</p>
                                                     ) : null}
                                                     <div className="h-36 rounded-xl overflow-hidden bg-slate-100 relative">
                                                         {thumb ? (
@@ -750,7 +750,7 @@ const ContentManager = () => {
                                                         )}
                                                         {(banners[0].title || section.title) && (
                                                             <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent flex items-end p-3">
-                                                                <span className="text-white text-xs font-black">
+                                                                <span className="text-white text-xs font-bold">
                                                                     {banners[0].title || section.title}
                                                                 </span>
                                                             </div>
@@ -770,7 +770,7 @@ const ContentManager = () => {
                                             const count = (cfg.items || cfg.categoryIds || []).length;
                                             return (
                                                 <div key={section._id} className="space-y-2">
-                                                    <p className="text-[11px] font-black text-slate-800">
+                                                    <p className="text-[10px] font-bold text-slate-800">
                                                         {section.title || 'Categories'}
                                                     </p>
                                                     <div className="grid grid-cols-4 gap-2">
@@ -791,7 +791,7 @@ const ContentManager = () => {
                                             const count = (cfg.items || cfg.subcategoryIds || []).length;
                                             return (
                                                 <div key={section._id} className="space-y-2">
-                                                    <p className="text-[11px] font-black text-slate-800">
+                                                    <p className="text-[10px] font-bold text-slate-800">
                                                         {section.title || 'Subcategories'}
                                                     </p>
                                                     <p className="text-[10px] text-slate-400 font-semibold">{count} subcategories</p>
@@ -804,7 +804,7 @@ const ContentManager = () => {
                                             const count = (cfg.items || cfg.productIds || []).length;
                                             return (
                                                 <div key={section._id} className="space-y-2">
-                                                    <p className="text-[11px] font-black text-slate-800">
+                                                    <p className="text-[10px] font-bold text-slate-800">
                                                         {section.title || 'Products'}
                                                     </p>
                                                     <div className="grid grid-cols-2 gap-2">
@@ -836,7 +836,7 @@ const ContentManager = () => {
                             ))}
                         </div>
                     </div>
-                    <p className="text-center text-[10px] font-black text-slate-400 uppercase tracking-widest mt-6">
+                    <p className="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-6">
                         Live preview (configured only)
                     </p>
                 </div>
@@ -850,18 +850,18 @@ const ContentManager = () => {
             >
                 <div className="space-y-6">
                     <div className={cn(
-                        "rounded-2xl border px-4 py-3",
+                        "rounded-xl border px-4 py-3",
                         pageType === 'home'
                             ? "bg-emerald-50 border-emerald-100"
                             : "bg-sky-50 border-sky-100"
                     )}>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">
                             Publishing target
                         </p>
                         {pageType === 'home' ? (
                             <>
                                 <p className="text-sm font-bold text-slate-900">Home Page only</p>
-                                <p className="text-[11px] text-slate-500 mt-1">
+                                <p className="text-[10px] text-slate-500 mt-1">
                                     This section will show only on the main Home / All tab. It will not appear inside header categories.
                                 </p>
                             </>
@@ -873,7 +873,7 @@ const ContentManager = () => {
                                         ? ` (${formData.targetHeaderIds.length} selected)`
                                         : ''}
                                 </p>
-                                <p className="text-[11px] text-slate-500 mt-1 mb-3">
+                                <p className="text-[10px] text-slate-500 mt-1 mb-3">
                                     Select All and/or specific headers. All shows on the customer All tab.
                                 </p>
                                 <div className="flex flex-wrap gap-2">
@@ -886,7 +886,7 @@ const ContentManager = () => {
                                             }))
                                         }
                                         className={cn(
-                                            "px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all",
+                                            "px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all",
                                             allTabSelected
                                                 ? "bg-sky-600 text-white border-sky-600 shadow-sm"
                                                 : "bg-white text-slate-600 border-slate-200 hover:border-sky-300"
@@ -907,7 +907,7 @@ const ContentManager = () => {
                                                     }))
                                                 }
                                                 className={cn(
-                                                    "px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all",
+                                                    "px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all",
                                                     selected
                                                         ? "bg-sky-600 text-white border-sky-600 shadow-sm"
                                                         : "bg-white text-slate-600 border-slate-200 hover:border-sky-300"
@@ -919,7 +919,7 @@ const ContentManager = () => {
                                     })}
                                 </div>
                                 {!formData.targetHeaderIds?.length && (
-                                    <p className="text-[11px] text-rose-500 font-semibold mt-2">
+                                    <p className="text-[10px] text-rose-500 font-semibold mt-2">
                                         Select at least one header category (or All)
                                     </p>
                                 )}
@@ -930,7 +930,7 @@ const ContentManager = () => {
                     {/* Display type & status */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Display Type</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Display Type</label>
                             <select
                                 value={formData.displayType}
                                 onChange={(e) => {
@@ -938,7 +938,7 @@ const ContentManager = () => {
                                     setFormData(prev => ({ ...prev, displayType: value }));
                                     setActiveTab(value);
                                 }}
-                                className="w-full p-3 bg-slate-50 rounded-2xl text-xs font-black outline-none"
+                                className="w-full p-3 bg-slate-50 rounded-xl text-xs font-bold outline-none"
                             >
                                 {DISPLAY_TYPES.map(dt => (
                                     <option key={dt.id} value={dt.id}>{dt.label}</option>
@@ -946,11 +946,11 @@ const ContentManager = () => {
                             </select>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</label>
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Status</label>
                             <select
                                 value={formData.status}
                                 onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value }))}
-                                className="w-full p-3 bg-slate-50 rounded-2xl text-xs font-black outline-none"
+                                className="w-full p-3 bg-slate-50 rounded-xl text-xs font-bold outline-none"
                             >
                                 <option value="active">Active</option>
                                 <option value="inactive">Inactive</option>
@@ -960,13 +960,13 @@ const ContentManager = () => {
 
                     {/* Heading - required for category/subcategory/product */}
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                             Section Heading {['categories', 'subcategories', 'products'].includes(formData.displayType) && <span className="text-rose-500">*</span>}
                         </label>
                         <input
                             value={formData.title}
                             onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                            className="w-full p-4 bg-slate-50 rounded-2xl text-sm font-bold border-none outline-none ring-1 ring-transparent focus:ring-primary/20 transition-all"
+                            className="w-full p-4 bg-slate-50 rounded-xl text-sm font-bold border-none outline-none border border-slate-200 focus:ring-blue-500/30 transition-all"
                             placeholder="E.g. Grocery Essentials"
                         />
                     </div>
@@ -975,13 +975,13 @@ const ContentManager = () => {
                     {formData.displayType === 'banners' && (
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                     Banner Items
                                 </span>
                                 <button
                                     type="button"
                                     onClick={addBannerItem}
-                                    className="flex items-center gap-1 text-[10px] font-black text-primary"
+                                    className="flex items-center gap-1 text-[10px] font-bold text-blue-600"
                                 >
                                     <HiOutlinePlus className="h-3 w-3" />
                                     Add banner
@@ -1021,7 +1021,7 @@ const ContentManager = () => {
                                                             onClick={() =>
                                                                 bannerFileInputsRef.current[idx]?.click()
                                                             }
-                                                            className="inline-flex items-center px-3 py-1.5 rounded-lg text-[11px] font-bold bg-red-600 text-white hover:bg-red-700 transition-colors"
+                                                            className="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors"
                                                         >
                                                             {item.imageUrl ? 'Change image' : 'Choose image file'}
                                                         </button>
@@ -1050,7 +1050,7 @@ const ContentManager = () => {
                                                     <select
                                                         value={item.linkType || 'none'}
                                                         onChange={(e) => updateBannerItem(idx, { linkType: e.target.value })}
-                                                        className="w-full p-2.5 bg-slate-50 rounded-xl text-xs font-black outline-none"
+                                                        className="w-full p-2.5 bg-slate-50 rounded-xl text-xs font-bold outline-none"
                                                     >
                                                         <option value="none">No link</option>
                                                         <option value="header">Header</option>
@@ -1087,7 +1087,7 @@ const ContentManager = () => {
                         <div className="space-y-4">
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                         Number of categories
                                     </label>
                                     <input
@@ -1095,11 +1095,11 @@ const ContentManager = () => {
                                         min={1}
                                         value={formData.maxCategories}
                                         onChange={(e) => setFormData(prev => ({ ...prev, maxCategories: Number(e.target.value) || 1 }))}
-                                        className="w-full p-3 bg-slate-50 rounded-2xl text-xs font-bold border-none outline-none"
+                                        className="w-full p-3 bg-slate-50 rounded-xl text-xs font-bold border-none outline-none"
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                         Rows (4 columns on mobile)
                                     </label>
                                     <input
@@ -1107,12 +1107,12 @@ const ContentManager = () => {
                                         min={1}
                                         value={formData.categoryRows}
                                         onChange={(e) => setFormData(prev => ({ ...prev, categoryRows: Number(e.target.value) || 1 }))}
-                                        className="w-full p-3 bg-slate-50 rounded-2xl text-xs font-bold border-none outline-none"
+                                        className="w-full p-3 bg-slate-50 rounded-xl text-xs font-bold border-none outline-none"
                                     />
                                 </div>
                             </div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                         Categories {pageType === 'home' ? '(Across all headers)' : `(Under ${selectedHeader?.name})`}
                                     </label>
                                     <div className="relative">
@@ -1121,7 +1121,7 @@ const ContentManager = () => {
                                             placeholder="Search categories..."
                                             value={catSearchTerm}
                                             onChange={(e) => setCatSearchTerm(e.target.value)}
-                                            className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-[10px] font-bold outline-none focus:ring-1 focus:ring-primary/20 w-40"
+                                            className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500/30 w-40"
                                         />
                                     </div>
                                 </div>
@@ -1138,7 +1138,7 @@ const ContentManager = () => {
                                             return (
                                                 <div key={header._id} className="space-y-2">
                                                     {pageType === 'home' && (
-                                                        <div className="text-[9px] font-black text-slate-300 uppercase tracking-[0.2em] mb-1">
+                                                        <div className="text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">
                                                             {header.name}
                                                         </div>
                                                     )}
@@ -1156,9 +1156,9 @@ const ContentManager = () => {
                                                                         }))
                                                                     }
                                                                     className={cn(
-                                                                        "px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all",
+                                                                        "px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all",
                                                                         isSelected
-                                                                            ? "bg-primary text-white border-primary shadow-sm"
+                                                                            ? "bg-blue-600 text-white border-primary shadow-sm"
                                                                             : "bg-white text-slate-600 border-slate-200 hover:border-primary/30 hover:bg-slate-50"
                                                                     )}
                                                                 >
@@ -1180,7 +1180,7 @@ const ContentManager = () => {
                     {formData.displayType === 'subcategories' && (
                         <div className="space-y-4">
                                 <div className="flex items-center justify-between mb-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                         Parent categories
                                     </label>
                                     <div className="relative">
@@ -1189,7 +1189,7 @@ const ContentManager = () => {
                                             placeholder="Search..."
                                             value={catSearchTerm}
                                             onChange={(e) => setCatSearchTerm(e.target.value)}
-                                            className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-[10px] font-bold outline-none focus:ring-1 focus:ring-primary/20 w-32"
+                                            className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500/30 w-32"
                                         />
                                     </div>
                                 </div>
@@ -1207,7 +1207,7 @@ const ContentManager = () => {
                                             return (
                                                 <div key={header._id} className="space-y-3">
                                                     {pageType === 'home' && (
-                                                        <div className="text-[9px] font-black text-slate-300 uppercase tracking-[0.2em] mb-1">
+                                                        <div className="text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">
                                                             {header.name}
                                                         </div>
                                                     )}
@@ -1242,9 +1242,9 @@ const ContentManager = () => {
                                                                             })
                                                                         }
                                                                         className={cn(
-                                                                            "px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all",
+                                                                            "px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all",
                                                                             isSelected
-                                                                                ? "bg-primary text-white border-primary shadow-sm"
+                                                                                ? "bg-blue-600 text-white border-primary shadow-sm"
                                                                                 : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-white"
                                                                         )}
                                                                     >
@@ -1270,7 +1270,7 @@ const ContentManager = () => {
                                                                                         className={cn(
                                                                                             "px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all",
                                                                                             isSubSelected
-                                                                                                ? "bg-primary/10 text-primary border-primary/20"
+                                                                                                ? "bg-primary/10 text-blue-600 border-primary/20"
                                                                                                 : "bg-white text-slate-500 border-slate-200 hover:border-primary/20"
                                                                                         )}
                                                                                     >
@@ -1292,7 +1292,7 @@ const ContentManager = () => {
                                     Displayed in 4-column grids per row.
                                 </p>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                     Rows
                                 </label>
                                 <input
@@ -1300,7 +1300,7 @@ const ContentManager = () => {
                                     min={1}
                                     value={formData.subCategoryRows}
                                     onChange={(e) => setFormData(prev => ({ ...prev, subCategoryRows: Number(e.target.value) || 1 }))}
-                                    className="w-full p-3 bg-slate-50 rounded-2xl text-xs font-bold border-none outline-none"
+                                    className="w-full p-3 bg-slate-50 rounded-xl text-xs font-bold border-none outline-none"
                                 />
                             </div>
                         </div>
@@ -1310,7 +1310,7 @@ const ContentManager = () => {
                         <div className="space-y-4">
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                         Rows
                                     </label>
                                     <input
@@ -1319,11 +1319,11 @@ const ContentManager = () => {
                                         disabled={formData.singleRowScrollable}
                                         value={formData.productRows}
                                         onChange={(e) => setFormData(prev => ({ ...prev, productRows: Number(e.target.value) || 1 }))}
-                                        className="w-full p-3 bg-slate-50 rounded-2xl text-xs font-bold border-none outline-none"
+                                        className="w-full p-3 bg-slate-50 rounded-xl text-xs font-bold border-none outline-none"
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                         Columns
                                     </label>
                                     <input
@@ -1331,7 +1331,7 @@ const ContentManager = () => {
                                         min={1}
                                         value={formData.productColumns}
                                         onChange={(e) => setFormData(prev => ({ ...prev, productColumns: Number(e.target.value) || 1 }))}
-                                        className="w-full p-3 bg-slate-50 rounded-2xl text-xs font-bold border-none outline-none"
+                                        className="w-full p-3 bg-slate-50 rounded-xl text-xs font-bold border-none outline-none"
                                     />
                                 </div>
                             </div>
@@ -1342,12 +1342,12 @@ const ContentManager = () => {
                                     checked={formData.singleRowScrollable}
                                     onChange={(e) => setFormData(prev => ({ ...prev, singleRowScrollable: e.target.checked }))}
                                 />
-                                <label htmlFor="singleRowScrollable" className="text-[11px] font-bold text-slate-600">
+                                <label htmlFor="singleRowScrollable" className="text-[10px] font-bold text-slate-600">
                                     Show products in a single horizontally scrollable row
                                 </label>
                             </div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                         Filter by categories / subcategories (optional)
                                     </label>
                                     <div className="relative">
@@ -1356,11 +1356,11 @@ const ContentManager = () => {
                                             placeholder="Search..."
                                             value={catSearchTerm}
                                             onChange={(e) => setCatSearchTerm(e.target.value)}
-                                            className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-[10px] font-bold outline-none focus:ring-1 focus:ring-primary/20 w-32"
+                                            className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-sm font-medium outline-none focus:ring-1 focus:ring-blue-500/30 w-32"
                                         />
                                     </div>
                                 </div>
-                                <div className="space-y-4 max-h-60 overflow-y-auto pr-2 custom-scrollbar border border-slate-100 rounded-2xl p-4 bg-slate-50/30">
+                                <div className="space-y-4 max-h-60 overflow-y-auto pr-2 custom-scrollbar border border-slate-100 rounded-xl p-4 bg-slate-50/30">
                                     {headerCategories
                                         .filter(h => pageType === 'home' || h._id === selectedHeaderId)
                                         .map(header => {
@@ -1374,7 +1374,7 @@ const ContentManager = () => {
                                             return (
                                                 <div key={header._id} className="space-y-3">
                                                     {pageType === 'home' && (
-                                                        <div className="text-[9px] font-black text-slate-300 uppercase tracking-[0.2em]">
+                                                        <div className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">
                                                             {header.name}
                                                         </div>
                                                     )}
@@ -1410,9 +1410,9 @@ const ContentManager = () => {
                                                                             })
                                                                         }
                                                                         className={cn(
-                                                                            "px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all",
+                                                                            "px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all",
                                                                             isSelected
-                                                                                ? "bg-primary text-white border-primary shadow-sm"
+                                                                                ? "bg-blue-600 text-white border-primary shadow-sm"
                                                                                 : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
                                                                         )}
                                                                     >
@@ -1438,7 +1438,7 @@ const ContentManager = () => {
                                                                                             className={cn(
                                                                                                 "px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all",
                                                                                                 isSubSelected
-                                                                                                    ? "bg-primary/10 text-primary border-primary/20"
+                                                                                                    ? "bg-primary/10 text-blue-600 border-primary/20"
                                                                                                     : "bg-white text-slate-500 border-slate-200 hover:border-primary/20"
                                                                                             )}
                                                                                         >
@@ -1464,7 +1464,7 @@ const ContentManager = () => {
                     <button
                         onClick={handleSaveSection}
                         disabled={isSaving || (pageType === 'header' && !(formData.targetHeaderIds || []).length)}
-                        className="w-full py-4 bg-primary text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-60 disabled:hover:scale-100"
+                        className="w-full py-4 bg-blue-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-sm shadow-primary/20 transition-all disabled:opacity-60 disabled:hover:scale-100"
                     >
                         {isSaving
                             ? 'SAVING...'

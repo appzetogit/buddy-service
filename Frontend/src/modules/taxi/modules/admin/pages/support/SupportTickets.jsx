@@ -4,8 +4,8 @@ import { adminSupportService } from '../../../shared/services/supportTicketServi
 
 const statusBadgeClass = (status) => {
   if (status === 'closed') return 'bg-emerald-50 text-emerald-600';
-  if (status === 'assigned') return 'bg-green-50 text-green-600';
-  return 'bg-green-50 text-green-600';
+  if (status === 'assigned') return 'bg-blue-50 text-blue-600';
+  return 'bg-blue-50 text-blue-600';
 };
 
 const SupportTickets = () => {
@@ -120,14 +120,14 @@ const SupportTickets = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 lg:p-8">
+    <div className="space-y-5">
       <div className="mb-6">
         <div className="mb-2 flex items-center gap-1.5 text-xs text-gray-400">
           <span>Support Management</span>
           <ChevronRight size={12} />
           <span className="text-gray-700">Support Tickets</span>
         </div>
-        <h1 className="text-xl text-gray-900 font-bold">Support Tickets</h1>
+        <h1 className="text-xl text-slate-900 font-bold">Support Tickets</h1>
       </div>
 
       {error ? (
@@ -137,35 +137,35 @@ const SupportTickets = () => {
       ) : null}
 
       <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-4">
           <p className="text-xs font-semibold text-gray-500">Total Tickets</p>
-          <p className="mt-2 text-2xl font-semibold text-gray-900">{stats.totalTickets || 0}</p>
+          <p className="mt-2 text-2xl font-semibold text-slate-900">{stats.totalTickets || 0}</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-4">
           <p className="text-xs font-semibold text-gray-500">Pending Tickets</p>
-          <p className="mt-2 text-2xl font-semibold text-green-600">{stats.pendingTickets || 0}</p>
+          <p className="mt-2 text-2xl font-semibold text-blue-600">{stats.pendingTickets || 0}</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-4">
           <p className="text-xs font-semibold text-gray-500">Assigned Tickets</p>
-          <p className="mt-2 text-2xl font-semibold text-green-600">{stats.assignedTickets || 0}</p>
+          <p className="mt-2 text-2xl font-semibold text-blue-600">{stats.assignedTickets || 0}</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-4">
           <p className="text-xs font-semibold text-gray-500">Closed Tickets</p>
           <p className="mt-2 text-2xl font-semibold text-emerald-600">{stats.closedTickets || 0}</p>
         </div>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
-        <div className="rounded-xl border border-gray-200 bg-white">
-          <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 p-4">
-            <div className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-500">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
+            <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-gray-500">
               <Filter size={15} />
               <span>Filters</span>
             </div>
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
-              className="rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
             >
               <option value="all">All status</option>
               <option value="pending">Pending</option>
@@ -175,7 +175,7 @@ const SupportTickets = () => {
             <select
               value={userTypeFilter}
               onChange={(event) => setUserTypeFilter(event.target.value)}
-              className="rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
             >
               <option value="all">All user types</option>
               <option value="user">User</option>
@@ -185,19 +185,19 @@ const SupportTickets = () => {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search ticket..."
-              className="min-w-[220px] flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+              className="min-w-[220px] flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
             />
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50">
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Ticket ID</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Title</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">User</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Status</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500">Action</th>
+                <tr className="border-b border-slate-200 bg-slate-50">
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Ticket ID</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Title</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">User</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -217,7 +217,7 @@ const SupportTickets = () => {
                   tickets.map((ticket) => (
                     <tr key={ticket.id} className="border-b border-gray-50 last:border-b-0">
                       <td className="px-4 py-3 text-xs font-semibold text-gray-700">{ticket.ticketCode}</td>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">{ticket.title}</td>
+                      <td className="px-4 py-3 text-sm font-medium text-slate-900">{ticket.title}</td>
                       <td className="px-4 py-3 text-sm text-gray-600">
                         <p className="font-medium text-gray-800">{ticket.requesterName}</p>
                         <p className="text-xs text-gray-500">{ticket.userType}</p>
@@ -231,7 +231,7 @@ const SupportTickets = () => {
                         <button
                           type="button"
                           onClick={() => setSelectedTicketCode(ticket.ticketCode)}
-                          className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                          className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-slate-50"
                         >
                           View
                         </button>
@@ -244,9 +244,9 @@ const SupportTickets = () => {
           </div>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-5">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-5">
           {!selectedTicket ? (
-            <div className="flex min-h-[300px] items-center justify-center rounded-lg border border-dashed border-gray-200 text-sm text-gray-400">
+            <div className="flex min-h-[300px] items-center justify-center rounded-lg border border-dashed border-slate-200 text-sm text-gray-400">
               Select ticket to view detail
             </div>
           ) : (
@@ -255,7 +255,7 @@ const SupportTickets = () => {
                 <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                   {selectedTicket.ticketCode}
                 </p>
-                <h3 className="mt-1 text-lg text-gray-900 font-bold">{selectedTicket.title}</h3>
+                <h3 className="mt-1 text-lg text-slate-900 font-bold">{selectedTicket.title}</h3>
                 <p className="mt-1 text-sm text-gray-500">
                   {selectedTicket.requesterName} • {selectedTicket.requesterPhone || 'N/A'} •{' '}
                   {selectedTicket.userType}
@@ -266,7 +266,7 @@ const SupportTickets = () => {
                 <button
                   type="button"
                   onClick={() => updateTicket({ assignToMe: true })}
-                  className="rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-slate-50"
                 >
                   Assign To Me
                 </button>
@@ -279,9 +279,9 @@ const SupportTickets = () => {
                 </button>
               </div>
 
-              <div className="max-h-72 space-y-3 overflow-y-auto rounded-lg border border-gray-100 bg-gray-50 p-3">
+              <div className="max-h-72 space-y-3 overflow-y-auto rounded-lg border border-slate-200 bg-gray-50 p-3">
                 {(selectedTicket.messages || []).map((message) => (
-                  <div key={message.id} className="rounded-lg border border-gray-100 bg-white p-3">
+                  <div key={message.id} className="rounded-lg border border-slate-200 bg-white p-3">
                     <p className="text-xs font-semibold uppercase text-gray-500">
                       {message.senderRole} • {message.senderName}
                     </p>
@@ -296,13 +296,13 @@ const SupportTickets = () => {
                   value={replyText}
                   onChange={(event) => setReplyText(event.target.value)}
                   placeholder="Write reply..."
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
                 />
                 <button
                   type="button"
                   onClick={handleReply}
                   disabled={sending || !replyText.trim()}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Send size={15} />
                   {sending ? 'Sending...' : 'Send Reply'}

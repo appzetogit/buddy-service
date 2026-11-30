@@ -215,29 +215,29 @@ const DriverList = ({ mode = 'approved' }) => {
   const showingTo = totalEntries === 0 ? 0 : Math.min(startIndex + drivers.length, totalEntries);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] p-3 lg:p-4 font-sans text-gray-900">
+    <div className="space-y-5 text-slate-900">
       {error && (
         <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">
           {error}
         </div>
       )}
       <div className="mb-3">
-        <div className="flex items-center gap-1.5 text-[11px] text-gray-500 mb-0.5">
+        <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-0.5">
           <span>Drivers</span>
           <ChevronRight size={10} />
-          <span className="text-gray-700 font-medium">{mode === 'active' ? 'Active Drivers' : 'Approved Drivers'}</span>
+          <span className="text-slate-700 font-medium">{mode === 'active' ? 'Active Drivers' : 'Approved Drivers'}</span>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-base text-gray-900 font-bold">{mode === 'active' ? 'Active Drivers' : 'Approved Drivers'}</h1>
+          <h1 className="text-base text-slate-900 font-bold">{mode === 'active' ? 'Active Drivers' : 'Approved Drivers'}</h1>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-slate-200 p-3 mb-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative w-full sm:w-auto">
-             <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+             <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
              <input
-               className="w-full sm:w-[280px] pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-md focus:outline-none focus:ring-1 focus:ring-yellow-400 focus:border-yellow-400"
+               className="w-full sm:w-[280px] pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
                placeholder="Search by name, phone, or location"
                value={searchTerm}
                onChange={(e) => setSearchTerm(e.target.value)}
@@ -245,12 +245,12 @@ const DriverList = ({ mode = 'approved' }) => {
           </div>
           
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="flex items-center gap-1.5 text-xs text-gray-500">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500">
               <span>Show</span>
               <select
                 value={itemsPerPage}
                 onChange={(e) => setItemsPerPage(parseInt(e.target.value, 10))}
-                className="border border-gray-200 rounded-md px-1.5 py-1 text-xs text-gray-700 font-semibold focus:outline-none focus:ring-1 focus:ring-yellow-400 focus:border-yellow-400"
+                className="border border-slate-200 rounded-lg px-1.5 py-1 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -259,7 +259,7 @@ const DriverList = ({ mode = 'approved' }) => {
             </div>
             <button 
               onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-md shadow-sm hover:bg-gray-50 transition-colors ml-auto sm:ml-0"
+              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg shadow-sm hover:bg-slate-50 transition-colors ml-auto sm:ml-0"
             >
               <Filter size={14} /> Filters
             </button>
@@ -268,13 +268,13 @@ const DriverList = ({ mode = 'approved' }) => {
         
         {/* Filters Panel */}
         {showFilters && (
-          <div className="mt-3 pt-3 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Date Range</label>
+              <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Date Range</label>
               <select 
                 value={filters.dateRange}
                 onChange={(e) => setFilters({...filters, dateRange: e.target.value})}
-                className="w-full border border-gray-200 rounded-md px-2 py-1.5 text-xs text-gray-700 bg-gray-50 outline-none focus:border-yellow-400 focus:bg-white"
+                className="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-700 bg-slate-50 outline-none focus:border-blue-500 focus:bg-white"
               >
                 <option value="">All Time</option>
                 <option value="today">Today</option>
@@ -283,11 +283,11 @@ const DriverList = ({ mode = 'approved' }) => {
               </select>
             </div>
             <div>
-              <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Vehicle Type</label>
+              <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Vehicle Type</label>
               <select 
                 value={filters.vehicleType}
                 onChange={(e) => setFilters({...filters, vehicleType: e.target.value})}
-                className="w-full border border-gray-200 rounded-md px-2 py-1.5 text-xs text-gray-700 bg-gray-50 outline-none focus:border-yellow-400 focus:bg-white"
+                className="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-700 bg-slate-50 outline-none focus:border-blue-500 focus:bg-white"
               >
                 <option value="">All Types</option>
                 <option value="sedan">Sedan</option>
@@ -300,11 +300,11 @@ const DriverList = ({ mode = 'approved' }) => {
       </div>
 
       {/* Table Card */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-visible">
+      <div className="bg-white rounded-lg border border-slate-200 overflow-visible">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse whitespace-nowrap">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-100 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+              <tr className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                 <th className="px-3 py-2">Name</th>
                 <th className="px-3 py-2">Code</th>
                 <th className="px-3 py-2">Location</th>
@@ -319,44 +319,44 @@ const DriverList = ({ mode = 'approved' }) => {
                 <th className="px-3 py-2 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 text-xs text-gray-700">
+            <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
               {isLoading ? (
                 <tr>
-                  <td colSpan="12" className="px-3 py-6 text-center text-gray-400">Loading drivers...</td>
+                  <td colSpan="12" className="px-3 py-6 text-center text-slate-400">Loading drivers...</td>
                 </tr>
               ) : drivers.length === 0 ? (
                 <tr>
-                  <td colSpan="12" className="px-3 py-6 text-center text-gray-400">No drivers found.</td>
+                  <td colSpan="12" className="px-3 py-6 text-center text-slate-400">No drivers found.</td>
                 </tr>
               ) : (
                 drivers.map((driver) => (
-                  <tr key={driver.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-1.5 font-medium text-gray-900">{driver.name}</td>
+                  <tr key={driver.id} className="hover:bg-slate-50 transition-colors">
+                    <td className="px-3 py-1.5 font-medium text-slate-900">{driver.name}</td>
                     <td className="px-3 py-1.5">
-                      <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-200">
+                      <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                         {driver.driverCode}
                       </span>
                     </td>
-                    <td className="px-3 py-1.5 text-gray-600">{driver.serviceLocation}</td>
+                    <td className="px-3 py-1.5 text-slate-600">{driver.serviceLocation}</td>
                     <td className="px-3 py-1.5 font-medium">{driver.phone}</td>
-                    <td className="px-3 py-1.5 text-gray-600">{driver.transportType}</td>
+                    <td className="px-3 py-1.5 text-slate-600">{driver.transportType}</td>
                     <td className="px-3 py-1.5">
                       {driver.onlineSelfieImage ? (
                         <button
                           type="button"
                           onClick={() => window.open(driver.onlineSelfieImage, '_blank', 'noopener,noreferrer')}
-                          className="flex items-center gap-1.5 rounded border border-gray-200 bg-white px-1.5 py-0.5 hover:bg-gray-50 transition-colors"
+                          className="flex items-center gap-1.5 rounded border border-slate-200 bg-white px-1.5 py-0.5 hover:bg-slate-50 transition-colors"
                         >
                           <img src={driver.onlineSelfieImage} alt={`${driver.name} selfie`} className="h-5 w-5 rounded object-cover" />
                         </button>
                       ) : (
-                        <span className="text-[10px] text-gray-400">No selfie</span>
+                        <span className="text-[10px] text-slate-400">No selfie</span>
                       )}
                     </td>
                     <td className="px-3 py-1.5 text-center">
                       <button
                         onClick={() => navigate(`/admin/drivers/${driver.id}?tab=Documents`)}
-                        className="inline-flex items-center justify-center w-6 h-6 rounded border border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-black transition-colors"
+                        className="inline-flex items-center justify-center w-6 h-6 rounded border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-black transition-colors"
                         title="View Documents"
                       >
                         <FileText size={12} />
@@ -370,15 +370,15 @@ const DriverList = ({ mode = 'approved' }) => {
                     <td className="px-3 py-1.5">
                       <div className="flex items-center gap-0.5">
                         {[1, 2, 3, 4, 5].map((s) => (
-                          <Star key={s} size={10} className={s <= Math.round(driver.rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-200"} />
+                          <Star key={s} size={10} className={s <= Math.round(driver.rating) ? "fill-yellow-400 text-yellow-400" : "text-slate-200"} />
                         ))}
                       </div>
                     </td>
-                    <td className="px-3 py-1.5 text-[10px] text-gray-500 whitespace-nowrap">{formatDate(driver.registeredAt)}</td>
+                    <td className="px-3 py-1.5 text-[10px] text-slate-500 whitespace-nowrap">{formatDate(driver.registeredAt)}</td>
                     <td className="px-3 py-1.5 text-right">
                       <button
                         onClick={() => navigate(`/admin/drivers/${driver.id}?tab=Payment History`)}
-                        className="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded text-[11px] transition-colors"
+                        className="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded text-xs transition-colors"
                         title="Manage Driver Wallet"
                       >
                         <Wallet size={11} className="text-emerald-600" />
@@ -389,7 +389,7 @@ const DriverList = ({ mode = 'approved' }) => {
                       <div className="relative inline-block">
                         <button 
                           onClick={(e) => toggleMenu(e, driver.id)}
-                          className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-gray-100 text-gray-500 transition-colors"
+                          className="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 transition-colors"
                         >
                           <MoreVertical size={14} />
                         </button>
@@ -404,7 +404,7 @@ const DriverList = ({ mode = 'approved' }) => {
 
         {/* Footer */}
         {!isLoading && drivers.length > 0 && (
-          <div className="p-3 flex items-center justify-between text-xs text-gray-500 border-t border-gray-100 bg-gray-50/50">
+          <div className="p-3 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 bg-slate-50/50">
             <span>Showing {showingFrom} to {showingTo} of {totalEntries} entries</span>
             <div className="flex items-center gap-1">
               <button
@@ -414,7 +414,7 @@ const DriverList = ({ mode = 'approved' }) => {
               >
                 Prev
               </button>
-              <button className="px-2.5 py-1 rounded bg-yellow-400 text-black font-bold">{safePage}</button>
+              <button className="px-2.5 py-1 rounded bg-blue-600 text-white font-bold">{safePage}</button>
               <button
                 className="px-2 py-1 font-semibold hover:text-black disabled:opacity-50"
                 disabled={safePage >= totalPages}
@@ -431,7 +431,7 @@ const DriverList = ({ mode = 'approved' }) => {
         <>
           <div className="fixed inset-0 z-[9998] bg-transparent" onClick={closeMenu} />
           <div
-            className="fixed z-[9999] bg-white rounded-xl shadow-xl border border-gray-200 p-1.5 overflow-y-auto transform origin-top-right transition-all"
+            className="fixed z-[9999] bg-white rounded-xl shadow-sm border border-slate-200 p-1.5 overflow-y-auto transform origin-top-right transition-all"
             style={{
               width: ACTION_MENU_WIDTH,
               maxHeight: `min(${ACTION_MENU_MAX_HEIGHT}px, calc(100vh - 24px))`,
@@ -443,7 +443,7 @@ const DriverList = ({ mode = 'approved' }) => {
                 closeMenu();
                 navigate(`/admin/drivers/${activeMenu}?tab=Payment History`);
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 hover:text-emerald-700 text-gray-700 rounded-lg transition-colors text-sm font-medium"
+              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 rounded-lg transition-colors text-sm font-medium"
             >
               <Wallet size={15} className="text-emerald-600" /> Manage Wallet
             </button>
@@ -452,7 +452,7 @@ const DriverList = ({ mode = 'approved' }) => {
                 closeMenu();
                 handleAction('disapprove', activeMenu);
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-red-50 hover:text-red-700 text-gray-700 rounded-lg transition-colors text-sm font-medium"
+              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-red-50 hover:text-red-700 text-slate-700 rounded-lg transition-colors text-sm font-medium"
             >
               <XCircle size={15} className="text-red-600" /> Disapprove
             </button>
@@ -461,7 +461,7 @@ const DriverList = ({ mode = 'approved' }) => {
                 closeMenu();
                 navigate(`/admin/drivers/edit/${activeMenu}`);
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 text-gray-700 rounded-lg transition-colors text-sm font-medium"
+              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 text-slate-700 rounded-lg transition-colors text-sm font-medium"
             >
               <Edit2 size={15} className="text-yellow-600" /> Edit Details
             </button>
@@ -470,7 +470,7 @@ const DriverList = ({ mode = 'approved' }) => {
                 closeMenu();
                 setPasswordModal({ isOpen: true, driverId: activeMenu, password: '', isSubmitting: false });
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 text-gray-700 rounded-lg transition-colors text-sm font-medium"
+              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 text-slate-700 rounded-lg transition-colors text-sm font-medium"
             >
               <Key size={15} className="text-blue-600" /> Reset Password
             </button>
@@ -479,17 +479,17 @@ const DriverList = ({ mode = 'approved' }) => {
                 closeMenu();
                 navigate(`/admin/drivers/${activeMenu}`);
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 text-gray-700 rounded-lg transition-colors text-sm font-medium"
+              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 text-slate-700 rounded-lg transition-colors text-sm font-medium"
             >
-              <Eye size={15} className="text-gray-500" /> View Profile
+              <Eye size={15} className="text-slate-500" /> View Profile
             </button>
-            <div className="h-px bg-gray-100 my-1 mx-1" />
+            <div className="h-px bg-slate-100 my-1 mx-1" />
             <button
               onClick={() => {
                 closeMenu();
                 handleAction('delete', activeMenu);
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-red-50 hover:text-red-700 text-gray-700 rounded-lg transition-colors text-sm font-medium"
+              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-red-50 hover:text-red-700 text-slate-700 rounded-lg transition-colors text-sm font-medium"
             >
               <Trash2 size={15} className="text-red-600" /> Delete Driver
             </button>
@@ -502,34 +502,34 @@ const DriverList = ({ mode = 'approved' }) => {
       <AnimatePresence>
         {passwordModal.isOpen && (
           <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl w-full max-w-sm shadow-xl border border-gray-100 overflow-hidden p-6 space-y-5">
+            <div className="bg-white rounded-xl w-full max-w-sm shadow-sm border border-slate-100 overflow-hidden p-6 space-y-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">Update Password</h3>
-                  <p className="text-xs text-gray-500 mt-0.5">Set a new password for this driver</p>
+                  <h3 className="text-lg font-bold text-slate-900">Update Password</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">Set a new password for this driver</p>
                 </div>
                 <button 
                   onClick={() => setPasswordModal({ isOpen: false, driverId: null, password: '', isSubmitting: false })}
-                  className="text-gray-400 hover:text-gray-900 transition-colors"
+                  className="text-slate-400 hover:text-slate-900 transition-colors"
                 >
                   <XCircle size={20} />
                 </button>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">New Password</label>
+                <label className="block text-xs font-semibold text-slate-500 mb-1.5">New Password</label>
                 <div className="relative">
-                  <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input 
                     type="text" 
                     placeholder="Enter new password"
                     autoFocus
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-yellow-400 focus:border-yellow-400 transition-colors"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-colors"
                     value={passwordModal.password}
                     onChange={(e) => setPasswordModal(prev => ({ ...prev, password: e.target.value }))}
                   />
                 </div>
-                <p className="text-[10px] text-gray-400 mt-1.5">Minimum 8 characters required.</p>
+                <p className="text-[10px] text-slate-400 mt-1.5">Minimum 8 characters required.</p>
               </div>
 
               <button 
@@ -538,7 +538,7 @@ const DriverList = ({ mode = 'approved' }) => {
                   handleAction('password', passwordModal.driverId);
                 }}
                 disabled={passwordModal.isSubmitting || !passwordModal.password}
-                className="w-full py-2 bg-yellow-400 text-black rounded-lg text-sm font-bold shadow-sm hover:bg-yellow-500 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-2 bg-blue-600 text-white rounded-lg text-sm font-bold shadow-sm hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {passwordModal.isSubmitting ? <Loader2 className="animate-spin" size={15} /> : <Key size={15} />}
                 Update Password

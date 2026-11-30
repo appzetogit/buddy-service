@@ -221,7 +221,7 @@ const OffersManagement = () => {
                 <div>
                     <h1 className="ds-h1 flex items-center gap-3">
                         Offers Manager
-                        <Badge variant="primary" className="text-[10px] font-black uppercase tracking-widest">
+                        <Badge variant="primary" className="text-[10px] font-bold uppercase tracking-wider">
                             Beta
                         </Badge>
                     </h1>
@@ -231,16 +231,16 @@ const OffersManagement = () => {
                 </div>
                 <button
                     onClick={openCreateModal}
-                    className="flex items-center gap-2 px-6 py-3.5 bg-red-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl hover:scale-[1.02] active:scale-95 transition-all"
+                    className="flex items-center gap-2 px-6 py-3.5 bg-blue-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-sm hover:scale-[1.02] transition-all"
                 >
                     <HiOutlinePlus className="h-5 w-5" />
                     NEW OFFER
                 </button>
             </div>
 
-            <Card className="border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-xl overflow-hidden">
+            <Card className="border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden">
                 <div className="p-4 border-b border-slate-50 flex items-center justify-between">
-                    <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                         Active Offers ({offers.length})
                     </h2>
                     {isLoading && (
@@ -261,13 +261,13 @@ const OffersManagement = () => {
                             >
                                 <div className="flex items-center gap-3 md:w-[260px]">
                                     <div className={cn(
-                                        "h-12 w-12 rounded-2xl flex items-center justify-center text-white",
+                                        "h-12 w-12 rounded-xl flex items-center justify-center text-white",
                                         styleMeta.className
                                     )}>
                                         <IconComp className="h-6 w-6" />
                                     </div>
                                     <div>
-                                        <p className="text-xs font-black text-slate-900">
+                                        <p className="text-xs font-bold text-slate-900">
                                             #{idx + 1} • {offer.title}
                                         </p>
                                         {offer.code && (
@@ -283,9 +283,9 @@ const OffersManagement = () => {
                                     </div>
                                 </div>
 
-                                <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px]">
+                                <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                                     <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                                             Categories
                                         </p>
                                         <div className="flex flex-wrap gap-1.5">
@@ -303,7 +303,7 @@ const OffersManagement = () => {
                                         </div>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                                             Products
                                         </p>
                                         <div className="flex flex-wrap gap-1.5">
@@ -326,7 +326,7 @@ const OffersManagement = () => {
                                         </div>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                                             Meta
                                         </p>
                                         <div className="flex items-center gap-3">
@@ -335,7 +335,7 @@ const OffersManagement = () => {
                                             </span>
                                             <Badge
                                                 variant={offer.status === 'active' ? 'success' : 'secondary'}
-                                                className="text-[9px] font-black uppercase"
+                                                className="text-[10px] font-bold uppercase"
                                             >
                                                 {offer.status}
                                             </Badge>
@@ -369,7 +369,7 @@ const OffersManagement = () => {
                                     <div className="flex items-center gap-1">
                                         <button
                                             onClick={() => openEditModal(offer)}
-                                            className="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
+                                            className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-600/5 rounded-xl transition-all"
                                         >
                                             <HiOutlinePencilSquare className="h-5 w-5" />
                                         </button>
@@ -387,10 +387,10 @@ const OffersManagement = () => {
 
                     {offers.length === 0 && !isLoading && (
                         <div className="p-16 text-center">
-                            <div className="h-16 w-16 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-4">
+                            <div className="h-16 w-16 rounded-xl bg-slate-50 flex items-center justify-center mx-auto mb-4">
                                 <HiOutlineSparkles className="h-8 w-8 text-slate-200" />
                             </div>
-                            <h3 className="text-lg font-black text-slate-900">No offers configured yet</h3>
+                            <h3 className="text-lg font-bold text-slate-900">No offers configured yet</h3>
                             <p className="text-sm font-bold text-slate-400 mt-2">
                                 Click &quot;New Offer&quot; to create your first offer card.
                             </p>
@@ -406,18 +406,18 @@ const OffersManagement = () => {
             >
                 <form onSubmit={handleSave} className="space-y-6">
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                             Offer Title
                         </label>
                         <input
                             value={formData.title}
                             onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
                             placeholder="E.g. 60% OFF on first order"
-                            className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-bold outline-none ring-1 ring-transparent focus:ring-primary/20"
+                            className="w-full px-4 py-3 bg-slate-50 rounded-xl text-xs font-bold outline-none focus:ring-blue-600/20"
                         />
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                             Description
                         </label>
                         <textarea
@@ -425,24 +425,24 @@ const OffersManagement = () => {
                             value={formData.description}
                             onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                             placeholder="Short copy to explain this offer"
-                            className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-bold outline-none resize-none"
+                            className="w-full px-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-bold outline-none resize-none"
                         />
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                 Offer Code
                             </label>
                             <input
                                 value={formData.code}
                                 onChange={(e) => setFormData(prev => ({ ...prev, code: e.target.value.toUpperCase() }))}
                                 placeholder="WELCOME60"
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-mono font-black uppercase tracking-widest outline-none"
+                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-mono font-bold uppercase tracking-wider outline-none"
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                 Applies on order #
                             </label>
                             <input
@@ -450,14 +450,14 @@ const OffersManagement = () => {
                                 min={1}
                                 value={formData.appliesOnOrderNumber}
                                 onChange={(e) => setFormData(prev => ({ ...prev, appliesOnOrderNumber: e.target.value }))}
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-bold outline-none"
+                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-bold outline-none"
                             />
                         </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                 Style
                             </label>
                             <div className="flex gap-2">
@@ -467,9 +467,9 @@ const OffersManagement = () => {
                                         type="button"
                                         onClick={() => setFormData(prev => ({ ...prev, style: opt.id }))}
                                         className={cn(
-                                            "flex-1 px-3 py-2 rounded-2xl text-[11px] font-bold border flex items-center justify-center gap-1",
+                                            "flex-1 px-3 py-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1",
                                             formData.style === opt.id
-                                                ? "border-slate-900 bg-red-600 text-white"
+                                                ? "border-slate-900 bg-blue-600 text-white"
                                                 : "border-slate-200 bg-slate-50 text-slate-600"
                                         )}
                                     >
@@ -480,7 +480,7 @@ const OffersManagement = () => {
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                 Icon
                             </label>
                             <div className="flex gap-2">
@@ -492,9 +492,9 @@ const OffersManagement = () => {
                                             type="button"
                                             onClick={() => setFormData(prev => ({ ...prev, icon: opt.id }))}
                                             className={cn(
-                                                "flex-1 px-3 py-2 rounded-2xl text-[11px] font-bold border flex items-center justify-center gap-1",
+                                                "flex-1 px-3 py-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1",
                                                 formData.icon === opt.id
-                                                    ? "border-slate-900 bg-red-600 text-white"
+                                                    ? "border-slate-900 bg-blue-600 text-white"
                                                     : "border-slate-200 bg-slate-50 text-slate-600"
                                             )}
                                         >
@@ -509,7 +509,7 @@ const OffersManagement = () => {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                 Attach Categories (optional)
                             </label>
                             <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1">
@@ -528,9 +528,9 @@ const OffersManagement = () => {
                                                 }))
                                             }
                                             className={cn(
-                                                "px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-all",
+                                                "px-2.5 py-1.5 rounded-full text-xs font-bold border transition-all",
                                                 isSelected
-                                                    ? "bg-primary text-white border-primary"
+                                                    ? "bg-blue-600 text-white border-blue-600"
                                                     : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-white"
                                             )}
                                         >
@@ -541,7 +541,7 @@ const OffersManagement = () => {
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                 Attach Products (optional)
                             </label>
                             <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1">
@@ -560,7 +560,7 @@ const OffersManagement = () => {
                                                 }))
                                             }
                                             className={cn(
-                                                "px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-all",
+                                                "px-2.5 py-1.5 rounded-full text-xs font-bold border transition-all",
                                                 isSelected
                                                     ? "bg-emerald-500 text-white border-emerald-500"
                                                     : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-white"
@@ -576,7 +576,7 @@ const OffersManagement = () => {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                 Display Order
                             </label>
                             <input
@@ -584,17 +584,17 @@ const OffersManagement = () => {
                                 min={0}
                                 value={formData.order}
                                 onChange={(e) => setFormData(prev => ({ ...prev, order: e.target.value }))}
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-bold outline-none"
+                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-bold outline-none"
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                 Status
                             </label>
                             <select
                                 value={formData.status}
                                 onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value }))}
-                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-2xl text-xs font-bold outline-none"
+                                className="w-full px-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-bold outline-none"
                             >
                                 <option value="active">Active</option>
                                 <option value="inactive">Inactive</option>
@@ -606,13 +606,13 @@ const OffersManagement = () => {
                         <button
                             type="button"
                             onClick={() => setIsModalOpen(false)}
-                            className="flex-1 py-4 bg-slate-100 text-slate-400 rounded-2xl text-[10px] font-black uppercase tracking-widest"
+                            className="flex-1 py-4 bg-slate-100 text-slate-400 rounded-xl text-[10px] font-bold uppercase tracking-wider"
                         >
                             CANCEL
                         </button>
                         <button
                             type="submit"
-                            className="flex-1 py-4 bg-primary text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-primary/20"
+                            className="flex-1 py-4 bg-blue-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-sm shadow-sm"
                         >
                             {editingOffer ? 'SAVE CHANGES' : 'CREATE OFFER'}
                         </button>

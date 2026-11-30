@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 const StatusToggle = ({ active, onToggle }) => (
   <button
     onClick={onToggle}
-    className={`w-10 h-5 rounded-full transition-colors relative focus:outline-none ${active ? 'bg-yellow-400' : 'bg-gray-300'}`}
+    className={`w-10 h-5 rounded-full transition-colors relative focus:outline-none ${active ? 'bg-blue-600' : 'bg-gray-300'}`}
   >
     <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-all ${active ? 'left-[22px]' : 'left-0.5'}`} />
   </button>
@@ -174,7 +174,7 @@ const Languages = () => {
   }, [filtered.length, itemsPerPage, totalPages, currentPage]);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8 font-sans">
+    <div className="font-sans">
       {/* Breadcrumb */}
       <div className="flex items-center gap-1.5 text-xs text-gray-500 font-medium mb-4">
         <span>Masters</span>
@@ -187,7 +187,7 @@ const Languages = () => {
         <h1 className="text-2xl font-semibold text-gray-900">Languages</h1>
         <button 
           onClick={openAddModal}
-          className="flex items-center justify-center gap-2 px-5 py-2.5 bg-yellow-400 text-black text-sm font-semibold rounded-lg hover:bg-yellow-500 transition-colors shadow-sm w-full sm:w-auto"
+          className="flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors shadow-sm w-full sm:w-auto"
         >
           <Plus size={18} /> Add Language
         </button>
@@ -202,7 +202,7 @@ const Languages = () => {
             <select 
               value={itemsPerPage}
               onChange={(e) => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }}
-              className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none"
+              className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
@@ -217,7 +217,7 @@ const Languages = () => {
               placeholder="Search languages..."
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-              className="w-full sm:w-64 pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition-colors"
+              className="w-full sm:w-64 pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors"
             />
           </div>
         </div>
@@ -226,13 +226,13 @@ const Languages = () => {
         <div className="overflow-x-auto">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3 min-w-[600px]">
-              <Loader2 className="w-8 h-8 text-yellow-500 animate-spin" />
+              <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
               <p className="text-sm text-gray-500 font-medium">Loading languages...</p>
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3 min-w-[600px]">
               <p className="text-sm text-red-500 font-medium">{error}</p>
-              <button onClick={fetchLanguages} className="text-sm text-yellow-600 font-semibold hover:underline">Retry</button>
+              <button onClick={fetchLanguages} className="text-sm text-blue-600 font-semibold hover:underline">Retry</button>
             </div>
           ) : (
             <table className="w-full text-left min-w-[600px]">
@@ -258,7 +258,7 @@ const Languages = () => {
                       ) : (
                         <button 
                           onClick={() => handleSetDefault(lang._id || lang.id)}
-                          className="text-xs font-medium text-gray-500 hover:text-yellow-600 transition-colors px-2 py-1 rounded hover:bg-yellow-50"
+                          className="text-xs font-medium text-gray-500 hover:text-blue-600 transition-colors px-2 py-1 rounded hover:bg-blue-50"
                         >
                           Set as Default
                         </button>
@@ -274,7 +274,7 @@ const Languages = () => {
                       <div className="flex items-center justify-end gap-2">
                         <button 
                           onClick={() => openEditModal(lang)}
-                          className="p-1.5 text-gray-400 hover:text-yellow-600 hover:bg-yellow-50 rounded-lg transition-colors"
+                          className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                           title="Edit Language"
                         >
                           <Edit2 size={16} />
@@ -327,7 +327,7 @@ const Languages = () => {
                     onClick={() => setCurrentPage(page)}
                     className={`w-8 h-8 flex items-center justify-center rounded text-sm font-medium transition-colors ${
                       currentPage === page 
-                        ? 'bg-yellow-400 text-black shadow-sm' 
+                        ? 'bg-blue-600 text-white shadow-sm' 
                         : 'text-gray-600 hover:bg-gray-100'
                     }`}
                   >
@@ -350,7 +350,7 @@ const Languages = () => {
       {/* Add/Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
               <h3 className="text-lg font-semibold text-gray-900">
                 {editingId ? 'Edit Language' : 'Add Language'}
@@ -373,7 +373,7 @@ const Languages = () => {
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
                     placeholder="e.g., English"
-                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-yellow-400/20 focus:border-yellow-400 outline-none transition-all text-sm"
+                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 outline-none transition-all text-sm"
                   />
                 </div>
                 <div>
@@ -384,7 +384,7 @@ const Languages = () => {
                     value={formData.code}
                     onChange={(e) => setFormData({...formData, code: e.target.value})}
                     placeholder="e.g., en"
-                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-yellow-400/20 focus:border-yellow-400 outline-none transition-all text-sm"
+                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 outline-none transition-all text-sm"
                   />
                 </div>
                 
@@ -402,7 +402,7 @@ const Languages = () => {
                     id="default_status"
                     checked={formData.default_status === 1}
                     onChange={(e) => setFormData({...formData, default_status: e.target.checked ? 1 : 0})}
-                    className="w-4 h-4 rounded border-gray-300 text-yellow-500 focus:ring-yellow-400"
+                    className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500/30"
                   />
                   <label htmlFor="default_status" className="text-sm font-medium text-gray-700 cursor-pointer">
                     Set as Default Language
@@ -421,7 +421,7 @@ const Languages = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 text-sm font-semibold text-black bg-yellow-400 hover:bg-yellow-500 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
+                  className="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
                 >
                   {submitting && <Loader2 size={16} className="animate-spin" />}
                   {submitting ? 'Saving...' : 'Save Language'}
@@ -435,7 +435,7 @@ const Languages = () => {
       {/* Delete Confirmation Modal */}
       {deleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-sm p-6 text-center animate-in fade-in zoom-in-95 duration-200">
             <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
               <AlertTriangle size={24} className="text-red-600" />
             </div>

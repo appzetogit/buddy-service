@@ -203,20 +203,20 @@ const WithdrawalRequestDetail = () => {
   };
 
   return (
-    <div className="space-y-8 p-1 animate-in fade-in duration-700 font-sans text-gray-950 max-w-7xl mx-auto pb-20">
+    <div className="space-y-8 p-1 animate-in fade-in duration-700 font-sans text-slate-950 max-w-7xl mx-auto pb-20">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate('/admin/drivers/wallet/withdrawals')}
-            className="p-3 bg-white border border-gray-100 rounded-2xl hover:bg-gray-50 text-gray-400 hover:text-gray-950 transition-all shadow-sm"
+            className="p-3 bg-white border border-slate-100 rounded-xl hover:bg-slate-50 text-slate-400 hover:text-slate-950 transition-all shadow-sm"
           >
             <ArrowLeft size={20} />
           </button>
           <div>
-            <h1 className="text-xl font-black text-gray-900 tracking-tight uppercase leading-none mb-1.5">
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight uppercase leading-none mb-1.5">
               Withdrawal Details
             </h1>
-            <div className="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+            <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
               <span>Wallet</span>
               <ChevronRight size={10} />
               <span>Withdrawal</span>
@@ -228,80 +228,80 @@ const WithdrawalRequestDetail = () => {
       </div>
 
       {feedback ? (
-        <div className="flex items-start gap-3 rounded-3xl border border-green-100 bg-green-50 px-5 py-4 text-sm font-semibold text-green-700">
+        <div className="flex items-start gap-3 rounded-xl border border-green-100 bg-green-50 px-5 py-4 text-sm font-semibold text-green-700">
           <AlertCircle size={18} className="mt-0.5 shrink-0" />
           <span>{feedback}</span>
         </div>
       ) : null}
 
-      <div className="grid grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-12 gap-5 items-start">
         <div className="col-span-12 lg:col-span-4 space-y-6">
-          <div className="bg-green-950 rounded-[40px] p-10 text-white shadow-2xl relative overflow-hidden">
+          <div className="bg-green-950 rounded-xl p-10 text-white shadow-sm relative overflow-hidden">
             <div className="absolute top-0 right-0 p-10 opacity-10 scale-[2] -rotate-12 translate-x-4">
               <IndianRupee size={100} strokeWidth={1} />
             </div>
             <div className="relative z-10">
-              <p className="text-[11px] font-black uppercase tracking-[0.2em] text-green-400 mb-2 italic">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-green-400 mb-2 italic">
                 Current Wallet Balance
               </p>
-              <p className="text-5xl font-black tracking-tighter leading-none mb-6">
+              <p className="text-5xl font-bold tracking-tighter leading-none mb-6">
                 {formatMoney(driver?.wallet?.balance)}
               </p>
-              <div className="flex items-center gap-3 px-4 py-2 bg-white/10 rounded-2xl border border-white/5 backdrop-blur-sm">
+              <div className="flex items-center gap-3 px-4 py-2 bg-white/10 rounded-xl border border-white/5 backdrop-blur-sm">
                 <ShieldCheck size={18} className="text-green-400" />
-                <span className="text-[12px] font-bold uppercase tracking-widest">
+                <span className="text-sm font-bold uppercase tracking-wider">
                   {driver?.wallet?.isBlocked ? 'Wallet blocked' : 'Wallet verified'}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-[40px] border border-gray-100 p-8 shadow-sm space-y-6">
+          <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm space-y-6">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-green-50 text-green-600 rounded-2xl">
+              <div className="p-3 bg-green-50 text-green-600 rounded-xl">
                 <User size={20} />
               </div>
-              <h4 className="text-[14px] font-black text-gray-900 uppercase tracking-widest leading-none">
+              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider leading-none">
                 Driver Details
               </h4>
             </div>
 
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <User size={16} className="mt-1 text-gray-400" />
+                <User size={16} className="mt-1 text-slate-400" />
                 <div>
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Name</p>
-                  <p className="text-sm font-black text-gray-950 uppercase tracking-tight">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Name</p>
+                  <p className="text-sm font-bold text-slate-950 uppercase tracking-tight">
                     {driver?.name || '-'}
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Phone size={16} className="mt-1 text-gray-400" />
+                <Phone size={16} className="mt-1 text-slate-400" />
                 <div>
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Phone</p>
-                  <p className="text-sm font-bold text-gray-800">{driver?.mobile || '-'}</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Phone</p>
+                  <p className="text-sm font-bold text-slate-800">{driver?.mobile || '-'}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Mail size={16} className="mt-1 text-gray-400" />
+                <Mail size={16} className="mt-1 text-slate-400" />
                 <div>
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Email</p>
-                  <p className="text-sm font-bold text-gray-800 break-all">{driver?.email || '-'}</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Email</p>
+                  <p className="text-sm font-bold text-slate-800 break-all">{driver?.email || '-'}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <MapPin size={16} className="mt-1 text-gray-400" />
+                <MapPin size={16} className="mt-1 text-slate-400" />
                 <div>
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">City</p>
-                  <p className="text-sm font-bold text-gray-800">{driver?.city || '-'}</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">City</p>
+                  <p className="text-sm font-bold text-slate-800">{driver?.city || '-'}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Car size={16} className="mt-1 text-gray-400" />
+                <Car size={16} className="mt-1 text-slate-400" />
                 <div>
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Vehicle</p>
-                  <p className="text-sm font-bold text-gray-800">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Vehicle</p>
+                  <p className="text-sm font-bold text-slate-800">
                     {driver?.vehicle_type || '-'}
                     {driver?.vehicle_number ? ` • ${driver.vehicle_number}` : ''}
                   </p>
@@ -310,31 +310,31 @@ const WithdrawalRequestDetail = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-[40px] border border-gray-100 p-8 shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm">
             <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
+              <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
                 <Building size={20} />
               </div>
-              <h4 className="text-[14px] font-black text-gray-900 uppercase tracking-widest leading-none">
+              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider leading-none">
                 Request Snapshot
               </h4>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-3xl border border-gray-100 bg-gray-50/70 px-4 py-4">
-                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Pending Count</p>
-                <p className="mt-2 text-2xl font-black text-gray-950">{pendingCount}</p>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-4">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pending Count</p>
+                <p className="mt-2 text-2xl font-bold text-slate-950">{pendingCount}</p>
               </div>
-              <div className="rounded-3xl border border-gray-100 bg-gray-50/70 px-4 py-4">
-                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Pending Amount</p>
-                <p className="mt-2 text-2xl font-black text-gray-950">{formatMoney(pendingAmount)}</p>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-4">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pending Amount</p>
+                <p className="mt-2 text-2xl font-bold text-slate-950">{formatMoney(pendingAmount)}</p>
               </div>
-              <div className="col-span-2 rounded-3xl border border-gray-100 bg-gray-50/70 px-4 py-4">
+              <div className="col-span-2 rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-4">
                 <div className="flex items-center gap-3">
-                  <Wallet size={16} className="text-gray-400" />
+                  <Wallet size={16} className="text-slate-400" />
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Transfer Method</p>
-                    <p className="mt-1 text-sm font-black uppercase text-gray-950">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Transfer Method</p>
+                    <p className="mt-1 text-sm font-bold uppercase text-slate-950">
                       {String(latestPaymentMethod || 'bank_transfer').replace(/_/g, ' ')}
                     </p>
                   </div>
@@ -343,51 +343,51 @@ const WithdrawalRequestDetail = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-[40px] border border-gray-100 p-8 shadow-sm space-y-6">
+          <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm space-y-6">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-sky-50 text-sky-600 rounded-2xl">
+              <div className="p-3 bg-sky-50 text-sky-600 rounded-xl">
                 <Building size={20} />
               </div>
-              <h4 className="text-[14px] font-black text-gray-900 uppercase tracking-widest leading-none">
+              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider leading-none">
                 Bank Details
               </h4>
             </div>
 
             <div className="space-y-4">
               <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Account Holder Name</p>
-                <p className="mt-1 text-sm font-bold text-gray-800">{bankDetails.accountHolderName || '-'}</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Account Holder Name</p>
+                <p className="mt-1 text-sm font-bold text-slate-800">{bankDetails.accountHolderName || '-'}</p>
               </div>
               <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">UPI ID</p>
-                <p className="mt-1 text-sm font-bold text-gray-800 break-all">{bankDetails.upiId || '-'}</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">UPI ID</p>
+                <p className="mt-1 text-sm font-bold text-slate-800 break-all">{bankDetails.upiId || '-'}</p>
               </div>
               <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Account Number</p>
-                <p className="mt-1 text-sm font-bold text-gray-800">{maskedAccountNumber || '-'}</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Account Number</p>
+                <p className="mt-1 text-sm font-bold text-slate-800">{maskedAccountNumber || '-'}</p>
               </div>
               <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">IFSC</p>
-                <p className="mt-1 text-sm font-bold text-gray-800">{bankDetails.ifsc || '-'}</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">IFSC</p>
+                <p className="mt-1 text-sm font-bold text-slate-800">{bankDetails.ifsc || '-'}</p>
               </div>
               <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Branch Name</p>
-                <p className="mt-1 text-sm font-bold text-gray-800">{bankDetails.branchName || '-'}</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Branch Name</p>
+                <p className="mt-1 text-sm font-bold text-slate-800">{bankDetails.branchName || '-'}</p>
               </div>
               <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">UPI QR Code</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">UPI QR Code</p>
                 {bankDetails.qrCodeImage ? (
                   <a
                     href={bankDetails.qrCodeImage}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 inline-flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-widest text-emerald-700"
+                    className="mt-2 inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-700"
                   >
                     <QrCode size={14} />
                     View QR Code
                   </a>
                 ) : (
-                  <p className="mt-1 text-sm font-bold text-gray-800">-</p>
+                  <p className="mt-1 text-sm font-bold text-slate-800">-</p>
                 )}
               </div>
             </div>
@@ -395,23 +395,23 @@ const WithdrawalRequestDetail = () => {
         </div>
 
         <div className="col-span-12 lg:col-span-8 space-y-6">
-          <div className="bg-white rounded-[40px] border border-gray-100 shadow-sm overflow-hidden min-h-[400px]">
-            <div className="p-8 border-b border-gray-50 flex items-center justify-between">
-              <h3 className="text-[14px] font-black text-gray-900 uppercase tracking-widest leading-none">
+          <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden min-h-[400px]">
+            <div className="p-5 border-b border-slate-50 flex items-center justify-between">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider leading-none">
                 Withdrawal Request History
               </h3>
-              <span className="rounded-full bg-gray-50 border border-gray-100 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-gray-400">
+              <span className="rounded-full bg-slate-50 border border-slate-100 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 {history.length} records
               </span>
             </div>
 
-            <div className="p-6 bg-gray-50/10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-gray-50">
-              <div className="flex items-center gap-3 text-[12px] font-black uppercase tracking-widest text-gray-400">
+            <div className="p-6 bg-slate-50/10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-slate-50">
+              <div className="flex items-center gap-3 text-sm font-bold uppercase tracking-wider text-slate-400">
                 show
                 <select
                   value={itemsPerPage}
                   onChange={(event) => setItemsPerPage(Number(event.target.value) || 10)}
-                  className="bg-white border border-gray-100 rounded-lg px-2 py-1 outline-none text-gray-950 font-black cursor-pointer shadow-sm"
+                  className="bg-white border border-slate-100 rounded-lg px-2 py-1 outline-none text-slate-950 font-bold cursor-pointer shadow-sm"
                 >
                   <option value={10}>10</option>
                   <option value={25}>25</option>
@@ -420,13 +420,13 @@ const WithdrawalRequestDetail = () => {
                 entries
               </div>
               <div className="relative group">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
                   placeholder="Filter history..."
-                  className="pl-10 pr-4 py-2 bg-white border border-gray-100 rounded-xl text-[12px] font-bold outline-none ring-offset-2 focus:ring-4 focus:ring-gray-100 transition-all w-64 shadow-sm"
+                  className="pl-10 pr-4 py-2 bg-white border border-slate-100 rounded-xl text-sm font-bold outline-none ring-offset-2 focus:ring-4 focus:ring-slate-100 transition-all w-64 shadow-sm"
                 />
               </div>
             </div>
@@ -434,7 +434,7 @@ const WithdrawalRequestDetail = () => {
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left">
                 <thead>
-                  <tr className="bg-gray-50/50 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-50">
+                  <tr className="bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] border-b border-slate-50">
                     <th className="px-8 py-5">Date</th>
                     <th className="px-5 py-5">Name</th>
                     <th className="px-5 py-5">Mobile Number</th>
@@ -444,44 +444,44 @@ const WithdrawalRequestDetail = () => {
                     <th className="px-8 py-5 text-right w-10">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-slate-50">
                   {isLoading ? (
                     <tr>
-                      <td colSpan={7} className="px-8 py-16 text-center text-sm font-semibold text-gray-400">
+                      <td colSpan={7} className="px-8 py-16 text-center text-sm font-semibold text-slate-400">
                         Loading withdrawal details...
                       </td>
                     </tr>
                   ) : filteredHistory.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-8 py-16 text-center text-sm font-semibold text-gray-400">
+                      <td colSpan={7} className="px-8 py-16 text-center text-sm font-semibold text-slate-400">
                         No withdrawal requests found.
                       </td>
                     </tr>
                   ) : (
                     filteredHistory.map((request) => (
-                      <tr key={request.id} className="hover:bg-gray-50/20 transition-all group">
+                      <tr key={request.id} className="hover:bg-slate-50/20 transition-all group">
                         <td className="px-8 py-6">
-                          <span className="text-[12px] font-bold text-gray-500 tracking-tight">
+                          <span className="text-sm font-bold text-slate-500 tracking-tight">
                             {formatDateTime(request.createdAt)}
                           </span>
                         </td>
                         <td className="px-5 py-6">
-                          <span className="text-[13px] font-black text-gray-950 uppercase tracking-tight">
+                          <span className="text-sm font-bold text-slate-950 uppercase tracking-tight">
                             {request.name}
                           </span>
                         </td>
-                        <td className="px-5 py-6 text-[13px] font-bold text-gray-700">
+                        <td className="px-5 py-6 text-sm font-bold text-slate-700">
                           {request.phone}
                         </td>
-                        <td className="px-5 py-6 font-black text-[13px] text-gray-900 tracking-tight">
+                        <td className="px-5 py-6 font-bold text-sm text-slate-900 tracking-tight">
                           {formatMoney(request.amount)}
                         </td>
-                        <td className="px-5 py-6 text-[12px] font-bold uppercase text-gray-500">
+                        <td className="px-5 py-6 text-sm font-bold uppercase text-slate-500">
                           {String(request.paymentMethod || 'bank_transfer').replace(/_/g, ' ')}
                         </td>
                         <td className="px-5 py-6 text-center">
                           <span
-                            className={`inline-flex rounded-lg border px-2.5 py-1 text-[9px] font-black uppercase tracking-widest ${getStatusClasses(request.status)}`}
+                            className={`inline-flex rounded-lg border px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${getStatusClasses(request.status)}`}
                           >
                             {request.status}
                           </span>
@@ -491,22 +491,22 @@ const WithdrawalRequestDetail = () => {
                             <button
                               onClick={(event) => toggleMenu(event, request.id)}
                               disabled={actionLoadingId === request.id}
-                              className="p-2.5 text-gray-300 hover:text-green-600 hover:bg-white rounded-xl transition-all shadow-sm group-hover:shadow-md border border-transparent hover:border-gray-50 disabled:opacity-60"
+                              className="p-2.5 text-slate-300 hover:text-green-600 hover:bg-white rounded-xl transition-all shadow-sm group-hover:shadow-md border border-transparent hover:border-slate-50 disabled:opacity-60"
                             >
                               <MoreHorizontal size={18} />
                             </button>
 
                             {activeMenu === request.id && request.status === 'pending' ? (
-                              <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-200">
+                              <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-sm border border-slate-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-200">
                                 <button
                                   onClick={() => handleAction(request.id, 'approve')}
-                                  className="w-full text-left px-4 py-2.5 text-[12px] font-black text-emerald-600 hover:bg-emerald-50 flex items-center gap-3 transition-colors uppercase tracking-widest"
+                                  className="w-full text-left px-4 py-2.5 text-sm font-bold text-emerald-600 hover:bg-emerald-50 flex items-center gap-3 transition-colors uppercase tracking-wider"
                                 >
                                   <CheckCircle2 size={16} /> Approve
                                 </button>
                                 <button
                                   onClick={() => handleAction(request.id, 'reject')}
-                                  className="w-full text-left px-4 py-2.5 text-[12px] font-black text-rose-600 hover:bg-rose-50 flex items-center gap-3 transition-colors uppercase tracking-widest"
+                                  className="w-full text-left px-4 py-2.5 text-sm font-bold text-rose-600 hover:bg-rose-50 flex items-center gap-3 transition-colors uppercase tracking-wider"
                                 >
                                   <XCircle size={16} /> Reject
                                 </button>
@@ -521,8 +521,8 @@ const WithdrawalRequestDetail = () => {
               </table>
             </div>
 
-            <div className="p-8 border-t border-gray-50 bg-gray-50/20 text-center">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
+            <div className="p-5 border-t border-slate-50 bg-slate-50/20 text-center">
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">
                 Showing 1 to {filteredHistory.length} of {history.length} entries
               </p>
             </div>

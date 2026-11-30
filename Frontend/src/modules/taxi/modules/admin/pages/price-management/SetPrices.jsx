@@ -38,7 +38,7 @@ import { useLocation, useNavigate, useParams } from '@taxi/shared/router';
 import { adminService } from '../../services/adminService';
 import { getAdminToken } from '@taxi/shared/api/session';
 
-const inputClass = "w-full border border-gray-200 rounded-md px-2 py-0.5 text-xs text-gray-800 bg-white hover:border-green-300 focus:border-green-500 focus:ring-1 focus:ring-green-100 transition-all outline-none shadow-sm";
+const inputClass = "w-full border border-gray-200 rounded-lg px-2 py-0.5 text-xs text-gray-800 bg-white hover:border-blue-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition-all outline-none shadow-sm";
 const labelClass = "block text-[10px] font-semibold text-gray-700 mb-0";
 const paymentTypeOptions = [
   { value: 'cash', label: 'Cash' },
@@ -201,7 +201,7 @@ const togglePaymentType = (currentValue, targetValue) => {
 const StatusToggle = ({ active, onToggle }) => (
   <button
     onClick={(e) => { e.stopPropagation(); onToggle(); }}
-    className={`w-11 h-6 rounded-full transition-colors relative flex items-center ${active ? 'bg-yellow-400' : 'bg-gray-200'}`}
+    className={`w-11 h-6 rounded-full transition-colors relative flex items-center ${active ? 'bg-blue-600' : 'bg-gray-200'}`}
   >
     <div className={`absolute w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${active ? 'translate-x-[22px]' : 'translate-x-1'}`} />
   </button>
@@ -525,7 +525,7 @@ const SetPrices = ({ mode }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FDFA] flex flex-col font-sans">
+    <div className="space-y-5 flex flex-col">
       <AnimatePresence mode="wait">
         {view === 'list' ? (
           <motion.div 
@@ -535,14 +535,14 @@ const SetPrices = ({ mode }) => {
             {/* Header */}
             <div className="flex items-center justify-between border-b border-gray-100 pb-2 mb-3">
                <h1 className="text-2xl font-bold text-[#1E293B]">Set Prices</h1>
-               <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium tracking-tight">
+               <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium tracking-tight">
                   <span className="hover:text-slate-600 transition-colors cursor-pointer" onClick={() => fetchInitialData()}>Set Prices</span>
                   <ChevronRight size={10} className="text-slate-300" />
                   <span className="text-slate-800 font-bold">Listing</span>
                </div>
             </div>
 
-            <div className="bg-white rounded-md border border-gray-100 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden">
                <div className="border-b border-gray-50 bg-white px-4 py-3 space-y-2">
                   <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                     <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400 font-medium">
@@ -554,7 +554,7 @@ const SetPrices = ({ mode }) => {
                             setItemsPerPage(Number(event.target.value) || 10);
                             setPage(1);
                           }}
-                          className="appearance-none bg-white border border-gray-200 rounded px-4 py-1.5 pr-8 focus:outline-none focus:border-green-500 cursor-pointer text-slate-700 font-bold text-[13px]"
+                          className="appearance-none bg-white border border-gray-200 rounded-lg px-4 py-1.5 pr-8 focus:outline-none focus:border-blue-500 cursor-pointer text-slate-700 font-bold text-sm"
                         >
                           {[10, 25, 50].map((value) => (
                             <option key={value} value={value}>{value}</option>
@@ -576,23 +576,23 @@ const SetPrices = ({ mode }) => {
                             setPage(1);
                           }}
                           placeholder="Search zone, vehicle, location..."
-                          className="w-full rounded-md border border-gray-200 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-700 outline-none transition-all focus:border-green-500"
+                          className="w-full rounded-lg border border-gray-200 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-700 outline-none transition-all focus:border-blue-500"
                         />
                       </div>
                       <button
                         onClick={() => fetchInitialData()}
-                        className={`w-8 h-8 flex items-center justify-center bg-white border border-gray-200 rounded-full text-slate-400 hover:text-green-600 transition-all shadow-sm ${loading ? 'animate-spin' : ''}`}
+                        className={`w-8 h-8 flex items-center justify-center bg-white border border-gray-200 rounded-full text-slate-400 hover:text-blue-600 transition-all shadow-sm ${loading ? 'animate-spin' : ''}`}
                       >
                         {loading ? <Loader2 size={14} /> : <Search size={14} />}
                       </button>
                       <button
                         type="button"
                         onClick={() => setShowFilters((current) => !current)}
-                        className={`flex items-center gap-1.5 px-4 py-1.5 rounded text-xs font-bold shadow-sm transition-colors ${showFilters ? 'bg-yellow-400 text-black' : 'bg-gray-100 hover:bg-gray-200 text-slate-700'}`}
+                        className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold shadow-sm transition-colors ${showFilters ? 'bg-blue-600 text-white' : 'bg-gray-100 hover:bg-gray-200 text-slate-700'}`}
                       >
                         <Filter size={14} /> Filters
                       </button>
-                      <button onClick={() => navigate('/admin/pricing/set-price/create')} className="flex items-center gap-1.5 px-4 py-1.5 bg-yellow-400 hover:bg-yellow-500 text-black rounded text-xs font-bold shadow-sm">
+                      <button onClick={() => navigate('/admin/pricing/set-price/create')} className="flex items-center gap-1.5 px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm">
                         <Plus size={14} /> Add Set Price
                       </button>
                     </div>
@@ -679,7 +679,7 @@ const SetPrices = ({ mode }) => {
                             setSearchTerm('');
                             setPage(1);
                           }}
-                          className="rounded-md border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
+                          className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
                         >
                           Clear filters
                         </button>
@@ -701,7 +701,7 @@ const SetPrices = ({ mode }) => {
                    </thead>
                    <tbody className="divide-y divide-gray-50">
                     {loading && prizes.length === 0 ? (
-                       <tr><td colSpan="5" className="py-12 text-center text-slate-300 font-bold uppercase tracking-widest text-xs animate-pulse">Syncing Price Matrix...</td></tr>
+                       <tr><td colSpan="5" className="py-12 text-center text-slate-300 font-bold uppercase tracking-wider text-xs animate-pulse">Syncing Price Matrix...</td></tr>
                     ) : prizes.length === 0 ? (
                        <tr><td colSpan="5" className="py-12 text-center text-slate-400 italic text-xs">No price rules matched the current search or filters.</td></tr>
                     ) : (
@@ -731,25 +731,25 @@ const SetPrices = ({ mode }) => {
                           </td>
                           <td className="px-4 py-2 text-right pr-6">
                               <div className="flex items-center justify-end gap-1.5">
-                                 <button title="Edit Price" onClick={() => navigate(`/admin/pricing/set-price/edit/${prize.id || prize._id}`)} className="w-7 h-7 flex items-center justify-center bg-[#EFFDF4] text-[#2AE56F] rounded transition-colors hover:bg-green-100"><Edit2 size={12} /></button>
+                                 <button title="Edit Price" onClick={() => navigate(`/admin/pricing/set-price/edit/${prize.id || prize._id}`)} className="w-7 h-7 flex items-center justify-center bg-[#EFFDF4] text-[#2AE56F] rounded-lg transition-colors hover:bg-blue-50"><Edit2 size={12} /></button>
                                  <button 
                                    title="Surge Pricing"
                                    onClick={() => navigate(`/admin/pricing/set-price/surge/${prize.id || prize._id}`)}
-                                   className="w-7 h-7 flex items-center justify-center bg-[#FEF2F2] text-[#EF4444] rounded transition-colors hover:bg-red-100"
+                                   className="w-7 h-7 flex items-center justify-center bg-[#FEF2F2] text-[#EF4444] rounded-lg transition-colors hover:bg-red-100"
                                  >
                                     <Zap size={12} />
                                  </button>
                                  <button 
                                    title="Airport/Outstation Setting"
                                    onClick={() => navigate(`/admin/pricing/set-price/incentive/${prize.id || prize._id}`)}
-                                   className="w-7 h-7 flex items-center justify-center bg-[#F0FDF5] text-[#68EC98] rounded transition-colors hover:bg-green-100"
+                                   className="w-7 h-7 flex items-center justify-center bg-[#F0FDF5] text-[#68EC98] rounded-lg transition-colors hover:bg-blue-50"
                                  >
                                     <Cone size={12} />
                                  </button>
                                  <button
                                    title="Delete"
                                    onClick={() => handleDeleteSetPrice(prize)}
-                                   className="w-7 h-7 flex items-center justify-center bg-[#FEF2F2] text-[#DC2626] rounded transition-colors hover:bg-red-100"
+                                   className="w-7 h-7 flex items-center justify-center bg-[#FEF2F2] text-[#DC2626] rounded-lg transition-colors hover:bg-red-100"
                                  >
                                     <Trash2 size={12} />
                                  </button>
@@ -771,19 +771,19 @@ const SetPrices = ({ mode }) => {
                      type="button"
                      onClick={() => setPage((current) => Math.max(1, current - 1))}
                      disabled={Number(paginator.current_page || page) <= 1}
-                     className="flex items-center gap-1 rounded border border-gray-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition disabled:opacity-50"
+                     className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition disabled:opacity-50"
                    >
                      <ChevronLeft size={14} />
                      Prev
                    </button>
-                   <span className="rounded bg-green-600 px-3 py-1.5 text-xs font-bold text-white">
+                   <span className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white">
                      Page {paginator.current_page || page} / {Math.max(1, Number(paginator.last_page || 1))}
                    </span>
                    <button
                      type="button"
                      onClick={() => setPage((current) => Math.min(Math.max(1, Number(paginator.last_page || 1)), current + 1))}
                      disabled={Number(paginator.current_page || page) >= Math.max(1, Number(paginator.last_page || 1))}
-                     className="rounded border border-gray-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition disabled:opacity-50"
+                     className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition disabled:opacity-50"
                    >
                      Next
                    </button>
@@ -799,16 +799,16 @@ const SetPrices = ({ mode }) => {
             {/* Form Header */}
             <div className="flex items-center justify-between border-b border-gray-100 pb-1 mb-2">
                <h1 className="text-xl font-bold text-[#1E293B]">{mode === 'edit' ? 'Edit Set Price' : 'Create Set Price'}</h1>
-               <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
+               <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
                   <span className="hover:text-slate-600 transition-colors cursor-pointer" onClick={() => navigate('/admin/pricing/set-price')}>Set Prices</span>
                   <ChevronRight size={10} className="text-slate-300" />
                   <span className="text-slate-800 font-bold">{mode === 'edit' ? 'Edit' : 'Create'}</span>
                </div>
             </div>
 
-            <div className="bg-white rounded-md border border-gray-100 shadow-sm p-2 relative">
+            <div className="bg-white rounded-lg border border-gray-100 shadow-sm p-2 relative">
                <div className="flex justify-end mb-2">
-                  <button type="button" onClick={() => setShowHowItWorks(true)} className="text-[10px] font-bold text-[#00BFA5] underline decoration-dotted underline-offset-4">How It Works</button>
+                  <button type="button" onClick={() => setShowHowItWorks(true)} className="text-[10px] font-bold text-blue-600 underline decoration-dotted underline-offset-4">How It Works</button>
                </div>
 
                <form onSubmit={handleSave} className="space-y-2">
@@ -825,8 +825,8 @@ const SetPrices = ({ mode }) => {
                            <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                         </div>
                         {isAllZonesSelection(formData.zone_id) && (
-                          <p className="mt-2 text-[11px] font-medium text-slate-400">
-                            Saving with <span className="font-black text-slate-600">All Zones</span> creates one global pricing rule for this vehicle type that applies when a zone-specific rule is not set.
+                          <p className="mt-2 text-xs font-medium text-slate-400">
+                            Saving with <span className="font-bold text-slate-600">All Zones</span> creates one global pricing rule for this vehicle type that applies when a zone-specific rule is not set.
                           </p>
                         )}
                      </div>
@@ -839,10 +839,10 @@ const SetPrices = ({ mode }) => {
                            </select>
                            <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                         </div>
-                        <p className="mt-2 text-[11px] font-medium text-slate-400">
+                        <p className="mt-2 text-xs font-medium text-slate-400">
                           Transport type is taken from the selected vehicle type:
                           {' '}
-                          <span className="font-black uppercase tracking-[0.12em] text-slate-600">
+                          <span className="font-bold uppercase tracking-[0.12em] text-slate-600">
                             {formatTransportTypeLabel(derivedTransportType || formData.transport_type)}
                           </span>
                         </p>
@@ -864,17 +864,17 @@ const SetPrices = ({ mode }) => {
                                       ...previous,
                                       payment_type: togglePaymentType(previous.payment_type, option.value),
                                     }))}
-                                    className={`rounded border px-2 py-1 text-left transition-all ${
+                                    className={`rounded-lg border px-2 py-1 text-left transition-all ${
                                       isSelected
-                                        ? 'border-emerald-300 bg-emerald-50 shadow-sm'
-                                        : 'border-gray-200 bg-white hover:border-green-300'
+                                        ? 'border-blue-200 bg-blue-50 shadow-sm'
+                                        : 'border-gray-200 bg-white hover:border-blue-500'
                                     }`}
                                   >
                                     <div className="flex items-center gap-2">
                                       <div
-                                        className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] font-black ${
+                                        className={`flex h-4 w-4 items-center justify-center rounded-lg border text-[10px] font-bold ${
                                           isSelected
-                                            ? 'border-emerald-500 bg-emerald-500 text-white'
+                                            ? 'border-blue-500 bg-blue-600 text-white'
                                             : 'border-slate-300 bg-white text-transparent'
                                         }`}
                                       >
@@ -941,11 +941,11 @@ const SetPrices = ({ mode }) => {
                      </div>
                      <div className="col-span-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-2 gap-y-1 pt-1 border-t border-gray-100 mt-1">
                         <div className="flex items-center gap-1">
-                           <input type="checkbox" className="w-3 h-3 rounded border-gray-300" checked={formData.enable_airport_ride} onChange={e => setFormData(p=>({...p, enable_airport_ride: e.target.checked}))} />
+                           <input type="checkbox" className="w-3 h-3 rounded-lg border-gray-300" checked={formData.enable_airport_ride} onChange={e => setFormData(p=>({...p, enable_airport_ride: e.target.checked}))} />
                            <span className="text-[10px] font-semibold text-gray-700">Airport Ride</span>
                         </div>
                         <div className="flex items-center gap-1">
-                           <input type="checkbox" className="w-3 h-3 rounded border-gray-300" checked={formData.enable_outstation_ride} onChange={e => setFormData(p=>({...p, enable_outstation_ride: e.target.checked}))} />
+                           <input type="checkbox" className="w-3 h-3 rounded-lg border-gray-300" checked={formData.enable_outstation_ride} onChange={e => setFormData(p=>({...p, enable_outstation_ride: e.target.checked}))} />
                            <span className="text-[10px] font-semibold text-gray-700">Outstation Ride</span>
                         </div>
                      </div>
@@ -988,8 +988,8 @@ const SetPrices = ({ mode }) => {
                      <div className="grid grid-cols-1 md:grid-cols-3 gap-x-2 gap-y-1">
                         <div>
                            <label className={labelClass}>Cancellation Fee for User <span className="text-rose-500">*</span></label>
-                           <div className="flex border border-gray-200 rounded-md overflow-hidden focus-within:border-green-500">
-                              <select className="bg-gray-50 px-3 text-[11px] font-black border-r outline-none cursor-pointer" value={formData.user_cancellation_fee_type} onChange={e => setFormData(p=>({...p, user_cancellation_fee_type: e.target.value}))}>
+                           <div className="flex border border-gray-200 rounded-lg overflow-hidden focus-within:border-blue-500">
+                              <select className="bg-gray-50 px-3 text-xs font-bold border-r outline-none cursor-pointer" value={formData.user_cancellation_fee_type} onChange={e => setFormData(p=>({...p, user_cancellation_fee_type: e.target.value}))}>
                                  <option value="percentage">%</option>
                                  <option value="fixed">FIXED</option>
                               </select>
@@ -998,8 +998,8 @@ const SetPrices = ({ mode }) => {
                         </div>
                         <div>
                            <label className={labelClass}>Cancellation Fee for Driver <span className="text-rose-500">*</span></label>
-                           <div className="flex border border-gray-200 rounded-md overflow-hidden focus-within:border-green-500">
-                              <select className="bg-gray-50 px-3 text-[11px] font-black border-r outline-none cursor-pointer" value={formData.driver_cancellation_fee_type} onChange={e => setFormData(p=>({...p, driver_cancellation_fee_type: e.target.value}))}>
+                           <div className="flex border border-gray-200 rounded-lg overflow-hidden focus-within:border-blue-500">
+                              <select className="bg-gray-50 px-3 text-xs font-bold border-r outline-none cursor-pointer" value={formData.driver_cancellation_fee_type} onChange={e => setFormData(p=>({...p, driver_cancellation_fee_type: e.target.value}))}>
                                  <option value="percentage">%</option>
                                  <option value="fixed">FIXED</option>
                               </select>
@@ -1022,7 +1022,7 @@ const SetPrices = ({ mode }) => {
 
                   {/* Footer Action */}
                   <div className="pt-2 flex justify-end border-t border-gray-50 mt-1">
-                     <button type="submit" disabled={saving} className="px-6 py-1.5 bg-yellow-400 text-black rounded text-xs font-bold shadow-lg hover:opacity-90 transition-all active:scale-95 flex items-center gap-2">
+                     <button type="submit" disabled={saving} className="px-6 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold shadow-sm hover:opacity-90 transition-all flex items-center gap-2">
                         {saving && <Loader2 size={16} className="animate-spin" />}
                         {saving ? 'Saving Changes...' : 'Save'}
                      </button>
@@ -1036,7 +1036,7 @@ const SetPrices = ({ mode }) => {
                      animate={{ x: 0, opacity: 1 }}
                      exit={{ x: '100%', opacity: 0 }}
                      transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                     className="absolute top-10 right-4 h-auto max-h-[85%] w-72 bg-white border border-gray-100 shadow-2xl z-50 p-4 rounded-xl overflow-y-auto"
+                     className="absolute top-10 right-4 h-auto max-h-[85%] w-72 bg-white border border-gray-100 shadow-sm z-50 p-4 rounded-xl overflow-y-auto"
                    >
                      <div className="flex items-center justify-between mb-4">
                        <h3 className="text-xs font-bold text-[#1E293B] uppercase tracking-wider">How It Works</h3>
@@ -1044,27 +1044,27 @@ const SetPrices = ({ mode }) => {
                      </div>
                      <div className="space-y-3 text-xs text-gray-600">
                        <div>
-                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><MapPin size={12} className="text-[#00BFA5]"/> Zone</p>
+                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><MapPin size={12} className="text-blue-600"/> Zone</p>
                          <p className="leading-snug text-gray-500 pl-4.5">Select the geographical area where this pricing applies.</p>
                        </div>
                        <div>
-                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><Car size={12} className="text-[#00BFA5]"/> Vehicle Type</p>
+                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><Car size={12} className="text-blue-600"/> Vehicle Type</p>
                          <p className="leading-snug text-gray-500 pl-4.5">The vehicle category (e.g. Mini, SUV). This automatically sets the transport type.</p>
                        </div>
                        <div>
-                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><CreditCard size={12} className="text-[#00BFA5]"/> Payment Type</p>
+                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><CreditCard size={12} className="text-blue-600"/> Payment Type</p>
                          <p className="leading-snug text-gray-500 pl-4.5">Allowed payment methods for this ride type.</p>
                        </div>
                        <div>
-                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><DollarSign size={12} className="text-[#00BFA5]"/> Commission</p>
+                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><DollarSign size={12} className="text-blue-600"/> Commission</p>
                          <p className="leading-snug text-gray-500 pl-4.5">Platform earnings rules for drivers.</p>
                        </div>
                        <div>
-                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><ShieldCheck size={12} className="text-[#00BFA5]"/> Cancellation Fee</p>
+                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><ShieldCheck size={12} className="text-blue-600"/> Cancellation Fee</p>
                          <p className="leading-snug text-gray-500 pl-4.5">Charges applied if the user or driver cancels the ride.</p>
                        </div>
                        <div>
-                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><Globe size={12} className="text-[#00BFA5]"/> Airport / Outstation</p>
+                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><Globe size={12} className="text-blue-600"/> Airport / Outstation</p>
                          <p className="leading-snug text-gray-500 pl-4.5">Enable toggles to add special pricing rules for airport trips or inter-city outstation rides.</p>
                        </div>
                      </div>

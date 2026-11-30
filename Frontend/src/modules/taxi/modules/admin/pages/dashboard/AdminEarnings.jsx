@@ -116,7 +116,7 @@ const DatePickerField = ({ label, value, onChange }) => {
         <button
           type="button"
           onClick={openPicker}
-          className="flex h-10 w-full items-center justify-between rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#16A34A]"
+          className="flex h-10 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#16A34A]"
         >
           <span>{formatFilterDate(value)}</span>
           <ChevronDown size={14} className="text-slate-400" />
@@ -354,7 +354,7 @@ const AdminEarnings = () => {
   }, [data.results]);
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC] p-6 lg:p-8 font-sans redigo-admin-root animate-in fade-in duration-300">
+    <div className="bg-slate-50 font-sans redigo-admin-root animate-in fade-in duration-300">
       
       {/* 1. HEADER SECTION */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-8">
@@ -366,7 +366,7 @@ const AdminEarnings = () => {
           </div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-[#0B1220] tracking-tight">Admin Earnings</h1>
-            <span className="bg-[#16A34A]/20 text-[#0B1220] text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-[#16A34A]/40">
+            <span className="bg-blue-50 text-blue-700 text-xs font-bold px-1.5 py-0.5 rounded-full border border-blue-100">
               Finance
             </span>
           </div>
@@ -391,7 +391,7 @@ const AdminEarnings = () => {
           </button>
           <button
             onClick={handleExport}
-            className="admin-btn-primary h-10 gap-2 !bg-[#16A34A] !text-[#0B1220] hover:brightness-95 text-xs font-semibold"
+            className="admin-btn-primary h-10 gap-2 !bg-blue-600 !text-white hover:!bg-blue-700 text-xs font-semibold"
           >
             <FileSpreadsheet size={14} />
             <span>Download Report</span>
@@ -402,16 +402,16 @@ const AdminEarnings = () => {
       {/* 2. KPI CARDS SECTION (10 Metrics) */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 mb-8">
         {[
-          { label: "Total Commission", value: currency(totalCommission), icon: IndianRupee, cardBg: "!bg-green-500", metric: 'commission' },
-          { label: "Gross Ride Fare", value: currency(grossFare), icon: Wallet, cardBg: "!bg-blue-500", metric: 'gross-fare' },
-          { label: "Driver Earnings", value: currency(driverEarnings), icon: TrendingUp, cardBg: "!bg-emerald-500", metric: 'driver-earnings' },
-          { label: "Net Platform Revenue", value: currency(netPlatformRevenue), icon: ShieldCheck, cardBg: "!bg-violet-500", metric: 'net-revenue' },
-          { label: "Average Commission", value: currency(averageCommission), icon: BarChart3, cardBg: "!bg-fuchsia-500", metric: 'average-commission' },
-          { label: "Cash Commission", value: currency(cashCommission), icon: UserRound, cardBg: "!bg-slate-600", metric: 'cash-commission' },
-          { label: "Online Commission", value: currency(onlineCommission), icon: Car, cardBg: "!bg-teal-500", metric: 'online-commission' },
+          { label: "Total Commission", value: currency(totalCommission), icon: IndianRupee, cardBg: "bg-emerald-50 text-emerald-600", metric: 'commission' },
+          { label: "Gross Ride Fare", value: currency(grossFare), icon: Wallet, cardBg: "bg-blue-50 text-blue-600", metric: 'gross-fare' },
+          { label: "Driver Earnings", value: currency(driverEarnings), icon: TrendingUp, cardBg: "bg-emerald-50 text-emerald-600", metric: 'driver-earnings' },
+          { label: "Net Platform Revenue", value: currency(netPlatformRevenue), icon: ShieldCheck, cardBg: "bg-blue-50 text-blue-600", metric: 'net-revenue' },
+          { label: "Average Commission", value: currency(averageCommission), icon: BarChart3, cardBg: "bg-blue-50 text-blue-600", metric: 'average-commission' },
+          { label: "Cash Commission", value: currency(cashCommission), icon: UserRound, cardBg: "bg-slate-100 text-slate-600", metric: 'cash-commission' },
+          { label: "Online Commission", value: currency(onlineCommission), icon: Car, cardBg: "bg-amber-50 text-amber-600", metric: 'online-commission' },
           // The withdrawal requests page already lists these, with approve and pay actions.
-          { label: "Pending Settlements", value: currency(pendingSettlements), icon: Clock, cardBg: "!bg-green-500", to: '/admin/drivers/wallet/withdrawals' },
-          { label: "Refund Amount", value: currency(refundAmount), icon: AlertTriangle, cardBg: "!bg-rose-500", metric: 'refunds' },
+          { label: "Pending Settlements", value: currency(pendingSettlements), icon: Clock, cardBg: "bg-emerald-50 text-emerald-600", to: '/admin/drivers/wallet/withdrawals' },
+          { label: "Refund Amount", value: currency(refundAmount), icon: AlertTriangle, cardBg: "bg-rose-50 text-rose-600", metric: 'refunds' },
           { label: "Completed Transactions", value: totalTrips, icon: CheckCircle, cardBg: "!bg-sky-500", metric: 'completed' }
         ].map((kpi, idx) => (
           <motion.div
@@ -430,24 +430,24 @@ const AdminEarnings = () => {
                 else openDetail(kpi.metric);
               }
             }}
-            className={`admin-card !p-4 border-none !text-white hover:scale-[1.02] transition-all shadow-lg rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-400 ${kpi.cardBg}`}
+            className={`bg-white rounded-xl border border-slate-200 shadow-sm p-4 transition-colors hover:bg-slate-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30`}
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="card-label text-[10px] font-bold opacity-80 uppercase tracking-wider">{kpi.label}</span>
-              <div className="p-2 rounded-full bg-white/20 backdrop-blur-sm">
+              <span className="text-xs font-medium text-slate-500 truncate">{kpi.label}</span>
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${kpi.cardBg}`}>
                 <kpi.icon size={16} strokeWidth={2.5} />
               </div>
             </div>
-            <h4 className="text-xl font-black tracking-tight mt-1">{loading ? '...' : kpi.value}</h4>
+            <h4 className="text-2xl font-bold text-slate-900 tabular-nums mt-1.5">{loading ? '...' : kpi.value}</h4>
           </motion.div>
         ))}
       </div>
 
       {/* 3. FILTERS PANEL */}
-      <div className="admin-card !p-4 bg-white space-y-4 mb-8 border border-[#E5E7EB]">
+      <div className="admin-card !p-4 bg-white space-y-4 mb-8 border border-slate-200">
         <div className="flex items-center gap-2 pb-2 border-b border-[#F1F5F9]">
           <SlidersHorizontal size={14} className="text-[#16A34A]" />
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B1220]">Financial Ledger Filtering</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1220]">Financial Ledger Filtering</h3>
         </div>
         
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-8">
@@ -499,7 +499,7 @@ const AdminEarnings = () => {
           <div className="flex items-end gap-2">
             <button
               onClick={applyFilters}
-              className="admin-btn-primary h-10 flex-1 !bg-[#16A34A] !text-[#0B1220] font-bold text-xs"
+              className="admin-btn-primary h-10 flex-1 !bg-blue-600 !text-white font-bold text-xs"
             >
               Apply
             </button>
@@ -545,13 +545,13 @@ const AdminEarnings = () => {
                 {/* Commission Path */}
                 <path d={commissionLinePath} fill="none" stroke="#16A34A" strokeWidth="2.5" />
               </svg>
-              <div className="flex justify-between text-[9px] text-slate-400 mt-2">
+              <div className="flex justify-between text-xs text-slate-400 mt-2">
                 <span>Earliest Transaction</span>
                 <span>Latest Transaction</span>
               </div>
             </div>
           )}
-          <div className="flex gap-4 text-[10px] font-semibold border-t border-[#E5E7EB] pt-3">
+          <div className="flex gap-4 text-[10px] font-semibold border-t border-slate-200 pt-3">
             <span className="flex items-center gap-1.5 text-blue-600"><span className="w-2.5 h-1 bg-blue-600 inline-block rounded-full" /> Gross Fare</span>
             <span className="flex items-center gap-1.5 text-green-500"><span className="w-2.5 h-1 bg-[#16A34A] inline-block rounded-full" /> Commission</span>
           </div>
@@ -578,7 +578,7 @@ const AdminEarnings = () => {
               ))}
             </div>
           </div>
-          <div className="text-[9px] text-[#64748B] border-t border-[#E5E7EB] pt-3">
+          <div className="text-xs text-[#64748B] border-t border-slate-200 pt-3">
             Split calculated from current active registry.
           </div>
         </div>
@@ -601,7 +601,7 @@ const AdminEarnings = () => {
               );
             })}
           </div>
-          <div className="text-[9px] text-[#64748B] border-t border-[#E5E7EB] pt-3">
+          <div className="text-xs text-[#64748B] border-t border-slate-200 pt-3">
             Last 10 completed transaction bars.
           </div>
         </div>
@@ -619,26 +619,26 @@ const AdminEarnings = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 mb-8">
         
         {/* Settlement Summary */}
-        <div className="admin-card bg-white border border-[#E5E7EB] rounded-lg">
+        <div className="bg-white border border-slate-200 rounded-xl">
           <div className="flex items-center gap-2 mb-4">
             <h3 className="text-xs font-bold text-[#0B1220] uppercase tracking-wider">Settlement Ledger Summary</h3>
             <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           </div>
           <div className="grid grid-cols-2 gap-4 text-xs mb-4">
             <div>
-              <span className="text-slate-400 block uppercase font-semibold text-[9px] tracking-wider">Total Driver Payable</span>
+              <span className="text-slate-400 block uppercase font-semibold text-xs tracking-wider">Total Driver Payable</span>
               <span className="text-base font-bold text-[#0B1220] block mt-0.5">{currency(driverEarnings)}</span>
             </div>
             <div>
-              <span className="text-slate-400 block uppercase font-semibold text-[9px] tracking-wider">Withdrawals Paid</span>
+              <span className="text-slate-400 block uppercase font-semibold text-xs tracking-wider">Withdrawals Paid</span>
               <span className="text-base font-bold text-emerald-600 block mt-0.5">{currency(withdrawalsPaid)}</span>
             </div>
             <div>
-              <span className="text-slate-400 block uppercase font-semibold text-[9px] tracking-wider">Withdrawals Pending ({Number(summary.pendingSettlementCount || 0)})</span>
+              <span className="text-slate-400 block uppercase font-semibold text-xs tracking-wider">Withdrawals Pending ({Number(summary.pendingSettlementCount || 0)})</span>
               <span className="text-base font-bold text-green-500 block mt-0.5">{currency(pendingSettlements)}</span>
             </div>
             <div>
-              <span className="text-slate-400 block uppercase font-semibold text-[9px] tracking-wider">Withdrawals Rejected</span>
+              <span className="text-slate-400 block uppercase font-semibold text-xs tracking-wider">Withdrawals Rejected</span>
               <span className="text-base font-bold text-rose-500 block mt-0.5">{currency(withdrawalsFailed)}</span>
             </div>
           </div>
@@ -649,23 +649,23 @@ const AdminEarnings = () => {
         </div>
 
         {/* Refund & Adjustment Summary */}
-        <div className="admin-card bg-white border border-[#E5E7EB] rounded-lg">
+        <div className="bg-white border border-slate-200 rounded-xl">
           <div className="flex items-center gap-2 mb-4">
             <h3 className="text-xs font-bold text-[#0B1220] uppercase tracking-wider">Refunds & Adjustments</h3>
             <div className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
           </div>
           <div className="grid grid-cols-2 gap-4 text-xs mb-4">
             <div>
-              <span className="text-slate-400 block uppercase font-semibold text-[9px] tracking-wider">Total Refunds Issued</span>
+              <span className="text-slate-400 block uppercase font-semibold text-xs tracking-wider">Total Refunds Issued</span>
               <span className="text-base font-bold text-rose-500 block mt-0.5">{currency(refundAmount)}</span>
             </div>
             <div>
-              <span className="text-slate-400 block uppercase font-semibold text-[9px] tracking-wider">Refunds Count</span>
+              <span className="text-slate-400 block uppercase font-semibold text-xs tracking-wider">Refunds Count</span>
               <span className="text-base font-bold text-[#0B1220] block mt-0.5">{Number(summary.refundCount || 0)}</span>
             </div>
             <div>
-              <span className="text-slate-400 block uppercase font-semibold text-[9px] tracking-wider">Net Platform Revenue</span>
-              <span className="text-base font-bold text-violet-600 block mt-0.5">{currency(netPlatformRevenue)}</span>
+              <span className="text-slate-400 block uppercase font-semibold text-xs tracking-wider">Net Platform Revenue</span>
+              <span className="text-base font-bold text-blue-600 block mt-0.5">{currency(netPlatformRevenue)}</span>
             </div>
           </div>
           <div className="bg-slate-50 border border-slate-100 rounded-lg p-2.5 flex justify-between items-center text-[10px] text-slate-500 font-semibold">
@@ -677,11 +677,11 @@ const AdminEarnings = () => {
       </div>
 
       {/* 8. TRANSACTION HISTORY TABLE */}
-      <div className="overflow-hidden rounded-lg border border-[#E5E7EB] bg-white shadow-sm mb-8">
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm mb-8">
         <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-4 md:flex-row md:items-center">
           <div>
             <h3 className="text-xs font-bold text-[#0B1220] uppercase tracking-wider">Transaction Registry History</h3>
-            <p className="mt-1 text-[11px] text-[#64748B]">{paginator.total || 0} transaction items indexed</p>
+            <p className="mt-1 text-xs text-[#64748B]">{paginator.total || 0} transaction items indexed</p>
           </div>
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
             Show
@@ -697,7 +697,7 @@ const AdminEarnings = () => {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1250px] text-left font-sans">
             <thead>
-              <tr className="bg-slate-50 text-[12px] font-bold text-[#64748B] border-b border-[#E5E7EB]">
+              <tr className="bg-slate-50 text-xs font-bold text-[#64748B] border-b border-slate-200">
                 <th className="px-5 py-3">Request ID</th>
                 <th className="px-5 py-3">Completed Date</th>
                 <th className="px-5 py-3">Rider</th>
@@ -754,12 +754,12 @@ const AdminEarnings = () => {
                         <td className="px-5 py-4 font-semibold text-slate-600">{row.zoneName || '--'}</td>
                         <td className="px-5 py-4 font-semibold text-slate-600">{row.vehicleName || '--'}</td>
                         <td className="px-5 py-4">
-                          <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 text-[9px] font-bold uppercase text-cyan-700 border border-cyan-100">
+                          <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 text-xs font-bold uppercase text-cyan-700 border border-cyan-100">
                             {row.riderType}
                           </span>
                         </td>
                         <td className="px-5 py-4">
-                          <span className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase border ${isCash ? 'bg-green-50 text-green-700 border-green-100' : 'bg-blue-50 text-blue-700 border-blue-100'}`}>
+                          <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase border ${isCash ? 'bg-green-50 text-green-700 border-green-100' : 'bg-blue-50 text-blue-700 border-blue-100'}`}>
                             {row.paymentMethod}
                           </span>
                         </td>
@@ -773,7 +773,7 @@ const AdminEarnings = () => {
                         <td className="px-5 py-4 text-right">
                           <button
                             onClick={toggleExpand}
-                            className="text-[11px] font-bold text-slate-500 hover:text-[#0B1220] flex items-center gap-0.5 justify-end w-full"
+                            className="text-xs font-bold text-slate-500 hover:text-[#0B1220] flex items-center gap-0.5 justify-end w-full"
                           >
                             <span>Details</span>
                             <ChevronRight size={12} className={`transition-transform duration-250 ${isExpanded ? 'rotate-90 text-[#16A34A]' : ''}`} />
@@ -788,7 +788,7 @@ const AdminEarnings = () => {
                               animate={{ opacity: 1, height: 'auto' }}
                               exit={{ opacity: 0, height: 0 }}
                               transition={{ duration: 0.2 }}
-                              className="bg-white border-l-4 border-l-[#16A34A] border border-[#E5E7EB] rounded-r-xl p-3 shadow-sm space-y-3 font-sans text-xs text-[#0B1220] overflow-hidden"
+                              className="bg-white border-l-4 border-l-[#16A34A] border border-slate-200 rounded-r-xl p-3 shadow-sm space-y-3 font-sans text-xs text-[#0B1220] overflow-hidden"
                             >
                               <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2">
                                 <div>
@@ -811,19 +811,19 @@ const AdminEarnings = () => {
 
                               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                                 <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-100">
-                                  <span className="text-[9px] uppercase tracking-wider text-slate-400 block font-bold mb-1.5">Rider Information</span>
+                                  <span className="text-xs uppercase tracking-wider text-slate-400 block font-bold mb-1.5">Rider Information</span>
                                   <span className="font-bold text-slate-900 block">{selectedTx.userName || 'Not available'}</span>
                                   <span className="text-slate-400 block mt-0.5 text-[10px]">{selectedTx.userPhone || 'Not available'}</span>
                                 </div>
 
                                 <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-100">
-                                  <span className="text-[9px] uppercase tracking-wider text-slate-400 block font-bold mb-1.5">Driver Information</span>
+                                  <span className="text-xs uppercase tracking-wider text-slate-400 block font-bold mb-1.5">Driver Information</span>
                                   <span className="font-bold text-slate-900 block">{selectedTx.driverName || 'Not available'}</span>
                                   <span className="text-slate-400 block mt-0.5 text-[10px]">{selectedTx.driverPhone || 'Not available'}</span>
                                 </div>
 
-                                <div className="space-y-1.5 text-[11px]">
-                                  <span className="text-[9px] uppercase tracking-wider text-[#64748B] block font-bold mb-0.5">Logistics & Zone</span>
+                                <div className="space-y-1.5 text-xs">
+                                  <span className="text-xs uppercase tracking-wider text-[#64748B] block font-bold mb-0.5">Logistics & Zone</span>
                                   <div className="flex justify-between">
                                     <span className="text-slate-400">Zone</span>
                                     <span className="font-bold text-slate-800">{selectedTx.zoneName || 'Global Zone'}</span>
@@ -834,8 +834,8 @@ const AdminEarnings = () => {
                                   </div>
                                 </div>
 
-                                <div className="space-y-1.5 text-[11px]">
-                                  <span className="text-[9px] uppercase tracking-wider text-[#64748B] block font-bold mb-0.5">Payment Details</span>
+                                <div className="space-y-1.5 text-xs">
+                                  <span className="text-xs uppercase tracking-wider text-[#64748B] block font-bold mb-0.5">Payment Details</span>
                                   <div className="flex justify-between">
                                     <span className="text-slate-400">Gateway</span>
                                     <span className="font-bold text-slate-800">{selectedTx.paymentMethod || 'Not available'}</span>
@@ -847,7 +847,7 @@ const AdminEarnings = () => {
                                 </div>
                               </div>
 
-                              <div className="pt-2 border-t border-[#F1F5F9] grid grid-cols-2 md:grid-cols-4 gap-3 text-[11px]">
+                              <div className="pt-2 border-t border-[#F1F5F9] grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                                 <div>
                                   <span className="text-slate-400 block">Gross Ride Fare</span>
                                   <span className="font-bold text-[#0B1220] text-sm mt-0.5 block">{currency(selectedTx.grossFare)}</span>
@@ -904,7 +904,7 @@ const BreakdownPanel = ({ title, icon: Icon, rows, emptyText }) => {
   const max = Math.max(...rows.map((row) => Number(row.adminCommission || 0)), 0);
 
   return (
-    <div className="admin-card bg-white border border-[#E5E7EB] rounded-lg">
+    <div className="bg-white border border-slate-200 rounded-xl">
       <div className="mb-5 flex items-center justify-between">
         <div>
           <h3 className="text-xs font-bold text-[#0B1220] uppercase tracking-wider">{title}</h3>
@@ -929,7 +929,7 @@ const BreakdownPanel = ({ title, icon: Icon, rows, emptyText }) => {
                 <div className="h-1.5 rounded bg-slate-100 overflow-hidden">
                   <div className="h-1.5 rounded bg-[#16A34A]" style={{ width: `${percent}%` }} />
                 </div>
-                <p className="mt-1 text-[9px] font-semibold text-slate-400">
+                <p className="mt-1 text-xs font-semibold text-slate-400">
                   {row.trips} trips · gross {currency(row.grossFare)}
                 </p>
               </div>

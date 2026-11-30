@@ -112,28 +112,28 @@ const ReviewModeration = () => {
                 </div>
                 <div className="flex items-center gap-3">
                     <div className="flex bg-slate-100 p-1 rounded-xl">
-                        <button className="px-5 py-2 rounded-lg text-[10px] font-black uppercase bg-white text-slate-900 shadow-sm">ALL REVIEWS</button>
-                        <button className="px-5 py-2 rounded-lg text-[10px] font-black uppercase text-slate-400 hover:text-slate-600">FLAGGED ONLY</button>
+                        <button className="px-5 py-2 rounded-lg text-[10px] font-bold uppercase bg-white text-slate-900 shadow-sm">ALL REVIEWS</button>
+                        <button className="px-5 py-2 rounded-lg text-[10px] font-bold uppercase text-slate-400 hover:text-slate-600">FLAGGED ONLY</button>
                     </div>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 gap-6">
                 {reviews.map((r) => (
-                    <Card key={r.id} className="p-4 border-none shadow-xl ring-1 ring-slate-100 bg-white rounded-xl group overflow-hidden relative">
+                    <Card key={r.id} className="p-4 border-none shadow-xl border border-slate-100 bg-white rounded-xl group overflow-hidden relative">
                         {/* Decorative background icon */}
-                        <HiOutlineChatBubbleBottomCenterText className="absolute -top-6 -right-6 h-32 w-32 text-slate-50 opacity-[0.03] group-hover:scale-110 transition-transform duration-1000" />
+                        <HiOutlineChatBubbleBottomCenterText className="absolute -top-6 -right-6 h-32 w-32 text-slate-50 opacity-[0.03]  transition-transform duration-1000" />
 
                         <div className="flex flex-col lg:flex-row gap-4 relative z-10">
                             {/* User Info & Rating */}
                             <div className="lg:w-64 shrink-0 space-y-4">
                                 <div className="flex items-center gap-4">
-                                    <div className="h-12 w-12 rounded-2xl bg-red-600 text-white flex items-center justify-center font-black ds-h2">
+                                    <div className="h-12 w-12 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold ds-h2">
                                         {r.user[0]}
                                     </div>
                                     <div>
-                                        <h4 className="text-sm font-black text-slate-900">{r.user}</h4>
-                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{r.date}</p>
+                                        <h4 className="text-sm font-bold text-slate-900">{r.user}</h4>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{r.date}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -147,9 +147,9 @@ const ReviewModeration = () => {
                                 <div className="space-y-2">
                                     <div className="flex items-center gap-2 text-slate-500">
                                         <HiOutlineBuildingStorefront className="h-4 w-4" />
-                                        <span className="text-[11px] font-bold">{r.store}</span>
+                                        <span className="text-xs font-bold">{r.store}</span>
                                     </div>
-                                    <p className="text-[10px] font-black text-primary uppercase tracking-tighter">Item: {r.item}</p>
+                                    <p className="text-[10px] font-bold text-blue-600 uppercase tracking-tighter">Item: {r.item}</p>
                                 </div>
                             </div>
 
@@ -157,7 +157,7 @@ const ReviewModeration = () => {
                             <div className="flex-1 space-y-4">
                                 <div className="flex items-center gap-2 flex-wrap">
                                     {r.status === 'flagged' && (
-                                        <Badge variant="danger" className="text-[8px] font-black uppercase tracking-widest flex items-center gap-1">
+                                        <Badge variant="danger" className="text-[8px] font-bold uppercase tracking-wider flex items-center gap-1">
                                             <HiOutlineExclamationTriangle className="h-3 w-3" />
                                             FLAGGED BY SYSTEM
                                         </Badge>
@@ -166,7 +166,7 @@ const ReviewModeration = () => {
                                         <Badge key={i} variant="secondary" className="text-[8px] font-bold text-slate-400 bg-slate-50 border-none px-2">{tag}</Badge>
                                     ))}
                                 </div>
-                                <blockquote className="text-sm font-medium text-slate-700 leading-relaxed bg-slate-50/50 p-5 rounded-2xl italic italic border-l-4 border-slate-100">
+                                <blockquote className="text-sm font-medium text-slate-700 leading-relaxed bg-slate-50/50 p-5 rounded-xl italic italic border-l-4 border-slate-100">
                                     "{r.comment}"
                                 </blockquote>
                             </div>
@@ -176,7 +176,7 @@ const ReviewModeration = () => {
                                 {r.status !== 'approved' && (
                                     <button
                                         onClick={() => handleApprove(r.id)}
-                                        className="flex-1 w-full flex items-center justify-center gap-2 py-3 bg-emerald-500 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-emerald-200 hover:bg-emerald-600 transition-all active:scale-95"
+                                        className="flex-1 w-full flex items-center justify-center gap-2 py-3 bg-emerald-500 text-white rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-sm shadow-emerald-200 hover:bg-emerald-600 transition-all "
                                     >
                                         <HiOutlineShieldCheck className="h-4 w-4" />
                                         APPROVE
@@ -184,14 +184,14 @@ const ReviewModeration = () => {
                                 )}
                                 <button
                                     onClick={() => handleDelete(r.id)}
-                                    className="flex-1 w-full flex items-center justify-center gap-2 py-3 bg-white text-rose-500 ring-1 ring-rose-100 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-rose-50 transition-all active:scale-95"
+                                    className="flex-1 w-full flex items-center justify-center gap-2 py-3 bg-white text-rose-500 border ring-rose-100 rounded-xl text-[10px] font-bold uppercase tracking-wider hover:bg-rose-50 transition-all "
                                 >
                                     <HiOutlineTrash className="h-4 w-4" />
                                     REMOVE
                                 </button>
                                 <button
                                     onClick={() => handleReplyClick(r)}
-                                    className="flex-1 w-full flex items-center justify-center gap-2 py-3 bg-red-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl hover:bg-red-700 transition-all active:scale-95"
+                                    className="flex-1 w-full flex items-center justify-center gap-2 py-3 bg-blue-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-xl hover:bg-blue-700 transition-all "
                                 >
                                     REPLY
                                 </button>
@@ -222,8 +222,8 @@ const ReviewModeration = () => {
             >
                 <div className="space-y-4">
                     {selectedReview && (
-                        <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                            <p className="text-[10px] font-black text-slate-400 uppercase mb-2">Review from {selectedReview.user}</p>
+                        <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase mb-2">Review from {selectedReview.user}</p>
                             <p className="text-xs font-medium text-slate-600 italic">"{selectedReview.comment}"</p>
                         </div>
                     )}
@@ -231,18 +231,18 @@ const ReviewModeration = () => {
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
                         placeholder="Write your official response..."
-                        className="w-full bg-slate-100 border-none rounded-2xl p-4 text-sm font-bold min-h-[120px] outline-none ring-1 ring-transparent focus:ring-primary/20"
+                        className="w-full bg-white border border-slate-200 rounded-xl p-4 text-sm font-bold min-h-[120px] outline-none border ring-transparent focus:ring-blue-600/20"
                     />
                     <div className="flex gap-3">
                         <button
                             onClick={() => setIsReplyModalOpen(false)}
-                            className="flex-1 py-4 bg-slate-100 text-slate-400 text-[10px] font-black uppercase rounded-2xl"
+                            className="flex-1 py-4 bg-slate-100 text-slate-400 text-[10px] font-bold uppercase rounded-xl"
                         >
                             CANCEL
                         </button>
                         <button
                             onClick={submitReply}
-                            className="flex-1 py-4 bg-primary text-white text-[10px] font-black uppercase rounded-2xl shadow-lg shadow-primary/20"
+                            className="flex-1 py-4 bg-blue-600 text-white text-[10px] font-bold uppercase rounded-xl shadow-sm shadow-primary/20"
                         >
                             PUBLISH REPLY
                         </button>

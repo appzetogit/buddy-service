@@ -38,8 +38,8 @@ import trucksImg from '@taxi/assets/images/delivery/trucks.png';
 import bikeImg from '@taxi/assets/images/delivery/bike.png';
 import moversImg from '@taxi/assets/images/delivery/movers.png';
 
-const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition-all focus:border-yellow-400 focus:ring-2 focus:ring-yellow-100';
-const labelClass = 'mb-2 block text-[12px] font-bold text-slate-700';
+const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30';
+const labelClass = 'mb-2 block text-xs font-bold text-slate-700';
 
 const iconMap = {
   car: CarIcon,
@@ -312,7 +312,7 @@ const StatusToggle = ({ active, onToggle }) => (
       e.stopPropagation();
       onToggle();
     }}
-    className={`relative h-6 w-12 rounded-full transition-all ${active ? 'bg-yellow-400' : 'bg-slate-300'}`}
+    className={`relative h-6 w-12 rounded-full transition-all ${active ? 'bg-blue-600' : 'bg-slate-300'}`}
   >
     <span className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-all ${active ? 'left-7' : 'left-1'}`} />
   </button>
@@ -345,7 +345,7 @@ const VehicleMultiSelect = ({
           {selectedItems.length ? selectedItems.map((item) => (
             <span
               key={String(item.id || item._id)}
-              className="inline-flex items-center gap-2 rounded-full bg-slate-700 px-3 py-1.5 text-[12px] font-semibold text-black"
+              className="inline-flex items-center gap-2 rounded-full bg-slate-700 px-3 py-1.5 text-xs font-semibold text-black"
             >
               {item.name}
               <button
@@ -357,7 +357,7 @@ const VehicleMultiSelect = ({
               </button>
             </span>
           )) : (
-            <p className="text-[12px] text-slate-400">{placeholder}</p>
+            <p className="text-xs text-slate-400">{placeholder}</p>
           )}
         </div>
         <select value="" onChange={handleSelect} className={inputClass}>
@@ -706,7 +706,7 @@ const VehicleType = ({ mode: propMode }) => {
 
   if (!isEditor) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6 lg:p-8">
+      <div className="space-y-5">
         <div className="mb-6">
           <div className="mb-2 flex items-center gap-1.5 text-xs text-slate-400">
             <span>Pricing</span>
@@ -720,7 +720,7 @@ const VehicleType = ({ mode: propMode }) => {
             </div>
             <button
               onClick={() => navigate('/admin/pricing/vehicle-type/create')}
-              className="inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-4 py-3 text-sm font-semibold text-black shadow-lg shadow-green-200 transition hover:bg-yellow-500"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm  transition hover:bg-blue-700"
             >
               <Plus size={18} />
               Add Vehicle
@@ -729,9 +729,9 @@ const VehicleType = ({ mode: propMode }) => {
         </div>
 
         <div className="mb-6 grid grid-cols-1 gap-5 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-green-50 text-green-500">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                 <Car size={20} />
               </div>
               <div>
@@ -740,9 +740,9 @@ const VehicleType = ({ mode: propMode }) => {
               </div>
             </div>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-500">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                 <Activity size={20} />
               </div>
               <div>
@@ -751,9 +751,9 @@ const VehicleType = ({ mode: propMode }) => {
               </div>
             </div>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-500">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-500">
                 <Package size={20} />
               </div>
               <div>
@@ -770,7 +770,7 @@ const VehicleType = ({ mode: propMode }) => {
           </div>
         ) : null}
 
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead className="bg-slate-50">
@@ -796,7 +796,7 @@ const VehicleType = ({ mode: propMode }) => {
                   <tr key={vehicle.id} className="border-t border-slate-100">
                     <td className="px-6 py-5">
                       <div className="flex items-center gap-4">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-50">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50">
                           <img src={vehicle.image || vehicle.map_icon || vehicle.icon || iconMap[normalizeIconType(vehicle.icon_types)] || CarIcon} alt={vehicle.name} className="h-10 w-10 object-contain" />
                         </div>
                         <div>
@@ -808,9 +808,9 @@ const VehicleType = ({ mode: propMode }) => {
                     <td className="px-6 py-5">
                       <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
                         String(vehicle.transport_type || '').toLowerCase() === 'delivery'
-                          ? 'bg-green-50 text-green-600'
+                          ? 'bg-blue-50 text-blue-600'
                           : String(vehicle.transport_type || '').toLowerCase() === 'both'
-                            ? 'bg-emerald-50 text-emerald-600'
+                            ? 'bg-blue-50 text-blue-600'
                             : 'bg-blue-50 text-blue-600'
                       }`}>
                         {vehicle.transport_type}
@@ -863,7 +863,7 @@ const VehicleType = ({ mode: propMode }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 lg:p-8">
+    <div className="space-y-5">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <div className="mb-2 flex items-center gap-1.5 text-xs text-slate-400">
@@ -891,7 +891,7 @@ const VehicleType = ({ mode: propMode }) => {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="grid grid-cols-1 gap-8 p-6 lg:grid-cols-2 lg:p-8">
           <div>
             <label className={labelClass}>Transport Type *</label>
@@ -924,7 +924,7 @@ const VehicleType = ({ mode: propMode }) => {
                 />
               </button>
               {isTransportTypeMenuOpen ? (
-                <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-20 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+                <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-20 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                   {transportTypeOptions.map((t) => {
                     const selected = t.name === formData.transport_type;
 
@@ -942,11 +942,11 @@ const VehicleType = ({ mode: propMode }) => {
                           setIsTransportTypeMenuOpen(false);
                         }}
                         className={`flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition ${
-                          selected ? 'bg-green-50' : 'bg-white hover:bg-slate-50'
+                          selected ? 'bg-blue-50' : 'bg-white hover:bg-slate-50'
                         }`}
                       >
                         <div>
-                          <p className={`text-sm font-bold ${selected ? 'text-green-600' : 'text-slate-900'}`}>
+                          <p className={`text-sm font-bold ${selected ? 'text-blue-600' : 'text-slate-900'}`}>
                             {t.display_name}
                           </p>
                           <p className="mt-1 text-xs text-slate-500">
@@ -954,7 +954,7 @@ const VehicleType = ({ mode: propMode }) => {
                           </p>
                         </div>
                         {selected ? (
-                          <span className="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-green-500 text-white">
+                          <span className="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white">
                             <CheckCircle2 size={12} />
                           </span>
                         ) : null}
@@ -994,7 +994,7 @@ const VehicleType = ({ mode: propMode }) => {
               offer it under all of them.
             </p>
             {appModules.length === 0 ? (
-              <p className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-500">
+              <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-500">
                 No app modules configured yet. Add them under Settings &rarr; App Modules.
               </p>
             ) : (
@@ -1016,9 +1016,9 @@ const VehicleType = ({ mode: propMode }) => {
                             : [...current, moduleId],
                         );
                       }}
-                      className={`flex items-center gap-3 rounded-[20px] border p-3 text-left transition-all ${
+                      className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
                         selected
-                          ? 'border-[#0047AB] bg-[#EEF4FF] shadow-md'
+                          ? 'border-[#0047AB] bg-[#EEF4FF] shadow-sm'
                           : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm'
                       }`}
                     >
@@ -1034,7 +1034,7 @@ const VehicleType = ({ mode: propMode }) => {
                         </span>
                       )}
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-black text-slate-900">
+                        <span className="block truncate text-sm font-bold text-slate-900">
                           {module.name || 'Module'}
                         </span>
                         <span className="block truncate text-xs font-medium text-slate-500">
@@ -1065,18 +1065,18 @@ const VehicleType = ({ mode: propMode }) => {
                       key={option.id}
                       type="button"
                       onClick={() => updateForm('delivery_category', option.id)}
-                      className={`rounded-[24px] border p-4 text-left transition-all ${
+                      className={`rounded-xl border p-4 text-left transition-all ${
                         selected
-                          ? 'border-[#0047AB] bg-[#EEF4FF] shadow-md'
+                          ? 'border-[#0047AB] bg-[#EEF4FF] shadow-sm'
                           : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm'
                       }`}
                     >
-                      <div className="rounded-[20px] bg-slate-50 p-3">
+                      <div className="rounded-xl bg-slate-50 p-3">
                         <img src={option.image} alt={option.title} className="mx-auto h-24 w-full object-contain" />
                       </div>
                       <div className="mt-4 flex items-start justify-between gap-3">
                         <div>
-                          <p className="text-sm font-black text-slate-900">{option.title}</p>
+                          <p className="text-sm font-bold text-slate-900">{option.title}</p>
                           <p className="mt-1 text-xs font-medium leading-5 text-slate-500">{option.description}</p>
                         </div>
                         <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
@@ -1096,7 +1096,7 @@ const VehicleType = ({ mode: propMode }) => {
           ) : null}
 
           {showsDeliveryCategorySelector ? (
-            <div className="lg:col-span-2 rounded-[28px] border border-slate-200 bg-slate-50/70 p-5">
+            <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-slate-50/70 p-5">
               <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <label className={labelClass}>Delivery Distance Based Charges</label>
@@ -1112,7 +1112,7 @@ const VehicleType = ({ mode: propMode }) => {
                       ...formData.delivery_distance_pricing,
                       enabled: e.target.checked,
                     })}
-                    className="h-4 w-4 rounded border-slate-300"
+                    className="h-4 w-4 rounded-lg border-slate-300"
                   />
                   Enable distance based charges
                 </label>
@@ -1149,7 +1149,7 @@ const VehicleType = ({ mode: propMode }) => {
                     placeholder="2"
                     disabled={!formData.delivery_distance_pricing?.enabled}
                   />
-                  <p className="mt-2 text-[11px] font-medium text-slate-400">
+                  <p className="mt-2 text-xs font-medium text-slate-400">
                     Distance covered by the base price before per-km charges begin.
                   </p>
                 </div>
@@ -1184,7 +1184,7 @@ const VehicleType = ({ mode: propMode }) => {
                     placeholder="5"
                     disabled={!formData.delivery_distance_pricing?.enabled}
                   />
-                  <p className="mt-2 text-[11px] font-medium text-slate-400">
+                  <p className="mt-2 text-xs font-medium text-slate-400">
                     Minutes the driver waits at pickup before charging.
                   </p>
                 </div>
@@ -1203,7 +1203,7 @@ const VehicleType = ({ mode: propMode }) => {
                     placeholder="1"
                     disabled={!formData.delivery_distance_pricing?.enabled}
                   />
-                  <p className="mt-2 text-[11px] font-medium text-slate-400">
+                  <p className="mt-2 text-xs font-medium text-slate-400">
                     Default for every zone. A zone's row in Set Prices overrides it.
                   </p>
                 </div>
@@ -1218,7 +1218,7 @@ const VehicleType = ({ mode: propMode }) => {
                     className={inputClass}
                     placeholder="5"
                   />
-                  <p className="mt-2 text-[11px] font-medium text-slate-400">
+                  <p className="mt-2 text-xs font-medium text-slate-400">
                     Added on top of the delivery fare shown to the user.
                   </p>
                 </div>
@@ -1261,8 +1261,8 @@ const VehicleType = ({ mode: propMode }) => {
 
           <div>
             <label className={labelClass}>Preview Image</label>
-            <div className="rounded-2xl border border-dashed border-slate-300 p-4">
-              <div className="group relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-2xl bg-slate-50">
+            <div className="rounded-xl border border-dashed border-slate-300 p-4">
+              <div className="group relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-xl bg-slate-50">
                 {previewImage ? (
                   <>
                     <img src={previewImage} alt="Vehicle preview" className="max-h-[280px] w-full object-contain p-4" />
@@ -1277,7 +1277,7 @@ const VehicleType = ({ mode: propMode }) => {
                 ) : (
                   <label className="flex cursor-pointer flex-col items-center gap-3">
                     <input type="file" accept="image/*" className="hidden" onChange={(event) => handleImageChange(event, 'image')} />
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-green-500 shadow-sm">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm">
                       <Upload size={20} />
                     </span>
                     <span className="text-sm font-semibold text-slate-700">Upload preview image</span>
@@ -1286,10 +1286,10 @@ const VehicleType = ({ mode: propMode }) => {
                 )}
               </div>
             </div>
-            <div className="mt-4 rounded-[24px] border border-green-100 bg-gradient-to-r from-white via-green-50/30 to-white p-3 shadow-sm">
-              <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">User Card Preview</p>
-              <div className="flex items-center gap-3 rounded-[20px] border border-green-400 bg-white px-3 py-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100">
+            <div className="mt-4 rounded-xl border border-blue-500 bg-gradient-to-r from-white via-blue-50/30 to-white p-3 shadow-sm">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">User Card Preview</p>
+              <div className="flex items-center gap-3 rounded-xl border border-blue-500 bg-white px-3 py-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100">
                   <img
                     src={previewImage || mapIconPreview}
                     alt="User card vehicle preview"
@@ -1298,35 +1298,35 @@ const VehicleType = ({ mode: propMode }) => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="truncate text-sm font-black text-slate-900">{formData.name || 'Taxi'}</p>
-                    <span className="rounded bg-green-500 px-1.5 py-0.5 text-[7px] font-black text-black">FASTEST</span>
+                    <p className="truncate text-sm font-bold text-slate-900">{formData.name || 'Taxi'}</p>
+                    <span className="rounded-lg bg-blue-600 px-1.5 py-0.5 text-[7px] font-bold text-white">FASTEST</span>
                   </div>
-                  <p className="truncate text-[11px] font-bold text-slate-500">{formData.short_description || formData.description || 'Closest driver 940 m away'}</p>
+                  <p className="truncate text-xs font-bold text-slate-500">{formData.short_description || formData.description || 'Closest driver 940 m away'}</p>
                   {showsDeliveryCategorySelector ? (
-                    <p className="mt-1 text-[10px] font-black uppercase tracking-wide text-slate-400">
+                    <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">
                       Includes {Number(formData.service_tax || 0).toFixed(2)}% service tax
                     </p>
                   ) : null}
                 </div>
-                <p className="text-sm font-black text-slate-900">₹31</p>
+                <p className="text-sm font-bold text-slate-900">₹31</p>
               </div>
             </div>
           </div>
 
           <div className="space-y-6">
-            <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-slate-800">Live Map Icon Preview</p>
-                  <p className="text-[11px] font-medium text-slate-500">This uploaded icon is saved to the DB and used on app maps.</p>
+                  <p className="text-xs font-medium text-slate-500">This uploaded icon is saved to the DB and used on app maps.</p>
                 </div>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-white px-3 py-2 text-[11px] font-bold text-slate-700 shadow-sm transition hover:text-green-500">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:text-blue-600">
                   <Upload size={14} />
                   Change
                   <input type="file" accept="image/*" className="hidden" onChange={(event) => handleImageChange(event, 'map_icon')} />
                 </label>
               </div>
-              <div className="relative h-[228px] overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="relative h-[228px] overflow-hidden rounded-xl border border-slate-200 bg-white">
                 <img src={MapBackground} alt="Map preview" className="absolute inset-0 h-full w-full object-cover opacity-25" />
                 <div className="absolute inset-0 flex items-center justify-center">
                   <img src={mapIconPreview} alt="Icon preview" className="h-16 w-16 object-contain drop-shadow-xl" />
@@ -1336,7 +1336,7 @@ const VehicleType = ({ mode: propMode }) => {
                 <button
                   type="button"
                   onClick={() => updateForm('map_icon', '')}
-                  className="mt-3 text-[11px] font-bold text-red-500 transition hover:text-red-600"
+                  className="mt-3 text-xs font-bold text-red-500 transition hover:text-red-600"
                 >
                   Remove uploaded map icon and use the selected icon type fallback
                 </button>
@@ -1439,9 +1439,9 @@ const VehicleType = ({ mode: propMode }) => {
 
         <div className="grid grid-cols-1 gap-4 border-t border-slate-100 bg-slate-50/50 p-6 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="space-y-3">
-            <div className="flex items-start gap-3 rounded-2xl bg-green-50 px-4 py-3">
-              <Info size={16} className="mt-0.5 shrink-0 text-green-600" />
-              <p className="text-sm text-green-800">
+            <div className="flex items-start gap-3 rounded-xl bg-blue-50 px-4 py-3">
+              <Info size={16} className="mt-0.5 shrink-0 text-blue-600" />
+              <p className="text-sm text-blue-600">
                 This form is fully dynamic from your DB. Transport type, icon type, supported vehicles, and preferences all save to the real vehicle catalog.
               </p>
             </div>
@@ -1450,7 +1450,7 @@ const VehicleType = ({ mode: propMode }) => {
                 type="checkbox"
                 checked={formData.is_accept_share_ride === 1}
                 onChange={(e) => updateForm('is_accept_share_ride', e.target.checked ? 1 : 0)}
-                className="h-4 w-4 rounded border-slate-300"
+                className="h-4 w-4 rounded-lg border-slate-300"
               />
               Accept share ride
             </label>
@@ -1462,7 +1462,7 @@ const VehicleType = ({ mode: propMode }) => {
                   updateForm('active', e.target.checked);
                   updateForm('status', e.target.checked ? 1 : 0);
                 }}
-                className="h-4 w-4 rounded border-slate-300"
+                className="h-4 w-4 rounded-lg border-slate-300"
               />
               Active vehicle type
             </label>
@@ -1472,7 +1472,7 @@ const VehicleType = ({ mode: propMode }) => {
             <button
               onClick={handleSave}
               disabled={isSaving || loading}
-              className="inline-flex min-w-[180px] items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 text-sm font-semibold text-black transition hover:bg-yellow-500 disabled:opacity-60"
+              className="inline-flex min-w-[180px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
             >
               <Save size={16} />
               {isSaving ? 'Saving...' : id ? 'Update' : 'Create'}
@@ -1493,7 +1493,7 @@ const VehicleType = ({ mode: propMode }) => {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
-            className="fixed bottom-8 right-8 flex h-14 w-14 items-center justify-center rounded-full bg-[#14b8a6] text-white shadow-2xl"
+            className="fixed bottom-8 right-8 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm"
           >
             <CheckCircle2 size={24} />
           </motion.div>

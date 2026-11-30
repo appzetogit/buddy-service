@@ -7,7 +7,7 @@ import { adminService } from '../../services/adminService';
 import { Autocomplete } from '@react-google-maps/api';
 import { useAppGoogleMapsLoader, HAS_VALID_GOOGLE_MAPS_KEY } from '../../utils/googleMaps';
 
-const inputClass = 'w-full rounded-md border border-gray-200 px-2.5 py-1.5 text-xs text-slate-800 outline-none transition-all shadow-sm hover:border-green-300 focus:border-green-400 focus:ring-1 focus:ring-green-400';
+const inputClass = 'w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs text-slate-800 outline-none transition-all shadow-sm hover:border-blue-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30';
 const labelClass = 'mb-0.5 block text-xs font-semibold text-slate-800';
 const selectWrapClass = 'relative';
 
@@ -213,23 +213,23 @@ const CreatePackagePrice = ({ mode = 'create' }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FDFA] p-3 lg:p-4 font-sans">
+    <div className="space-y-5">
       <div className="flex flex-col gap-3 border-b border-gray-100 pb-2 mb-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-[#1E293B]">{isEdit ? 'Edit Package Pricing' : 'Create Package Pricing'}</h1>
           <p className="mt-1 text-xs text-slate-500">Use a simple package form and set a different price block for each vehicle.</p>
         </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium tracking-tight">
+        <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium tracking-tight">
           <span className="hover:text-slate-600 transition-colors cursor-pointer" onClick={() => navigate('/admin/pricing/package-pricing')}>Package Pricing</span>
           <ChevronRight size={10} className="text-slate-300" />
           <span className="text-slate-800 font-bold">{isEdit ? 'Edit' : 'Create'}</span>
         </div>
       </div>
 
-      <div className="relative rounded-[28px] border border-gray-100 bg-white shadow-sm">
+      <div className="relative rounded-xl border border-gray-100 bg-white shadow-sm">
         {loading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[28px] bg-white/80">
-            <Loader2 className="h-8 w-8 animate-spin text-green-500" />
+          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-white/80">
+            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
           </div>
         )}
 
@@ -243,7 +243,7 @@ const CreatePackagePrice = ({ mode = 'create' }) => {
               <ArrowLeft size={16} />
               Back to Package Pricing
             </button>
-            <button type="button" onClick={() => setShowHowItWorks(true)} className="text-[11px] font-bold text-green-500 underline decoration-dotted underline-offset-4">
+            <button type="button" onClick={() => setShowHowItWorks(true)} className="text-xs font-bold text-blue-600 underline decoration-dotted underline-offset-4">
               How It Works
             </button>
           </div>
@@ -367,7 +367,7 @@ const CreatePackagePrice = ({ mode = 'create' }) => {
               <button
                 type="button"
                 onClick={addRow}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-bold text-green-600 transition hover:bg-green-100"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-blue-500 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-600 transition hover:bg-blue-50"
               >
                 <Plus size={14} />
                 Add Vehicle Price
@@ -375,12 +375,12 @@ const CreatePackagePrice = ({ mode = 'create' }) => {
             </div>
 
             {formData.package_vehicle_prices.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-gray-300 bg-gray-50/50 p-6 text-center">
+              <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50/50 p-6 text-center">
                 <p className="text-sm font-bold text-slate-500">No vehicle pricing added yet.</p>
                 <button
                   type="button"
                   onClick={addRow}
-                  className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-green-400 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-green-500"
+                  className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700"
                 >
                   <Plus size={16} /> Add Vehicle Price
                 </button>
@@ -390,7 +390,7 @@ const CreatePackagePrice = ({ mode = 'create' }) => {
                 <div key={row.id} className="rounded-xl border border-gray-200 bg-[#FCFCFD] p-3 lg:p-4">
                   <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="text-sm font-semibold text-green-500">Vehicle Pricing {index + 1}</p>
+                      <p className="text-sm font-semibold text-blue-600">Vehicle Pricing {index + 1}</p>
                       <p className="mt-0.5 text-xs text-slate-500">{vehicleLabelMap[row.vehicle_type] || 'Choose vehicle and fill its package pricing'}</p>
                     </div>
                     <button
@@ -501,7 +501,7 @@ const CreatePackagePrice = ({ mode = 'create' }) => {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-yellow-400 px-8 py-3 text-sm font-bold text-black transition hover:bg-yellow-500 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-8 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {saving ? <Loader2 size={16} className="animate-spin" /> : null}
               {isEdit ? 'Update Package Pricing' : 'Save Package Pricing'}
@@ -516,7 +516,7 @@ const CreatePackagePrice = ({ mode = 'create' }) => {
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: '100%', opacity: 0 }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="absolute top-10 right-4 h-auto max-h-[85%] w-72 bg-white border border-gray-100 shadow-2xl z-50 p-4 rounded-xl overflow-y-auto"
+              className="absolute top-10 right-4 h-auto max-h-[85%] w-72 bg-white border border-gray-100 shadow-sm z-50 p-4 rounded-xl overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-semibold text-[#1E293B]">How It Works</h3>
@@ -524,16 +524,16 @@ const CreatePackagePrice = ({ mode = 'create' }) => {
               </div>
               <div className="space-y-3 text-xs text-gray-600">
                 <div>
-                  <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><MapPin size={12} className="text-[#00BFA5]"/> Destination</p>
+                  <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><MapPin size={12} className="text-blue-600"/> Destination</p>
                   <p className="leading-snug text-gray-500 pl-4.5">Search and select the target city for this package pricing.</p>
                 </div>
                 <div>
-                  <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><Car size={12} className="text-[#00BFA5]"/> Vehicle-wise Pricing</p>
+                  <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><Car size={12} className="text-blue-600"/> Vehicle-wise Pricing</p>
                   <p className="leading-snug text-gray-500 pl-4.5">Each vehicle added to this package gets its own base price, distance limits, and commission rules.</p>
                 </div>
-                <div className="bg-emerald-50 rounded p-2 border border-emerald-100">
-                  <p className="text-xs font-bold text-emerald-800 mb-1">PRO TIP</p>
-                  <p className="text-[11px] leading-tight text-emerald-600">You can add multiple vehicle pricing blocks within a single package form to save time.</p>
+                <div className="bg-blue-50 rounded-lg p-2 border border-blue-200">
+                  <p className="text-xs font-bold text-blue-600 mb-1">PRO TIP</p>
+                  <p className="text-xs leading-tight text-blue-600">You can add multiple vehicle pricing blocks within a single package form to save time.</p>
                 </div>
               </div>
             </motion.div>

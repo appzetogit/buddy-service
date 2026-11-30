@@ -53,31 +53,31 @@ const CountryManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
-      <div className="p-4 md:p-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
+    <div className="w-full">
+      <div className="space-y-5 animate-in fade-in duration-500">
         
         {/* Breadcrumb & Title */}
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
            <div>
-              <h1 className="text-2xl font-black text-slate-800 uppercase tracking-tight">Countries</h1>
-              <div className="flex items-center gap-1.5 text-[12px] font-bold text-slate-400 mt-1">
+              <h1 className="text-xl font-bold text-slate-900">Countries</h1>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400 mt-1">
                  <span>App Settings</span>
                  <ChevronRight size={14} />
-                 <span className="text-green-600">Countries</span>
+                 <span className="text-blue-600">Countries</span>
               </div>
            </div>
            <div className="flex items-center gap-3">
               <div className="relative group">
-                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-green-500 transition-colors" size={18} />
+                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={18} />
                  <input 
                   type="text" 
                   placeholder="Search countries..." 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-[14px] w-64 focus:border-green-500 focus:ring-1 focus:ring-green-500 outline-none transition-all"
+                  className="pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm w-64 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-all"
                  />
               </div>
-              <button className="flex items-center gap-2 bg-[#2563EB] text-white px-5 py-2.5 rounded-xl text-[13px] font-black shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all active:scale-95">
+              <button className="flex items-center gap-2 bg-[#2563EB] text-white px-4 py-2.5 rounded-lg text-sm font-medium shadow-sm hover:bg-blue-700 transition-all ">
                  <Plus size={18} />
                  Add Country
               </button>
@@ -85,15 +85,15 @@ const CountryManagement = () => {
         </div>
 
         {/* Dynamic Table Card */}
-        <div className="bg-white rounded-[32px] border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
            <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                  <thead>
-                    <tr className="bg-slate-50/50 border-b border-slate-100">
-                       <th className="px-8 py-5 text-[11px] font-black text-slate-500 uppercase tracking-widest">Country Name</th>
-                       <th className="px-8 py-5 text-[11px] font-black text-slate-500 uppercase tracking-widest text-center">Icon</th>
-                       <th className="px-8 py-5 text-[11px] font-black text-slate-500 uppercase tracking-widest text-center">Status</th>
-                       <th className="px-8 py-5 text-[11px] font-black text-slate-500 uppercase tracking-widest text-right">Action</th>
+                    <tr className="bg-slate-50 border-b border-slate-200">
+                       <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Country Name</th>
+                       <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">Icon</th>
+                       <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">Status</th>
+                       <th className="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right">Action</th>
                     </tr>
                  </thead>
                  <tbody className="divide-y divide-slate-50">
@@ -107,7 +107,7 @@ const CountryManagement = () => {
                       countries.map((country) => (
                         <tr key={country._id} className="hover:bg-slate-50/50 transition-colors group">
                            <td className="px-8 py-6">
-                              <span className="text-[14px] font-bold text-slate-700">{country.name}</span>
+                              <span className="text-sm font-bold text-slate-700">{country.name}</span>
                            </td>
                            <td className="px-8 py-6 text-center">
                               <div className="w-10 h-10 rounded-full mx-auto overflow-hidden border border-slate-200 shadow-sm flex items-center justify-center bg-slate-50">
@@ -130,7 +130,7 @@ const CountryManagement = () => {
                            </td>
                            <td className="px-8 py-6 text-right">
                               <div className="flex items-center justify-end gap-2 px-2">
-                                <button className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all group/edit">
+                                <button className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all group/edit">
                                    <Edit size={18} className="group-hover/edit:scale-110 transition-transform" />
                                 </button>
                               </div>
@@ -142,7 +142,7 @@ const CountryManagement = () => {
                         <td colSpan="4" className="px-8 py-20 text-center">
                            <div className="flex flex-col items-center gap-2">
                               <XCircle className="text-slate-200" size={48} />
-                              <p className="text-slate-400 font-bold uppercase tracking-widest text-[12px]">No countries indexed in database</p>
+                              <p className="text-slate-400 font-bold uppercase tracking-wider text-xs">No countries indexed in database</p>
                            </div>
                         </td>
                       </tr>
@@ -153,14 +153,14 @@ const CountryManagement = () => {
 
            {/* Pagination Footer */}
            <div className="px-8 py-6 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between">
-              <span className="text-[12px] font-bold text-slate-400">
+              <span className="text-xs font-bold text-slate-400">
                  Showing <span className="text-slate-700">{countries.length}</span> of <span className="text-slate-700">{pagination.total}</span> entries
               </span>
               <div className="flex items-center gap-1">
                  <button 
                   disabled={pagination.current_page === 1}
                   onClick={() => fetchCountries(pagination.current_page - 1)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-green-600 disabled:opacity-50 transition-all font-bold"
+                  className="p-2 rounded-xl text-slate-400 hover:text-blue-600 disabled:opacity-50 transition-all font-bold"
                  >
                     Prev
                  </button>
@@ -168,10 +168,10 @@ const CountryManagement = () => {
                    <button 
                     key={i}
                     onClick={() => fetchCountries(i + 1)}
-                    className={`min-w-[40px] h-10 rounded-xl text-[13px] font-black transition-all ${
+                    className={`min-w-[40px] h-10 rounded-xl text-sm font-bold transition-all ${
                       pagination.current_page === i + 1 
-                        ? 'bg-[#2563EB] text-white shadow-lg shadow-blue-500/20' 
-                        : 'bg-white border border-slate-200 text-slate-600 hover:border-green-500 hover:text-green-600'
+                        ? 'bg-[#2563EB] text-white shadow-sm' 
+                        : 'bg-white border border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-600'
                     }`}
                    >
                       {i + 1}
@@ -180,7 +180,7 @@ const CountryManagement = () => {
                  <button 
                   disabled={pagination.current_page === pagination.last_page}
                   onClick={() => fetchCountries(pagination.current_page + 1)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-green-600 disabled:opacity-50 transition-all font-bold"
+                  className="p-2 rounded-xl text-slate-400 hover:text-blue-600 disabled:opacity-50 transition-all font-bold"
                  >
                     Next
                  </button>

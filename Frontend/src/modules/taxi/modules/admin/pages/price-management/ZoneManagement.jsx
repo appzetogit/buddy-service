@@ -38,7 +38,7 @@ import {
   isDriverAvailable,
 } from "../../utils/mapUtils";
 
-const inputClass = "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] outline-none transition-colors";
+const inputClass = "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600 outline-none transition-colors";
 const labelClass = "block text-xs font-semibold text-gray-500 mb-1.5";
 const cardClass = "bg-white rounded-xl border border-gray-200 p-6 shadow-sm";
 const ADMIN_LANGUAGE_OPTIONS = ['English', 'Hindi', 'Arabic', 'French', 'Spanish'];
@@ -461,7 +461,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
   }, [selectedCountry, view]);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 lg:p-8 animate-in fade-in duration-500">
+    <div className="space-y-5">
       <AnimatePresence mode="wait">
         {view === 'list' ? (
           <motion.div 
@@ -482,7 +482,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                 <button 
                   type="button"
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate("/admin/pricing/zone/create"); }}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#16A34A] text-[#0B1220] rounded-lg text-sm font-medium hover:brightness-95 transition-colors shadow-sm relative z-50"
+                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm relative z-50"
                 >
                   <Plus size={16} /> Add Market Zone
                 </button>
@@ -491,17 +491,17 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
 
             <div className="bg-white rounded-xl border border-gray-200 p-6 flex items-center justify-between shadow-sm">
                <div className="flex items-center gap-4">
-                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${enablePeakZoneGlobal ? 'bg-green-50 text-green-600' : 'bg-gray-50 text-gray-300'}`}>
+                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${enablePeakZoneGlobal ? 'bg-blue-50 text-blue-600' : 'bg-gray-50 text-gray-300'}`}>
                      <Zap size={20} className={enablePeakZoneGlobal ? 'animate-pulse' : ''} />
                   </div>
                   <div>
                      <h3 className="text-sm text-gray-900 font-bold">Dynamic Peak Pricing</h3>
-                     <p className="text-[11px] text-gray-400">Toggle surge modifiers across all zones globally</p>
+                     <p className="text-xs text-gray-400">Toggle surge modifiers across all zones globally</p>
                   </div>
                </div>
                <button 
                  onClick={() => setEnablePeakZoneGlobal(!enablePeakZoneGlobal)}
-                 className={`relative w-11 h-6 rounded-full transition-colors ${enablePeakZoneGlobal ? 'bg-[#16A34A]' : 'bg-gray-200'}`}
+                 className={`relative w-11 h-6 rounded-full transition-colors ${enablePeakZoneGlobal ? 'bg-blue-600' : 'bg-gray-200'}`}
                >
                  <div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${enablePeakZoneGlobal ? 'translate-x-5' : ''}`} />
                </button>
@@ -516,7 +516,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search zones..." 
-                    className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] transition-all font-medium"
+                    className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all font-medium"
                   />
                 </div>
               </div>
@@ -524,17 +524,17 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
               <div className="overflow-x-auto">
                 {loading ? (
                   <div className="flex flex-col items-center justify-center py-20">
-                    <Loader2 className="animate-spin text-[#16A34A] mb-2" size={32} />
+                    <Loader2 className="animate-spin text-blue-600 mb-2" size={32} />
                     <p className="text-xs text-gray-400 font-medium">Loading data...</p>
                   </div>
                 ) : filteredZones.length > 0 ? (
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-gray-50/50 border-b border-gray-100">
-                        <th className="px-6 py-3.5 text-left text-[10px] font-bold text-gray-400 uppercase tracking-widest">S.No</th>
-                        <th className="px-6 py-3.5 text-left text-[10px] font-bold text-gray-400 uppercase tracking-widest">Market Zone Identity</th>
-                        <th className="px-6 py-3.5 text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">Status</th>
-                        <th className="px-6 py-3.5 text-right text-[10px] font-bold text-gray-400 uppercase tracking-widest">Actions</th>
+                        <th className="px-6 py-3.5 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">S.No</th>
+                        <th className="px-6 py-3.5 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Market Zone Identity</th>
+                        <th className="px-6 py-3.5 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-3.5 text-right text-[10px] font-bold text-gray-400 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -543,7 +543,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                           <td className="px-6 py-4 whitespace-nowrap text-xs font-bold text-gray-400">{(((currentPage - 1) * pageSize) + idx + 1).toString().padStart(2, '0')}</td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-lg bg-[#16A34A]/10 flex items-center justify-center text-[#16A34A] shadow-sm border border-[#16A34A]/20 transition-transform group-hover:scale-105">
+                              <div className="w-9 h-9 rounded-lg bg-blue-600/10 flex items-center justify-center text-blue-600 shadow-sm border border-blue-600/20 transition-transform group-">
                                 <Target size={16} />
                               </div>
                               <span className="font-semibold text-gray-900">{zone.name || zone.zone_name}</span>
@@ -559,13 +559,13 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-right">
                              <div className="flex items-center justify-end gap-2 relative z-50">
-                               <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate(`/admin/pricing/zone/edit/${zone._id || zone.id}`); }} className="p-2 text-gray-400 hover:text-[#0B1220] hover:bg-[#16A34A] rounded-lg transition-colors"><Edit2 size={14} /></button>
+                               <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate(`/admin/pricing/zone/edit/${zone._id || zone.id}`); }} className="p-2 text-gray-400 hover:text-white hover:bg-blue-600 rounded-lg transition-colors"><Edit2 size={14} /></button>
                                <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleDelete(zone._id || zone.id); }} className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"><Trash2 size={14} /></button>
                                <button
                                  type="button"
                                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleExplore(zone); }}
                                  title="Explore Zone"
-                                 className="p-2 text-gray-400 hover:text-[#0B1220] hover:bg-[#16A34A] rounded-lg transition-colors"
+                                 className="p-2 text-gray-400 hover:text-white hover:bg-blue-600 rounded-lg transition-colors"
                                >
                                  <Globe size={14} />
                                </button>
@@ -593,7 +593,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                     <select
                       value={pageSize}
                       onChange={(e) => setPageSize(Number(e.target.value))}
-                      className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none transition-colors focus:border-[#16A34A]"
+                      className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none transition-colors focus:border-blue-600"
                     >
                       {[10, 20, 50].map((size) => (
                         <option key={size} value={size}>{size} / page</option>
@@ -606,7 +606,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                       type="button"
                       onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                       disabled={currentPage === 1}
-                      className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-600 transition-colors hover:border-[#16A34A]/50 hover:text-[#0B1220] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-600 transition-colors hover:border-blue-600/50 hover:text-[#0B1220] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Previous
                     </button>
@@ -617,7 +617,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                       type="button"
                       onClick={() => setCurrentPage((page) => Math.min(totalZonePages, page + 1))}
                       disabled={currentPage === totalZonePages}
-                      className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-600 transition-colors hover:border-[#16A34A]/50 hover:text-[#0B1220] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-600 transition-colors hover:border-blue-600/50 hover:text-[#0B1220] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Next
                     </button>
@@ -656,7 +656,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
               <div className="xl:col-span-4 space-y-6">
                 <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
                    <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
-                      <div className="w-9 h-9 rounded-lg bg-[#16A34A]/10 flex items-center justify-center text-[#16A34A]">
+                      <div className="w-9 h-9 rounded-lg bg-blue-600/10 flex items-center justify-center text-blue-600">
                         <Tag size={18} />
                       </div>
                       <div>
@@ -696,11 +696,11 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                               type="button"
                               key={lang}
                               onClick={(e) => { e.preventDefault(); setActiveTab(lang); }}
-                              className={`px-4 py-2 text-xs font-medium transition-colors relative whitespace-nowrap shrink-0 ${activeTab === lang ? 'text-[#16A34A]' : 'text-gray-400 hover:text-gray-600'}`}
+                              className={`px-4 py-2 text-xs font-medium transition-colors relative whitespace-nowrap shrink-0 ${activeTab === lang ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'}`}
                             >
                               {lang}
                               {activeTab === lang && (
-                                <motion.div layoutId="activeTab" className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[#16A34A]" />
+                                <motion.div layoutId="activeTab" className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-blue-600" />
                               )}
                             </button>
                           ))}
@@ -731,7 +731,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                               onClick={() => setBoundaryMode(option.id)}
                               className={`rounded-lg border px-4 py-3 text-sm font-semibold transition-colors ${
                                 boundaryMode === option.id
-                                  ? 'border-[#16A34A] bg-[#16A34A]/10 text-[#0B1220]'
+                                  ? 'border-blue-600 bg-blue-600/10 text-white'
                                   : 'border-gray-200 bg-white text-gray-500 hover:border-gray-300'
                               }`}
                             >
@@ -761,7 +761,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                 <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-3 shadow-sm">
                    <button 
                      disabled={saving} onClick={handleSave}
-                     className="w-full py-3 bg-[#16A34A] text-[#0B1220] rounded-lg text-sm font-medium hover:brightness-95 transition-colors shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
+                     className="w-full py-3 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
                    >
                      {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                      {editingId ? 'Update Zone' : 'Save'}
@@ -780,7 +780,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                    <div className="flex flex-col gap-3 border-b border-gray-100 px-4 py-4 md:flex-row md:items-center md:justify-between">
                       <div className="w-full md:max-w-md">
-                        <div className="flex h-12 w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 shadow-sm">
+                        <div className="flex h-12 w-full items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 shadow-sm">
                            <Search className="text-gray-400" size={18} />
                            {isLoaded ? (
                              <Autocomplete
@@ -806,7 +806,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-3 md:justify-end">
-                        <div className="rounded-full bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-500">
+                        <div className="rounded-full bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-500">
                           State and city labels remain visible while you draw zone boundaries.
                         </div>
                         <button 
@@ -816,7 +816,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                             setCircleCenter(null);
                             setCircleRadiusMeters('');
                           }}
-                          className="flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-widest text-rose-600 shadow-sm transition-all border border-gray-200 hover:bg-rose-50 active:scale-95"
+                          className="flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-rose-600 shadow-sm transition-all border border-gray-200 hover:bg-rose-50 "
                         >
                           <X size={14} />
                           Clear Map
@@ -937,16 +937,16 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                    </div>
                 </div>
 
-                <div className="bg-green-50 border border-green-100 rounded-xl p-4 text-green-800 flex items-start gap-3 shadow-sm">
-                   <Info size={18} className="text-green-500 shrink-0 mt-0.5" />
+                <div className="bg-blue-50 border border-blue-500 rounded-xl p-4 text-blue-600 flex items-start gap-3 shadow-sm">
+                   <Info size={18} className="text-blue-600 shrink-0 mt-0.5" />
                    <p className="text-sm font-medium">
                      Avoid drawing multiple zones that overlap with each other.
                    </p>
                 </div>
 
-                <div className="bg-gray-900 rounded-xl p-6 text-white overflow-hidden relative shadow-md">
+                <div className="bg-gray-900 rounded-xl p-6 text-white overflow-hidden relative shadow-sm">
                     <div className="relative z-10">
-                      <h4 className="text-sm mb-2 flex items-center gap-2 font-bold"><MapPin size={16} className="text-[#16A34A]" /> Mapping Intelligence</h4>
+                      <h4 className="text-sm mb-2 flex items-center gap-2 font-bold"><MapPin size={16} className="text-blue-600" /> Mapping Intelligence</h4>
                       <p className="text-xs text-gray-300 leading-relaxed">
                         Use the polygon or circle tool at the top of the map to define your zone boundary. Click to place polygon vertices and close the shape, or drop a circle and adjust its radius for a radial market boundary. The red dashed line represents the country boundary for reference.
                       </p>

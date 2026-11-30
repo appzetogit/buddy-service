@@ -20,7 +20,7 @@ const Motion = motion;
 const LIST_PATH = '/admin/promotions/send-notification';
 const CREATE_PATH = '/admin/promotions/send-notification/create';
 const inputClass =
-  'w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] outline-none transition-colors disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed';
+  'w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed';
 const labelClass = 'block text-xs font-semibold text-gray-500 mb-1.5';
 
 const createInitialFormData = () => ({
@@ -61,7 +61,7 @@ const HeaderBlock = ({ isCreateRoute, onBack }) => (
 const SectionCard = ({ icon: Icon, title, description, children }) => (
   <div className="bg-white rounded-xl border border-gray-200 p-6">
     <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
-      <div className="w-9 h-9 rounded-lg bg-yellow-50 flex items-center justify-center text-yellow-500">
+      <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
         <Icon size={18} />
       </div>
       <div>
@@ -273,7 +273,7 @@ const SendNotification = () => {
                   <button
                     type="button"
                     onClick={() => navigate(CREATE_PATH)}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold !text-[#0B1220] !bg-[#16A34A] border-none rounded-lg hover:brightness-95 transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold !text-white !bg-[#2563EB] border-none rounded-lg hover:brightness-95 transition-colors"
                   >
                     <Plus size={16} /> Create Push Notification
                   </button>
@@ -358,7 +358,7 @@ const SendNotification = () => {
                         <tr key={item._id || item.id} className="hover:bg-gray-50 transition-colors">
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-3">
-                              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-yellow-50 text-yellow-500">
+                              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                                 <Bell size={16} />
                               </span>
                               <span className="text-sm font-semibold text-gray-800">{item.push_title}</span>
@@ -487,7 +487,7 @@ const SendNotification = () => {
                       ) : (
                         <label className="flex cursor-pointer flex-col items-center justify-center gap-3 py-8 text-center">
                           <input type="file" className="hidden" accept="image/*" onChange={handleImageChange} />
-                          <span className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-white border border-gray-200 text-yellow-500">
+                          <span className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-white border border-gray-200 text-blue-600">
                             <ImageIcon size={20} />
                           </span>
                           <div>
@@ -507,7 +507,7 @@ const SendNotification = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full py-3 !bg-[#16A34A] !text-[#0B1220] rounded-lg text-sm font-bold hover:brightness-95 border-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                  className="w-full py-3 !bg-[#2563EB] !text-white rounded-lg text-sm font-bold hover:brightness-95 border-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
                   {saving ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}
                   Send Notification

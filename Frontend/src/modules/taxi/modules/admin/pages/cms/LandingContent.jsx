@@ -250,14 +250,14 @@ const LEGAL_DOCS = [
 ];
 
 const inputClass =
-  'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition-colors shadow-sm';
+  'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors shadow-sm';
 const labelClass = 'block text-sm font-medium text-gray-700 mb-1.5';
 
 const SectionCard = ({ title, help, children, action }) => (
   <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-6">
     <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3">
-        <div className="w-1 h-5 bg-yellow-400 rounded-full" />
+        <div className="w-1 h-5 bg-blue-600 rounded-full" />
         <div>
           <h3 className="text-base font-semibold text-gray-900">{title}</h3>
           {help && <p className="text-xs text-gray-500 mt-0.5">{help}</p>}
@@ -395,7 +395,7 @@ const RepeatableSection = ({ section, items, onChange }) => {
         <button
           type="button"
           onClick={addItem}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-900 bg-yellow-400 hover:bg-yellow-500 rounded-lg px-3 py-1.5 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg px-3 py-1.5 transition-colors"
         >
           <Plus size={14} /> Add
         </button>
@@ -528,7 +528,7 @@ export default function LandingContent() {
     return (
       <div className="p-6">
         <p className="text-sm text-gray-600">Could not load website content.</p>
-        <button type="button" onClick={load} className="mt-3 text-sm font-medium text-gray-900 bg-yellow-400 rounded-lg px-3 py-1.5">
+        <button type="button" onClick={load} className="mt-3 text-sm font-medium text-white bg-blue-600 rounded-lg px-3 py-1.5">
           Retry
         </button>
       </div>
@@ -536,7 +536,7 @@ export default function LandingContent() {
   }
 
   return (
-    <div className="p-4 lg:p-6 max-w-5xl">
+    <div className="w-full">
       <div className="flex items-start justify-between gap-4 mb-6">
         <div>
           <h1 className="text-xl font-bold text-gray-900">Website Content</h1>
@@ -548,7 +548,7 @@ export default function LandingContent() {
           type="button"
           onClick={handleSave}
           disabled={saving || !dirty}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-gray-900 bg-yellow-400 hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg px-4 py-2 transition-colors shrink-0"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg px-4 py-2 transition-colors shrink-0"
         >
           {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
           {saving ? 'Saving…' : dirty ? 'Save Changes' : 'Saved'}
@@ -774,7 +774,7 @@ export default function LandingContent() {
                 type="checkbox"
                 checked={Boolean(content.contact?.tollFreeLive)}
                 onChange={(event) => setSection('contact', { ...content.contact, tollFreeLive: event.target.checked })}
-                className="rounded border-gray-300 text-yellow-400 focus:ring-yellow-400"
+                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500/30"
               />
               <span className="text-sm text-gray-700">Toll-free number is live</span>
             </label>

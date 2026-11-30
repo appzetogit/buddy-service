@@ -24,7 +24,7 @@ import {
 import { adminService } from '../../services/adminService';
 import { DELHI_CENTER, useDrawingGoogleMapsLoader } from '../../utils/googleMaps';
 
-const inputClass = "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-green-500 focus:ring-1 focus:ring-green-500 outline-none transition-colors";
+const inputClass = "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-colors";
 const labelClass = "block text-xs font-semibold text-gray-500 mb-1.5";
 const cardClass = "bg-white rounded-xl border border-gray-200 p-6";
 const AIRPORT_STATUS_OPTIONS = [
@@ -272,7 +272,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
   const clearFilters = () => setFilters({ service_location_id: '', status: '' });
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 lg:p-8 animate-in fade-in duration-500 font-sans">
+    <div className="space-y-5">
       <AnimatePresence mode="wait">
         {view === 'list' ? (
           <motion.div 
@@ -290,7 +290,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                 <button 
                   type="button"
                   onClick={() => navigate("create")}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#16A34A] text-[#0B1220] rounded-lg text-sm font-medium hover:brightness-95 transition-colors shadow-sm"
+                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm"
                 >
                   <Plus size={16} /> Add Airport
                 </button>
@@ -323,7 +323,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                   <span>Show</span>
                   <select 
                     value={entriesPerPage} onChange={(e) => setEntriesPerPage(Number(e.target.value))}
-                    className="border border-gray-200 rounded px-2 py-1 bg-white outline-none focus:border-green-500"
+                    className="border border-gray-200 rounded-lg px-2 py-1 bg-white outline-none focus:border-blue-500"
                   >
                     <option value={10}>10</option>
                     <option value={20}>20</option>
@@ -337,7 +337,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                     <input 
                       type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
                       placeholder="Search airports..." 
-                      className="pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-green-500 transition-all w-64"
+                      className="pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-blue-500 transition-all w-64"
                     />
                   </div>
                   <button
@@ -347,8 +347,8 @@ const Airport = ({ mode: initialMode = "list" }) => {
                     aria-label={isFilterOpen ? 'Hide filters' : 'Show filters'}
                     className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
                       isFilterOpen
-                        ? 'border-green-200 bg-green-50 text-green-600'
-                        : 'border-gray-200 bg-white text-gray-500 hover:border-green-200 hover:bg-green-50 hover:text-green-600'
+                        ? 'border-blue-500 bg-blue-50 text-blue-600'
+                        : 'border-gray-200 bg-white text-gray-500 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-600'
                     }`}
                   >
                     <Filter size={18} />
@@ -425,12 +425,12 @@ const Airport = ({ mode: initialMode = "list" }) => {
                         <tr key={airport._id || airport.id} className="hover:bg-gray-50/50 transition-colors">
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded bg-green-50 flex items-center justify-center text-green-600">
+                              <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
                                 <Plane size={14} />
                               </div>
                               <span className="font-medium text-gray-900">
                                 {airport.name}
-                                {airport.code && <span className="ml-2 text-[10px] font-bold tracking-wider text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md border border-gray-200 uppercase">{airport.code}</span>}
+                                {airport.code && <span className="ml-2 text-[10px] font-bold tracking-wider text-gray-500 bg-gray-100 px-2 py-0.5 rounded-lg border border-gray-200 uppercase">{airport.code}</span>}
                               </span>
                             </div>
                           </td>
@@ -441,7 +441,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                             <select
                               value={String(airport.status || 'active').toLowerCase()}
                               onChange={(event) => handleStatusUpdate(airport, event.target.value)}
-                              className="rounded-full border border-gray-200 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-700 outline-none transition-colors hover:border-green-200 focus:border-green-500"
+                              className="rounded-full border border-gray-200 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-700 outline-none transition-colors hover:border-blue-500 focus:border-blue-500"
                             >
                               {AIRPORT_FORM_STATUS_OPTIONS.map((option) => (
                                 <option key={option.value} value={option.value}>
@@ -452,7 +452,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                           </td>
                           <td className="px-6 py-4 text-right">
                             <div className="flex justify-end gap-2 text-gray-400 relative z-50">
-                              <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate(`edit/${airport._id || airport.id}`); }} className="p-1.5 hover:text-[#0B1220] hover:bg-[#16A34A] rounded-lg transition-colors"><Edit2 size={14} /></button>
+                              <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate(`edit/${airport._id || airport.id}`); }} className="p-1.5 hover:text-white hover:bg-blue-600 rounded-lg transition-colors"><Edit2 size={14} /></button>
                               <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleDelete(airport._id || airport.id); }} className="p-1.5 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"><Trash2 size={14} /></button>
                             </div>
                           </td>
@@ -467,7 +467,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                           <button 
                             type="button"
                             onClick={() => navigate("create")}
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-[#16A34A] text-[#0B1220] rounded-lg text-sm font-medium hover:brightness-95 transition-colors shadow-sm"
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm"
                           >
                             <Plus size={16} /> Add Airport
                           </button>
@@ -508,7 +508,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
               <div className="xl:col-span-12 lg:xl:col-span-5 space-y-6">
                 <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
                    <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
-                      <div className="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center text-green-600">
+                      <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
                         <Plane size={18} />
                       </div>
                       <div>
@@ -614,7 +614,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                    <button 
                      type="button"
                      onClick={handleSave} disabled={saving}
-                     className="w-full py-3 bg-[#16A34A] text-[#0B1220] rounded-lg text-sm font-medium hover:brightness-95 transition-colors shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
+                     className="w-full py-3 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
                    >
                      {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                      {id ? 'Update Airport' : 'Save Airport'}
@@ -635,7 +635,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                     <div className="w-full h-full rounded-lg overflow-hidden relative">
                        <div className="absolute inset-x-4 top-4 z-10 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                           <div className="w-full md:max-w-md">
-                            <div className="flex h-12 w-full items-center gap-3 rounded-2xl border border-gray-100 bg-white/95 px-4 shadow-xl backdrop-blur-sm">
+                            <div className="flex h-12 w-full items-center gap-3 rounded-xl border border-gray-100 bg-white/95 px-4 shadow-xl backdrop-blur-sm">
                               <Search className="text-gray-400" size={18} />
                               <Autocomplete
                                 onLoad={(a) => setAutocomplete(a)}
@@ -655,7 +655,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                             <button
                               type="button"
                               onClick={clearBoundary}
-                              className="self-start rounded-xl bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-widest text-rose-600 shadow-xl transition-all border border-gray-100 hover:bg-rose-50 active:scale-95"
+                              className="self-start rounded-xl bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-rose-600 shadow-xl transition-all border border-gray-100 hover:bg-rose-50 "
                             >
                               Clear Boundary
                             </button>
@@ -712,9 +712,9 @@ const Airport = ({ mode: initialMode = "list" }) => {
                   )}
                 </div>
 
-                <div className="mt-6 bg-green-50 border border-green-100 rounded-xl p-4 flex items-start gap-3">
-                   <Info size={18} className="text-green-600 shrink-0 mt-0.5" />
-                   <p className="text-xs text-green-900 leading-relaxed font-medium">
+                <div className="mt-6 bg-blue-50 border border-blue-500 rounded-xl p-4 flex items-start gap-3">
+                   <Info size={18} className="text-blue-600 shrink-0 mt-0.5" />
+                   <p className="text-xs text-blue-600 leading-relaxed font-medium">
                      Use the polygon tool at the top of the map to define the precise operational boundary for this airport. This allows for automated geofencing of ride requests.
                    </p>
                 </div>
