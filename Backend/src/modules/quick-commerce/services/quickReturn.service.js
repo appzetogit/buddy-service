@@ -593,6 +593,11 @@ export const createQuickCommerceReturnRequest = async ({
           type: 'return_request',
           returnId: String(ret._id || ret.id || ''),
           orderId: String(order.orderId || order._id),
+          // Shown on the seller's over-other-apps popup; FCM data is strings.
+          items: (ret.returnItems || []).map((i) => `${i.quantity || i.returnedQty || 1} × ${i.name || ''}`).join(', '),
+          reason: String(ret.returnReason || reason || ''),
+          refund: String(ret.returnRefundAmount ?? ''),
+          customerName: String(ret.customer?.name || ''),
         };
         const { notifyOwnerSafely } = await import('../../../core/notifications/firebase.service.js');
         void notifyOwnerSafely(
