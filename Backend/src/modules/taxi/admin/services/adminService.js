@@ -26,6 +26,29 @@ import { codAdvanceApplied, hasCod, rideAmountDue, rideCashPortion, serializeCod
 // Fare collected in cash / online for a ride. COD with an advance: only the rest was cash, the advance was online/wallet.
 const fareCashPart = (ride) => (hasCod(ride) ? rideCashPortion(ride) : (String(ride?.paymentMethod || 'cash').toLowerCase() === 'cash' ? Number(ride?.fare || 0) : 0));
 const fareOnlinePart = (ride) => (hasCod(ride) ? Math.max(0, Number(ride?.fare || 0) - rideCashPortion(ride)) : (String(ride?.paymentMethod || '').toLowerCase() === 'online' ? Number(ride?.fare || 0) : 0));
+
+// How one ride's fare was actually settled: cash / driver-visible wallet / online, plus an `unpaid` bucket for online rides
+// whose payment never arrived. COD with an advance is split into its advance (wallet + online) and the rest (cash, or paid in the app).
+const rideFareSplit = (ride) => {
+  const fare = Math.max(0, Number(ride?.fare || 0));
+  if (hasCod(ride)) {
+    const cod = serializeCod(ride);
+    const refunded = cod.advanceStatus === 'refunded';
+    const wallet = refunded ? 0 : Math.min(fare, Number(cod.advanceWalletAmount || 0));
+    const online = refunded ? 0 : Math.min(fare - wallet, Number(cod.advanceOnlineAmount || 0));
+    const rest = Math.max(0, fare - wallet - online);
+    const paidInApp = String(ride?.driverPaymentCollection?.status || '').toLowerCase() === 'paid';
+    return { cash: paidInApp ? 0 : rest, wallet, online: online + (paidInApp ? rest : 0), unpaid: 0 };
+  }
+  const paid = describeRidePayment(ride);
+  if (paid.method === 'wallet') return { cash: 0, wallet: fare, online: 0, unpaid: 0 };
+  if (paid.method === 'online') {
+    return paid.status === 'paid'
+      ? { cash: 0, wallet: 0, online: fare, unpaid: 0 }
+      : { cash: 0, wallet: 0, online: 0, unpaid: fare };
+  }
+  return { cash: fare, wallet: 0, online: 0, unpaid: 0 };
+};
 import { ServiceLocation } from '../models/ServiceLocation.js';
 import { Vehicle } from '../models/Vehicle.js';
 import { Driver } from '../../driver/models/Driver.js';
@@ -4190,8 +4213,42 @@ export const getDriverProfile = async (id) => {
     const fallbackCommission = Math.max(fare - Number(ride?.driverEarnings || 0), 0);
     return total + Number(explicitCommission ?? fallbackCommission);
   }, 0);
-  const byCash = completedRides.reduce((total, r) => total + fareCashPart(r), 0);
-  const byCard = completedRides.reduce((total, r) => total + fareOnlinePart(r), 0);
+  // Payment-mode split of the completed rides, with the commission and the driver's share attributed per mode
+  // (proportional to the fare settled that way) so cash-in-hand and wallet-credited earnings can be shown separately.
+  const modes = { cash: 0, wallet: 0, online: 0, unpaid: 0 };
+  const modeCommission = { cash: 0, wallet: 0, online: 0, unpaid: 0 };
+  const modeDriver = { cash: 0, wallet: 0, online: 0, unpaid: 0 };
+  completedRides.forEach((r) => {
+    const fare = Number(r?.fare || 0);
+    const commission = Number(r?.commissionAmount ?? Math.max(fare - Number(r?.driverEarnings || 0), 0));
+    const driverShare = Number(r?.driverEarnings ?? Math.max(fare - commission, 0));
+    const split = rideFareSplit(r);
+    Object.keys(modes).forEach((k) => {
+      modes[k] += split[k];
+      if (fare > 0) {
+        modeCommission[k] += commission * (split[k] / fare);
+        modeDriver[k] += driverShare * (split[k] / fare);
+      }
+    });
+  });
+  const byCash = modes.cash;
+  const byCard = modes.online;
+  const byWallet = modes.wallet;
+  const startOfWeek = new Date(startOfDay);
+  startOfWeek.setDate(startOfWeek.getDate() - ((startOfWeek.getDay() + 6) % 7)); // Monday
+  const startOfMonth = new Date(startOfDay.getFullYear(), startOfDay.getMonth(), 1);
+  const driverShareOf = (ride) => {
+    const fare = Number(ride?.fare || 0);
+    const commission = Number(ride?.commissionAmount || 0);
+    return Number(ride?.driverEarnings ?? Math.max(fare - commission, 0));
+  };
+  const completedSince = (from) => completedRides.filter((ride) => (ride.completedAt || ride.createdAt) >= from);
+  const todayDriverEarnings = completedSince(startOfDay).reduce((t, r) => t + driverShareOf(r), 0);
+  const weekDriverEarnings = completedSince(startOfWeek).reduce((t, r) => t + driverShareOf(r), 0);
+  const monthDriverEarnings = completedSince(startOfMonth).reduce((t, r) => t + driverShareOf(r), 0);
+  const finishedTrips = completedRides.length + cancelledRides.length;
+  const withdrawalRows = await WithdrawalRequest.find({ driver_id: driver._id }).sort({ createdAt: -1 }).lean();
+  const withdrawalSum = (pick) => withdrawalRows.filter((w) => pick(String(w.status || 'pending').toLowerCase())).reduce((t, w) => t + Number(w.amount || 0), 0);
   const spendAmount = walletTransactions.reduce((total, item) => {
     const amount = Number(item?.amount || 0);
     return amount < 0 ? total + Math.abs(amount) : total;
@@ -4236,6 +4293,9 @@ export const getDriverProfile = async (id) => {
       ongoing_trips: ongoingRides.length,
       today_trips: todayRides.length,
       today_cancelled: todayCancelled.length,
+      // Of the trips that ended (completed + cancelled); ongoing trips are not counted either way.
+      completion_rate: finishedTrips ? Number(((completedRides.length / finishedTrips) * 100).toFixed(1)) : 0,
+      cancellation_rate: finishedTrips ? Number(((cancelledRides.length / finishedTrips) * 100).toFixed(1)) : 0,
     },
     earnings: {
       today_earnings: Number(todayEarnings.toFixed(2)),
@@ -4243,8 +4303,19 @@ export const getDriverProfile = async (id) => {
       driver_earnings: Number(driverEarnings.toFixed(2)),
       admin_commission: Number(adminCommission.toFixed(2)),
       by_cash: Number(byCash.toFixed(2)),
-      by_wallet: 0,
+      by_wallet: Number(byWallet.toFixed(2)),
       by_card: Number(byCard.toFixed(2)),
+      unpaid_amount: Number(modes.unpaid.toFixed(2)),
+      avg_fare: completedRides.length ? Number((totalEarnings / completedRides.length).toFixed(2)) : 0,
+      today_driver_earnings: Number(todayDriverEarnings.toFixed(2)),
+      week_driver_earnings: Number(weekDriverEarnings.toFixed(2)),
+      month_driver_earnings: Number(monthDriverEarnings.toFixed(2)),
+      // Cash rides: the driver holds the whole fare, owes the commission, keeps his share ("cash in hand").
+      commission_on_cash: Number(modeCommission.cash.toFixed(2)),
+      driver_share_cash: Number(modeDriver.cash.toFixed(2)),
+      // Wallet / online rides: Buddy holds the fare and credits the driver's share to his wallet.
+      driver_share_digital: Number((modeDriver.wallet + modeDriver.online).toFixed(2)),
+      commission_on_digital: Number((modeCommission.wallet + modeCommission.online).toFixed(2)),
       spend_amount: Number(spendAmount.toFixed(2)),
       balance_amount: Number(balanceAmount.toFixed(2)),
     },
@@ -4255,6 +4326,8 @@ export const getDriverProfile = async (id) => {
       total_credits: Number(creditAmount.toFixed(2)),
       total_debits: Number(spendAmount.toFixed(2)),
       transaction_count: walletTransactions.length,
+      pending_withdrawals: Number(withdrawalSum((st) => st === 'pending').toFixed(2)),
+      withdrawn_total: Number(withdrawalSum((st) => !['pending', 'rejected', 'declined', 'cancelled'].includes(st)).toFixed(2)),
     },
     location: hasValidLocation ? { lat, lng } : null,
     requests: await Promise.all(
@@ -4280,7 +4353,7 @@ export const getDriverProfile = async (id) => {
         };
       })
     ),
-    withdrawals: (await WithdrawalRequest.find({ driver_id: driver._id }).sort({ createdAt: -1 }).lean()).map((w) => ({
+    withdrawals: withdrawalRows.map((w) => ({
       _id: String(w._id),
       date: w.createdAt,
       name: driver.name || '',

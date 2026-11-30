@@ -750,6 +750,11 @@ const DriverDetails = () => {
   const profileImage = String(profile?.image || '').trim();
   const onlineSelfieImage = String(profile?.online_selfie?.imageUrl || '').trim();
 
+  const inr = (value) => `₹${Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  const share = (part) => {
+    const total = Number(earnings.total_earnings || 0);
+    return total > 0 ? `${((Number(part || 0) / total) * 100).toFixed(1)}%` : '0%';
+  };
   const acceptanceRate = requests.length
     ? Math.round((stats.completed_trips / requests.length) * 100)
     : 0;
@@ -900,12 +905,12 @@ const DriverDetails = () => {
                     <p className="text-2xl font-semibold text-slate-900">{stats.completed_trips || 0}</p>
                   </div>
                   <div className="border border-slate-100 rounded-lg p-4">
-                    <p className="text-sm text-slate-500">Acceptance Rate</p>
-                    <p className="text-2xl font-semibold text-slate-900">{acceptanceRate}%</p>
+                    <p className="text-sm text-slate-500">Completion Rate</p>
+                    <p className="text-2xl font-semibold text-slate-900">{stats.completion_rate ?? acceptanceRate}%</p>
                   </div>
                   <div className="border border-slate-100 rounded-lg p-4">
                     <p className="text-sm text-slate-500">Cancellation Rate</p>
-                    <p className="text-2xl font-semibold text-slate-900">{cancellationRate}%</p>
+                    <p className="text-2xl font-semibold text-slate-900">{stats.cancellation_rate ?? cancellationRate}%</p>
                   </div>
                   <div className="border border-slate-100 rounded-lg p-4">
                     <p className="text-sm text-slate-500">Cancelled Rides</p>
@@ -1675,166 +1680,225 @@ const DriverDetails = () => {
         </>
       ) : (
         <>
-          <div className="bg-white rounded-xl border border-slate-200 p-4 mb-4">
-            <h3 className="text-sm text-slate-900 mb-3 font-bold">Wallet Overview</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Wallet Balance</p>
-                <p className="text-xl font-bold text-slate-900 mt-1">₹ {wallet.balance || 0}</p>
+          {/* KPI row (Food list-screen tiles) */}
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+            {[
+              { label: 'Wallet balance', value: inr(wallet.balance), hint: wallet.is_blocked ? 'Wallet blocked' : 'Wallet active', bad: Number(wallet.balance || 0) < 0 },
+              { label: 'Total trips', value: stats.total_trips || 0, hint: `${stats.ongoing_trips || 0} ongoing` },
+              { label: 'Completed', value: stats.completed_trips || 0, hint: `${stats.completion_rate ?? 0}% of finished trips` },
+              { label: 'Cancelled', value: stats.cancelled_trips || 0, hint: `${stats.cancellation_rate ?? 0}% of finished trips` },
+              { label: 'Rating', value: Number(profile.rating || 0) > 0 ? Number(profile.rating).toFixed(1) : '—', hint: `${profile.rating_count || reviews.length || 0} ratings` },
+              { label: 'Driver earnings', value: inr(earnings.driver_earnings), hint: `Avg fare ${inr(earnings.avg_fare)}` },
+            ].map((tile) => (
+              <div key={tile.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p className="truncate text-xs font-medium text-slate-500">{tile.label}</p>
+                <p className={`mt-1.5 text-2xl font-bold tabular-nums ${tile.bad ? 'text-zinc-900' : 'text-slate-900'}`}>{tile.value}</p>
+                <p className="mt-1 truncate text-xs text-slate-400">{tile.hint}</p>
               </div>
-              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Cash Limit</p>
-                <p className="text-xl font-bold text-slate-900 mt-1">₹ {wallet.cash_limit || 0}</p>
-              </div>
-              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Credited</p>
-                <p className="text-xl font-bold text-slate-900 mt-1">₹ {wallet.total_credits || 0}</p>
-              </div>
-              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Debited</p>
-                <p className="text-xl font-bold text-slate-900 mt-1">₹ {wallet.total_debits || 0}</p>
-              </div>
-              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Wallet Status</p>
-                <p className={`text-xl font-bold mt-1 ${wallet.is_blocked ? 'text-red-600' : 'text-green-600'}`}>
-                  {wallet.is_blocked ? 'Blocked' : 'Active'}
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6"> 
-            <div className="bg-white rounded-xl border border-slate-200 p-6">
-              <h3 className="text-base text-slate-900 mb-4 font-bold">Driver Location</h3>
-              <div className="h-80 rounded-xl overflow-hidden border border-slate-100">
-                {loadError ? (
-                  <div className="h-full flex items-center justify-center text-sm text-slate-500 bg-slate-50">
-                    Map unavailable.
-                  </div>
-                ) : !profile?.location ? (
-                  <div className="h-full flex items-center justify-center text-sm text-slate-500 bg-slate-50">
-                    Live driver location is not available yet.
-                  </div>
-                ) : shouldLoadMap && HAS_VALID_GOOGLE_MAPS_KEY && isLoaded ? (
-                  <GoogleMap
-                    mapContainerStyle={mapContainerStyle}
-                    center={mapCenter}
-                    zoom={13}
-                    options={{ streetViewControl: false, mapTypeControl: true, fullscreenControl: true }}
-                  >
-                    <MarkerF position={mapCenter} icon={vehicleMarkerIcon} />
-                  </GoogleMap>
-                ) : (
-                  <div className="h-full flex items-center justify-center text-sm text-slate-500 bg-slate-50">
-                    {HAS_VALID_GOOGLE_MAPS_KEY ? 'Loading map...' : 'Configure `VITE_GOOGLE_MAPS_API_KEY` to show map.'}
-                  </div>
-                )}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            {/* Earnings: how the numbers add up */}
+            <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-200 px-5 py-4">
+                <h3 className="font-semibold text-slate-900">Earnings summary</h3>
+                <p className="mt-0.5 text-xs text-slate-500">Completed trips only. Driver earnings = fare − admin commission.</p>
               </div>
-              <div className="mt-3 flex items-center justify-between gap-3 text-xs text-slate-500">
-                <span>
-                  {profile?.vehicle?.type || 'Vehicle'} marker
-                </span>
-                {profile?.location ? (
-                  <span>
-                    {Number(profile.location.lat).toFixed(4)}, {Number(profile.location.lng).toFixed(4)}
-                  </span>
-                ) : null}
-              </div>
-            </div>
+              <div className="space-y-4 p-5">
+                <dl className="divide-y divide-slate-100 text-sm">
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-slate-600">Total fare (gross)</dt>
+                    <dd className="font-semibold tabular-nums text-slate-900">{inr(earnings.total_earnings)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-slate-600">− Admin commission</dt>
+                    <dd className="font-semibold tabular-nums text-slate-900">{inr(earnings.admin_commission)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="font-semibold text-slate-900">= Driver earnings</dt>
+                    <dd className="font-bold tabular-nums text-emerald-700">{inr(earnings.driver_earnings)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-slate-600">Average fare per completed trip</dt>
+                    <dd className="font-semibold tabular-nums text-slate-900">{inr(earnings.avg_fare)}</dd>
+                  </div>
+                </dl>
 
-            <div className="bg-white rounded-xl border border-slate-200 p-6">
-              <h3 className="text-base text-slate-900 mb-4 font-bold">Earnings</h3>
-              <div className="h-52 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4">
-                <div className="relative h-full">
-                  <ChartGrid height={170} />
-                  <svg viewBox="0 0 400 170" className="absolute inset-0 w-full h-full">
-                    <polyline
-                      fill="none"
-                      stroke="#16a34a"
-                      strokeWidth="2.5"
-                      points={buildLinePoints(chart.earnings || [], 400, 170)}
-                    />
-                  </svg>
-                </div>
-                <div className="mt-3 grid grid-cols-4 text-xs text-slate-400">
-                  {(chart.months || []).map((m) => (
-                    <span key={m} className="text-center">{m}</span>
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { label: 'Today', fare: earnings.today_earnings, mine: earnings.today_driver_earnings },
+                    { label: 'This week', mine: earnings.week_driver_earnings },
+                    { label: 'This month', mine: earnings.month_driver_earnings },
+                  ].map((row) => (
+                    <div key={row.label} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                      <p className="text-xs font-medium text-slate-500">{row.label}</p>
+                      <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">{inr(row.mine)}</p>
+                      <p className="text-[11px] text-slate-400">{row.fare !== undefined ? `Fare ${inr(row.fare)}` : 'driver share'}</p>
+                    </div>
                   ))}
                 </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-semibold text-slate-600">How the fares were paid</p>
+                  <div className="overflow-hidden rounded-lg border border-slate-200">
+                    <table className="w-full text-left text-sm">
+                      <thead className="bg-slate-50">
+                        <tr>
+                          <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Mode</th>
+                          <th className="px-3 py-2 text-right text-[10px] font-bold uppercase tracking-wider text-slate-500">Fare</th>
+                          <th className="px-3 py-2 text-right text-[10px] font-bold uppercase tracking-wider text-slate-500">Share</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        <tr><td className="px-3 py-2 text-slate-700">Cash (collected by driver)</td><td className="px-3 py-2 text-right font-semibold tabular-nums">{inr(earnings.by_cash)}</td><td className="px-3 py-2 text-right text-slate-500">{share(earnings.by_cash)}</td></tr>
+                        <tr><td className="px-3 py-2 text-slate-700">Rider wallet</td><td className="px-3 py-2 text-right font-semibold tabular-nums">{inr(earnings.by_wallet)}</td><td className="px-3 py-2 text-right text-slate-500">{share(earnings.by_wallet)}</td></tr>
+                        <tr><td className="px-3 py-2 text-slate-700">Online / card</td><td className="px-3 py-2 text-right font-semibold tabular-nums">{inr(earnings.by_card)}</td><td className="px-3 py-2 text-right text-slate-500">{share(earnings.by_card)}</td></tr>
+                        {Number(earnings.unpaid_amount || 0) > 0 && (
+                          <tr><td className="px-3 py-2 text-slate-700">Not received yet</td><td className="px-3 py-2 text-right font-semibold tabular-nums">{inr(earnings.unpaid_amount)}</td><td className="px-3 py-2 text-right text-slate-500">{share(earnings.unpaid_amount)}</td></tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="mt-3 grid grid-cols-1 gap-2 text-xs text-slate-600 sm:grid-cols-2">
+                    <div className="rounded-lg border border-slate-200 p-3">
+                      <p className="font-semibold text-slate-800">Cash trips</p>
+                      <p className="mt-1">Driver keeps {inr(earnings.driver_share_cash)} in hand and owes {inr(earnings.commission_on_cash)} commission.</p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 p-3">
+                      <p className="font-semibold text-slate-800">Wallet / online trips</p>
+                      <p className="mt-1">{inr(earnings.driver_share_digital)} credited to the driver wallet; {inr(earnings.commission_on_digital)} commission kept by admin.</p>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
-                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Today Earnings</p>
-                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.today_earnings || 0}</p>
+            </div>
+
+            {/* Wallet */}
+            <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                <div>
+                  <h3 className="font-semibold text-slate-900">Driver wallet</h3>
+                  <p className="mt-0.5 text-xs text-slate-500">{wallet.transaction_count || 0} transactions</p>
                 </div>
-                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Admin Commission</p>
-                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.admin_commission || 0}</p>
+                <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${wallet.is_blocked ? 'bg-zinc-900 text-white' : 'bg-emerald-50 text-emerald-700'}`}>
+                  {wallet.is_blocked ? 'Blocked' : 'Active'}
+                </span>
+              </div>
+              <div className="space-y-4 p-5">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-xs font-medium text-slate-500">Balance</p>
+                    <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">{inr(wallet.balance)}</p>
+                    <p className="text-[11px] text-slate-400">{Number(wallet.balance || 0) < 0 ? 'Driver owes this amount' : 'Available to the driver'}</p>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-xs font-medium text-slate-500">Cash limit</p>
+                    <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">{inr(wallet.cash_limit)}</p>
+                    <p className="text-[11px] text-slate-400">Max cash the driver may hold</p>
+                  </div>
                 </div>
-                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Drivers Earnings</p>
-                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.driver_earnings || 0}</p>
-                </div>
-                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">By Cash</p>
-                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.by_cash || 0}</p>
-                </div>
-                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">By Wallet</p>
-                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.by_wallet || 0}</p>
-                </div>
-                <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">By Card/Online</p>
-                  <p className="text-lg font-bold text-slate-900 mt-1">₹ {earnings.by_card || 0}</p>
-                </div>
+                <dl className="divide-y divide-slate-100 text-sm">
+                  <div className="flex items-center justify-between py-2"><dt className="text-slate-600">Total credited</dt><dd className="font-semibold tabular-nums text-slate-900">{inr(wallet.total_credits)}</dd></div>
+                  <div className="flex items-center justify-between py-2"><dt className="text-slate-600">Total debited</dt><dd className="font-semibold tabular-nums text-slate-900">{inr(wallet.total_debits)}</dd></div>
+                  <div className="flex items-center justify-between py-2"><dt className="text-slate-600">Withdrawn so far</dt><dd className="font-semibold tabular-nums text-slate-900">{inr(wallet.withdrawn_total)}</dd></div>
+                  <div className="flex items-center justify-between py-2"><dt className="text-slate-600">Pending withdrawal requests</dt><dd className="font-semibold tabular-nums text-slate-900">{inr(wallet.pending_withdrawals)}</dd></div>
+                </dl>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('Payment History')}
+                  className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  View wallet transactions
+                </button>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-6">
-            <h3 className="text-base text-slate-900 mb-4 font-bold">Trips</h3>
-            <div className="h-52 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4">
-              <div className="relative h-full">
-                <ChartGrid height={170} />
-                <svg viewBox="0 0 400 170" className="absolute inset-0 w-full h-full">
-                  <polyline
-                    fill="none"
-                    stroke="#16a34a"
-                    strokeWidth="2.5"
-                    points={buildLinePoints(chart.trips?.completed || [], 400, 170)}
-                  />
-                  <polyline
-                    fill="none"
-                    stroke="#22C55E"
-                    strokeWidth="2.5"
-                    points={buildLinePoints(chart.trips?.cancelled || [], 400, 170)}
-                  />
-                </svg>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-200 px-5 py-4">
+                <h3 className="font-semibold text-slate-900">Driver location</h3>
               </div>
-              <div className="mt-3 grid grid-cols-4 text-xs text-slate-400">
-                {(chart.months || []).map((m) => (
-                  <span key={m} className="text-center">{m}</span>
-                ))}
-              </div>
-              <div className="mt-2 flex items-center gap-4 text-xs text-slate-500">
-                <span className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  Completed
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                  Cancelled
-                </span>
+              <div className="p-5">
+                <div className="h-72 overflow-hidden rounded-lg border border-slate-200">
+                  {loadError ? (
+                    <div className="flex h-full items-center justify-center bg-slate-50 text-sm text-slate-500">Map unavailable.</div>
+                  ) : !profile?.location ? (
+                    <div className="flex h-full items-center justify-center bg-slate-50 text-sm text-slate-500">Live driver location is not available yet.</div>
+                  ) : shouldLoadMap && HAS_VALID_GOOGLE_MAPS_KEY && isLoaded ? (
+                    <GoogleMap
+                      mapContainerStyle={mapContainerStyle}
+                      center={mapCenter}
+                      zoom={13}
+                      options={{ streetViewControl: false, mapTypeControl: true, fullscreenControl: true }}
+                    >
+                      <MarkerF position={mapCenter} icon={vehicleMarkerIcon} />
+                    </GoogleMap>
+                  ) : (
+                    <div className="flex h-full items-center justify-center bg-slate-50 text-sm text-slate-500">
+                      {HAS_VALID_GOOGLE_MAPS_KEY ? 'Loading map...' : 'Configure `VITE_GOOGLE_MAPS_API_KEY` to show map.'}
+                    </div>
+                  )}
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3 text-xs text-slate-500">
+                  <span>{profile?.vehicle?.type || 'Vehicle'} marker</span>
+                  {profile?.location ? (
+                    <span>{Number(profile.location.lat).toFixed(4)}, {Number(profile.location.lng).toFixed(4)}</span>
+                  ) : null}
+                </div>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3 mt-4">
-              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Completed Trips</p>
-                <p className="text-lg font-bold text-slate-900 mt-1">{stats.completed_trips || 0}</p>
+
+            <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-200 px-5 py-4">
+                <h3 className="font-semibold text-slate-900">Last 6 months</h3>
+                <p className="mt-0.5 text-xs text-slate-500">Driver earnings and trips per month</p>
               </div>
-              <div className="border border-slate-100 bg-slate-50/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Cancelled Trips</p>
-                <p className="text-lg font-bold text-slate-900 mt-1">{stats.cancelled_trips || 0}</p>
+              <div className="space-y-5 p-5">
+                <div>
+                  <p className="mb-2 text-xs font-semibold text-slate-600">Earnings (driver share)</p>
+                  <div className="h-40 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <div className="relative h-full">
+                      <ChartGrid height={130} />
+                      <svg viewBox="0 0 400 130" className="absolute inset-0 h-full w-full">
+                        <polyline fill="none" stroke="#16a34a" strokeWidth="2.5" points={buildLinePoints(chart.earnings || [], 400, 130)} />
+                      </svg>
+                    </div>
+                  </div>
+                  <div className="mt-2 grid grid-cols-6 text-xs text-slate-400">
+                    {(chart.months || []).map((m, i) => (
+                      <span key={m} className="text-center">
+                        {m}
+                        <span className="block text-[10px] text-slate-500">{inr((chart.earnings || [])[i])}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-2 text-xs font-semibold text-slate-600">Trips</p>
+                  <div className="h-40 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <div className="relative h-full">
+                      <ChartGrid height={130} />
+                      <svg viewBox="0 0 400 130" className="absolute inset-0 h-full w-full">
+                        <polyline fill="none" stroke="#16a34a" strokeWidth="2.5" points={buildLinePoints(chart.trips?.completed || [], 400, 130)} />
+                        <polyline fill="none" stroke="#18181b" strokeWidth="2.5" points={buildLinePoints(chart.trips?.cancelled || [], 400, 130)} />
+                      </svg>
+                    </div>
+                  </div>
+                  <div className="mt-2 grid grid-cols-6 text-xs text-slate-400">
+                    {(chart.months || []).map((m, i) => (
+                      <span key={m} className="text-center">
+                        {m}
+                        <span className="block text-[10px] text-slate-500">{(chart.trips?.completed || [])[i] || 0} / {(chart.trips?.cancelled || [])[i] || 0}</span>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="mt-2 flex items-center gap-4 text-xs text-slate-500">
+                    <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-green-600" /> Completed</span>
+                    <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-zinc-900" /> Cancelled</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
