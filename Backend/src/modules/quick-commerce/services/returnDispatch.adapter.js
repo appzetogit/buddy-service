@@ -165,7 +165,16 @@ export const dispatchReturnPickup = async (returnId, { attempt = 1 } = {}) => {
         {
           title: 'Return pickup nearby',
           body: `Pick up a return for order #${returnDoc.orderId} and drop it at the shop.`,
-          data: { type: 'return_pickup', returnId: String(returnDoc._id), orderId: String(returnDoc.orderId || '') },
+          // Strings only (FCM data): what the rider's over-other-apps card shows.
+          data: {
+            type: 'return_pickup',
+            returnId: String(returnDoc._id),
+            orderId: String(returnDoc.orderId || ''),
+            pickupAddress: String(payload?.pickupPoints?.[0]?.address || ''),
+            dropName: String(payload?.dropPoint?.sourceName || ''),
+            dropAddress: String(payload?.dropPoint?.address || ''),
+            riderEarning: String(payload?.riderEarning ?? payload?.earnings ?? ''),
+          },
         },
       );
     }
