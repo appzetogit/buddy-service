@@ -140,34 +140,34 @@ const washFor = (key) => {
     return WASHES[h % WASHES.length];
 };
 
+// Food's list-screen KPI tile (Food > Customers): white card, label top-left, icon chip right, big bold value.
+// The pastel-wash metric card is kept only for the dashboards (shared/components/admin/StatCard.jsx).
 const FoodStatCard = ({ label, value, icon: Icon, trend, trendDirection = 'up', description, onClick, className }) => {
-    const [wash, iconText] = washFor(label);
     return (
         <div
             onClick={onClick}
             role={onClick ? 'button' : undefined}
             tabIndex={onClick ? 0 : undefined}
             className={cn(
-                'group relative overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all duration-300',
-                onClick && 'cursor-pointer hover:shadow-xl hover:-translate-y-1 active:scale-[0.98]',
+                'rounded-xl border border-slate-200 bg-white p-4 shadow-sm',
+                onClick && 'cursor-pointer transition-shadow hover:shadow-md',
                 className
             )}
         >
-            <div className={cn('absolute inset-0 opacity-40 transition-opacity duration-300 group-hover:opacity-60', wash)} />
-            <div className="relative z-10 flex items-center justify-between px-4 py-4">
-                <div className="mr-2 min-w-0 flex-1">
-                    <p className="mb-1 truncate text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">{label}</p>
-                    <p className="mb-1 truncate text-xl font-bold leading-tight text-neutral-900">{value}</p>
-                    {description && <p className="line-clamp-1 text-[10px] font-medium text-neutral-500">{description}</p>}
+            <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                    <p className="truncate text-xs font-medium text-slate-500">{label}</p>
+                    <p className="mt-1.5 text-2xl font-bold tabular-nums text-slate-900">{value}</p>
+                    {description && <p className="mt-1 line-clamp-1 text-xs text-slate-400">{description}</p>}
                     {trend && (
-                        <span className={cn('mt-1 inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-medium', trendDirection === 'up' ? 'bg-emerald-100/80 text-emerald-700' : 'bg-rose-100/80 text-rose-700')}>
-                            {trendDirection === 'up' ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
+                        <span className={cn('mt-1.5 inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-medium', trendDirection === 'up' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700')}>
+                            {trendDirection === 'up' ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
                             {trend}
                         </span>
                     )}
                 </div>
                 {Icon && (
-                    <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/90 shadow-sm ring-1 ring-neutral-200 transition-all duration-300 group-hover:rotate-6 group-hover:scale-110', iconText)}>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                         <Icon className="h-5 w-5" />
                     </div>
                 )}

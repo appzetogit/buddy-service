@@ -429,30 +429,30 @@ const OrdersList = () => {
             </div>
 
             {/* Stats Overview */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {stats.map((stat, i) => (
-                    <Card key={i} className="border border-slate-200 p-5 shadow-sm bg-white group transition-all text-left">
-                        <div className="flex items-center justify-between mb-4">
-                            <div className={cn("p-2 rounded-xl", `bg-${stat.color}-50`)}>
-                                <stat.icon className={cn("h-5 w-5", `text-${stat.color}-600`)} />
+                    <Card key={i} className="gap-0 border border-slate-200 p-4 shadow-sm bg-white text-left">
+                        <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                                <p className="truncate text-xs font-medium text-slate-500">{stat.label}</p>
+                                <h3 className="mt-1.5 text-2xl font-bold tabular-nums text-slate-900">{stat.value}</h3>
+                                {stat.trend && (
+                                    <Badge variant="success" className="mt-1.5 bg-emerald-50 text-emerald-700 border-none font-semibold text-[11px]">
+                                        {stat.trend}
+                                    </Badge>
+                                )}
                             </div>
-                            {stat.trend && (
-                                <Badge variant="success" className="bg-emerald-50 text-emerald-600 border-none font-bold text-[10px]">
-                                    {stat.trend}
-                                </Badge>
-                            )}
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">{stat.label}</p>
-                            <h3 className="text-2xl font-bold text-slate-900">{stat.value}</h3>
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                                <stat.icon className="h-5 w-5" />
+                            </div>
                         </div>
                     </Card>
                 ))}
             </div>
 
             {/* Orders Table Section */}
-            <Card className="border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden">
-                <div className="p-6 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <Card className="gap-0 py-0 border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden">
+                <div className="p-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="relative group flex-1 max-w-md">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-blue-500 transition-colors" />
                         <input
@@ -460,7 +460,7 @@ const OrdersList = () => {
                             placeholder="Search by Order ID, Customer, or Shop..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-11 pr-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500/10 transition-all"
+                            className="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all"
                         />
                     </div>
                     <div className="flex items-center gap-2">
@@ -520,7 +520,7 @@ const OrdersList = () => {
                                     <td colSpan="7" className="px-4 py-20 text-center">
                                         <div className="flex justify-center flex-col items-center gap-2">
                                             <div className="h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Loading Orders...</p>
+                                            <p className="text-sm text-slate-500">Loading orders...</p>
                                         </div>
                                     </td>
                                 </tr>
@@ -530,13 +530,13 @@ const OrdersList = () => {
                                     className="group hover:bg-slate-50/30 transition-all cursor-pointer"
                                     onClick={() => navigate(`/admin/quick-commerce/orders/view/${order.id}`)}
                                 >
-                                    <td className="px-4 py-5">
-                                        <div className="flex items-center gap-4">
-                                            <div className="p-3 bg-slate-50 rounded-xl group-hover:bg-white group-hover:shadow-sm transition-all text-slate-400 group-hover:text-blue-500 font-bold text-xs">
+                                    <td className="px-4 py-3.5">
+                                        <div className="flex items-center gap-3">
+                                            <div className="p-2.5 bg-slate-50 rounded-lg group-hover:bg-white group-hover:shadow-sm transition-all text-slate-400 group-hover:text-blue-500 font-bold text-xs">
                                                 <Package className="h-5 w-5" />
                                             </div>
                                             <div>
-                                                <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                                <h4 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                                                     #{order.id}
                                                     <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-all text-slate-400" />
                                                 </h4>
@@ -566,21 +566,21 @@ const OrdersList = () => {
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-5">
+                                    <td className="px-4 py-3.5">
                                         <div className="flex items-center gap-2">
                                             <div className="h-2 w-2 rounded-full bg-blue-500" />
-                                            <span className="text-xs font-bold text-slate-700">{order.customer}</span>
+                                            <span className="text-sm text-slate-700">{order.customer}</span>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-5">
+                                    <td className="px-4 py-3.5">
                                         <div className="flex items-center gap-2">
                                             <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                                            <span className="text-xs font-bold text-slate-700">{order.seller}</span>
+                                            <span className="text-sm text-slate-700">{order.seller}</span>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-5">
+                                    <td className="px-4 py-3.5">
                                         <div className={cn(
-                                            "inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[10px] font-bold uppercase tracking-wider shadow-sm",
+                                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold capitalize",
                                             getStatusStyles(order.status)
                                         )}>
                                             {getStatusIcon(order.status)}
@@ -595,12 +595,12 @@ const OrdersList = () => {
                                             ) : null;
                                         })()}
                                     </td>
-                                    <td className="px-4 py-5">
+                                    <td className="px-4 py-3.5">
                                         {(() => {
                                             const pay = getPaymentInfo(order);
                                             return (
                                                 <div className="flex flex-col items-start gap-1">
-                                                    <span className={cn("rounded-md border px-2 py-1 text-[10px] font-bold", pay.cls)}>
+                                                    <span className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold", pay.cls)}>
                                                         {pay.label}
                                                     </span>
                                                     {order.paymentMethod ? (
@@ -615,9 +615,9 @@ const OrdersList = () => {
                                             );
                                         })()}
                                     </td>
-                                    <td className="px-4 py-5 text-right">
+                                    <td className="px-4 py-3.5 text-right">
                                         <div className="flex flex-col items-end">
-                                            <span className="text-sm font-bold text-slate-900">
+                                            <span className="text-sm font-semibold text-slate-900">
                                                 ₹{(order.refundedAmount > 0 ? order.netAfterReturn : order.amount).toLocaleString()}
                                             </span>
                                             {order.refundedAmount > 0 ? (
@@ -629,14 +629,14 @@ const OrdersList = () => {
                                             )}
                                         </div>
                                     </td>
-                                    <td className="px-4 py-5 text-right">
+                                    <td className="px-4 py-3.5 text-right">
                                         <div className="flex items-center justify-end gap-2">
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     navigate(`/admin/quick-commerce/orders/view/${order.id}`);
                                                 }}
-                                                className="p-2.5 bg-slate-50 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"
+                                                className="p-2 bg-white border border-slate-200 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all"
                                             >
                                                 <Eye className="h-4 w-4" />
                                             </button>
@@ -647,12 +647,12 @@ const OrdersList = () => {
                                 <tr>
                                     <td colSpan="7" className="px-4 py-20 text-center">
                                         <div className="flex flex-col items-center gap-4">
-                                            <div className="h-20 w-20 bg-slate-50 rounded-full flex items-center justify-center">
-                                                <Search className="h-10 w-10 text-slate-200" />
+                                            <div className="h-12 w-12 bg-slate-100 rounded-full flex items-center justify-center">
+                                                <Search className="h-6 w-6 text-slate-400" />
                                             </div>
                                             <div>
-                                                <h4 className="text-lg font-bold text-slate-300 uppercase tracking-tight">No Orders Found</h4>
-                                                <p className="text-sm font-bold text-slate-300 mt-1">We couldn't find any orders matching your search.</p>
+                                                <h4 className="text-sm font-semibold text-slate-900">No orders found</h4>
+                                                <p className="text-xs text-slate-500 mt-1">We couldn't find any orders matching your search.</p>
                                             </div>
                                         </div>
                                     </td>
@@ -662,7 +662,7 @@ const OrdersList = () => {
                     </table>
                 </div>
 
-                <div className="p-4 border-t border-slate-50">
+                <div className="p-4 border-t border-slate-200">
                     <Pagination
                         page={page}
                         totalPages={Math.ceil(total / pageSize) || 1}

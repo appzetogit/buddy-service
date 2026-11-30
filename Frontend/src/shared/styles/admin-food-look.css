@@ -431,21 +431,31 @@
   letter-spacing: normal !important;
 }
 
-/* KPI tiles written as shadcn Cards inside a grid (Marketplace list pages) get Food's pastel wash,
-   the same eight tints the Food dashboard cycles through. Content cards (tables, charts) are not
-   grid children of this kind, so they stay white. */
+/* KPI tiles written as shadcn Cards inside a grid (Marketplace list pages): Food's list screens use plain white
+   tiles (see Food > Customers). The pastel wash is only for the dashboards' own metric cards, so none here.
+   Label = text-xs medium slate, value = text-2xl bold. */
 .admin-food-look .grid > .bg-card,
 .admin-food-look .grid > [data-slot='card'] {
-  position: relative;
-  background-image: linear-gradient(rgb(167 243 208 / 0.4), rgb(167 243 208 / 0.4));
+  background-image: none;
+  background-color: #ffffff;
 }
-.admin-food-look .grid > .bg-card:nth-child(8n + 2) { background-image: linear-gradient(rgb(199 210 254 / 0.4), rgb(199 210 254 / 0.4)); }
-.admin-food-look .grid > .bg-card:nth-child(8n + 3) { background-image: linear-gradient(rgb(253 230 138 / 0.4), rgb(253 230 138 / 0.4)); }
-.admin-food-look .grid > .bg-card:nth-child(8n + 4) { background-image: linear-gradient(rgb(233 213 255 / 0.4), rgb(233 213 255 / 0.4)); }
-.admin-food-look .grid > .bg-card:nth-child(8n + 5) { background-image: linear-gradient(rgb(191 219 254 / 0.4), rgb(191 219 254 / 0.4)); }
-.admin-food-look .grid > .bg-card:nth-child(8n + 6) { background-image: linear-gradient(rgb(254 205 211 / 0.4), rgb(254 205 211 / 0.4)); }
-.admin-food-look .grid > .bg-card:nth-child(8n + 7) { background-image: linear-gradient(rgb(254 215 170 / 0.4), rgb(254 215 170 / 0.4)); }
-.admin-food-look .grid > .bg-card:nth-child(8n + 8) { background-image: linear-gradient(rgb(165 243 252 / 0.4), rgb(165 243 252 / 0.4)); }
-/* tile text: Food's tracked 10px label, bold value */
-.admin-food-look .grid > .bg-card .ds-label { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #737373; }
-.admin-food-look .grid > .bg-card :is(.ds-stat-medium, .ds-stat-small, .ds-stat-large) { font-size: 1.25rem; font-weight: 700; color: #171717; }
+.admin-food-look .grid > .bg-card .ds-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #64748b;
+}
+.admin-food-look .grid > .bg-card :is(.ds-stat-medium, .ds-stat-small, .ds-stat-large) {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ds-input's own padding is unlayered, so it beat the pl-* utilities and search icons overlapped the text */
+.admin-food-look .ds-input.pl-8 { padding-left: 2rem; }
+.admin-food-look .ds-input.pl-9 { padding-left: 2.25rem; }
+.admin-food-look .ds-input.pl-10 { padding-left: 2.5rem; }
+.admin-food-look .ds-input.pl-11 { padding-left: 2.75rem; }
