@@ -587,6 +587,24 @@ export const createQuickCommerceReturnRequest = async ({
             orderId: String(order._id),
           },
         });
+        // Phone push + live event so the seller app rings and pops up the
+        // request like a new order (the inbox row alone went unnoticed).
+        const payload = {
+          type: 'return_request',
+          returnId: String(ret._id || ret.id || ''),
+          orderId: String(order.orderId || order._id),
+        };
+        const { notifyOwnerSafely } = await import('../../../core/notifications/firebase.service.js');
+        void notifyOwnerSafely(
+          { ownerType: 'SELLER', ownerId: sid },
+          {
+            title: 'New return request',
+            body: `Customer wants to return items from order ${order.orderId || order._id}. Approve or reject it.`,
+            data: payload,
+          },
+        );
+        const { getIO, rooms } = await import('../../../config/socket.js');
+        getIO()?.to(rooms.seller(sid)).emit('return_request', payload);
       }
     } catch (err) {
       logger.warn(`createQuickCommerceReturnRequest: seller notify failed: ${err?.message || err}`);
