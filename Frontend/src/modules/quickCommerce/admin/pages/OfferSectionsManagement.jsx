@@ -70,7 +70,7 @@ const OfferSectionsManagement = () => {
   const [editingSection, setEditingSection] = useState(null);
   const [formData, setFormData] = useState({
     title: "",
-    backgroundColor: "#FCD34D",
+    backgroundColor: "#A1A1AA",
     sideImageKey: "hair-care",
     categoryIds: [],
     sellerIds: [],
@@ -170,7 +170,7 @@ const OfferSectionsManagement = () => {
   const resetForm = () => {
     setFormData({
       title: "",
-      backgroundColor: "#FCD34D",
+      backgroundColor: "#A1A1AA",
       sideImageKey: "hair-care",
       categoryIds: [],
       sellerIds: [],
@@ -196,7 +196,7 @@ const OfferSectionsManagement = () => {
     const selIds = (section.sellerIds || []).map((s) => (typeof s === "object" && s?._id ? s._id : s)).filter(Boolean);
     setFormData({
       title: section.title || "",
-      backgroundColor: section.backgroundColor || "#FCD34D",
+      backgroundColor: section.backgroundColor || "#A1A1AA",
       sideImageKey: section.sideImageKey || "hair-care",
       categoryIds: catIds,
       sellerIds: selIds,
@@ -348,7 +348,7 @@ const OfferSectionsManagement = () => {
                   <div
                     className="h-14 w-14 rounded-xl flex-shrink-0 bg-cover bg-center ring-2 ring-slate-100"
                     style={{
-                      backgroundColor: section.backgroundColor || "#FCD34D",
+                      backgroundColor: section.backgroundColor || "#A1A1AA",
                       backgroundImage: sideOpt?.imageUrl
                         ? `url(${sideOpt.imageUrl})`
                         : undefined,
@@ -367,7 +367,7 @@ const OfferSectionsManagement = () => {
                   <span
                     className="inline-block w-6 h-6 rounded-full border border-slate-200"
                     style={{
-                      backgroundColor: section.backgroundColor || "#FCD34D",
+                      backgroundColor: section.backgroundColor || "#A1A1AA",
                     }}
                     title={section.backgroundColor}
                   />

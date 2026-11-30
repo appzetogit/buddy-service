@@ -18,7 +18,7 @@ const mapBusinessSettings = (raw = {}) => ({
   timezone: 'Asia/Kolkata',
   logoUrl: raw.logo?.url || '',
   faviconUrl: raw.favicon?.url || '',
-  primaryColor: '#0c831f',
+  primaryColor: '#15803d',
   secondaryColor: '#64748b',
   companyName: raw.companyName || '',
   taxId: '',

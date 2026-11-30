@@ -48,11 +48,11 @@ const mapOptions = {
 };
 
 const zonePalette = [
-  { fill: '#2563EB', stroke: '#1D4ED8', marker: '#2563EB' },
-  { fill: '#2AE56F', stroke: '#1BDB61', marker: '#2AE56F' },
-  { fill: '#10B981', stroke: '#059669', marker: '#10B981' },
-  { fill: '#E11D48', stroke: '#BE123C', marker: '#E11D48' },
-  { fill: '#7C3AED', stroke: '#6D28D9', marker: '#7C3AED' }
+  { fill: '#22C55E', stroke: '#16A34A', marker: '#22C55E' },
+  { fill: '#22C55E', stroke: '#16A34A', marker: '#22C55E' },
+  { fill: '#16A34A', stroke: '#16a34a', marker: '#16A34A' },
+  { fill: '#52525B', stroke: '#18181B', marker: '#52525B' },
+  { fill: '#22C55E', stroke: '#22C55E', marker: '#22C55E' }
 ];
 
 const toLatLng = (point) => {
@@ -355,7 +355,7 @@ const GeoFencing = () => {
                 icon={{
                   path: window.google.maps.SymbolPath.CIRCLE,
                   scale: marker.kind === 'driver' ? 6 : 5,
-                  fillColor: marker.kind === 'driver' ? '#10B981' : '#2AE56F',
+                  fillColor: marker.kind === 'driver' ? '#16A34A' : '#22C55E',
                   fillOpacity: 1,
                   strokeColor: '#ffffff',
                   strokeWeight: 2

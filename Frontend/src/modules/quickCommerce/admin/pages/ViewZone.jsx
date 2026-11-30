@@ -208,10 +208,10 @@ const unitWithCoverage = useMemo(
       // Create polygon
       const polygon = new google.maps.Polygon({
         paths: path,
-        strokeColor: "#9333ea",
+        strokeColor: "#22c55e",
         strokeOpacity: 0.8,
         strokeWeight: 3,
-        fillColor: "#9333ea",
+        fillColor: "#22c55e",
         fillOpacity: 0.35,
         editable: false,
         draggable: false,
@@ -239,7 +239,7 @@ const unitWithCoverage = useMemo(
             icon: {
               path: google.maps.SymbolPath.CIRCLE,
               scale: 8,
-              fillColor: "#9333ea",
+              fillColor: "#22c55e",
               fillOpacity: 1,
               strokeColor: "#ffffff",
               strokeWeight: 2

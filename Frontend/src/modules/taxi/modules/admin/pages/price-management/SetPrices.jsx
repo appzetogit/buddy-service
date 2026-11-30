@@ -731,25 +731,25 @@ const SetPrices = ({ mode }) => {
                           </td>
                           <td className="px-4 py-2 text-right pr-6">
                               <div className="flex items-center justify-end gap-1.5">
-                                 <button title="Edit Price" onClick={() => navigate(`/admin/pricing/set-price/edit/${prize.id || prize._id}`)} className="w-7 h-7 flex items-center justify-center bg-[#EFFDF4] text-[#2AE56F] rounded-lg transition-colors hover:bg-blue-50"><Edit2 size={12} /></button>
+                                 <button title="Edit Price" onClick={() => navigate(`/admin/pricing/set-price/edit/${prize.id || prize._id}`)} className="w-7 h-7 flex items-center justify-center bg-[#EFFDF4] text-[#22C55E] rounded-lg transition-colors hover:bg-blue-50"><Edit2 size={12} /></button>
                                  <button 
                                    title="Surge Pricing"
                                    onClick={() => navigate(`/admin/pricing/set-price/surge/${prize.id || prize._id}`)}
-                                   className="w-7 h-7 flex items-center justify-center bg-[#FEF2F2] text-[#EF4444] rounded-lg transition-colors hover:bg-red-100"
+                                   className="w-7 h-7 flex items-center justify-center bg-[#FEF2F2] text-[#52525B] rounded-lg transition-colors hover:bg-red-100"
                                  >
                                     <Zap size={12} />
                                  </button>
                                  <button 
                                    title="Airport/Outstation Setting"
                                    onClick={() => navigate(`/admin/pricing/set-price/incentive/${prize.id || prize._id}`)}
-                                   className="w-7 h-7 flex items-center justify-center bg-[#F0FDF5] text-[#68EC98] rounded-lg transition-colors hover:bg-blue-50"
+                                   className="w-7 h-7 flex items-center justify-center bg-[#F0FDF5] text-[#86EFAC] rounded-lg transition-colors hover:bg-blue-50"
                                  >
                                     <Cone size={12} />
                                  </button>
                                  <button
                                    title="Delete"
                                    onClick={() => handleDeleteSetPrice(prize)}
-                                   className="w-7 h-7 flex items-center justify-center bg-[#FEF2F2] text-[#DC2626] rounded-lg transition-colors hover:bg-red-100"
+                                   className="w-7 h-7 flex items-center justify-center bg-[#FEF2F2] text-[#52525B] rounded-lg transition-colors hover:bg-red-100"
                                  >
                                     <Trash2 size={12} />
                                  </button>

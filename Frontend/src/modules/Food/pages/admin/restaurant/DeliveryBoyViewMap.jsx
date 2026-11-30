@@ -252,8 +252,8 @@ export default function DeliveryBoyViewMap() {
     infoWindowsRef.current = []
 
     const colors = [
-      "#3b82f6", "#10b981", "#f59e0b", "#ef4444",
-      "#8b5cf6", "#ec4899", "#06b6d4", "#84cc16",
+      "#22c55e", "#16a34a", "#52525b", "#52525b",
+      "#86efac", "#52525b", "#16a34a", "#16a34a",
     ]
 
     const bounds = new google.maps.LatLngBounds()
@@ -308,7 +308,7 @@ export default function DeliveryBoyViewMap() {
               </div>
               <div>
                 <strong>Status:</strong> 
-                <span style="color: ${zone.isActive ? '#10b981' : '#ef4444'}; font-weight: 600;">
+                <span style="color: ${zone.isActive ? '#16a34a' : '#52525b'}; font-weight: 600;">
                   ${zone.isActive ? 'Active' : 'Inactive'}
                 </span>
               </div>
@@ -508,7 +508,7 @@ export default function DeliveryBoyViewMap() {
               </div>
               <div style="margin-bottom: 4px;">
                 <strong>Status:</strong> 
-                <span style="color: #10b981; font-weight: 600;">Online</span>
+                <span style="color: #16a34a; font-weight: 600;">Online</span>
               </div>
               ${lastUpdate ? `
                 <div style="margin-top: 8px; font-size: 12px; color: #94a3b8;">

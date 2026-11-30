@@ -1018,7 +1018,7 @@ const VehicleType = ({ mode: propMode }) => {
                       }}
                       className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
                         selected
-                          ? 'border-[#0047AB] bg-[#EEF4FF] shadow-sm'
+                          ? 'border-[#16A34A] bg-[#EEF4FF] shadow-sm'
                           : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm'
                       }`}
                     >
@@ -1042,7 +1042,7 @@ const VehicleType = ({ mode: propMode }) => {
                         </span>
                       </span>
                       <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                        selected ? 'border-[#0047AB] bg-[#0047AB] text-white' : 'border-slate-300 bg-white'
+                        selected ? 'border-[#16A34A] bg-[#16A34A] text-white' : 'border-slate-300 bg-white'
                       }`}>
                         {selected ? <CheckCircle2 size={12} /> : null}
                       </span>
@@ -1067,7 +1067,7 @@ const VehicleType = ({ mode: propMode }) => {
                       onClick={() => updateForm('delivery_category', option.id)}
                       className={`rounded-xl border p-4 text-left transition-all ${
                         selected
-                          ? 'border-[#0047AB] bg-[#EEF4FF] shadow-sm'
+                          ? 'border-[#16A34A] bg-[#EEF4FF] shadow-sm'
                           : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm'
                       }`}
                     >
@@ -1080,7 +1080,7 @@ const VehicleType = ({ mode: propMode }) => {
                           <p className="mt-1 text-xs font-medium leading-5 text-slate-500">{option.description}</p>
                         </div>
                         <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                          selected ? 'border-[#0047AB] bg-[#0047AB] text-white' : 'border-slate-300 bg-white'
+                          selected ? 'border-[#16A34A] bg-[#16A34A] text-white' : 'border-slate-300 bg-white'
                         }`}>
                           {selected ? <CheckCircle2 size={12} /> : null}
                         </span>

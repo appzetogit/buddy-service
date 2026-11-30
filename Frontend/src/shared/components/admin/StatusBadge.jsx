@@ -8,9 +8,9 @@ import { cn } from "@food/utils/utils";
  */
 const STATUS_STYLES = {
   success: "bg-[#ECFDF3] text-[#15803D] border-[#BBF7D0]",
-  warning: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]",
-  danger: "bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]",
-  info: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]",
+  warning: "bg-[#FFFBEB] text-[#18181B] border-[#A1A1AA]",
+  danger: "bg-[#FEF3F2] text-[#18181B] border-[#FECDCA]",
+  info: "bg-[#EFF6FF] text-[#16A34A] border-[#BFDBFE]",
   primary: "bg-[var(--blaze-primary-light)] text-[var(--blaze-primary)] border-[#FFD6D6]",
   neutral: "bg-[#F4F4F5] text-[#52525B] border-[#E4E4E7]",
 };

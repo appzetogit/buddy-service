@@ -350,10 +350,10 @@ export default function AddZone() {
       // Create polygon for existing zone with different color (gray/blue)
       const polygon = new google.maps.Polygon({
         paths: path,
-        strokeColor: "#3b82f6", // Blue color for existing zones
+        strokeColor: "#22c55e", // Blue color for existing zones
         strokeOpacity: 0.6,
         strokeWeight: 2,
-        fillColor: "#3b82f6",
+        fillColor: "#22c55e",
         fillOpacity: 0.15, // Lighter opacity so new zone stands out
         editable: false, // Not editable
         draggable: false,

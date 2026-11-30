@@ -326,10 +326,10 @@ export default function AddZone() {
       // Create polygon for existing zone with different color (gray/blue)
       const polygon = new google.maps.Polygon({
         paths: path,
-        strokeColor: "#3b82f6", // Blue color for existing zones
+        strokeColor: "#22c55e", // Blue color for existing zones
         strokeOpacity: 0.6,
         strokeWeight: 2,
-        fillColor: "#3b82f6",
+        fillColor: "#22c55e",
         fillOpacity: 0.15, // Lighter opacity so new zone stands out
         editable: false, // Not editable
         draggable: false,
@@ -373,7 +373,7 @@ export default function AddZone() {
       icon: { 
         path: google.maps.SymbolPath.CIRCLE, 
         scale: 8, 
-        fillColor: "#9333ea",
+        fillColor: "#22c55e",
         fillOpacity: 1, 
         strokeColor: "#ffffff", 
         strokeWeight: 2 
@@ -400,10 +400,10 @@ export default function AddZone() {
       // Show closed polygon preview when 3+ points are placed
       polygonRef.current = new google.maps.Polygon({
         paths: path,
-        strokeColor: "#9333ea",
+        strokeColor: "#22c55e",
         strokeOpacity: 0.8,
         strokeWeight: 2,
-        fillColor: "#9333ea",
+        fillColor: "#22c55e",
         fillOpacity: 0.2,
         clickable: false,
         zIndex: 1,
@@ -413,7 +413,7 @@ export default function AddZone() {
       // Polyline preview for fewer than 3 points
       polylineRef.current = new google.maps.Polyline({
         path,
-        strokeColor: "#9333ea",
+        strokeColor: "#22c55e",
         strokeWeight: 2,
         clickable: false,
         zIndex: 1,
@@ -458,10 +458,10 @@ export default function AddZone() {
     const path = coords.map(c => new google.maps.LatLng(c.latitude, c.longitude));
     const polygon = new google.maps.Polygon({
       paths: path, 
-      strokeColor: "#9333ea", 
+      strokeColor: "#22c55e", 
       strokeOpacity: 0.8, 
       strokeWeight: 3,
-      fillColor: "#9333ea", 
+      fillColor: "#22c55e", 
       fillOpacity: 0.35,
       editable: true, 
       draggable: false, 

@@ -1750,7 +1750,7 @@ const DriverDetails = () => {
                   <svg viewBox="0 0 400 170" className="absolute inset-0 w-full h-full">
                     <polyline
                       fill="none"
-                      stroke="#10b981"
+                      stroke="#16a34a"
                       strokeWidth="2.5"
                       points={buildLinePoints(chart.earnings || [], 400, 170)}
                     />
@@ -1799,13 +1799,13 @@ const DriverDetails = () => {
                 <svg viewBox="0 0 400 170" className="absolute inset-0 w-full h-full">
                   <polyline
                     fill="none"
-                    stroke="#10b981"
+                    stroke="#16a34a"
                     strokeWidth="2.5"
                     points={buildLinePoints(chart.trips?.completed || [], 400, 170)}
                   />
                   <polyline
                     fill="none"
-                    stroke="#2AE56F"
+                    stroke="#22C55E"
                     strokeWidth="2.5"
                     points={buildLinePoints(chart.trips?.cancelled || [], 400, 170)}
                   />

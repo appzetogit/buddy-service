@@ -5,6 +5,8 @@ import AdminNavbar from "./AdminNavbar"
 import { API_BASE_URL } from "@food/api/config"
 // Makes Marketplace + Taxi admin pages look like the Food admin (scoped to .admin-food-look below).
 import "@/shared/styles/admin-food-look.css"
+// Logo colours only (green / black / white) across the whole admin - see the file header.
+import "@/shared/styles/admin-brand-theme.css"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
 const debugError = (...args) => {}
@@ -16,6 +18,12 @@ export default function AdminLayout() {
   const isTaxi = location.pathname.startsWith("/admin/taxi");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  // Brand theme (green / black / white) is active only while an admin screen is mounted.
+  useEffect(() => {
+    document.documentElement.classList.add("admin-brand-theme")
+    return () => document.documentElement.classList.remove("admin-brand-theme")
+  }, [])
 
   // Get initial collapsed state from localStorage to set initial margin
   useEffect(() => {

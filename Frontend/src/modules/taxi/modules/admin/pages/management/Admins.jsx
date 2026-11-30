@@ -45,7 +45,7 @@ import { createPortal } from 'react-dom';
 import { buildMenuPermissionTree, expandMenuPermissions, menuKeysForAdmin } from '../../constants/adminAccess';
 import AdminAccountForm from './AdminAccountForm';
 
-const BAR_COLORS = ['bg-[#2563EB]', 'bg-blue-500', 'bg-emerald-500', 'bg-purple-500', 'bg-pink-500', 'bg-slate-400'];
+const BAR_COLORS = ['bg-[#22C55E]', 'bg-blue-500', 'bg-emerald-500', 'bg-purple-500', 'bg-pink-500', 'bg-slate-400'];
 
 const Admins = () => {
   const navigate = useNavigate();
@@ -395,10 +395,10 @@ const Admins = () => {
     });
 
     const colors = {
-      'Super Admin': '#2563EB',
-      'Operations': '#3B82F6',
-      'Finance': '#10B981',
-      'Support': '#66EC97',
+      'Super Admin': '#22C55E',
+      'Operations': '#22C55E',
+      'Finance': '#16A34A',
+      'Support': '#86EFAC',
       'Others': '#6B7280'
     };
 
@@ -711,7 +711,7 @@ const Admins = () => {
             </div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-bold text-[#0B1220] tracking-tight">Admin Control Center</h1>
-              <span className="bg-[#2563EB]/20 text-[#0B1220] text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-[#2563EB]/40">
+              <span className="bg-[#22C55E]/20 text-[#0B1220] text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-[#22C55E]/40">
                 Hub
               </span>
             </div>
@@ -740,7 +740,7 @@ const Admins = () => {
                 setForm(initialFormState);
                 setIsCreateOpen(true);
               }}
-              className="admin-btn-primary h-10 gap-2 !bg-[#2563EB] !text-white hover:brightness-95"
+              className="admin-btn-primary h-10 gap-2 !bg-[#22C55E] !text-white hover:brightness-95"
             >
               <Plus size={16} />
               <span>Create Admin</span>
@@ -792,7 +792,7 @@ const Admins = () => {
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <h3 className="text-xs text-[#0B1220] uppercase tracking-wider font-bold">Historical Admin Growth</h3>
-                  <div className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
+                  <div className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
                 </div>
                 <select
                   value={growthFilter}
@@ -832,7 +832,7 @@ const Admins = () => {
                     {/* Shimmer Area Fill */}
                     <path d={areaPath} fill="rgba(28, 227, 101, 0.05)" />
                     {/* Area Outline */}
-                    <path d={linePath} fill="none" stroke="#2563EB" strokeWidth="2.5" />
+                    <path d={linePath} fill="none" stroke="#22C55E" strokeWidth="2.5" />
 
                     {/* Nodes */}
                     {growthPoints.map((pt, idx) => (
@@ -841,8 +841,8 @@ const Admins = () => {
                         cx={pt.x}
                         cy={pt.y}
                         r={hoveredGrowthIndex === idx ? 6 : 4}
-                        fill={hoveredGrowthIndex === idx ? '#2563EB' : '#FFFFFF'}
-                        stroke="#2563EB"
+                        fill={hoveredGrowthIndex === idx ? '#22C55E' : '#FFFFFF'}
+                        stroke="#22C55E"
                         strokeWidth="2"
                         className="cursor-pointer transition-all"
                         onMouseEnter={() => setHoveredGrowthIndex(idx)}
@@ -882,7 +882,7 @@ const Admins = () => {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <h3 className="text-xs text-[#0B1220] uppercase tracking-wider font-bold">Role Distribution</h3>
-                <div className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
+                <div className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
               </div>
               <p className="text-xs text-[#64748B] mb-4">Distribution by access class.</p>
             </div>
@@ -958,7 +958,7 @@ const Admins = () => {
             <div className="flex items-center justify-center relative py-2">
               <svg className="w-20 h-20 transform -rotate-90">
                 <circle cx="40" cy="40" r="33" stroke="#E5E7EB" strokeWidth="5" fill="transparent" />
-                <circle cx="40" cy="40" r="33" stroke="#22C55E" strokeWidth="5" fill="transparent"
+                <circle cx="40" cy="40" r="33" stroke="#16A34A" strokeWidth="5" fill="transparent"
                   strokeDasharray={207.2}
                   strokeDashoffset={207.2 - (207.2 * (recorded.rate ?? 0)) / 100}
                 />
@@ -1014,7 +1014,7 @@ const Admins = () => {
                 )}
                 {recorded.recent.map((row) => ({ ...describeActivity(row), time: timeAgo(row.at) })).map((act, idx) => (
                   <div key={idx} className="flex items-start gap-2.5 text-xs border-l border-[#E5E7EB] pl-3 relative ml-1.5">
-                    <div className="absolute -left-[3.5px] top-1 w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
+                    <div className="absolute -left-[3.5px] top-1 w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
                     <div className="flex-1">
                       <p className="font-semibold text-[#0B1220]">{act.title}</p>
                       <p className="text-[10px] text-slate-400 mt-0.5">{act.desc} · {act.time}</p>
@@ -1235,7 +1235,7 @@ const Admins = () => {
                       type="checkbox"
                       onChange={handleSelectAllRows}
                       checked={filteredAndSortedAdmins.length > 0 && selectedRowIds.length === filteredAndSortedAdmins.length}
-                      className="rounded border-[#E5E7EB] text-[#2563EB] focus:ring-[#2563EB] h-4.5 w-4.5 cursor-pointer"
+                      className="rounded border-[#E5E7EB] text-[#22C55E] focus:ring-[#22C55E] h-4.5 w-4.5 cursor-pointer"
                     />
                   </th>
                   <th>Admin</th>
@@ -1278,7 +1278,7 @@ const Admins = () => {
                             type="checkbox"
                             checked={selectedRowIds.includes(id)}
                             onChange={(e) => handleSelectRow(id, e.target.checked)}
-                            className="rounded border-[#E5E7EB] text-[#2563EB] focus:ring-[#2563EB] h-4.5 w-4.5 cursor-pointer"
+                            className="rounded border-[#E5E7EB] text-[#22C55E] focus:ring-[#22C55E] h-4.5 w-4.5 cursor-pointer"
                           />
                         </td>
 
@@ -1287,7 +1287,7 @@ const Admins = () => {
                           <div className="flex items-center gap-3">
                             <div
                               onClick={toggleExpand}
-                              className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs border cursor-pointer select-none ${isSuper ? 'bg-[#2563EB]/10 border-[#2563EB]/40 text-[#0B1220]' : 'bg-slate-50 border-slate-200 text-[#0B1220]'}`}
+                              className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs border cursor-pointer select-none ${isSuper ? 'bg-[#22C55E]/10 border-[#22C55E]/40 text-[#0B1220]' : 'bg-slate-50 border-slate-200 text-[#0B1220]'}`}
                             >
                               {admin.name?.[0]?.toUpperCase() || <Shield size={14} />}
                             </div>
@@ -1312,11 +1312,11 @@ const Admins = () => {
                         <td>
                           <div className="flex items-center gap-1">
                             {isSuper ? (
-                              <Crown size={11} className="text-[#2563EB]" />
+                              <Crown size={11} className="text-[#22C55E]" />
                             ) : (
                               <Shield size={11} className="text-slate-400" />
                             )}
-                            <span className={`text-[10px] font-bold uppercase tracking-wider ${isSuper ? 'text-[#2563EB]' : 'text-slate-600'}`}>
+                            <span className={`text-[10px] font-bold uppercase tracking-wider ${isSuper ? 'text-[#22C55E]' : 'text-slate-600'}`}>
                               {isSuper ? 'Super Admin' : (admin.role || 'Personnel')}
                             </span>
                           </div>
@@ -1400,7 +1400,7 @@ const Admins = () => {
                               animate={{ opacity: 1, height: 'auto' }}
                               exit={{ opacity: 0, height: 0 }}
                               transition={{ duration: 0.2 }}
-                              className="bg-white border-l-4 border-l-[#2563EB] border border-[#E5E7EB] rounded-r-xl p-6 shadow-sm space-y-6 font-sans text-xs text-[#0B1220] overflow-hidden"
+                              className="bg-white border-l-4 border-l-[#22C55E] border border-[#E5E7EB] rounded-r-xl p-6 shadow-sm space-y-6 font-sans text-xs text-[#0B1220] overflow-hidden"
                             >
                               <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3">
                                 <div className="flex items-center gap-3">
@@ -1491,7 +1491,7 @@ const Admins = () => {
                                     setIsDrawerOpen(false);
                                     handleEditClick(selectedAdmin);
                                   }}
-                                  className="admin-btn-primary h-9 px-4 gap-1.5 !bg-[#2563EB] !text-white text-xs font-bold shrink-0 self-end"
+                                  className="admin-btn-primary h-9 px-4 gap-1.5 !bg-[#22C55E] !text-white text-xs font-bold shrink-0 self-end"
                                 >
                                   <span>Modify Privileges</span>
                                 </button>
@@ -1509,7 +1509,7 @@ const Admins = () => {
                               animate={{ opacity: 1, height: 'auto' }}
                               exit={{ opacity: 0, height: 0 }}
                               transition={{ duration: 0.2 }}
-                              className="bg-white border-l-4 border-l-[#2563EB] border border-[#E5E7EB] rounded-r-xl shadow-sm space-y-4 font-sans text-xs text-[#0B1220] overflow-hidden"
+                              className="bg-white border-l-4 border-l-[#22C55E] border border-[#E5E7EB] rounded-r-xl shadow-sm space-y-4 font-sans text-xs text-[#0B1220] overflow-hidden"
                             >
                               <div className="p-5 border-b border-[#E5E7EB] flex items-center justify-between bg-slate-50">
                                 <h3 className="text-xs font-bold text-[#0B1220] uppercase tracking-wider">Modify Administrative Privileges</h3>

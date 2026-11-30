@@ -93,19 +93,19 @@ export default function AdminHome() {
   const getOrderStats = () => {
     if (!dashboardData?.orders?.byStatus) {
       return [
-        { label: "Delivered", value: 0, color: "#0ea5e9" },
-        { label: "Cancelled", value: 0, color: "#ef4444" },
-        { label: "Refunded", value: 0, color: "#f59e0b" },
-        { label: "Pending", value: 0, color: "#10b981" },
+        { label: "Delivered", value: 0, color: "#16a34a" },
+        { label: "Cancelled", value: 0, color: "#52525b" },
+        { label: "Refunded", value: 0, color: "#52525b" },
+        { label: "Pending", value: 0, color: "#16a34a" },
       ]
     }
 
     const byStatus = dashboardData.orders.byStatus
     return [
-      { label: "Delivered", value: byStatus.delivered || 0, color: "#0ea5e9" },
-      { label: "Cancelled", value: byStatus.cancelled || 0, color: "#ef4444" },
-      { label: "Refunded", value: 0, color: "#f59e0b" }, // Refunded not tracked separately
-      { label: "Pending", value: byStatus.pending || 0, color: "#10b981" },
+      { label: "Delivered", value: byStatus.delivered || 0, color: "#16a34a" },
+      { label: "Cancelled", value: byStatus.cancelled || 0, color: "#52525b" },
+      { label: "Refunded", value: 0, color: "#52525b" }, // Refunded not tracked separately
+      { label: "Pending", value: byStatus.pending || 0, color: "#16a34a" },
     ]
   }
 
@@ -383,12 +383,12 @@ export default function AdminHome() {
                     <AreaChart data={monthlyData}>
                       <defs>
                         <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.25} />
-                          <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#16a34a" stopOpacity={0.25} />
+                          <stop offset="95%" stopColor="#16a34a" stopOpacity={0} />
                         </linearGradient>
                         <linearGradient id="comFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#a855f7" stopOpacity={0.25} />
-                          <stop offset="95%" stopColor="#a855f7" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#22c55e" stopOpacity={0.25} />
+                          <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
@@ -403,7 +403,7 @@ export default function AdminHome() {
                       <Area
                         type="monotone"
                         dataKey="revenue"
-                        stroke="#0ea5e9"
+                        stroke="#16a34a"
                         fillOpacity={1}
                         fill="url(#revFill)"
                         name="Gross revenue"
@@ -411,14 +411,14 @@ export default function AdminHome() {
                       <Area
                         type="monotone"
                         dataKey="commission"
-                        stroke="#a855f7"
+                        stroke="#22c55e"
                         fillOpacity={1}
                         fill="url(#comFill)"
                         name="Commission"
                       />
                       <Bar
                         dataKey="orders"
-                        fill="#ef4444"
+                        fill="#52525b"
                         radius={[6, 6, 0, 0]}
                         name="Orders"
                         barSize={10}
@@ -512,8 +512,8 @@ export default function AdminHome() {
                         itemStyle={{ color: "#111827" }}
                       />
                       <Legend />
-                      <Bar dataKey="orders" fill="#0ea5e9" radius={[8, 8, 0, 0]} name="Orders" />
-                      <Bar dataKey="commission" fill="#a855f7" radius={[8, 8, 0, 0]} name="Commission" />
+                      <Bar dataKey="orders" fill="#16a34a" radius={[8, 8, 0, 0]} name="Orders" />
+                      <Bar dataKey="commission" fill="#22c55e" radius={[8, 8, 0, 0]} name="Commission" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

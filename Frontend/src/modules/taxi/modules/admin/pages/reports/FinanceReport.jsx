@@ -283,7 +283,7 @@ const FinanceReport = () => {
               className={`flex items-center gap-3 px-8 py-3.5 rounded-xl text-[15px] font-bold tracking-wide transition-all shadow-sm ${
                 (!isFormValid || isDownloading)
                   ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                  : 'bg-[#38CA6E] text-white hover:bg-[#30A35A] shadow-blue-200'
+                  : 'bg-[#22C55E] text-white hover:bg-[#16A34A] shadow-blue-200'
               }`}
             >
               {isDownloading ? (

@@ -348,7 +348,7 @@ const AdminEarnings = () => {
     });
     const total = cash + online || 1;
     return [
-      { label: 'Cash', value: cash, percent: Math.round((cash / total) * 100), color: '#3B82F6' },
+      { label: 'Cash', value: cash, percent: Math.round((cash / total) * 100), color: '#22C55E' },
       { label: 'Online', value: online, percent: Math.round((online / total) * 100), color: '#16A34A' }
     ];
   }, [data.results]);
@@ -541,7 +541,7 @@ const AdminEarnings = () => {
                   <line key={g} x1="0" y1={40 * g + 10} x2="500" y2={40 * g + 10} stroke="#F1F5F9" strokeWidth="1" />
                 ))}
                 {/* Revenue Path */}
-                <path d={revenueLinePath} fill="none" stroke="#3B82F6" strokeWidth="2.5" />
+                <path d={revenueLinePath} fill="none" stroke="#22C55E" strokeWidth="2.5" />
                 {/* Commission Path */}
                 <path d={commissionLinePath} fill="none" stroke="#16A34A" strokeWidth="2.5" />
               </svg>
@@ -565,7 +565,7 @@ const AdminEarnings = () => {
           </div>
           <div className="flex items-center justify-center gap-6 py-2.5">
             <svg width="90" height="90" viewBox="0 0 100 100" className="transform -rotate-90">
-              <circle cx="50" cy="50" r="35" fill="transparent" stroke="#3B82F6" strokeWidth="10" strokeDasharray={`${paymentMethodData[0].percent * 2.2} 220`} />
+              <circle cx="50" cy="50" r="35" fill="transparent" stroke="#22C55E" strokeWidth="10" strokeDasharray={`${paymentMethodData[0].percent * 2.2} 220`} />
               <circle cx="50" cy="50" r="35" fill="transparent" stroke="#16A34A" strokeWidth="10" strokeDasharray={`${paymentMethodData[1].percent * 2.2} 220`} strokeDashoffset={`-${paymentMethodData[0].percent * 2.2}`} />
             </svg>
             <div className="space-y-1.5 text-[10px] font-bold">

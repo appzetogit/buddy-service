@@ -18,7 +18,7 @@ import { adminApi } from '../services/adminApi';
 
 const STYLE_OPTIONS = [
     { id: 'blue', label: 'Blue', className: 'bg-blue-600' },
-    { id: 'green', label: 'Green', className: 'bg-[#0c831f]' },
+    { id: 'green', label: 'Green', className: 'bg-[#15803d]' },
     { id: 'orange', label: 'Orange', className: 'bg-red-500' },
 ];
 

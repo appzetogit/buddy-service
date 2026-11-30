@@ -77,7 +77,7 @@ const CountryManagement = () => {
                   className="pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm w-64 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none transition-all"
                  />
               </div>
-              <button className="flex items-center gap-2 bg-[#2563EB] text-white px-4 py-2.5 rounded-lg text-sm font-medium shadow-sm hover:bg-blue-700 transition-all ">
+              <button className="flex items-center gap-2 bg-[#22C55E] text-white px-4 py-2.5 rounded-lg text-sm font-medium shadow-sm hover:bg-blue-700 transition-all ">
                  <Plus size={18} />
                  Add Country
               </button>
@@ -170,7 +170,7 @@ const CountryManagement = () => {
                     onClick={() => fetchCountries(i + 1)}
                     className={`min-w-[40px] h-10 rounded-xl text-sm font-bold transition-all ${
                       pagination.current_page === i + 1 
-                        ? 'bg-[#2563EB] text-white shadow-sm' 
+                        ? 'bg-[#22C55E] text-white shadow-sm' 
                         : 'bg-white border border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-600'
                     }`}
                    >

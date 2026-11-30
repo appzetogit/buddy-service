@@ -221,9 +221,9 @@ const MainDashboard = () => {
     if (total === 0) return [];
 
     return [
-      { label: 'Completed', value: completed, color: '#22C55E', percent: Math.round((completed / total) * 100) },
-      { label: 'Cancelled', value: cancelled, color: '#EF4444', percent: Math.round((cancelled / total) * 100) },
-      { label: 'Pending / Active', value: pending, color: '#3B82F6', percent: Math.round((pending / total) * 100) }
+      { label: 'Completed', value: completed, color: '#16A34A', percent: Math.round((completed / total) * 100) },
+      { label: 'Cancelled', value: cancelled, color: '#52525B', percent: Math.round((cancelled / total) * 100) },
+      { label: 'Pending / Active', value: pending, color: '#22C55E', percent: Math.round((pending / total) * 100) }
     ];
   }, [todayTrips, currentServiceStats]);
 
@@ -1099,7 +1099,7 @@ const MainDashboard = () => {
                       icon={{
                         path: window.google?.maps?.SymbolPath?.CIRCLE,
                         scale: 6,
-                        fillColor: driver.onTrip ? '#1DE366' : '#22C55E',
+                        fillColor: driver.onTrip ? '#22C55E' : '#16A34A',
                         fillOpacity: 1,
                         strokeColor: '#ffffff',
                         strokeWeight: 2,

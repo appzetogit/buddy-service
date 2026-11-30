@@ -189,7 +189,7 @@ const SafetyCenter = () => {
       setSelectedAlertId((current) => current || payload.id || '');
       toast.error(`Emergency: ${getParticipantTitle(payload)} triggered SOS`, { 
         duration: 5000,
-        style: { background: '#ef4444', color: '#fff', fontWeight: 'bold' } 
+        style: { background: '#52525b', color: '#fff', fontWeight: 'bold' } 
       });
     };
 
@@ -233,11 +233,11 @@ const SafetyCenter = () => {
   const mapMarkers = useMemo(() => {
     if (!selectedAlert) return [];
     const markers = [
-       { id: 'incident', pos: getMapCenter(selectedAlert), type: 'Where SOS was pressed', color: '#E11D48', icon: Car },
+       { id: 'incident', pos: getMapCenter(selectedAlert), type: 'Where SOS was pressed', color: '#52525B', icon: Car },
     ];
     const car = selectedAlert.driverLocation;
     if (Number.isFinite(Number(car?.lat)) && Number.isFinite(Number(car?.lng))) {
-       markers.push({ id: 'driver', pos: { lat: Number(car.lat), lng: Number(car.lng) }, type: "Driver's car", color: '#2563EB', icon: Car });
+       markers.push({ id: 'driver', pos: { lat: Number(car.lat), lng: Number(car.lng) }, type: "Driver's car", color: '#22C55E', icon: Car });
     }
     return markers;
   }, [selectedAlert]);

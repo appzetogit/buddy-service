@@ -34,10 +34,10 @@ const RESOLUTIONS = [
 
 // Deeper red for a higher multiplier, like the driver-app surge map.
 const surgeColour = (multiplier) => {
-  if (multiplier >= 1.4) return '#B91C1C';
-  if (multiplier >= 1.2) return '#DC2626';
-  if (multiplier >= 1.1) return '#EF4444';
-  return '#F87171';
+  if (multiplier >= 1.4) return '#18181B';
+  if (multiplier >= 1.2) return '#52525B';
+  if (multiplier >= 1.1) return '#52525B';
+  return '#A1A1AA';
 };
 
 const pickEditable = (settings = {}) => Object.fromEntries(EDITABLE_KEYS.map((key) => [key, settings[key]]));

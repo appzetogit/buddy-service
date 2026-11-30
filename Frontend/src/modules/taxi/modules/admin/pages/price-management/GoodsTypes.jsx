@@ -314,7 +314,7 @@ const GoodsTypes = ({ mode }) => {
             </div>
             <button
               onClick={() => navigate('/admin/pricing/goods-types/create')}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm  transition hover:bg-[#f55a37]"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm  transition hover:bg-[#52525b]"
             >
               <Plus size={18} />
               Add Goods Type
@@ -514,7 +514,7 @@ const GoodsTypes = ({ mode }) => {
               </div>
 
               <div className="flex-1 space-y-3">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#216239]">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#15803d]">
                   <Upload size={15} />
                   Upload Icon
                   <input
@@ -551,7 +551,7 @@ const GoodsTypes = ({ mode }) => {
             <button
               type="submit"
               disabled={saving || loading}
-              className="inline-flex min-w-[180px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#216239] disabled:opacity-60"
+              className="inline-flex min-w-[180px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#15803d] disabled:opacity-60"
             >
               {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
               {saving ? 'Saving...' : id ? 'Update' : 'Create'}

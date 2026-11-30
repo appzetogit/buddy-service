@@ -29,7 +29,7 @@ const ShopByStoreManagement = () => {
   const [editingStore, setEditingStore] = useState(null);
   const [formData, setFormData] = useState({
     title: "",
-    backgroundColor: "#FCD34D",
+    backgroundColor: "#A1A1AA",
     sideImageKey: "grocery",
     categoryIds: [],
     productIds: [],
@@ -108,7 +108,7 @@ const ShopByStoreManagement = () => {
   const resetForm = () => {
     setFormData({
       title: "",
-      backgroundColor: "#FCD34D",
+      backgroundColor: "#A1A1AA",
       sideImageKey: "grocery",
       categoryIds: [],
       productIds: [],
@@ -131,7 +131,7 @@ const ShopByStoreManagement = () => {
       .filter(Boolean);
     setFormData({
       title: store.title || "",
-      backgroundColor: store.backgroundColor || "#FCD34D",
+      backgroundColor: store.backgroundColor || "#A1A1AA",
       sideImageKey: store.sideImageKey || "grocery",
       categoryIds: catIds,
       productIds: store.productIds || [],
@@ -261,7 +261,7 @@ const ShopByStoreManagement = () => {
                   <div
                     className="h-14 w-14 rounded-xl flex-shrink-0 bg-cover bg-center ring-2 ring-slate-100"
                     style={{
-                      backgroundColor: store.backgroundColor || "#FCD34D",
+                      backgroundColor: store.backgroundColor || "#A1A1AA",
                       backgroundImage: sideOpt?.imageUrl
                         ? `url(${sideOpt.imageUrl})`
                         : undefined,

@@ -468,7 +468,7 @@
 }
 
 .redigo-admin-root .admin-btn-primary:hover {
-  background-color: #19CD5B !important;
+  background-color: #16A34A !important;
 }
 
 .redigo-admin-root .admin-btn-secondary {
@@ -520,12 +520,12 @@
 .redigo-admin-root .admin-badge-success {
   background-color: #ECFDF5 !important;
   color: #065F46 !important;
-  border: 1px solid #A7F3D0 !important;
+  border: 1px solid #86EFAC !important;
 }
 
 .redigo-admin-root .admin-badge-danger {
   background-color: #FEF2F2 !important;
-  color: #991B1B !important;
+  color: #18181B !important;
   border: 1px solid #FEE2E2 !important;
 }
 
@@ -645,10 +645,10 @@
 .redigo-admin-root input[type='search']:focus,
 .redigo-admin-root select:focus,
 .redigo-admin-root textarea:focus {
-  border-color: #46E580 !important;
+  border-color: #22C55E !important;
   outline: 2px solid transparent !important;
   outline-offset: 2px !important;
-  box-shadow: 0 0 0 1px #46E580 !important;
+  box-shadow: 0 0 0 1px #22C55E !important;
 }
 
 /* Card radius: components use rounded-xl, rounded-2xl and rounded-[28px]

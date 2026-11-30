@@ -924,7 +924,7 @@ const ZoneManagement = ({ mode: initialMode = "list" }) => {
                            {countryBoundaryPaths.map((path, index) => (
                               <Polygon
                                 key={index} paths={path}
-                                options={{ strokeColor: '#f43f5e', fillOpacity: 0.05, fillColor: '#f43f5e', strokeWeight: 1.5, strokeDasharray: '5,5', clickable: false }}
+                                options={{ strokeColor: '#52525b', fillOpacity: 0.05, fillColor: '#52525b', strokeWeight: 1.5, strokeDasharray: '5,5', clickable: false }}
                               />
                            ))}
                          </GoogleMap>

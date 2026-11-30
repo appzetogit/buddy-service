@@ -172,14 +172,14 @@ export default function AllZonesMap() {
 
     // Colors for different zones
     const colors = [
-      "#3b82f6", // Blue
-      "#10b981", // Green
-      "#f59e0b", // Orange
-      "#ef4444", // Red
-      "#8b5cf6", // Purple
-      "#ec4899", // Pink
-      "#06b6d4", // Cyan
-      "#84cc16", // Lime
+      "#22c55e", // Blue
+      "#16a34a", // Green
+      "#52525b", // Orange
+      "#52525b", // Red
+      "#86efac", // Purple
+      "#52525b", // Pink
+      "#16a34a", // Cyan
+      "#16a34a", // Lime
     ]
 
     const bounds = new google.maps.LatLngBounds()
@@ -238,7 +238,7 @@ export default function AllZonesMap() {
               </div>
               <div>
                 <strong>Status:</strong> 
-                <span style="color: ${zone.isActive ? '#10b981' : '#ef4444'}; font-weight: 600;">
+                <span style="color: ${zone.isActive ? '#16a34a' : '#52525b'}; font-weight: 600;">
                   ${zone.isActive ? 'Active' : 'Inactive'}
                 </span>
               </div>
@@ -307,7 +307,7 @@ export default function AllZonesMap() {
       const quickCommerceIcon = {
         path: google.maps.SymbolPath.CIRCLE,
         scale: 8,
-        fillColor: "#ef4444", // Red color
+        fillColor: "#52525b", // Red color
         fillOpacity: 1,
         strokeColor: "#ffffff",
         strokeWeight: 2,

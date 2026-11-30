@@ -2,30 +2,31 @@
  * BLAZE chart theme tokens.
  *
  * Mirrors the EXISTING Blaze Food/Admin brand tokens (global.css):
- *   primary  = #FF0000 (--primary / --color-orange-500)
- *   hover    = #CC0000 (--color-primary-hover)
+ *   primary  = #52525B (--primary / --color-orange-500)
+ *   hover    = #18181B (--color-primary-hover)
  *   light    = #FFEDED (--secondary / --color-orange-50)
- *   success  = #2E7D32 (--color-accent-green)
+ *   success  = #16A34A (--color-accent-green)
  *   border   = #EDE8E0 (--border, warm paper)
  *   muted    = #5C5247 (--muted-foreground)
  * No new red is introduced — charts use the exact same brand red as the
  * rest of the Blaze Admin. This is NOT a component, only constants.
  */
 export const BLAZE_CHART = {
-  primary: "#FF0000",
-  primaryHover: "#CC0000",
-  primaryLight: "#FFEDED",
-  success: "#2E7D32",
-  warning: "#F59E0B",
-  info: "#2563EB",
-  danger: "#DC2626",
-  violet: "#7C3AED",
+  // Brand theme: logo green, black and white (+ neutral greys).
+  primary: "#16A34A",
+  primaryHover: "#15803D",
+  primaryLight: "#DCFCE7",
+  success: "#16A34A",
+  warning: "#71717A",
+  info: "#18181B",
+  danger: "#18181B",
+  violet: "#86EFAC",
 
-  grid: "#EDE8E0",
-  axis: "#5C5247",
+  grid: "#E4E4E7",
+  axis: "#52525B",
 
   // Ordered categorical palette for multi-series charts
-  series: ["#FF0000", "#2563EB", "#2E7D32", "#F59E0B", "#7C3AED", "#DC2626"],
+  series: ["#16A34A", "#18181B", "#86EFAC", "#71717A", "#15803D", "#D4D4D8"],
 
   // Shared modern tooltip / cursor styling
   tooltip: {

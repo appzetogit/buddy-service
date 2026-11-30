@@ -677,7 +677,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                             fullscreenControl: true
                          }}
                        >
-                         {boundaryCoords.length > 0 && <Polygon paths={boundaryCoords} options={{ fillColor: '#46E580', strokeColor: '#46E580', fillOpacity: 0.1, strokeWeight: 2 }} />}
+                         {boundaryCoords.length > 0 && <Polygon paths={boundaryCoords} options={{ fillColor: '#22C55E', strokeColor: '#22C55E', fillOpacity: 0.1, strokeWeight: 2 }} />}
                          
                          <MarkerF 
                             position={{ lat: Number(formData.latitude || mapCenter.lat), lng: Number(formData.longitude || mapCenter.lng) }} 
@@ -685,7 +685,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                             icon={window.google ? {
                               path: window.google.maps.SymbolPath.CIRCLE,
                               scale: 6,
-                              fillColor: "#46E580",
+                              fillColor: "#22C55E",
                               fillOpacity: 1,
                               strokeColor: "white",
                               strokeWeight: 2
@@ -700,7 +700,7 @@ const Airport = ({ mode: initialMode = "list" }) => {
                                 position: window.google ? window.google.maps.ControlPosition.RIGHT_TOP : 6,
                                 drawingModes: ['polygon']
                               },
-                              polygonOptions: { fillColor: '#46E580', strokeColor: '#46E580', fillOpacity: 0.1, strokeWeight: 2 }
+                              polygonOptions: { fillColor: '#22C55E', strokeColor: '#22C55E', fillOpacity: 0.1, strokeWeight: 2 }
                             }}
                          />
                        </GoogleMap>

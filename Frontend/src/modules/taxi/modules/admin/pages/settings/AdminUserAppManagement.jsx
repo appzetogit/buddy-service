@@ -421,7 +421,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
     return (
       <div className="flex items-center justify-center font-sans">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-[#405189] border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-[#16a34a] border-t-transparent rounded-full animate-spin" />
           <span className="text-xs font-bold text-gray-500 font-bold">Loading Settings...</span>
         </div>
       </div>
@@ -553,7 +553,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                     type="text"
                     value={settings.footer.hashtag}
                     onChange={(e) => handleFooterChange('hashtag', e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#16a34a] text-sm font-semibold"
                     placeholder="#goBuddy"
                   />
                 </div>
@@ -563,7 +563,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                     type="text"
                     value={settings.footer.line1}
                     onChange={(e) => handleFooterChange('line1', e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#16a34a] text-sm font-semibold"
                     placeholder="Made for India"
                   />
                 </div>
@@ -573,7 +573,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                     type="text"
                     value={settings.footer.line2}
                     onChange={(e) => handleFooterChange('line2', e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#16a34a] text-sm font-semibold"
                     placeholder="Crafted for riders"
                   />
                 </div>
@@ -584,7 +584,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                     type="text"
                     value={settings.footer.image || ''}
                     onChange={(e) => handleFooterChange('image', e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#16a34a] text-sm font-semibold"
                     placeholder="e.g. /assets/user-app/city-mask.png"
                   />
                 </div>
@@ -626,7 +626,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                         }
                       }}
                       className={`relative rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-all duration-200 ${dragActive
-                          ? 'border-[#405189] bg-blue-50/20'
+                          ? 'border-[#16a34a] bg-blue-50/20'
                           : 'border-gray-300 hover:border-gray-400 bg-white'
                         }`}
                     >
@@ -773,7 +773,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                         name="title"
                         required
                         defaultValue={editItem ? editItem.title : ''}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#16a34a] text-sm font-semibold"
                         placeholder="e.g. Parcel"
                       />
                     </div>
@@ -784,7 +784,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                         type="text"
                         name="subtitle"
                         defaultValue={editItem ? editItem.subtitle : ''}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#16a34a] text-sm font-semibold"
                         placeholder="e.g. Send anything"
                       />
                     </div>
@@ -795,7 +795,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                         type="text"
                         name="image"
                         defaultValue={editItem ? editItem.image : ''}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#16a34a] text-sm font-semibold"
                         placeholder="e.g. /assets/user-app/bike.png"
                       />
                     </div>
@@ -830,7 +830,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                           onDragLeave={handleDrag}
                           onDrop={handleDrop}
                           className={`relative rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-all duration-200 ${dragActive
-                              ? 'border-[#405189] bg-blue-50/20'
+                              ? 'border-[#16a34a] bg-blue-50/20'
                               : 'border-gray-300 hover:border-gray-400 bg-white'
                             }`}
                         >
@@ -880,7 +880,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                         type="text"
                         name="route"
                         defaultValue={editItem ? editItem.route : ''}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-semibold"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#16a34a] text-sm font-semibold"
                         placeholder="e.g. /taxi/user/ride/select-location"
                       />
                     </div>
@@ -892,7 +892,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                           <select
                             name="imageDisplayMode"
                             defaultValue={editItem ? (editItem.imageMode || editItem.imageDisplayMode || 'illustration') : 'illustration'}
-                            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-bold"
+                            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#16a34a] text-sm font-bold"
                           >
                             <option value="illustration">Illustration (Bottom-right, contain)</option>
                             <option value="cover">Full-card background (Fills card)</option>
@@ -910,7 +910,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                       <select
                         name="status"
                         defaultValue={editItem ? editItem.status : 'active'}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#405189] text-sm font-bold"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#16a34a] text-sm font-bold"
                       >
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>

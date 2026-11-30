@@ -33,8 +33,8 @@ const mapOptions = {
 };
 
 const FIRE_OVERLAY_STYLE = {
-  fillColor: '#ef4444',
-  strokeColor: '#b91c1c',
+  fillColor: '#52525b',
+  strokeColor: '#18181b',
 };
 
 const hasUsableCoordinates = (latitude, longitude) => {

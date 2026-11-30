@@ -18,7 +18,7 @@ const HeaderFooter = () => {
   const [colors, setColors] = useState({
     headerBg: '#ffffff',
     headerText: '#212529',
-    headerActive: '#46E580',
+    headerActive: '#22C55E',
     footerBg: '#111827',
     footerText: '#ffffff'
   });
@@ -70,9 +70,9 @@ const HeaderFooter = () => {
            </div>
            
            <div className="flex items-center gap-4 mb-4 bg-gray-50 p-4 rounded-lg border border-gray-100 border-dashed">
-              <div className="w-8 h-8 rounded-md shadow-sm border border-white" style={{ backgroundColor: '#0ab39c' }}></div>
+              <div className="w-8 h-8 rounded-md shadow-sm border border-white" style={{ backgroundColor: '#16a34a' }}></div>
               <input 
-                value="#0ab39c" 
+                value="#16a34a" 
                 readOnly
                 className="w-24 border border-gray-200 rounded-md px-2 py-1.5 text-xs font-bold text-gray-400 text-center bg-white outline-none" 
               />

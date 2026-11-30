@@ -47,7 +47,7 @@ const EMPTY_HEADER_FORM = {
   adminCommission: 0,
   gst: 0,
   handlingFees: 0,
-  headerColor: "#FF1E1E",
+  headerColor: "#52525B",
   businessType: "quick_commerce",
   returnsEnabled: true,
   returnWindowDays: 3,
@@ -300,7 +300,7 @@ const HeaderCategories = () => {
       adminCommission: item.adminCommission ?? item.commission ?? 0,
       gst: item.gst ?? 0,
       handlingFees: item.handlingFees || 0,
-      headerColor: item.headerColor || "#FF1E1E",
+      headerColor: item.headerColor || "#52525B",
       businessType: item.businessType || "quick_commerce",
       returnsEnabled: item.returnsEnabled !== false,
       returnWindowDays: hoursToReturnWindowDays(item.returnWindowHours),
@@ -604,12 +604,12 @@ const HeaderCategories = () => {
                       className="flex-1 h-10 rounded-lg border border-gray-200 shadow-inner"
                       style={{
                         background:
-                          formData.headerColor || "#FF1E1E",
+                          formData.headerColor || "#52525B",
                       }}
                     />
                     <input
                       type="color"
-                      value={formData.headerColor || "#FF1E1E"}
+                      value={formData.headerColor || "#52525B"}
                       onChange={(e) =>
                         setFormData({
                           ...formData,
@@ -620,7 +620,7 @@ const HeaderCategories = () => {
                     />
                     <input
                       type="text"
-                      value={formData.headerColor || "#FF1E1E"}
+                      value={formData.headerColor || "#52525B"}
                       onChange={(e) =>
                         setFormData({
                           ...formData,
@@ -628,7 +628,7 @@ const HeaderCategories = () => {
                         })
                       }
                       className="w-28 px-2 py-2 rounded-lg border border-gray-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                      placeholder="#FF1E1E"
+                      placeholder="#52525B"
                     />
                   </div>
                 </div>

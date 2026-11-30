@@ -221,14 +221,14 @@ export default function AllZonesMap() {
 
     // Colors for different zones
     const colors = [
-      "#3b82f6", // Blue
-      "#10b981", // Green
-      "#f59e0b", // Orange
-      "#ef4444", // Red
-      "#8b5cf6", // Purple
-      "#ec4899", // Pink
-      "#06b6d4", // Cyan
-      "#84cc16", // Lime
+      "#22c55e", // Blue
+      "#16a34a", // Green
+      "#52525b", // Orange
+      "#52525b", // Red
+      "#86efac", // Purple
+      "#52525b", // Pink
+      "#16a34a", // Cyan
+      "#16a34a", // Lime
     ]
 
     const bounds = new google.maps.LatLngBounds()
@@ -287,7 +287,7 @@ export default function AllZonesMap() {
               </div>
               <div>
                 <strong>Status:</strong> 
-                <span style="color: ${zone.isActive ? '#10b981' : '#ef4444'}; font-weight: 600;">
+                <span style="color: ${zone.isActive ? '#16a34a' : '#52525b'}; font-weight: 600;">
                   ${zone.isActive ? 'Active' : 'Inactive'}
                 </span>
               </div>
@@ -356,7 +356,7 @@ export default function AllZonesMap() {
       const restaurantIcon = {
         path: google.maps.SymbolPath.CIRCLE,
         scale: 18, // Even larger
-        fillColor: "#ef4444", // Red color
+        fillColor: "#52525b", // Red color
         fillOpacity: 1,
         strokeColor: "#ffffff",
         strokeWeight: 2.5,
@@ -439,7 +439,7 @@ export default function AllZonesMap() {
       const partnerIcon = {
         path: google.maps.SymbolPath.CIRCLE,
         scale: 15, // Even larger
-        fillColor: partner.availabilityStatus === 'online' ? "#10b981" : "#94a3b8", // Green if online, Gray if offline
+        fillColor: partner.availabilityStatus === 'online' ? "#16a34a" : "#94a3b8", // Green if online, Gray if offline
         fillOpacity: 1,
         strokeColor: "#ffffff",
         strokeWeight: 2.5,
@@ -469,7 +469,7 @@ export default function AllZonesMap() {
         content: `
           <div style="padding: 12px; min-width: 200px;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-              <div style="width: 8px; height: 8px; border-radius: 50%; background: ${partner.availabilityStatus === 'online' ? '#10b981' : '#94a3b8'};"></div>
+              <div style="width: 8px; height: 8px; border-radius: 50%; background: ${partner.availabilityStatus === 'online' ? '#16a34a' : '#94a3b8'};"></div>
               <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #1e293b;">
                 ${partner.name || 'Unnamed Partner'}
               </h3>
@@ -477,7 +477,7 @@ export default function AllZonesMap() {
             <div style="font-size: 13px; color: #64748b; line-height: 1.6;">
               <div style="margin-bottom: 4px;"><strong>Phone:</strong> ${partner.phone || 'N/A'}</div>
               <div style="margin-bottom: 4px;"><strong>Vehicle:</strong> ${partner.vehicleType || 'N/A'} ${partner.vehicleNumber ? `(${partner.vehicleNumber})` : ''}</div>
-              <div style="margin-bottom: 4px;"><strong>Status:</strong> <span style="color: ${partner.availabilityStatus === 'online' ? '#10b981' : '#64748b'}; font-weight: 600;">${partner.availabilityStatus?.toUpperCase() || 'OFFLINE'}</span></div>
+              <div style="margin-bottom: 4px;"><strong>Status:</strong> <span style="color: ${partner.availabilityStatus === 'online' ? '#16a34a' : '#64748b'}; font-weight: 600;">${partner.availabilityStatus?.toUpperCase() || 'OFFLINE'}</span></div>
               ${partner.lastLocationAt ? `<div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Last active: ${new Date(partner.lastLocationAt).toLocaleString()}</div>` : ''}
             </div>
           </div>

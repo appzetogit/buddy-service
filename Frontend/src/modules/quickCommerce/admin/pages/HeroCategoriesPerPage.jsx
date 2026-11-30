@@ -268,7 +268,7 @@ export default function HeroCategoriesPerPage() {
                       <button
                         type="button"
                         onClick={() => openEdit(row)}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0c831f] hover:underline"
+                        className="inline-flex items-center gap-1 text-[10px] font-bold text-[#15803d] hover:underline"
                       >
                         <HiOutlinePencilSquare className="w-3.5 h-3.5" />
                         Edit
@@ -306,7 +306,7 @@ export default function HeroCategoriesPerPage() {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="px-4 py-2 rounded-xl text-sm font-bold bg-[#0c831f] text-white hover:opacity-90 disabled:opacity-50"
+              className="px-4 py-2 rounded-xl text-sm font-bold bg-[#15803d] text-white hover:opacity-90 disabled:opacity-50"
             >
               {saving ? "Saving…" : "Save"}
             </button>
@@ -323,7 +323,7 @@ export default function HeroCategoriesPerPage() {
                 <button
                   type="button"
                   onClick={addBannerItem}
-                  className="flex items-center gap-1 text-[10px] font-bold text-[#0c831f]"
+                  className="flex items-center gap-1 text-[10px] font-bold text-[#15803d]"
                 >
                   <HiOutlinePlus className="h-3 w-3" />
                   Add banner
@@ -407,7 +407,7 @@ export default function HeroCategoriesPerPage() {
                       className={cn(
                         "px-3 py-1.5 rounded-full text-xs font-bold border transition-all",
                         isSelected
-                          ? "bg-[#0c831f] text-white border-[#0c831f]"
+                          ? "bg-[#15803d] text-white border-[#15803d]"
                           : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-white"
                       )}
                     >

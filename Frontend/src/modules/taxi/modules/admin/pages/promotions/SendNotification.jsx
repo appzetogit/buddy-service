@@ -273,7 +273,7 @@ const SendNotification = () => {
                   <button
                     type="button"
                     onClick={() => navigate(CREATE_PATH)}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold !text-white !bg-[#2563EB] border-none rounded-lg hover:brightness-95 transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold !text-white !bg-[#22C55E] border-none rounded-lg hover:brightness-95 transition-colors"
                   >
                     <Plus size={16} /> Create Push Notification
                   </button>
@@ -507,7 +507,7 @@ const SendNotification = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full py-3 !bg-[#2563EB] !text-white rounded-lg text-sm font-bold hover:brightness-95 border-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                  className="w-full py-3 !bg-[#22C55E] !text-white rounded-lg text-sm font-bold hover:brightness-95 border-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
                   {saving ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}
                   Send Notification
