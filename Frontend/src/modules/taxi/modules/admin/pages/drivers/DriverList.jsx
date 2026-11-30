@@ -368,11 +368,18 @@ const DriverList = ({ mode = 'approved' }) => {
                       </span>
                     </td>
                     <td className="px-3 py-1.5">
-                      <div className="flex items-center gap-0.5">
+                      {/* Rating lives here now (the separate Drivers Ratings menu entry is hidden); click opens the reviews. */}
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/admin/drivers/ratings/${driver.id}`)}
+                        className="flex items-center gap-0.5 hover:opacity-80"
+                        title="View ratings and reviews"
+                      >
                         {[1, 2, 3, 4, 5].map((s) => (
                           <Star key={s} size={10} className={s <= Math.round(driver.rating) ? "fill-yellow-400 text-yellow-400" : "text-slate-200"} />
                         ))}
-                      </div>
+                        <span className="ml-1 text-xs font-semibold text-slate-600">{Number(driver.rating || 0).toFixed(1)}</span>
+                      </button>
                     </td>
                     <td className="px-3 py-1.5 text-[10px] text-slate-500 whitespace-nowrap">{formatDate(driver.registeredAt)}</td>
                     <td className="px-3 py-1.5 text-right">

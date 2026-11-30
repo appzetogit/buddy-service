@@ -87,8 +87,10 @@ export const ADMIN_SIDEBAR_SECTIONS = [
         subItems: [
           { label: 'Pending Drivers', path: '/admin/drivers/pending', permission: 'drivers.view' },
           { label: 'Approved Drivers', path: '/admin/drivers', permission: 'drivers.view' },
-          { label: 'Active Drivers', path: '/admin/drivers/active', permission: 'drivers.view' },
-          { label: 'Drivers Ratings', path: '/admin/drivers/ratings', permission: 'drivers.view' },
+          // Hidden from the menu (route still works): Approved Drivers already lists every approved driver with online status.
+          // { label: 'Active Drivers', path: '/admin/drivers/active', permission: 'drivers.view' },
+          // Hidden from the menu (route still works): the rating is a column of the Approved Drivers list.
+          // { label: 'Drivers Ratings', path: '/admin/drivers/ratings', permission: 'drivers.view' },
           {
             label: 'Driver Wallet',
             subItems: [
@@ -100,7 +102,8 @@ export const ADMIN_SIDEBAR_SECTIONS = [
           { label: 'Driver Needed Documents', path: '/admin/drivers/documents', permission: 'drivers.view' },
           //  { label: 'Driver Bulk Upload', path: '/admin/drivers/bulk-upload', permission: 'drivers.view' },
           { label: 'Payment Methods', path: '/admin/drivers/payment-methods', permission: 'wallet.view' },
-          { label: 'Driver Wallet Managment', path: '/admin/settings/app/wallet', permission: 'settings.view' },
+          // Hidden: duplicate of Settings > App Settings > Wallet Settings (same page, same path).
+          // { label: 'Driver Wallet Managment', path: '/admin/settings/app/wallet', permission: 'settings.view' },
         ],
       },
       {
