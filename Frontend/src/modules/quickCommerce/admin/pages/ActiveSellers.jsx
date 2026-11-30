@@ -161,8 +161,8 @@ const ActiveSellers = () => {
         ))}
       </div>
 
-      <Card className="border border-slate-200 shadow-sm overflow-hidden rounded-xl">
-        <div className="p-6 border-b border-slate-50 flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white">
+      <Card className="gap-0 py-0 border border-slate-200 shadow-sm overflow-hidden rounded-xl">
+        <div className="p-4 border-b border-slate-200 flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white">
           <div className="relative flex-1 w-full max-w-md">
             <HiOutlineMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
@@ -170,7 +170,7 @@ const ActiveSellers = () => {
               placeholder="Search by shop, owner, email, phone, zone..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500/30"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500/30"
             />
           </div>
           <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2 border border-emerald-100">
@@ -182,16 +182,25 @@ const ActiveSellers = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full table-fixed text-left border-collapse">
+            <colgroup>
+              <col style={{ width: '23%' }} />
+              <col style={{ width: '20%' }} />
+              <col style={{ width: '16%' }} />
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '9%' }} />
+              <col style={{ width: '7%' }} />
+            </colgroup>
             <thead>
               <tr className="bg-slate-50/50 border-b border-slate-100">
-                <th className="ds-table-header-cell px-6">Seller</th>
-                <th className="ds-table-header-cell px-6">Contact</th>
-                <th className="ds-table-header-cell px-6">Category</th>
-                <th className="ds-table-header-cell px-6">Zone</th>
-                <th className="ds-table-header-cell px-6">Products</th>
-                <th className="ds-table-header-cell px-6">Approved on</th>
-                <th className="ds-table-header-cell px-6 text-right">Actions</th>
+                <th className="ds-table-header-cell px-4">Seller</th>
+                <th className="ds-table-header-cell px-4">Contact</th>
+                <th className="ds-table-header-cell px-4">Category</th>
+                <th className="ds-table-header-cell px-4">Zone</th>
+                <th className="ds-table-header-cell px-4">Products</th>
+                <th className="ds-table-header-cell px-4">Approved on</th>
+                <th className="ds-table-header-cell px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
@@ -201,8 +210,8 @@ const ActiveSellers = () => {
                   const productCount = resolveSellerProductCount(seller);
                   return (
                     <tr key={seller._id || seller.id} className="hover:bg-slate-50/30 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-4">
+                      <td className="px-4 py-4">
+                        <div className="flex min-w-0 items-center gap-3">
                           <div className="h-10 w-10 rounded-xl overflow-hidden bg-slate-100 ring-2 ring-slate-100 flex items-center justify-center text-slate-400 shrink-0">
                             {seller.shopInfo?.shopImage ? (
                               <img src={seller.shopInfo.shopImage} alt={seller.shopName || 'Store'} className="h-full w-full object-cover" />
@@ -210,42 +219,55 @@ const ActiveSellers = () => {
                               <HiOutlineBuildingOffice2 className="h-5 w-5" />
                             )}
                           </div>
-                          <div>
-                            <p className="text-sm font-bold text-slate-900">{seller.shopName || 'Store'}</p>
-                            <p className="text-[10px] font-bold text-slate-400">{seller.ownerName || 'Seller'}</p>
-                            <p className="mt-1 text-[10px] font-medium text-slate-500">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-slate-900" title={seller.shopName || 'Store'}>{seller.shopName || 'Store'}</p>
+                            <p className="truncate text-xs font-medium text-slate-500">{seller.ownerName || 'Seller'}</p>
+                            <p className="mt-1 line-clamp-2 break-words text-xs text-slate-400" title={seller.location || ''}>
                               {seller.location || 'Location not added yet'}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                            <HiOutlineEnvelope className="h-4 w-4 text-slate-400" />
-                            <span>{seller.email || 'No email'}</span>
+                      <td className="px-4 py-4">
+                        <div className="min-w-0 space-y-2">
+                          <div className="flex items-center gap-2 text-sm text-slate-700">
+                            <HiOutlineEnvelope className="h-4 w-4 shrink-0 text-slate-400" />
+                            <span className="min-w-0 break-all">{seller.email || 'No email'}</span>
                           </div>
-                          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                            <HiOutlinePhone className="h-4 w-4 text-slate-400" />
-                            <span>{seller.phone || 'No phone'}</span>
+                          <div className="flex items-center gap-2 text-sm text-slate-700">
+                            <HiOutlinePhone className="h-4 w-4 shrink-0 text-slate-400" />
+                            <span className="min-w-0 break-all">{seller.phone || 'No phone'}</span>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <Badge variant="secondary" className="text-[10px] font-bold uppercase">
-                          {seller.category || 'General'}
-                        </Badge>
+                      <td className="px-4 py-4">
+                        {(() => {
+                          // Long comma-separated category lists wrap as chips (first two shown, rest as +N; full list on hover).
+                          const cats = String(seller.category || 'General').split(',').map((c) => c.trim()).filter(Boolean);
+                          return (
+                            <div className="flex flex-wrap gap-1.5" title={cats.join(', ')}>
+                              {cats.slice(0, 2).map((c) => (
+                                <Badge key={c} variant="secondary" className="max-w-full whitespace-normal break-words text-[10px] font-semibold">
+                                  {c}
+                                </Badge>
+                              ))}
+                              {cats.length > 2 && (
+                                <Badge variant="secondary" className="text-[10px] font-semibold">+{cats.length - 2}</Badge>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="inline-flex items-center gap-2 rounded-xl bg-sky-50 px-3 py-2 border border-sky-100">
+                      <td className="px-4 py-4">
+                        <div className="inline-flex max-w-full items-center gap-2 rounded-lg bg-sky-50 px-2.5 py-1.5 border border-sky-100">
                           <HiOutlineMapPin className="h-4 w-4 text-sky-600 shrink-0" />
-                          <span className="text-xs font-bold text-slate-700">
+                          <span className="min-w-0 break-words text-xs font-semibold text-slate-700">
                             {zoneName || 'Zone not set'}
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-2 border border-blue-100">
+                      <td className="px-4 py-4">
+                        <div className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 border border-blue-100">
                           <HiOutlineCube className="h-4 w-4 text-blue-600 shrink-0" />
                           <span className="text-xs font-bold text-slate-800">
                             {productCount}
@@ -255,18 +277,18 @@ const ActiveSellers = () => {
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="text-xs font-bold text-slate-700">
+                      <td className="px-4 py-4">
+                        <span className="text-sm text-slate-700">
                           {formatDate(seller.approvedAt || seller.applicationDate)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-4 py-4 text-right">
                         <button
                           type="button"
                           title="View seller"
                           aria-label={`View ${seller.shopName || 'seller'}`}
                           onClick={() => navigate(`/admin/quick-commerce/sellers/active/${seller._id || seller.id}`)}
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 border border-slate-200 transition hover:bg-red-50 hover:text-red-600 hover:ring-red-100"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 border border-slate-200 transition hover:bg-red-50 hover:text-red-600 hover:ring-red-100"
                         >
                           <HiOutlineEye className="h-5 w-5" />
                         </button>
@@ -276,7 +298,7 @@ const ActiveSellers = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="px-6 py-14 text-center">
+                  <td colSpan={7} className="px-4 py-14 text-center">
                     <div className="flex flex-col items-center gap-3 text-slate-400">
                       <HiOutlineCalendarDays className={`h-10 w-10 ${isLoading ? 'animate-pulse' : ''}`} />
                       <p className="text-sm font-semibold text-slate-500">

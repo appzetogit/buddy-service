@@ -222,7 +222,7 @@ const PendingSellers = () => {
         <button
           type="button"
           onClick={() => loadPendingSellers(searchTerm)}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white"
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"
         >
           <HiOutlineArrowPath className={cn('h-4 w-4', isLoading && 'animate-spin')} />
           Refresh Queue
@@ -249,8 +249,8 @@ const PendingSellers = () => {
         ))}
       </div>
 
-      <Card className="border border-slate-200 shadow-sm overflow-hidden rounded-xl">
-        <div className="p-6 border-b border-slate-50 flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white">
+      <Card className="gap-0 py-0 border border-slate-200 shadow-sm overflow-hidden rounded-xl">
+        <div className="p-4 border-b border-slate-200 flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white">
           <div className="relative flex-1 w-full max-w-md flex gap-2">
             <div className="relative flex-1">
               <HiOutlineMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -259,13 +259,13 @@ const PendingSellers = () => {
                 placeholder="Search by shop, owner, email, phone..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border-none rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-600/10"
+                className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500/30"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-4 py-2.5 bg-slate-50 border-none rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-600/10 cursor-pointer text-slate-600 appearance-none min-w-[140px]"
+              className="px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer text-slate-600 appearance-none min-w-[140px]"
             >
               <option value="All">All Statuses</option>
               <option value="Profile Update">Profile Update</option>
@@ -281,7 +281,15 @@ const PendingSellers = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full table-fixed text-left border-collapse">
+            <colgroup>
+              <col style={{ width: '24%' }} />
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '24%' }} />
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '16%' }} />
+              <col style={{ width: '12%' }} />
+            </colgroup>
             <thead>
               <tr className="bg-slate-50/50 border-b border-slate-100">
                 <th className="ds-table-header-cell px-4">Seller</th>
@@ -297,8 +305,8 @@ const PendingSellers = () => {
                 const docs = buildDocs(seller);
                 return (
                   <tr key={seller._id} className="hover:bg-slate-50/30 transition-colors">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-4">
+                    <td className="px-4 py-4">
+                      <div className="flex min-w-0 items-center gap-3">
                         <div className="h-10 w-10 rounded-xl overflow-hidden bg-slate-100 ring-2 ring-slate-100 flex items-center justify-center text-slate-400 shrink-0">
                           {seller.pendingProfileChanges?.proposed?.shopInfo?.shopImage || seller.shopInfo?.shopImage ? (
                             <img src={seller.pendingProfileChanges?.proposed?.shopInfo?.shopImage || seller.shopInfo?.shopImage} alt={seller.shopName} className="h-full w-full object-cover" />
@@ -306,13 +314,13 @@ const PendingSellers = () => {
                             <HiOutlineBuildingOffice2 className="h-5 w-5" />
                           )}
                         </div>
-                        <div>
-                          <p className="text-sm font-bold text-slate-900">{seller.shopName}</p>
-                          <p className="text-[10px] font-bold text-slate-400">{seller.ownerName}</p>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-slate-900" title={seller.shopName}>{seller.shopName}</p>
+                          <p className="truncate text-xs font-medium text-slate-500">{seller.ownerName}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-4">
                       <span className={cn(
                         "text-xs font-bold px-2.5 py-1 rounded-md",
                         "bg-emerald-50 text-emerald-600"
@@ -320,14 +328,14 @@ const PendingSellers = () => {
                         Marketplace
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-4">
                       <div className="flex flex-wrap gap-1.5">
                         {docs.length ? docs.map((doc) => (
-                          <span key={doc} className="px-2 py-0.5 bg-blue-50 text-blue-600 text-[8px] font-bold rounded-full border border-blue-100 uppercase">{doc}</span>
+                          <span key={doc} className="px-2 py-0.5 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-full border border-blue-100 uppercase">{doc}</span>
                         )) : <span className="text-xs font-medium text-slate-400">No docs yet</span>}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-4">
                       {seller.hasPendingProfileUpdate ? (
                         <span className="text-[10px] font-bold px-2 py-1 rounded-md bg-blue-50 text-blue-600 uppercase tracking-wider">Profile Update</span>
                       ) : seller.approvalStatus === 'rejected' ? (
@@ -338,24 +346,24 @@ const PendingSellers = () => {
                         <span className="text-[10px] font-bold px-2 py-1 rounded-md bg-blue-50 text-blue-600 uppercase tracking-wider">Pending</span>
                       )}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-4">
                       <div className="flex flex-col">
                         <span className="text-xs font-bold text-slate-700">
                           {formatDate(seller.profileUpdateRequestedAt || seller.applicationDate)}
                         </span>
-                        <span className="text-[10px] font-medium text-slate-400">
+                        <span className="line-clamp-2 break-words text-[10px] font-medium text-slate-400" title={seller.category || "General"}>
                           {seller.hasPendingProfileUpdate ? "Profile update" : `${seller.category || "General"} partner`}
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           title="View application"
                           aria-label={`View ${seller.shopName || 'seller'} application`}
                           onClick={() => { setViewingSeller(seller); setIsReviewModalOpen(true); }}
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 border border-slate-200 transition hover:bg-red-50 hover:text-red-600 "
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 border border-slate-200 transition hover:bg-red-50 hover:text-red-600 "
                         >
                           <HiOutlineEye className="h-5 w-5" />
                         </button>
@@ -367,7 +375,7 @@ const PendingSellers = () => {
                               aria-label={`Approve ${seller.shopName || 'seller'}`}
                               disabled={isProcessing}
                               onClick={() => openApproveModal(seller._id)}
-                              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 transition hover:bg-emerald-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 transition hover:bg-emerald-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               <HiOutlineCheckCircle className="h-5 w-5" />
                             </button>
@@ -377,7 +385,7 @@ const PendingSellers = () => {
                               aria-label={`Reject ${seller.shopName || 'seller'}`}
                               disabled={isProcessing}
                               onClick={() => openRejectModal(seller._id)}
-                              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600 border border-rose-100 transition hover:bg-rose-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-600 border border-rose-100 transition hover:bg-rose-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               <HiOutlineXCircle className="h-5 w-5" />
                             </button>
@@ -389,7 +397,7 @@ const PendingSellers = () => {
                 );
               }) : (
                 <tr>
-                  <td colSpan="6" className="px-6 py-20 text-center">
+                  <td colSpan="6" className="px-4 py-20 text-center">
                     <div className="flex flex-col items-center justify-center">
                       <div className="h-16 w-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
                         {isLoading ? <HiOutlineArrowPath className="h-8 w-8 text-slate-300 animate-spin" /> : <HiOutlineCheckCircle className="h-8 w-8 text-slate-200" />}
