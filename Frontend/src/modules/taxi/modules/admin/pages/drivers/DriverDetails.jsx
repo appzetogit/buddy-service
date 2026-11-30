@@ -1105,6 +1105,7 @@ const DriverDetails = () => {
                       These values mirror the fields collected from the driver on the vehicle setup step.
                     </p>
                   </div>
+                  {/* Hidden on request: admin no longer edits driver fields from here (the Edit Driver route still exists).
                   <button
                     type="button"
                     onClick={() => navigate(`/admin/drivers/edit/${id}`, { state: { from: location.pathname + location.search } })}
@@ -1113,6 +1114,7 @@ const DriverDetails = () => {
                     <PencilLine size={15} />
                     Edit Driver Fields
                   </button>
+                  */}
                 </div>
 
                 <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -1209,6 +1211,7 @@ const DriverDetails = () => {
                       </div>
                       <div className="flex items-center gap-3">
                         <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${badge}`}>{status}</span>
+                        {/* Hidden on request: admin no longer edits the driver UPI / QR from here (verify / reject below still work).
                         {!upiEditing && (
                           <button
                             type="button"
@@ -1218,6 +1221,7 @@ const DriverDetails = () => {
                             <PencilLine size={13} /> Edit
                           </button>
                         )}
+                        */}
                       </div>
                     </div>
                     {upiEditing ? (
