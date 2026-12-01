@@ -33,7 +33,7 @@ export const quickAdminSidebarMenu = [
         icon: "Megaphone",
         subItems: [
           { label: "Content Manager", path: "/admin/quick-commerce/experience-studio", permissionKey: "experience_studio", hidden: true },
-          { label: "Fast Fav & More", path: "/admin/quick-commerce/fast-fav", permissionKey: "offer_sections", hidden: true },
+          { label: "Fast Fav & More", path: "/admin/quick-commerce/fast-fav", permissionKey: "offer_sections" },
           { label: "Hero & Categories Per Page", path: "/admin/quick-commerce/hero-categories", permissionKey: "hero_categories", hidden: true },
           { label: "Send Notifications", path: "/admin/quick-commerce/notifications", permissionKey: "notifications" },
           { label: "Seller Coupon Request", path: "/admin/quick-commerce/seller-coupon-request", permissionKey: "seller_coupon_request" },
