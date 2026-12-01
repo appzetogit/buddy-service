@@ -53,6 +53,8 @@ import {
   deleteAdminOfferSection,
   reorderAdminOfferSections,
   getAdminHomeTiles,
+  getAdminHomeTileSellers,
+  setAdminSellerBusinessCategories,
   createAdminHomeTile,
   updateAdminHomeTile,
   deleteAdminHomeTile,
@@ -202,6 +204,7 @@ router.patch("/support-tickets/:id", updateAdminSupportTicketController);
 router.get("/seller-requests", getAdminSellerRequests);
 router.put("/seller-requests/:sellerId/approve", approveAdminSellerRequest);
 router.put("/seller-requests/:sellerId/reject", rejectAdminSellerRequest);
+router.put("/seller-requests/:sellerId/business-categories", setAdminSellerBusinessCategories);
 router.get("/notifications/license-expired", getExpiredSellerLicenses);
 
 // Zones
@@ -229,6 +232,7 @@ router.post("/offer-sections/reorder", reorderAdminOfferSections);
 
 // Home tiles
 router.get("/home-tiles", getAdminHomeTiles);
+router.get("/home-tiles/:id/sellers", getAdminHomeTileSellers);
 router.post("/home-tiles", upload.single("image"), createAdminHomeTile);
 router.put("/home-tiles/:id", upload.single("image"), updateAdminHomeTile);
 router.delete("/home-tiles/:id", deleteAdminHomeTile);

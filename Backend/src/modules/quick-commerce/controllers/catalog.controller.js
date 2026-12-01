@@ -1,4 +1,9 @@
 import mongoose from 'mongoose';
+import {
+  countShopsByBusinessCategory,
+  listActiveBusinessCategories,
+  loadBusinessCategoryMap,
+} from '../services/businessCategory.service.js';
 import { QuickCategory } from '../models/category.model.js';
 import { QuickProduct } from '../models/product.model.js';
 import { QuickReview } from '../models/review.model.js';
@@ -1421,6 +1426,32 @@ const haversineKm = (lat1, lng1, lat2, lng2) => {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
+// GET /quick-commerce/business-categories  - the cards admin made in Fast Fav & More, with how many live shops
+// (in the customer's zone when lat/lng are sent) picked each. Open a card with GET /stores?businessCategoryId=<id>.
+export const getBusinessCategories = async (req, res) => {
+  setPrivateCache(res, 30);
+  try {
+    const coords = parseRequestCoords(req);
+    const zoneScope = await resolveZoneCatalogScope(coords);
+    const zoneMeta = toZoneServiceMeta(zoneScope);
+    let sellerIds = null;
+    if (zoneScope.serviceAvailable && zoneScope.sellerIds.length > 0) {
+      sellerIds = zoneScope.sellerIds;
+    } else if (!zoneScope.serviceAvailable && (coords.lat !== null || coords.lng !== null)) {
+      return res.json({ success: true, results: [], ...zoneMeta });
+    }
+    const [categories, counts] = await Promise.all([
+      listActiveBusinessCategories(),
+      countShopsByBusinessCategory(sellerIds),
+    ]);
+    let results = categories.map((category) => ({ ...category, shopCount: counts.get(category.id) || 0 }));
+    if (String(req.query?.hideEmpty || '') === 'true') results = results.filter((category) => category.shopCount > 0);
+    return res.json({ success: true, results, ...zoneMeta });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || 'Failed to fetch business categories' });
+  }
+};
+
 export const getStores = async (req, res) => {
   setPrivateCache(res, 30);
   try {
@@ -1436,9 +1467,19 @@ export const getStores = async (req, res) => {
       return res.json({ success: true, results: [], ...zoneMeta });
     }
 
+    // ?businessCategoryId=<card id> -> only the shops that picked that business category (Fast Fav & More card).
+    const businessCategoryId = String(req.query?.businessCategoryId || req.query?.businessCategory || '').trim();
+    if (businessCategoryId) {
+      if (!mongoose.Types.ObjectId.isValid(businessCategoryId)) {
+        return res.json({ success: true, results: [], ...zoneMeta });
+      }
+      query.businessCategoryIds = new mongoose.Types.ObjectId(businessCategoryId);
+    }
+
     const sellers = await Seller.find(query)
-      .select('_id name shopName location shopInfo.shopImage shopInfo.openingHours rating totalRatings')
+      .select('_id name shopName location shopInfo.shopImage shopInfo.openingHours rating totalRatings businessCategoryIds')
       .lean();
+    const businessCategoryMap = await loadBusinessCategoryMap(sellers.flatMap((seller) => seller.businessCategoryIds || []));
     const sellerIds = sellers.map((x) => x._id);
     const now = new Date();
 
@@ -1511,6 +1552,11 @@ export const getStores = async (req, res) => {
         deliveryMinutes: times.length ? Math.min(...times) : null,
         productCount: cat?.count || 0,
         categoryIds: [...(cat?.headers || []), ...(cat?.categories || [])].filter(Boolean).map(String),
+        // Business categories the shop picked (Fast Fav & More cards)
+        businessCategories: (seller.businessCategoryIds || [])
+          .map((id) => businessCategoryMap.get(String(id)))
+          .filter((c) => c && c.status === 'active')
+          .map((c) => ({ id: c.id, label: c.label, imageUrl: c.imageUrl })),
         offers: (couponsBySeller.get(String(seller._id)) || []).slice(0, 3),
       };
     });

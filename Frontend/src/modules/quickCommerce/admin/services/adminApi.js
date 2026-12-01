@@ -422,6 +422,10 @@ export const adminApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     }),
   deleteHomeTile: (id) => axiosInstance.delete(`/quick-commerce/admin/home-tiles/${id}`),
+  // Business categories = the Fast Fav & More cards sellers pick. Shops of one card / a seller's own selection.
+  getHomeTileSellers: (id) => axiosInstance.get(`/quick-commerce/admin/home-tiles/${id}/sellers`),
+  setSellerBusinessCategories: (sellerId, categoryIds = []) =>
+    axiosInstance.put(`/quick-commerce/admin/seller-requests/${sellerId}/business-categories`, { categoryIds }),
   reorderHomeTiles: (items) => axiosInstance.post('/quick-commerce/admin/home-tiles/reorder', items),
   updateHomeHeadings: (payload) => axiosInstance.put('/quick-commerce/admin/home-headings', payload),
   getSellerCouponRequests: () => axiosInstance.get('/quick-commerce/admin/seller-coupon-requests'),

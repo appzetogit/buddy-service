@@ -24,6 +24,7 @@ import {
   submitProductReview,
   getProducts,
   getStores,
+  getBusinessCategories,
   getStoreDetails,
 } from "../controllers/catalog.controller.js";
 import {
@@ -213,6 +214,7 @@ router.get("/products/:productId", getProductById);
 router.get("/zones/public", listPublicZones);
 router.get("/zones/detect", detectQuickZonePublic);
 router.get("/billing/settings", getPublicBillingSettings);
+router.get("/business-categories", getBusinessCategories);
 router.get("/stores", getStores);
 router.get("/stores/:storeId", getStoreDetails);
 

@@ -13,6 +13,7 @@ import {
   Check,
 } from "lucide-react";
 import { sellerApi } from "../services/sellerApi";
+import BusinessCategoriesCard from "../components/BusinessCategoriesCard";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import MapPicker from "@shared/components/MapPicker";
@@ -672,6 +673,8 @@ const SellerProfile = () => {
               />
             </div>
           </div>
+
+          <BusinessCategoriesCard />
 
           <div className="p-3.5 sm:p-5 rounded-xl border border-slate-200/80 bg-white shadow-xs space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">

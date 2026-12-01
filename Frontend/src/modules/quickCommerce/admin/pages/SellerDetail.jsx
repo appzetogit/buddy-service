@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import Card from '@shared/components/ui/Card';
 import Badge from '@shared/components/ui/Badge';
 import { adminApi } from '../services/adminApi';
+import BusinessCategoriesEditor from '../components/BusinessCategoriesEditor';
 import { formatOpeningHoursAMPM } from '@shared/utils/timeFormat';
 
 const formatDate = (value) => {
@@ -110,7 +111,7 @@ const SellerDetail = () => {
 
     return [
       {
-        label: 'Business type',
+        label: 'Business categories',
         value: seller.category || seller?.shopInfo?.businessType,
         icon: HiOutlineTag,
       },
@@ -236,6 +237,23 @@ const SellerDetail = () => {
                 </Card>
               ))}
             </div>
+
+            <BusinessCategoriesEditor
+              sellerId={seller._id || seller.id}
+              selectedIds={seller.businessCategoryIds || []}
+              onSaved={(selected) =>
+                setSeller((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        businessCategories: selected,
+                        businessCategoryIds: selected.map((c) => c.id),
+                        category: selected.length ? selected.map((c) => c.label).join(', ') : prev.legacyBusinessType || prev.category,
+                      }
+                    : prev,
+                )
+              }
+            />
 
             <Card className="border-none p-6 shadow-xl border border-slate-100">
               <div className="flex items-center gap-2">

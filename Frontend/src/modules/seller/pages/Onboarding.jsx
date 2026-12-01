@@ -24,6 +24,7 @@ import { Calendar } from "@food/components/ui/calendar";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { sellerApi } from "../services/sellerApi";
+import BusinessCategoriesCard from "../components/BusinessCategoriesCard";
 import { formatTimeAMPM } from "../../../shared/utils/timeFormat";
 import {
   clearSellerOnboardingDraft,
@@ -358,6 +359,7 @@ export default function SellerOnboarding() {
   const [rejectionReason, setRejectionReason] = useState(null);
   const [isReonboardBypass, setIsReonboardBypass] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
+  const [businessCategoryIds, setBusinessCategoryIds] = useState([]);
   const [showQuitModal, setShowQuitModal] = useState(false);
   const [isAdvancing, setIsAdvancing] = useState(false);
   const [isQuitting, setIsQuitting] = useState(false);
@@ -718,6 +720,10 @@ export default function SellerOnboarding() {
       try {
         setIsAdvancing(true);
         await persistStepOrThrow({ businessType: form.businessType });
+        // Business categories (Fast Fav & More cards) picked on this step; optional.
+        if (businessCategoryIds.length) {
+          await sellerApi.updateBusinessCategories(businessCategoryIds);
+        }
         setCurrentStep(2);
       } catch (error) {
         toast.error(error?.response?.data?.message || error?.message || "Unable to save this step");
@@ -1311,6 +1317,12 @@ export default function SellerOnboarding() {
                   </Select>
                 </div>
               </div>
+
+              <BusinessCategoriesCard
+                mode="onboarding"
+                value={businessCategoryIds}
+                onChange={setBusinessCategoryIds}
+              />
 
               <p className="text-xs font-medium text-slate-500">
                 Please fill out all the details carefully before proceeding.

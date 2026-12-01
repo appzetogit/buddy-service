@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Store,
   MapPin,
@@ -96,6 +96,10 @@ const ProductSkeleton = () => (
 const ShopByStorePage = () => {
   const navigate = useNavigate();
   const { currentLocation } = useAppLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // ?category=<Fast Fav & More card id> filters the stores to the shops that picked that business category
+  const activeCategoryId = searchParams.get("category") || "";
+  const [businessCategories, setBusinessCategories] = useState([]);
   const [stores, setStores] = useState([]);
   const [isLoadingStores, setIsLoadingStores] = useState(false);
   const [activeStoreId, setActiveStoreId] = useState(null);
@@ -125,6 +129,7 @@ const ShopByStorePage = () => {
           .getStores({
             lat: currentLocation.latitude,
             lng: currentLocation.longitude,
+            ...(activeCategoryId ? { businessCategoryId: activeCategoryId } : {}),
           })
           .catch(() => ({ data: {} }));
         if (res.data?.serviceAvailable === false) {
@@ -157,7 +162,7 @@ const ShopByStorePage = () => {
       }
     };
     loadStores();
-  }, [currentLocation?.latitude, currentLocation?.longitude]);
+  }, [currentLocation?.latitude, currentLocation?.longitude, activeCategoryId]);
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -188,6 +193,34 @@ const ShopByStorePage = () => {
     currentLocation?.latitude,
     currentLocation?.longitude,
   ]);
+
+  useEffect(() => {
+    let alive = true;
+    const hasLocation = Number.isFinite(currentLocation?.latitude) && Number.isFinite(currentLocation?.longitude);
+    customerApi
+      .getBusinessCategories({
+        ...(hasLocation ? { lat: currentLocation.latitude, lng: currentLocation.longitude } : {}),
+        hideEmpty: true,
+      })
+      .then((res) => {
+        const list = res?.data?.results || res?.data?.result || [];
+        if (alive) setBusinessCategories(Array.isArray(list) ? list : []);
+      })
+      .catch(() => {
+        if (alive) setBusinessCategories([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [currentLocation?.latitude, currentLocation?.longitude]);
+
+  const selectCategory = (id) => {
+    const next = new URLSearchParams(searchParams);
+    if (id) next.set("category", id);
+    else next.delete("category");
+    setSearchParams(next, { replace: true });
+  };
+  const activeCategory = businessCategories.find((c) => c.id === activeCategoryId) || null;
 
   const filteredStores = useMemo(() => {
     const q = storeQuery.trim().toLowerCase();
@@ -234,7 +267,7 @@ const ShopByStorePage = () => {
               Marketplace
             </p>
             <h1 className="truncate text-lg font-bold tracking-tight text-white">
-              Shop by Store
+              {activeCategory ? activeCategory.label : "Shop by Store"}
             </h1>
           </div>
           <div className="hidden items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white sm:flex">
@@ -252,6 +285,41 @@ const ShopByStorePage = () => {
           />
         ) : (
           <>
+            {/* Business category filter (Fast Fav & More cards) */}
+            {businessCategories.length > 0 && (
+              <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+                <button
+                  type="button"
+                  onClick={() => selectCategory("")}
+                  className={cn(
+                    "shrink-0 rounded-full border px-4 py-1.5 text-xs font-bold transition-colors",
+                    !activeCategoryId
+                      ? "border-slate-900 bg-slate-900 text-white"
+                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
+                  )}
+                >
+                  All
+                </button>
+                {businessCategories.map((card) => (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => selectCategory(card.id)}
+                    className={cn(
+                      "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors",
+                      activeCategoryId === card.id
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
+                    )}
+                  >
+                    {card.imageUrl ? <img src={card.imageUrl} alt="" className="h-4 w-4 rounded-full object-cover" /> : null}
+                    {card.label}
+                    <span className="opacity-60">{card.shopCount}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {/* Intro + search */}
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>

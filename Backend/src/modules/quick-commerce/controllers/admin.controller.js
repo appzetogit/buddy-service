@@ -13,6 +13,13 @@ import { QuickHeroConfig } from '../models/heroConfig.model.js';
 import { Seller } from '../seller/models/seller.model.js';
 import { SellerOrder } from '../seller/models/sellerOrder.model.js';
 import { SellerReturn } from '../seller/models/sellerReturn.model.js';
+import {
+  countShopsByBusinessCategory,
+  listSellersOfBusinessCategory,
+  loadBusinessCategoryMap,
+  resolveSellerBusinessCategories,
+  setSellerBusinessCategories,
+} from '../services/businessCategory.service.js';
 import { SellerTransaction } from '../seller/models/sellerTransaction.model.js';
 import { QuickSupportTicket } from '../models/supportTicket.model.js';
 import { SellerStockAdjustment } from '../seller/models/sellerStockAdjustment.model.js';
@@ -1062,7 +1069,14 @@ const toSellerRequest = (seller, extras = {}) => ({
   email: seller.email || '',
   phone: seller.phoneLast10 || seller.phone || '',
   location: seller.location?.formattedAddress || seller.location?.address || '',
-  category: seller.shopInfo?.businessType || 'General',
+  // The admin lists show the business categories the seller picked (Fast Fav & More cards); the older free-text
+  // business type is only the fallback for sellers who have not picked any yet.
+  category: Array.isArray(extras.businessCategories) && extras.businessCategories.length
+    ? extras.businessCategories.map((c) => c.label).join(', ')
+    : seller.shopInfo?.businessType || 'General',
+  businessCategoryIds: (seller.businessCategoryIds || []).map((id) => String(id)),
+  businessCategories: extras.businessCategories || [],
+  legacyBusinessType: seller.shopInfo?.businessType || '',
   applicationDate: seller.createdAt,
   approvedAt: seller.approvedAt || null,
   zoneId: seller.shopInfo?.zoneId || null,
@@ -2759,12 +2773,17 @@ export const getAdminSellerRequests = async (req, res) => {
     });
   }
 
+  const businessCategoryMap = await loadBusinessCategoryMap(items.flatMap((seller) => seller.businessCategoryIds || []));
+
   return res.json({
     success: true,
     result: {
       items: items.map((seller) =>
         toSellerRequest(seller, {
           productCount: productCountBySeller[String(seller._id)] || 0,
+          businessCategories: (seller.businessCategoryIds || [])
+            .map((id) => businessCategoryMap.get(String(id)))
+            .filter(Boolean),
         }),
       ),
       page: currentPage,
@@ -2805,7 +2824,7 @@ export const approveAdminSellerRequest = async (req, res) => {
     return res.json({
       success: true,
       message: 'Seller profile update approved',
-      result: toSellerRequest(updated),
+      result: toSellerRequest(updated, { businessCategories: await resolveSellerBusinessCategories(updated) }),
     });
   }
 
@@ -2831,7 +2850,7 @@ export const approveAdminSellerRequest = async (req, res) => {
   return res.json({
     success: true,
     message: 'Seller approved successfully',
-    result: toSellerRequest(seller),
+    result: toSellerRequest(seller, { businessCategories: await resolveSellerBusinessCategories(seller) }),
   });
 };
 
@@ -2869,7 +2888,7 @@ export const rejectAdminSellerRequest = async (req, res) => {
     return res.json({
       success: true,
       message: 'Seller profile update rejected',
-      result: toSellerRequest(updated),
+      result: toSellerRequest(updated, { businessCategories: await resolveSellerBusinessCategories(updated) }),
     });
   }
 
@@ -2894,7 +2913,7 @@ export const rejectAdminSellerRequest = async (req, res) => {
   return res.json({
     success: true,
     message: 'Seller request rejected',
-    result: toSellerRequest(seller),
+    result: toSellerRequest(seller, { businessCategories: await resolveSellerBusinessCategories(seller) }),
   });
 };
 
@@ -3141,7 +3160,33 @@ export const getAdminHomeTiles = async (req, res) => {
     status: req.query?.status || 'all',
   });
   const headings = await getQuickHomeHeadings();
-  return res.json({ success: true, results: tiles, headings });
+  // Live shops (approved + active) that picked each card as a business category.
+  const shopCounts = await countShopsByBusinessCategory().catch(() => new Map());
+  const results = (tiles || []).map((tile) => ({
+    ...(typeof tile?.toObject === 'function' ? tile.toObject() : tile),
+    shopCount: shopCounts.get(String(tile?._id)) || 0,
+  }));
+  return res.json({ success: true, results, headings });
+};
+
+// Every shop (any approval state) that picked this card.
+export const getAdminHomeTileSellers = async (req, res) => {
+  const sellers = await listSellersOfBusinessCategory(req.params.id);
+  return res.json({ success: true, results: sellers, total: sellers.length });
+};
+
+// Admin sets / fixes the business categories of one seller (same rules as the seller's own screen).
+export const setAdminSellerBusinessCategories = async (req, res) => {
+  try {
+    const seller = await Seller.findById(req.params.sellerId).select('_id').lean();
+    if (!seller) return res.status(404).json({ success: false, message: 'Seller not found' });
+    const ids = req.body?.categoryIds ?? [];
+    if (!Array.isArray(ids)) return res.status(400).json({ success: false, message: 'categoryIds must be a list' });
+    const selected = await setSellerBusinessCategories(seller._id, ids);
+    return res.json({ success: true, message: 'Business categories saved', result: { selected, selectedIds: selected.map((c) => c.id) } });
+  } catch (error) {
+    return res.status(error?.statusCode || 500).json({ success: false, message: error.message || 'Failed to save business categories' });
+  }
 };
 
 export const createAdminHomeTile = async (req, res) => {

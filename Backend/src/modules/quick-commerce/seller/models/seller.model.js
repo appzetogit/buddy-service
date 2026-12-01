@@ -183,6 +183,15 @@ const sellerSchema = new mongoose.Schema(
       type: sellerShopInfoSchema,
       default: () => ({}),
     },
+    /**
+     * Business categories the seller works in. They are the admin-made cards of Marketplace > Fast Fav & More
+     * (quick_home_tiles). A seller picks any number of them; customers open a card to see the shops that picked it.
+     * `shopInfo.businessType` (free text) is the older field and is left untouched.
+     */
+    businessCategoryIds: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: "quick_home_tile" }],
+      default: [],
+    },
     lastLogin: {
       type: Date,
       default: null,
@@ -337,6 +346,7 @@ sellerSchema.index({ email: 1 }, { unique: true, sparse: true });
 sellerSchema.index({ location: "2dsphere" });
 // Admin seller-requests grid filters by approvalStatus and sorts by createdAt.
 sellerSchema.index({ approvalStatus: 1, createdAt: -1 });
+sellerSchema.index({ businessCategoryIds: 1, approvalStatus: 1 });
 // Sellers are resolved by delivery zone in fanout/zone flows.
 sellerSchema.index({ "shopInfo.zoneId": 1 });
 

@@ -1,3 +1,4 @@
+import { resolveSellerBusinessCategories } from '../../services/businessCategory.service.js';
 import crypto from "crypto";
 import ms from "ms";
 import mongoose from "mongoose";
@@ -819,7 +820,7 @@ const findSellerByPhone = async (phone) => {
   return matches[0] || null;
 };
 
-const resolveSellerFromRequest = async (req) => {
+export const resolveSellerFromRequest = async (req) => {
   if (req.user?.userId) {
     return Seller.findById(req.user.userId);
   }
@@ -1954,10 +1955,14 @@ export const getSellerProfileController = async (req, res) => {
     }
 
     const sellerDoc = seller.toObject ? seller.toObject() : seller;
+    const profile = serializeSellerProfile(sellerDoc);
+    // The cards (Fast Fav & More) this seller picked as business categories.
+    profile.businessCategoryIds = (sellerDoc.businessCategoryIds || []).map(String);
+    profile.businessCategories = await resolveSellerBusinessCategories(sellerDoc);
 
     return res.json({
       success: true,
-      result: serializeSellerProfile(sellerDoc),
+      result: profile,
     });
   } catch (error) {
     return sendError(

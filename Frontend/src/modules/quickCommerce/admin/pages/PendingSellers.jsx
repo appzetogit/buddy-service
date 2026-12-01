@@ -516,7 +516,7 @@ const PendingSellers = () => {
                           <div className="grid gap-3 md:grid-cols-2">
                             {[
                               ['Owner name', viewingSeller.ownerName],
-                              ['Business type', viewingSeller.shopInfo?.businessType],
+                              ['Business categories', (viewingSeller.businessCategories || []).map((c) => c.label).join(', ') || viewingSeller.shopInfo?.businessType],
                               ['Alternate phone', viewingSeller.shopInfo?.alternatePhone],
                               ['Support email', viewingSeller.shopInfo?.supportEmail],
                               ['Opening hours', viewingSeller.shopInfo?.openingHours || viewingSeller.openingHours || 'Not set'],

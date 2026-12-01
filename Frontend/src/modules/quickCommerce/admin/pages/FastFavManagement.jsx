@@ -13,6 +13,7 @@ import {
 } from "react-icons/hi2";
 import { cn } from "@/lib/utils";
 import { adminApi } from "../services/adminApi";
+import BusinessCategoryShopsModal from "../components/BusinessCategoryShopsModal";
 import { useAuth } from "@core/context/AuthContext";
 import { getCurrentUser } from "@food/utils/auth";
 import {
@@ -54,6 +55,7 @@ const FastFavManagement = () => {
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [shopsCard, setShopsCard] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -336,6 +338,9 @@ const FastFavManagement = () => {
           <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
             {activeTab === "more" ? "More" : "Fast Fav"} Cards ({filteredTiles.length})
           </h2>
+          <p className="hidden text-xs text-slate-500 md:block">
+            Every card is also a business category: sellers pick the cards that fit their shop, and customers see those shops when they open the card.
+          </p>
           {isLoading && (
             <span className="text-[10px] font-bold text-slate-400">Loading...</span>
           )}
@@ -372,6 +377,15 @@ const FastFavManagement = () => {
                 </div>
                 <div className="flex-1" />
                 <div className="flex items-center gap-2">
+                  {/* Sellers pick these cards as their business categories; this is how many live shops did. */}
+                  <button
+                    type="button"
+                    onClick={() => setShopsCard(tile)}
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    title="Shops that picked this business category"
+                  >
+                    {Number(tile.shopCount || 0)} shop{Number(tile.shopCount || 0) === 1 ? "" : "s"}
+                  </button>
                   <span
                     className={cn(
                       "px-2 py-1 rounded-lg text-[10px] font-bold uppercase",
@@ -493,6 +507,7 @@ const FastFavManagement = () => {
           </div>
         </div>
       </Modal>
+      {shopsCard && <BusinessCategoryShopsModal card={shopsCard} onClose={() => setShopsCard(null)} />}
     </div>
   );
 };

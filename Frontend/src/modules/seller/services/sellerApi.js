@@ -155,6 +155,14 @@ export const sellerApi = {
 
   getQuickZonesPublic: () => call(getWithDedupe("/quick-commerce/zones/public")),
 
+  // Business categories: the cards the admin made in Fast Fav & More. The seller picks any number of them.
+  getBusinessCategories: () => call(axiosInstance.get("/seller/business-categories")),
+  updateBusinessCategories: (categoryIds = []) =>
+    call(axiosInstance.put("/seller/business-categories", { categoryIds })).then((res) => {
+      bustSellerGetCache("/seller/profile");
+      return res;
+    }),
+
   updateProfile: (data = {}) =>
     call(
       axiosInstance.put("/seller/profile", data, data instanceof FormData

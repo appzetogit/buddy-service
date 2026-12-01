@@ -142,6 +142,8 @@ export const customerApi = {
 
   getStores: (params) => quickGetWithDedupe("/quick-commerce/stores", params, { ttl: 5 * 60 * 1000 }),
   getStoreDetails: (storeId) => quickGetWithDedupe(`/quick-commerce/stores/${storeId}`, {}),
+  // The cards admin made in Fast Fav & More (shops pick them as business categories); open one with getStores({ businessCategoryId }).
+  getBusinessCategories: (params) => quickGetWithDedupe("/quick-commerce/business-categories", params, { ttl: 60 * 1000 }),
 
   getProductReviews: async (productId) => {
     try {

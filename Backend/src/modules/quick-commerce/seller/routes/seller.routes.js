@@ -48,6 +48,10 @@ import {
   bulkUploadProductsExcelController,
 } from "../controllers/bulkImport.controller.js";
 import { bulkUpload } from "../../../../middleware/bulkUpload.js";
+import {
+  getSellerBusinessCategoriesController,
+  updateSellerBusinessCategoriesController,
+} from "../controllers/businessCategory.controller.js";
 
 const router = express.Router();
 const sellerOnly = [authMiddleware, requireRoles("SELLER")];
@@ -124,6 +128,10 @@ router.delete("/products/:productId", ...sellerOnly, deleteSellerProductControll
 
 router.get("/stock-history", ...sellerOnly, getSellerStockHistoryController);
 router.post("/stock-adjustments", ...sellerOnly, adjustSellerStockController);
+
+// Business categories = the cards the admin made in Fast Fav & More; the seller picks any number of them.
+router.get("/business-categories", ...sellerProfileOnly, getSellerBusinessCategoriesController);
+router.put("/business-categories", ...sellerProfileOnly, updateSellerBusinessCategoriesController);
 
 router.get("/profile", ...sellerProfileOnly, getSellerProfileController);
 router.put(

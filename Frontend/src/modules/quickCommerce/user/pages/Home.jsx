@@ -54,6 +54,7 @@ import { useProductDetail } from '../context/ProductDetailContext';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@food/components/ui/skeleton';
 import SectionRenderer from '../components/experience/SectionRenderer';
+import BusinessCategoryCards from '../components/home/BusinessCategoryCards';
 import ExperienceBannerCarousel from '../components/experience/ExperienceBannerCarousel';
 import { useLocation } from '../context/LocationContext';
 import { resolveQuickImageUrl } from '../utils/image';
@@ -606,6 +607,9 @@ const Home = ({ embedded = false, onThemeChange, embeddedHeaderColor = null }) =
               </div>
             </div>
           ) : null}
+
+          {/* Cards admin made in Fast Fav & More = business categories; each opens the shops that picked it */}
+          <BusinessCategoryCards currentLocation={currentLocation} />
 
           <>
               {/* Promo Marquee Strip */}
