@@ -112,7 +112,7 @@ const SellerDetail = () => {
     return [
       {
         label: 'Business categories',
-        value: seller.category || seller?.shopInfo?.businessType,
+        value: seller.category || 'Not selected',
         icon: HiOutlineTag,
       },
       {

@@ -245,7 +245,7 @@ const ActiveSellers = () => {
                           // Long comma-separated category lists wrap as chips (first two shown, rest as +N; full list on hover).
                           const cats = Array.isArray(seller.businessCategories) && seller.businessCategories.length
                             ? seller.businessCategories.map((c) => c.label)
-                            : String(seller.category || 'General').split(',').map((c) => c.trim()).filter(Boolean);
+                            : String(seller.category || '').split(',').map((c) => c.trim()).filter(Boolean);
                           return (
                             <div className="flex flex-wrap gap-1.5" title={cats.join(', ')}>
                               {cats.slice(0, 2).map((c) => (

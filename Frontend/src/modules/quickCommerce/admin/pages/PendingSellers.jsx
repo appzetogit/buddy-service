@@ -351,8 +351,8 @@ const PendingSellers = () => {
                         <span className="text-xs font-bold text-slate-700">
                           {formatDate(seller.profileUpdateRequestedAt || seller.applicationDate)}
                         </span>
-                        <span className="line-clamp-2 break-words text-[10px] font-medium text-slate-400" title={seller.category || "General"}>
-                          {seller.hasPendingProfileUpdate ? "Profile update" : `${seller.category || "General"} partner`}
+                        <span className="line-clamp-2 break-words text-[10px] font-medium text-slate-400" title={seller.category || "No business category"}>
+                          {seller.hasPendingProfileUpdate ? "Profile update" : (seller.category || "No business category")}
                         </span>
                       </div>
                     </td>
@@ -439,7 +439,7 @@ const PendingSellers = () => {
                         <p className="mt-2 text-xs font-bold uppercase tracking-wider text-blue-600">
                           {viewingSeller.hasPendingProfileUpdate
                             ? "Existing approved seller • Profile update"
-                            : `${viewingSeller.category || "General"} seller request`}
+                            : `${viewingSeller.category || "Seller"} request`}
                         </p>
                       </div>
                       <div className="space-y-4 text-xs">
@@ -516,7 +516,7 @@ const PendingSellers = () => {
                           <div className="grid gap-3 md:grid-cols-2">
                             {[
                               ['Owner name', viewingSeller.ownerName],
-                              ['Business categories', (viewingSeller.businessCategories || []).map((c) => c.label).join(', ') || viewingSeller.shopInfo?.businessType],
+                              ['Business categories', (viewingSeller.businessCategories || []).map((c) => c.label).join(', ') || 'Not selected'],
                               ['Alternate phone', viewingSeller.shopInfo?.alternatePhone],
                               ['Support email', viewingSeller.shopInfo?.supportEmail],
                               ['Opening hours', viewingSeller.shopInfo?.openingHours || viewingSeller.openingHours || 'Not set'],

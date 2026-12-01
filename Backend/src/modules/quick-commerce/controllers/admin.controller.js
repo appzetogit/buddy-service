@@ -1073,7 +1073,7 @@ const toSellerRequest = (seller, extras = {}) => ({
   // business type is only the fallback for sellers who have not picked any yet.
   category: Array.isArray(extras.businessCategories) && extras.businessCategories.length
     ? extras.businessCategories.map((c) => c.label).join(', ')
-    : seller.shopInfo?.businessType || 'General',
+    : '', // legacy free-text business type is no longer shown in admin lists (still returned as legacyBusinessType)
   businessCategoryIds: (seller.businessCategoryIds || []).map((id) => String(id)),
   businessCategories: extras.businessCategories || [],
   legacyBusinessType: seller.shopInfo?.businessType || '',
