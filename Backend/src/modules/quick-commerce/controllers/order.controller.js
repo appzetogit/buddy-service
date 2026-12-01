@@ -35,6 +35,7 @@ import {
 } from '../utils/variant.helpers.js';
 import {
   isStoreCurrentlyOpen,
+  isStoreOpenAt,
   buildShopClosedMessage,
 } from '../utils/timeFormat.helpers.js';
 import {
@@ -570,16 +571,26 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
       const orderSellers = await Seller.find({ _id: { $in: orderSellerIds } })
         .select('shopName name shopInfo.openingHours')
         .lean();
+      // A scheduled order is judged against the store's hours at the SCHEDULED time (closed now is fine),
+      // an instant order against the current time as before. The slot itself is validated further below.
+      const requestedSlot = req.body?.scheduledAt ? new Date(req.body.scheduledAt) : null;
+      const checkAt =
+        requestedSlot && !Number.isNaN(requestedSlot.getTime()) && requestedSlot.getTime() > Date.now() + 60 * 1000
+          ? requestedSlot
+          : null;
       for (const orderSeller of orderSellers) {
         const openingHours = orderSeller?.shopInfo?.openingHours || '';
-        if (!isStoreCurrentlyOpen(openingHours)) {
+        if (!(checkAt ? isStoreOpenAt(openingHours, checkAt) : isStoreCurrentlyOpen(openingHours))) {
+          const closedMsg = checkAt
+            ? `Shop is closed at your scheduled time. Open hours: ${openingHours}. Please pick a time within opening hours.`
+            : buildShopClosedMessage(openingHours);
           return res.status(400).json({
             success: false,
             code: 'SHOP_CLOSED',
             message:
               orderSellerIds.length > 1
-                ? `${orderSeller.shopName || orderSeller.name || 'A store'}: ${buildShopClosedMessage(openingHours)}`
-                : buildShopClosedMessage(openingHours),
+                ? `${orderSeller.shopName || orderSeller.name || 'A store'}: ${closedMsg}`
+                : closedMsg,
           });
         }
       }

@@ -7,6 +7,7 @@ export default function RestaurantUnavailableModal({
   closedRestaurants = [],
   onRemoveClosedItems,
   onContinueReviewing,
+  onSchedule,
 }) {
   if (!open || closedRestaurants.length === 0) return null;
 
@@ -41,7 +42,7 @@ export default function RestaurantUnavailableModal({
               Some restaurants are closed
             </h2>
             <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-              Items from closed restaurants cannot be ordered right now. Please remove them or continue reviewing your cart.
+              Items from closed restaurants cannot be ordered right now. {onSchedule ? 'You can schedule this order for a time when they are open, or remove the items.' : 'Please remove them or continue reviewing your cart.'}
             </p>
           </div>
         </div>
@@ -58,10 +59,20 @@ export default function RestaurantUnavailableModal({
         </ul>
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+          {onSchedule && (
+            <Button
+              type="button"
+              onClick={onSchedule}
+              className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white"
+            >
+              Schedule for later
+            </Button>
+          )}
           <Button
             type="button"
+            variant={onSchedule ? 'outline' : undefined}
             onClick={onRemoveClosedItems}
-            className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white"
+            className={onSchedule ? 'w-full' : 'w-full bg-[#16A34A] hover:bg-[#15803D] text-white'}
           >
             Remove closed restaurant items
           </Button>

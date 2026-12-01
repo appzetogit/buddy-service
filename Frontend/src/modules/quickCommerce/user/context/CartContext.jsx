@@ -611,11 +611,11 @@ const useStandaloneQuickCart = (isBridged = false) => {
       normalizedProduct?.isShopOpen != null
         ? Boolean(normalizedProduct.isShopOpen)
         : isStoreCurrentlyOpen(openingHours);
-    if (!shopOpen) {
-      const msg = buildShopClosedMessage(openingHours);
-      showToast(msg, "error");
-      return { ok: false, code: "SHOP_CLOSED", message: msg };
-    }
+    // if (!shopOpen) {
+      // const msg = buildShopClosedMessage(openingHours);
+      // showToast(msg, "error");
+      // return { ok: false, code: "SHOP_CLOSED", message: msg };
+    // }
 
     if (!skipSellerCheck) {
       const conflict = checkSellerConflict(cart, normalizedProduct);

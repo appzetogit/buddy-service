@@ -386,13 +386,12 @@ export const addToCart = async (req, res) => {
     const seller = await Seller.findById(sellerId).select('shopInfo.openingHours').lean();
     if (seller) {
       const openingHours = seller.shopInfo?.openingHours || '';
-      if (!isStoreCurrentlyOpen(openingHours)) {
-        return res.status(400).json({
-          success: false,
-          code: 'SHOP_CLOSED',
-          message: buildShopClosedMessage(openingHours),
-        });
-      }
+      // A closed shop can still be added to the cart: the customer schedules the order for a time inside
+      // its opening hours (checked again when the order is placed). Instant orders stay blocked there.
+      // if (!isStoreCurrentlyOpen(openingHours)) {
+      //   return res.status(400).json({ success: false, code: 'SHOP_CLOSED', message: buildShopClosedMessage(openingHours) });
+      // }
+      void openingHours;
     }
   }
 

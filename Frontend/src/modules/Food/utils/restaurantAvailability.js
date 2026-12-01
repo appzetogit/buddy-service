@@ -20,7 +20,7 @@ const normalizeDay = (value) => {
   return abbreviatedMatch || null
 }
 
-const parseTimeToMinutes = (timeValue) => {
+export const parseTimeToMinutes = (timeValue) => {
   if (!timeValue || typeof timeValue !== "string") return null
   const raw = timeValue.trim()
   if (!raw) return null

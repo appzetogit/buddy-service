@@ -79,12 +79,15 @@ export const getIstMinutesNow = (date = new Date()) => {
  * @param {string} openingHoursStr
  * @returns {boolean}
  */
-export const isStoreCurrentlyOpen = (openingHoursStr) => {
+export const isStoreCurrentlyOpen = (openingHoursStr) => isStoreOpenAt(openingHoursStr, new Date());
+
+/** Same check as isStoreCurrentlyOpen but for any moment (used for scheduled orders). */
+export const isStoreOpenAt = (openingHoursStr, date = new Date()) => {
   const range = parseOpeningHoursRange(openingHoursStr);
   if (!range) return true;
 
   try {
-    const currentMinutes = getIstMinutesNow();
+    const currentMinutes = getIstMinutesNow(date);
     const { openMinutes, closeMinutes } = range;
 
     // Overnight (e.g. 22:00 - 06:00)

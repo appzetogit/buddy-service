@@ -235,12 +235,17 @@ export async function createOrder(userId, dto, options = {}) {
     if (
       r.status !== "approved" ||
       r.profileReviewStatus === "pending" ||
-      r.isAcceptingOrders === false
+      // A scheduled order is for a later time, so a restaurant that is switched off / closed right
+      // now may still take it; only its opening hours at the scheduled time decide (checked below).
+      (!scheduledAtDate && r.isAcceptingOrders === false)
     ) {
       throw new ValidationError(`Restaurant ${r.name || r.restaurantName} is not accepting orders`);
     }
 
-    const orderable = getRestaurantOrderableStatus(r, availabilityReferenceTime);
+    const orderable = getRestaurantOrderableStatus(
+      scheduledAtDate ? { ...r, isAcceptingOrders: true } : r,
+      availabilityReferenceTime,
+    );
     if (!orderable.isOrderable) {
       throw new ValidationError(
         scheduledAtDate
@@ -289,6 +294,7 @@ export async function createOrder(userId, dto, options = {}) {
     deliveryOption: dto.deliveryOption,
     tip: dto.tip,
     fulfillment: dto.fulfillment,
+    allowScheduling: Boolean(scheduledAtDate),
   });
   const isPickup = dto.fulfillment === 'pickup';
 

@@ -28,7 +28,7 @@ import { toast } from "sonner"
 import { getCompanyNameAsync } from "@food/utils/businessSettings"
 import { calculateDistance, resolveEntityId } from "@food/utils/common"
 import { useCompanyName } from "@food/hooks/useCompanyName"
-import { getRestaurantAvailabilityStatus } from "@food/utils/restaurantAvailability"
+import { getRestaurantAvailabilityStatus, parseTimeToMinutes } from "@food/utils/restaurantAvailability"
 import useAppBackNavigation from "@food/hooks/useAppBackNavigation"
 import CartEmptyState from "@food/components/user/cart/CartEmptyState"
 import CartPageHeader, { CartSavingsBanner } from "@food/components/user/cart/CartPageHeader"
@@ -471,23 +471,19 @@ function Cart() {
 
     try {
       const targetDate = new Date(scheduledDate)
-      const status = getRestaurantAvailabilityStatus(restaurantData, targetDate)
+      // A closed (or switched-off) restaurant can still take a SCHEDULED order for a time inside its
+      // opening hours, so the slots come from the timings alone, not from "open right now".
+      const status = getRestaurantAvailabilityStatus(restaurantData, targetDate, { ignoreOperationalStatus: true })
+      if (status.reason === 'day-closed' || status.reason === 'no-timings' || status.reason === 'missing-restaurant') return []
 
-      let openingHour = 9
-      let closingHour = 22
-
-      if (status.openingTime) {
-        const [h] = status.openingTime.split(':')
-        openingHour = parseInt(h, 10)
+      let openMin = parseTimeToMinutes(status.openingTime)
+      let closeMin = parseTimeToMinutes(status.closingTime)
+      if (openMin === null || closeMin === null || openMin === closeMin) {
+        openMin = openMin === null || closeMin === null ? 9 * 60 : 0
+        closeMin = openMin === 0 ? 24 * 60 - 1 : 22 * 60
       }
-
-      if (status.closingTime) {
-        const [h] = status.closingTime.split(':')
-        closingHour = parseInt(h, 10)
-      }
-
-      if (closingHour < openingHour) {
-        closingHour += 24 // Handle overnight slots
+      if (closeMin < openMin) {
+        closeMin += 24 * 60 // Handle overnight slots
       }
 
       const slots = []
@@ -496,12 +492,12 @@ function Cart() {
       const nowStr = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().split('T')[0]
       const targetStr = scheduledDate
       const isToday = targetStr === nowStr
-      const currentHour = now.getHours()
+      const nowMinutes = now.getHours() * 60 + now.getMinutes()
 
-      for (let h = openingHour; h <= closingHour; h++) {
+      for (let h = Math.ceil(openMin / 60); h * 60 <= closeMin; h++) {
         const actualHour = h % 24
-        // Skip past hours if today. Add 1 hour buffer so they can't order right at the boundary
-        if (isToday && h <= currentHour) continue
+        // Today: the slot must be at least 30 minutes away (same lead time the server enforces)
+        if (isToday && h * 60 < nowMinutes + 30) continue
 
         const period = actualHour >= 12 ? 'PM' : 'AM'
         const display12 = actualHour % 12 || 12
@@ -1119,6 +1115,7 @@ function Cart() {
       addressId: String(defaultAddress?._id || defaultAddress?.id || ""),
       coords: Array.isArray(coords) ? coords : null,
       tip: tipsConfig.tipsEnabled ? Number(tip) || 0 : 0,
+      scheduling: Boolean(isScheduled),
     })
   }, [
     cart,
@@ -1132,6 +1129,7 @@ function Cart() {
     deliveryOption,
     tip,
     tipsConfig.tipsEnabled,
+    isScheduled,
   ])
 
   const lastPricingKeyRef = useRef("")
@@ -1198,6 +1196,7 @@ function Cart() {
           deliverySpeedOptionId: deliveryOption || undefined,
           deliveryOption: selectedSpeed?.name || undefined,
           tip: tipsConfig.tipsEnabled && tip > 0 ? tip : undefined,
+          allowScheduling: isScheduled || undefined,
         })
 
         if (cancelled || requestId !== pricingRequestIdRef.current || placeOrderInFlightRef.current) return
@@ -3158,7 +3157,8 @@ function Cart() {
           isValidating ||
           loadingPricing ||
           (hasSavedAddress && cart.length > 0 && pricing == null) ||
-          hasClosedRestaurants ||
+          (hasClosedRestaurants && !isScheduled) ||
+          (isScheduled && (!scheduledDate || !scheduledTime)) ||
           (selectedPaymentMethod === "wallet" && walletBalance < total)
         }
         onOpenPayment={() => setShowPaymentSheet(true)}
@@ -3166,8 +3166,15 @@ function Cart() {
       />
 
       <RestaurantUnavailableModal
-        open={showAvailabilityModal}
+        open={showAvailabilityModal && !isScheduled}
         closedRestaurants={closedRestaurants}
+        onSchedule={() => {
+          // Closed now -> let the customer pick a time inside opening hours instead of dropping the cart
+          const now = new Date()
+          setScheduledDate(new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().split('T')[0])
+          setIsScheduled(true)
+          handleContinueReviewingCart()
+        }}
         onRemoveClosedItems={handleRemoveClosedRestaurantItems}
         onContinueReviewing={handleContinueReviewingCart}
       />

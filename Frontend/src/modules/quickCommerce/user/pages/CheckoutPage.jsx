@@ -61,6 +61,7 @@ import {
 } from "../utils/routes";
 import { initRazorpayPayment } from "@food/utils/razorpay";
 import { paymentOptionsAPI } from "@/services/api";
+import { isStoreCurrentlyOpen, isStoreOpenAt, buildShopClosedMessage } from "@shared/utils/timeFormat";
 import { isFlutterWebView, handleFlutterRazorpayPayment } from "../utils/flutterRazorpay";
 import { getRoadDistanceKm, getRoadDistanceDetails } from "@/shared/services/roadDistance";
 import {
@@ -627,6 +628,22 @@ const CheckoutPage = () => {
   const speedOptions = deliveryOptions?.speedOptions || [];
   const selectedSpeedOption = speedOptions.find((option) => option.id === selectedSpeedId) || null;
   const scheduleRules = deliveryOptions?.schedule || { enabled: true, minAheadMinutes: 20, maxDays: 7 };
+
+  // Shops that are closed right now can still be ordered from: the order must then be SCHEDULED for a time
+  // inside their opening hours (the server checks the same thing).
+  const cartOpeningHours = useMemo(
+    () => [...new Set(
+      cart
+        .map((item) => String(item?.openingHours || item?.seller?.shopInfo?.openingHours || item?.seller?.openingHours || "").trim())
+        .filter(Boolean),
+    )],
+    [cart],
+  );
+  const hasClosedShop = cartOpeningHours.some((hours) => !isStoreCurrentlyOpen(hours));
+  const scheduleAllowed = scheduleRules.enabled !== false;
+  useEffect(() => {
+    if (hasClosedShop && scheduleAllowed) setIsScheduled(true);
+  }, [hasClosedShop, scheduleAllowed]);
   const codAllowedByAdmin = codOptions?.cod?.enabled === true;
 
   // Cash on Delivery is off unless an admin enabled it; never leave a hidden method selected.
@@ -1057,6 +1074,16 @@ const CheckoutPage = () => {
       }
     }
 
+    if (hasClosedShop && !isScheduled) {
+      showToast(
+        scheduleAllowed
+          ? `${buildShopClosedMessage(cartOpeningHours.find((h) => !isStoreCurrentlyOpen(h)))} Please schedule your order for opening hours.`
+          : buildShopClosedMessage(cartOpeningHours.find((h) => !isStoreCurrentlyOpen(h))),
+        "error",
+      );
+      return;
+    }
+
     let scheduledAtIso = null;
     if (isScheduled) {
       const slot = scheduledDate && scheduledTime ? new Date(`${scheduledDate}T${scheduledTime}:00`) : null;
@@ -1067,6 +1094,11 @@ const CheckoutPage = () => {
       const minAhead = Number(scheduleRules.minAheadMinutes || 20);
       if (slot.getTime() < Date.now() + minAhead * 60 * 1000) {
         showToast(`Please pick a time at least ${minAhead} minutes from now.`, "error");
+        return;
+      }
+      const closedAtSlot = cartOpeningHours.find((hours) => !isStoreOpenAt(hours, slot));
+      if (closedAtSlot) {
+        showToast(`Shop is closed at that time. Open hours: ${closedAtSlot}. Please pick a time within opening hours.`, "error");
         return;
       }
       scheduledAtIso = slot.toISOString();
@@ -1838,7 +1870,7 @@ const CheckoutPage = () => {
                   </h3>
                   <p className="text-[12px] font-medium text-slate-500 tabular-nums">Shipment of {cartCount} items</p>
                 </div>
-                {scheduleRules.enabled !== false ? (
+                {scheduleRules.enabled !== false && !hasClosedShop ? (
                   <button
                     type="button"
                     onClick={() => setIsScheduled((prev) => !prev)}
@@ -1892,6 +1924,11 @@ const CheckoutPage = () => {
                   })}
                 </div>
               ) : null}
+              {hasClosedShop && !scheduleAllowed ? (
+                <p className="mt-3 text-[12px] font-semibold text-rose-600">
+                  A shop in your cart is closed right now and scheduled orders are not available. Please try during opening hours.
+                </p>
+              ) : null}
               {isScheduled ? (
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <input
@@ -1910,6 +1947,11 @@ const CheckoutPage = () => {
                   <p className="col-span-2 text-[11px] font-medium text-slate-500">
                     We start looking for a delivery partner about 30 minutes before your slot.
                   </p>
+                  {cartOpeningHours.length > 0 ? (
+                    <p className="col-span-2 text-[11px] font-semibold text-amber-700">
+                      {hasClosedShop ? "Shop is closed right now. " : ""}Pick a time inside opening hours: {cartOpeningHours.join(" | ")}
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
             </motion.div>

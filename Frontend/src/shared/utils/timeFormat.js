@@ -104,12 +104,15 @@ export const getIstMinutesNow = (date = new Date()) => {
  * Checks if the current IST time falls within opening hours.
  * Missing/invalid hours => treat as open.
  */
-export const isStoreCurrentlyOpen = (openingHoursStr) => {
+export const isStoreCurrentlyOpen = (openingHoursStr) => isStoreOpenAt(openingHoursStr, new Date());
+
+/** Same check for any moment (used to validate a scheduled order's slot). */
+export const isStoreOpenAt = (openingHoursStr, date = new Date()) => {
   const range = parseOpeningHoursRange(openingHoursStr);
   if (!range) return true;
 
   try {
-    const currentMinutes = getIstMinutesNow();
+    const currentMinutes = getIstMinutesNow(date);
     const { openMinutes, closeMinutes } = range;
 
     if (closeMinutes <= openMinutes) {

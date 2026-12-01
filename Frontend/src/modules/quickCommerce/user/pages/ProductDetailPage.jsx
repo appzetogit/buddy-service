@@ -402,10 +402,10 @@ const ProductDetailPage = () => {
       product.isShopOpen != null
         ? Boolean(product.isShopOpen)
         : isStoreCurrentlyOpen(openingHours);
-    if (!shopOpen) {
-      showToast(buildShopClosedMessage(openingHours), "error");
-      return;
-    }
+    // if (!shopOpen) {
+      // showToast(buildShopClosedMessage(openingHours), "error");
+      // return;
+    // }
     if (hasSelectableVariants || hasVariantPicker(product)) {
       setShowVariantPicker(true);
       return;
@@ -584,7 +584,7 @@ const ProductDetailPage = () => {
                 </span>
               </div>
               <div className="w-28 shrink-0">
-                {(product.isShopOpen === false || !isStoreCurrentlyOpen(product.openingHours)) ? (
+                {(false && (product.isShopOpen === false || !isStoreCurrentlyOpen(product.openingHours))) ? (
                   <div className="flex h-10 w-full items-center justify-center rounded-xl bg-slate-100 text-[12px] font-medium text-slate-500 cursor-not-allowed">
                     Shop off
                   </div>

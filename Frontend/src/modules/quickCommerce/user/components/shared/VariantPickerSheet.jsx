@@ -79,10 +79,10 @@ const VariantPickerSheet = ({
   const handleAdd = useCallback(
     async (variant) => {
       if (!product || !variant) return;
-      if (!isShopOpen) {
-        showToast(buildShopClosedMessage(openingHours), "error");
-        return;
-      }
+      // if (!isShopOpen) {
+        // showToast(buildShopClosedMessage(openingHours), "error");
+        // return;
+      // }
       if (Number(variant.stock || 0) <= 0) {
         showToast("This variant is out of stock", "error");
         return;
@@ -107,10 +107,10 @@ const VariantPickerSheet = ({
 
   const handleIncrement = useCallback(
     (lineId, variant) => {
-      if (!isShopOpen) {
-        showToast(buildShopClosedMessage(openingHours), "error");
-        return;
-      }
+      // if (!isShopOpen) {
+        // showToast(buildShopClosedMessage(openingHours), "error");
+        // return;
+      // }
       const line = findCartLineForProduct(cart, product, variant);
       const quantity = Number(line?.quantity || 0);
       const stock = Number(variant?.stock ?? Infinity);

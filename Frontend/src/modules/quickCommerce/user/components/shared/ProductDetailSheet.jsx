@@ -346,10 +346,10 @@ const ProductDetailSheet = () => {
             selectedProduct?.isShopOpen != null
                 ? Boolean(selectedProduct.isShopOpen)
                 : isStoreCurrentlyOpen(openingHours);
-        if (!shopOpen) {
-            showToast(buildShopClosedMessage(openingHours), "error");
-            return;
-        }
+        // if (!shopOpen) {
+            // showToast(buildShopClosedMessage(openingHours), "error");
+            // return;
+        // }
         if (hasVariantPicker(selectedProduct)) {
             setShowVariantPicker(true);
             return;

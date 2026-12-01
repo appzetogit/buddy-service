@@ -71,6 +71,8 @@ export function validateCalculateOrderDto(body) {
         tip: z.number().min(0).optional(),
         // 'pickup': the customer collects it from the restaurant (no rider, no delivery fee).
         fulfillment: z.enum(['delivery', 'pickup']).optional(),
+        // true while the customer is scheduling: a switched-off restaurant may still quote a later slot
+        allowScheduling: z.boolean().optional(),
     });
     const result = schema.safeParse(body);
     if (!result.success) {

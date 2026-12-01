@@ -294,7 +294,9 @@ export async function calculateOrderPricing(userId, dto) {
     if (
       r.status !== 'approved' ||
       r.profileReviewStatus === 'pending' ||
-      r.isAcceptingOrders === false
+      // The bill quote does not know the chosen slot; a switched-off restaurant may still take a
+      // scheduled order. createOrder re-checks this strictly (instant orders stay blocked there).
+      (r.isAcceptingOrders === false && !dto.allowScheduling && !dto.scheduledAt)
     ) {
       throw new ValidationError(
         `Restaurant ${r.restaurantName || r.name} is not accepting orders`,

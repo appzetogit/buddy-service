@@ -51,7 +51,7 @@ import { useProfile } from "@food/context/ProfileContext"
 import AddToCartAnimation from "@food/components/user/AddToCartAnimation"
 import { getCompanyNameAsync } from "@food/utils/businessSettings"
 import { isModuleAuthenticated } from "@food/utils/auth"
-import { getRestaurantAvailabilityStatus } from "@food/utils/restaurantAvailability"
+import { getRestaurantAvailabilityStatus, parseTimeToMinutes } from "@food/utils/restaurantAvailability"
 import useAppBackNavigation from "@food/hooks/useAppBackNavigation"
 import {
   buildCartLineId,
@@ -320,34 +320,30 @@ function RestaurantDetailsContent() {
 
     try {
       const targetDate = new Date(selectedDate)
-      const status = getRestaurantAvailabilityStatus(restaurant, targetDate)
+      // Slots come from the opening hours alone: a closed / switched-off restaurant can still be scheduled.
+      const status = getRestaurantAvailabilityStatus(restaurant, targetDate, { ignoreOperationalStatus: true })
+      if (status.reason === 'day-closed' || status.reason === 'no-timings' || status.reason === 'missing-restaurant') return []
 
-      let openingHour = 9
-      let closingHour = 22
-
-      if (status.openingTime) {
-        const [h] = status.openingTime.split(':')
-        openingHour = parseInt(h, 10)
+      let openMin = parseTimeToMinutes(status.openingTime)
+      let closeMin = parseTimeToMinutes(status.closingTime)
+      if (openMin === null || closeMin === null || openMin === closeMin) {
+        openMin = openMin === null || closeMin === null ? 9 * 60 : 0
+        closeMin = openMin === 0 ? 24 * 60 - 1 : 22 * 60
       }
-
-      if (status.closingTime) {
-        const [h] = status.closingTime.split(':')
-        closingHour = parseInt(h, 10)
-      }
-
-      if (closingHour < openingHour) {
-        closingHour += 24
+      if (closeMin < openMin) {
+        closeMin += 24 * 60
       }
 
       const slots = []
       const now = new Date()
       const nowStr = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().split('T')[0]
       const isToday = selectedDate === nowStr
-      const currentHour = now.getHours()
+      const nowMinutes = now.getHours() * 60 + now.getMinutes()
 
-      for (let h = openingHour; h <= closingHour; h++) {
+      for (let h = Math.ceil(openMin / 60); h * 60 <= closeMin; h++) {
         const actualHour = h % 24
-        if (isToday && h <= currentHour + 1) continue
+        // Today: at least 30 minutes ahead (same lead time the server enforces)
+        if (isToday && h * 60 < nowMinutes + 30) continue
 
         const period = actualHour >= 12 ? 'PM' : 'AM'
         const display12 = actualHour % 12 || 12
@@ -1428,7 +1424,8 @@ function RestaurantDetailsContent() {
     }
 
     const availability = getRestaurantAvailabilityStatus(restaurant)
-    if (!availability.isOpen) {
+    // Closed now is fine when the customer is scheduling the order for a later time.
+    if (!availability.isOpen && fulfillmentMode !== "schedule") {
       toast.error("Restaurant is currently offline. Please try again later.")
       return
     }

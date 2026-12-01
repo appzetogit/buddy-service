@@ -196,10 +196,10 @@ const ProductCard = React.memo(function ProductCard({
     async (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (!isShopOpen) {
-        showToast(buildShopClosedMessage(openingHours), "error");
-        return;
-      }
+      // if (!isShopOpen) {
+        // showToast(buildShopClosedMessage(openingHours), "error");
+        // return;
+      // }
       if (soldOut) {
         showToast("This product is out of stock", "error");
         return;
@@ -257,10 +257,10 @@ const ProductCard = React.memo(function ProductCard({
     (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (!isShopOpen) {
-        showToast(buildShopClosedMessage(openingHours), "error");
-        return;
-      }
+      // if (!isShopOpen) {
+        // showToast(buildShopClosedMessage(openingHours), "error");
+        // return;
+      // }
       const stock = Number(displayProduct.stock ?? Infinity);
       if (quantity >= stock) {
         showToast(`Only ${stock} items are available in stock.`, "error");
@@ -316,7 +316,7 @@ const ProductCard = React.memo(function ProductCard({
 
           {!isShopOpen && (
             <div className="absolute bottom-1 left-1 z-10 rounded-md bg-slate-900/85 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-white">
-              Shop Off
+              Schedule only
             </div>
           )}
 
@@ -426,7 +426,7 @@ const ProductCard = React.memo(function ProductCard({
             </div>
 
             <div className="flex flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-              {!isShopOpen ? (
+              {false && !isShopOpen ? (
                 <div className="flex h-7 items-center justify-center rounded-lg bg-slate-200 dark:bg-white/10 px-2 text-[9px] font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Shop Off
                 </div>
