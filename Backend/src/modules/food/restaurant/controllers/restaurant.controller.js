@@ -100,6 +100,15 @@ export const updateRestaurantAcceptingOrdersController = async (req, res, next) 
     try {
         const restaurantId = req.user?.userId;
         const restaurant = await updateRestaurantAcceptingOrders(restaurantId, req.body?.isAcceptingOrders);
+        if (restaurant?.isAcceptingOrders === true) {
+            // Orders customers placed while it was off go to the kitchen now.
+            void (async () => {
+                const svc = await import('../../orders/services/order.service.js');
+                if (await svc.activateFoodOrdersWaitingForRestaurant({ restaurantId })) {
+                    await svc.processScheduledOrderAlerts();
+                }
+            })().catch(() => {});
+        }
         return sendResponse(res, 200, 'Restaurant availability updated successfully', { restaurant });
     } catch (error) {
         next(error);

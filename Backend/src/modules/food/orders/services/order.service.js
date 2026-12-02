@@ -231,7 +231,21 @@ export async function createOrder(userId, dto, options = {}) {
   // restaurant merely happens to be closed at the moment the customer is checking out.
   const availabilityReferenceTime = scheduledAtDate || now;
 
+  // "Send it when the restaurant is back online": a restaurant that switched itself off but is inside
+  // its hours takes the order now; it waits (scheduled, no slot) until the switch is on again.
+  const waitForRestaurantIds = [];
   for (const r of restaurantsWithTimings) {
+    if (
+      !scheduledAtDate &&
+      dto.waitForShop === true &&
+      r.status === "approved" &&
+      r.profileReviewStatus !== "pending" &&
+      r.isAcceptingOrders === false &&
+      getRestaurantOrderableStatus({ ...r, isAcceptingOrders: true }, now).isOrderable
+    ) {
+      waitForRestaurantIds.push(String(r._id));
+      continue;
+    }
     if (
       r.status !== "approved" ||
       r.profileReviewStatus === "pending" ||
@@ -294,7 +308,7 @@ export async function createOrder(userId, dto, options = {}) {
     deliveryOption: dto.deliveryOption,
     tip: dto.tip,
     fulfillment: dto.fulfillment,
-    allowScheduling: Boolean(scheduledAtDate),
+    allowScheduling: Boolean(scheduledAtDate) || waitForRestaurantIds.length > 0,
   });
   const isPickup = dto.fulfillment === 'pickup';
 
@@ -762,6 +776,7 @@ export async function createOrder(userId, dto, options = {}) {
   // check above, so it is always a genuine future scheduled slot, never re-derived from the
   // raw, unvalidated dto.scheduledAt string again.
   const isScheduledOrder = Boolean(scheduledAtDate);
+  const isWaitingOrder = !isScheduledOrder && waitForRestaurantIds.length > 0;
 
   const order = new FoodOrder({
     userId: new mongoose.Types.ObjectId(userId),
@@ -779,7 +794,9 @@ export async function createOrder(userId, dto, options = {}) {
     platformRevenue,
     settlementBreakdown,
     payment,
-    orderStatus: isScheduledOrder ? "scheduled" : "created",
+    orderStatus: isScheduledOrder || isWaitingOrder ? "scheduled" : "created",
+    awaitingRestaurantOnline: isWaitingOrder,
+    awaitingRestaurantIds: isWaitingOrder ? waitForRestaurantIds : [],
     restaurantNote: dto.restaurantNote || "",
     deliveryInstructions: dto.deliveryInstructions || "",
     note: dto.note || "",
@@ -800,8 +817,10 @@ export async function createOrder(userId, dto, options = {}) {
         at: new Date(),
         byRole: "SYSTEM",
         from: "",
-        to: isScheduledOrder ? "scheduled" : "created",
-        note: verifiedPrepaid
+        to: isScheduledOrder || isWaitingOrder ? "scheduled" : "created",
+        note: isWaitingOrder
+          ? "Placed while the restaurant was off; waiting for it to come back online"
+          : verifiedPrepaid
           ? "Order placed after prepaid payment"
           : isScheduledOrder
             ? "Scheduled order placed"
@@ -4825,7 +4844,64 @@ export async function acceptSharedOrderDelivery(orderId, newPartnerId) {
  * Background job to process scheduled orders that are due within MIN_SCHEDULE_LEAD_MINUTES.
  * Activated by server.js interval.
  */
+/**
+ * Orders placed while a restaurant had switched itself off. Once every restaurant they wait for is
+ * on again they get `scheduledAt = now`, so processScheduledOrderAlerts activates them like any due
+ * scheduled order (restaurant alert, rider hunt, pickup). If a restaurant's hours end first, the
+ * order is cancelled and refunded. [restaurantId] limits the check (called when it switches on).
+ */
+export async function activateFoodOrdersWaitingForRestaurant({ restaurantId = null } = {}) {
+  const query = { orderStatus: 'scheduled', awaitingRestaurantOnline: true, 'payment.status': { $ne: 'failed' } };
+  if (restaurantId) query.awaitingRestaurantIds = String(restaurantId);
+  const orders = await FoodOrder.find(query).limit(50);
+  if (!orders.length) return 0;
+  const ids = [...new Set(orders.flatMap((o) => o.awaitingRestaurantIds || []))];
+  const restaurants = await attachOutletTimingsToRestaurants(
+    await FoodRestaurant.find({ _id: { $in: ids } })
+      .select('status restaurantName zoneId location isAcceptingOrders name profileReviewStatus')
+      .lean(),
+  );
+  const byId = new Map(restaurants.map((r) => [String(r._id), r]));
+  const now = new Date();
+  let ready = 0;
+  for (const order of orders) {
+    const list = (order.awaitingRestaurantIds || []).map((id) => byId.get(String(id))).filter(Boolean);
+    const closed = list.some(
+      (r) => !getRestaurantOrderableStatus({ ...r, isAcceptingOrders: true }, now).isOrderable,
+    );
+    if (closed) {
+      const note = 'Restaurant stayed offline until it closed. Order cancelled and refund initiated where applicable.';
+      const from = order.orderStatus;
+      order.orderStatus = 'cancelled_by_restaurant';
+      order.awaitingRestaurantOnline = false;
+      freeOrderDispatch(order);
+      pushStatusHistory(order, { byRole: 'SYSTEM', from, to: 'cancelled_by_restaurant', note });
+      await applyOrderRefundIfPaid(order, { note, preferWallet: true });
+      applyCancellationSettlement(order, { cancelledBy: 'system', note });
+      pushSettlementSnapshot(order, 'admin_cancel', note);
+      await order.save();
+      await notifyOwnersSafely([{ ownerType: 'USER', ownerId: order.userId }], {
+        title: 'Order cancelled',
+        body: 'The restaurant did not come back online before closing, so your order was cancelled. Any payment is being refunded.',
+        data: { type: 'order_status_update', orderId: String(order._id), link: `/food/user/orders/${order._id}` },
+      }).catch(() => {});
+      continue;
+    }
+    if (list.every((r) => r.isAcceptingOrders !== false)) {
+      order.awaitingRestaurantOnline = false;
+      order.scheduledAt = now;
+      await order.save();
+      ready += 1;
+    }
+  }
+  return ready;
+}
+
 export async function processScheduledOrderAlerts() {
+  // Orders waiting for a switched-off restaurant become due here once it is back.
+  await activateFoodOrdersWaitingForRestaurant().catch((err) =>
+    logger.warn(`[ScheduledOrders] waiting-for-restaurant check failed: ${err.message}`),
+  );
   const now = new Date();
   // Same constant createOrder() enforces as the minimum lead time when a scheduled order is
   // placed - see MIN_SCHEDULE_LEAD_MINUTES's doc comment in order-lifecycle.policy.js for why

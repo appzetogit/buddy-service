@@ -550,6 +550,10 @@ const orderSchema = new mongoose.Schema(
         sendCutlery: { type: Boolean, default: true },
         deliveryFleet: { type: String, default: 'standard', trim: true },
         scheduledAt: { type: Date, default: null },
+        /** Placed while a restaurant had switched itself off (inside its hours): parked as `scheduled`
+         * with no slot and activated as soon as every restaurant in [awaitingRestaurantIds] is back on. */
+        awaitingRestaurantOnline: { type: Boolean, default: false },
+        awaitingRestaurantIds: { type: [String], default: [] },
         deliveryOption: { type: String, default: 'Standard Delivery', trim: true },
         deliveryTime: { type: String, default: '25–35 mins', trim: true },
         estimatedTime: { type: Number, default: 30 },
