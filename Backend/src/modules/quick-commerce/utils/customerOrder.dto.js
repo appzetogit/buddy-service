@@ -442,6 +442,7 @@ export const toQuickCustomerOrderDetail = ({
     cancellationReason,
     cancelledBy: order.cancelledBy || null,
     scheduledAt: order.scheduledAt || null,
+    awaitingShopOnline: order.awaitingShopOnline === true && order.orderStatus === 'scheduled',
     delayContext: order.delayContext?.reason ? order.delayContext : null,
     statusHistory: mapStatusHistory(order.statusHistory),
     dispatch: mapDispatch(order.dispatch || {}, deliveryPartnerPayload),

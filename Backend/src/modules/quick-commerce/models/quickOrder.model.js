@@ -643,6 +643,10 @@ const orderSchema = new mongoose.Schema(
         sendCutlery: { type: Boolean, default: true },
         deliveryFleet: { type: String, default: 'standard', trim: true },
         scheduledAt: { type: Date, default: null },
+        /** Placed while a store had paused itself (inside its hours): parked as `scheduled` with no slot
+         * and activated as soon as every store in [awaitingShopSellerIds] takes orders again. */
+        awaitingShopOnline: { type: Boolean, default: false },
+        awaitingShopSellerIds: { type: [String], default: [] },
         /** Delivery speed picked at checkout (admin-defined options). */
         deliveryOption: { type: String, default: '', trim: true },
         deliverySpeedOptionId: { type: String, default: '', trim: true },

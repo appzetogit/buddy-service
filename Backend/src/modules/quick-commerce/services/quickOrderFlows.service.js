@@ -859,19 +859,31 @@ export async function activateDueScheduledQuickOrders() {
     .limit(50)
     .lean();
 
+  let activated = await activateScheduledQuickOrders(due.map((row) => row._id));
+  // Orders waiting for a paused store: go live once it is back (the store switch also calls this).
+  activated += await activateOrdersWaitingForShops().catch((err) => {
+    logger.warn(`[QuickFlows] waiting-for-store check failed: ${err.message}`);
+    return 0;
+  });
+  if (activated) logger.info(`[QuickFlows] activated ${activated} scheduled order(s).`);
+  return activated;
+}
+
+/** Turns parked (`scheduled`) orders live: status `placed`, customer told, rider hunt started. */
+async function activateScheduledQuickOrders(ids, note = 'Scheduled order activated') {
   let activated = 0;
-  for (const row of due) {
+  for (const _id of ids) {
     try {
       const order = await QuickOrder.findOneAndUpdate(
-        { _id: row._id, orderStatus: 'scheduled' },
+        { _id, orderStatus: 'scheduled' },
         {
-          $set: { orderStatus: 'placed', activatedAt: new Date() },
+          $set: { orderStatus: 'placed', activatedAt: new Date(), awaitingShopOnline: false },
           $push: {
             statusHistory: {
               byRole: 'SYSTEM',
               from: 'scheduled',
               to: 'placed',
-              note: 'Scheduled order activated',
+              note,
               at: new Date(),
             },
           },
@@ -905,11 +917,52 @@ export async function activateDueScheduledQuickOrders() {
         logger.warn(`[QuickFlows] dispatch after activation failed for ${order._id}: ${err.message}`),
       );
     } catch (err) {
-      logger.warn(`[QuickFlows] could not activate scheduled order ${row._id}: ${err.message}`);
+      logger.warn(`[QuickFlows] could not activate scheduled order ${_id}: ${err.message}`);
     }
   }
-  if (activated) logger.info(`[QuickFlows] activated ${activated} scheduled order(s).`);
   return activated;
+}
+
+/**
+ * Orders placed while a store had paused itself. They go live once every store they wait for takes
+ * orders again; if a store's opening hours end first, the order is cancelled and refunded.
+ * [sellerId] limits the check to orders waiting for that store (called when it switches back on).
+ */
+export async function activateOrdersWaitingForShops({ sellerId = null } = {}) {
+  const query = {
+    orderStatus: 'scheduled',
+    awaitingShopOnline: true,
+    ...getSellerVisibleQuickOrderPaymentFilter(),
+  };
+  if (sellerId) query.awaitingShopSellerIds = String(sellerId);
+  const rows = await QuickOrder.find(query).select('_id awaitingShopSellerIds').limit(50).lean();
+  if (!rows.length) return 0;
+  const { Seller } = await import('../seller/models/seller.model.js');
+  const { isStoreCurrentlyOpen } = await import('../utils/timeFormat.helpers.js');
+  const ids = [...new Set(rows.flatMap((r) => r.awaitingShopSellerIds || []))];
+  const sellers = await Seller.find({ _id: { $in: ids } })
+    .select('isAcceptingOrders shopInfo.openingHours')
+    .lean();
+  const byId = new Map(sellers.map((x) => [String(x._id), x]));
+  const ready = [];
+  for (const row of rows) {
+    const stores = (row.awaitingShopSellerIds || []).map((id) => byId.get(String(id))).filter(Boolean);
+    if (stores.some((x) => !isStoreCurrentlyOpen(x.shopInfo?.openingHours || ''))) {
+      const order = await findOrderByIdentity(row._id);
+      if (!order) continue;
+      await finalizeQuickCancellation(order, {
+        toStatus: 'cancelled_by_restaurant',
+        cancelledBy: 'restaurant',
+        byRole: 'SYSTEM',
+        reason: 'Store stayed offline until it closed. Order cancelled and refund initiated where applicable.',
+        refundTo: 'wallet',
+        userMessage: 'The store did not come back online before closing, so your order was cancelled. Any payment is being refunded.',
+      }).catch((err) => logger.warn(`[QuickFlows] waiting-order cancel skipped for ${row._id}: ${err.message}`));
+    } else if (stores.every((x) => x.isAcceptingOrders !== false)) {
+      ready.push(row._id);
+    }
+  }
+  return ready.length ? activateScheduledQuickOrders(ready, 'Store is back online; order activated') : 0;
 }
 
 /**

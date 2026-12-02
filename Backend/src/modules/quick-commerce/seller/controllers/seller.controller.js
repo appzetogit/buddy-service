@@ -2021,6 +2021,13 @@ export const updateSellerStoreStatusController = async (req, res) => {
       { new: true },
     ).select("isAcceptingOrders shopInfo.openingHours");
     if (!seller) return sendError(res, 404, "Seller not found");
+    if (value) {
+      // Orders customers placed while the store was paused go out now.
+      const { activateOrdersWaitingForShops } = await import(
+        "../../services/quickOrderFlows.service.js"
+      );
+      void activateOrdersWaitingForShops({ sellerId: seller._id }).catch(() => {});
+    }
     return sendResponse(res, 200, value ? "Store is accepting orders" : "Store paused", {
       isAcceptingOrders: seller.isAcceptingOrders !== false,
       openingHours: seller.shopInfo?.openingHours || "",

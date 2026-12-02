@@ -445,6 +445,9 @@ export const placeOrder = (req, res) => placeOrderCore(req, res, {});
  * payment is verified, which calls this again with `verifiedPrepaid`.
  */
 export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) {
+  /** Set when a paused store is in the order and the customer chose to wait for it. */
+  let waitForShop = false;
+  let waitSellerIds = [];
   try {
     const idQuery = resolveId(req);
 
@@ -568,6 +571,7 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
     }
 
     if (orderSellerIds.length >= 1) {
+      waitForShop = false;
       const orderSellers = await Seller.find({ _id: { $in: orderSellerIds } })
         .select('shopName name shopInfo.openingHours isAcceptingOrders')
         .lean();
@@ -580,7 +584,18 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
           : null;
       for (const orderSeller of orderSellers) {
         const openingHours = orderSeller?.shopInfo?.openingHours || '';
-        // The seller's own switch closes the shop for instant orders only.
+        // The seller's own switch closes the shop for instant orders only, unless the customer chose
+        // "send it when the shop is back online" (inside its hours): then the order waits for the shop.
+        if (
+          !checkAt &&
+          orderSeller?.isAcceptingOrders === false &&
+          req.body?.waitForShop === true &&
+          isStoreCurrentlyOpen(openingHours)
+        ) {
+          waitForShop = true;
+          waitSellerIds.push(String(orderSeller._id));
+          continue;
+        }
         const paused = !checkAt && orderSeller?.isAcceptingOrders === false;
         if (paused || !(checkAt ? isStoreOpenAt(openingHours, checkAt) : isStoreCurrentlyOpen(openingHours))) {
           const closedMsg = checkAt
@@ -1096,8 +1111,10 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
             }
           : {}),
       },
-      orderStatus: isScheduledOrder ? 'scheduled' : 'placed',
+      orderStatus: isScheduledOrder || waitForShop ? 'scheduled' : 'placed',
       scheduledAt,
+      awaitingShopOnline: !isScheduledOrder && waitForShop,
+      awaitingShopSellerIds: !isScheduledOrder && waitForShop ? waitSellerIds : [],
       deliveryOption: deliveryMeta?.speedOption?.name || '',
       deliverySpeedOptionId: deliveryMeta?.speedOption?.id || '',
       deliveryTime: deliveryMeta?.speedOption?.time || '',
@@ -1120,8 +1137,12 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
         {
           byRole: 'SYSTEM',
           from: '',
-          to: isScheduledOrder ? 'scheduled' : 'placed',
-          note: isScheduledOrder ? 'Scheduled quick commerce order placed' : 'Quick commerce order placed',
+          to: isScheduledOrder || waitForShop ? 'scheduled' : 'placed',
+          note: isScheduledOrder
+            ? 'Scheduled quick commerce order placed'
+            : waitForShop
+              ? 'Placed while the store was paused; waiting for it to come back online'
+              : 'Quick commerce order placed',
         },
       ],
     });
@@ -1431,7 +1452,7 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
 
     // Rider first: the seller order is created by quickDispatch once a rider accepts.
     // A scheduled order waits for its slot (see activateDueScheduledQuickOrders).
-    if (shouldFanOutSellerOrders && !isScheduledOrder) {
+    if (shouldFanOutSellerOrders && !isScheduledOrder && !waitForShop) {
       void dispatchQuickOrder(order._id).catch((error) => {
         logger.error(`Quick dispatch failed for ${order.orderId}: ${error?.message || error}`);
       });
