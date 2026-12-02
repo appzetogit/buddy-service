@@ -4846,8 +4846,9 @@ export async function acceptSharedOrderDelivery(orderId, newPartnerId) {
  */
 /**
  * Orders placed while a restaurant had switched itself off. Once every restaurant they wait for is
- * on again they get `scheduledAt = now`, so processScheduledOrderAlerts activates them like any due
- * scheduled order (restaurant alert, rider hunt, pickup). If a restaurant's hours end first, the
+ * on again they get `restaurantBackOnlineAt`, so processScheduledOrderAlerts activates them like a due
+ * scheduled order (restaurant alert, rider hunt, pickup) - but with no slot, so any rider can take it
+ * (only real scheduled orders are limited to gig riders / parked for the admin). If a restaurant's hours end first, the
  * order is cancelled and refunded. [restaurantId] limits the check (called when it switches on).
  */
 export async function activateFoodOrdersWaitingForRestaurant({ restaurantId = null } = {}) {
@@ -4889,7 +4890,7 @@ export async function activateFoodOrdersWaitingForRestaurant({ restaurantId = nu
     }
     if (list.every((r) => r.isAcceptingOrders !== false)) {
       order.awaitingRestaurantOnline = false;
-      order.scheduledAt = now;
+      order.restaurantBackOnlineAt = now;
       await order.save();
       ready += 1;
     }
@@ -4911,7 +4912,10 @@ export async function processScheduledOrderAlerts() {
   try {
     const scheduledOrders = await FoodOrder.find({
       orderStatus: 'scheduled',
-      scheduledAt: { $lte: triggerWindow },
+      $or: [
+        { scheduledAt: { $lte: triggerWindow } },
+        { scheduledAt: null, restaurantBackOnlineAt: { $ne: null } },
+      ],
       'payment.status': { $ne: 'failed' } // skip failed payment orders
     });
 
@@ -4931,7 +4935,9 @@ export async function processScheduledOrderAlerts() {
         byRole: 'SYSTEM',
         from,
         to: 'created',
-        note: 'Scheduled order activated (30-minute buffer reached).'
+        note: order.scheduledAt
+          ? 'Scheduled order activated (30-minute buffer reached).'
+          : 'Restaurant back online; order activated.'
       });
 
       await order.save();

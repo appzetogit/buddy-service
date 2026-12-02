@@ -554,6 +554,9 @@ const orderSchema = new mongoose.Schema(
          * with no slot and activated as soon as every restaurant in [awaitingRestaurantIds] is back on. */
         awaitingRestaurantOnline: { type: Boolean, default: false },
         awaitingRestaurantIds: { type: [String], default: [] },
+        /** Set when that restaurant came back: the order activates like a due scheduled order but,
+         * having no slot (scheduledAt stays null), is dispatched to any rider, not only gig riders. */
+        restaurantBackOnlineAt: { type: Date, default: null },
         deliveryOption: { type: String, default: 'Standard Delivery', trim: true },
         deliveryTime: { type: String, default: '25–35 mins', trim: true },
         estimatedTime: { type: Number, default: 30 },
