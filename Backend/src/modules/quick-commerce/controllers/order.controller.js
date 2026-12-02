@@ -569,7 +569,7 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
 
     if (orderSellerIds.length >= 1) {
       const orderSellers = await Seller.find({ _id: { $in: orderSellerIds } })
-        .select('shopName name shopInfo.openingHours')
+        .select('shopName name shopInfo.openingHours isAcceptingOrders')
         .lean();
       // A scheduled order is judged against the store's hours at the SCHEDULED time (closed now is fine),
       // an instant order against the current time as before. The slot itself is validated further below.
@@ -580,10 +580,14 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
           : null;
       for (const orderSeller of orderSellers) {
         const openingHours = orderSeller?.shopInfo?.openingHours || '';
-        if (!(checkAt ? isStoreOpenAt(openingHours, checkAt) : isStoreCurrentlyOpen(openingHours))) {
+        // The seller's own switch closes the shop for instant orders only.
+        const paused = !checkAt && orderSeller?.isAcceptingOrders === false;
+        if (paused || !(checkAt ? isStoreOpenAt(openingHours, checkAt) : isStoreCurrentlyOpen(openingHours))) {
           const closedMsg = checkAt
             ? `Shop is closed at your scheduled time. Open hours: ${openingHours}. Please pick a time within opening hours.`
-            : buildShopClosedMessage(openingHours);
+            : paused
+              ? 'Shop is not taking orders right now. You can schedule your order for later.'
+              : buildShopClosedMessage(openingHours);
           return res.status(400).json({
             success: false,
             code: 'SHOP_CLOSED',

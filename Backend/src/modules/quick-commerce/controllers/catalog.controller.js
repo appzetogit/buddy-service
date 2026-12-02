@@ -212,7 +212,7 @@ const buildSellerMap = async (products = []) => {
   if (!sellerIds.length) return {};
 
   const sellers = await Seller.find({ _id: { $in: sellerIds } })
-    .select('_id shopName name shopInfo.openingHours')
+    .select('_id shopName name shopInfo.openingHours isAcceptingOrders')
     .lean();
 
   return sellers.reduce((acc, seller) => {
@@ -300,7 +300,7 @@ const mapProduct = (product, sellerMap = {}) => {
     ? Number(firstVariant.stock || 0)
     : Number(product.stock || 0);
   const openingHours = seller?.shopInfo?.openingHours || '';
-  const isShopOpen = isStoreCurrentlyOpen(openingHours);
+  const isShopOpen = seller?.isAcceptingOrders !== false && isStoreCurrentlyOpen(openingHours);
 
   return {
     id: product._id,
@@ -1477,7 +1477,7 @@ export const getStores = async (req, res) => {
     }
 
     const sellers = await Seller.find(query)
-      .select('_id name shopName location shopInfo.shopImage shopInfo.openingHours rating totalRatings businessCategoryIds')
+      .select('_id name shopName location shopInfo.shopImage shopInfo.openingHours rating totalRatings businessCategoryIds isAcceptingOrders')
       .lean();
     const businessCategoryMap = await loadBusinessCategoryMap(sellers.flatMap((seller) => seller.businessCategoryIds || []));
     const sellerIds = sellers.map((x) => x._id);
@@ -1545,7 +1545,7 @@ export const getStores = async (req, res) => {
         location: seller.location || null,
         shopImage: seller.shopInfo?.shopImage || '',
         openingHours,
-        isOpen: isStoreCurrentlyOpen(openingHours),
+        isOpen: seller.isAcceptingOrders !== false && isStoreCurrentlyOpen(openingHours),
         rating: seller.rating || 0,
         totalRatings: Number(seller.totalRatings) || 0,
         distanceKm,

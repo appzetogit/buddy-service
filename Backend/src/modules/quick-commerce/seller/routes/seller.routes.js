@@ -35,6 +35,7 @@ import {
   reportSellerOrderDelayController,
   updateSellerProductController,
   updateSellerProfileController,
+  updateSellerStoreStatusController,
   verifySellerOtpController,
   listSellerCouponsController,
   createSellerCouponController,
@@ -141,6 +142,7 @@ router.put(
   updateSellerProfileController,
 );
 router.delete("/profile", ...sellerOnly, deleteSellerAccountController);
+router.patch("/store-status", ...sellerOnly, updateSellerStoreStatusController);
 
 // Ratings customers gave to this seller's products (the seller's average is built from them).
 router.get("/ratings", ...sellerOnly, async (req, res, next) => {

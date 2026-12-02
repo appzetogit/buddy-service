@@ -659,6 +659,7 @@ const serializeSellerProfile = (seller) => ({
     (seller.approved === false ? "pending" : "approved"),
   onboardingSubmitted: seller.onboardingSubmitted === true,
   approvalNotes: seller.approvalNotes || "",
+  isAcceptingOrders: seller.isAcceptingOrders !== false,
   approvedAt: seller.approvedAt || null,
   rejectedAt: seller.rejectedAt || null,
   location: seller.location || null,
@@ -2004,6 +2005,29 @@ const validateSellerLocationInZone = async (zoneId, zoneSource, lat, lng) => {
   }
 
   return null;
+};
+
+/** PATCH /seller/store-status { isAcceptingOrders } — the seller's own open/pause switch. Live at once
+ * (not a reviewable profile field): off closes the shop for instant orders even inside its hours. */
+export const updateSellerStoreStatusController = async (req, res) => {
+  try {
+    const value = req.body?.isAcceptingOrders;
+    if (typeof value !== "boolean") {
+      return sendError(res, 400, "isAcceptingOrders must be true or false");
+    }
+    const seller = await Seller.findByIdAndUpdate(
+      sellerScope(req),
+      { $set: { isAcceptingOrders: value } },
+      { new: true },
+    ).select("isAcceptingOrders shopInfo.openingHours");
+    if (!seller) return sendError(res, 404, "Seller not found");
+    return sendResponse(res, 200, value ? "Store is accepting orders" : "Store paused", {
+      isAcceptingOrders: seller.isAcceptingOrders !== false,
+      openingHours: seller.shopInfo?.openingHours || "",
+    });
+  } catch (error) {
+    return sendError(res, 500, error.message || "Failed to update store status");
+  }
 };
 
 export const updateSellerProfileController = async (req, res) => {
