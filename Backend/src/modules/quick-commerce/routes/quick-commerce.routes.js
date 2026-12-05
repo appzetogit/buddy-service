@@ -1,4 +1,5 @@
 import express from "express";
+import { cacheResponse } from "../../../middleware/cache.js";
 import {
   getPublicQuickDeliveryOptionsController,
   getActivePeakHourSurchargeController,
@@ -187,36 +188,40 @@ const optionalAuth = (req, res, next) => {
 
 const router = express.Router();
 
+// Public catalog reads are cached for 30-300 s (Redis, keyed by URL with lat/lng rounded to ~110 m).
+// Every key starts with "qc_" so a successful admin/seller write clears them all (see routes/index.js).
+const qcCache = (ttl, name) => cacheResponse(ttl, `qc_${name}`, { roundCoords: true });
+
 router.get("/health", (_req, res) =>
   res.json({ success: true, module: "quick-commerce", status: "ok" }),
 );
 
-router.get("/tips/config", getQuickTipsConfig);
+router.get("/tips/config", qcCache(300, "tips"), getQuickTipsConfig);
 
 // ─── Performance: Single bootstrap call for homepage ──────────────────────────────
-router.get("/bootstrap", getBootstrapData);
+router.get("/bootstrap", qcCache(30, "bootstrap"), getBootstrapData);
 
-router.get("/home", getHomeData);
+router.get("/home", qcCache(30, "home"), getHomeData);
 // Lean dedicated endpoints (replaces heavy getHomeData bridges)
-router.get("/experience", getExperienceSectionsLean);
-router.get("/experience/hero", getHeroConfigLean);
-router.get("/offer-sections", getOfferSectionsLean);
-router.get("/home-tiles", getHomeTilesLean);
-router.get("/offers", getOffers);
+router.get("/experience", qcCache(60, "experience"), getExperienceSectionsLean);
+router.get("/experience/hero", qcCache(60, "hero"), getHeroConfigLean);
+router.get("/offer-sections", qcCache(60, "offer_sections"), getOfferSectionsLean);
+router.get("/home-tiles", qcCache(60, "home_tiles"), getHomeTilesLean);
+router.get("/offers", qcCache(60, "offers"), getOffers);
 router.get("/coupons", getCoupons);
 router.post("/coupons/apply", applyCoupon);
-router.get("/categories", getCategories);
-router.get("/products", getProducts);
+router.get("/categories", qcCache(60, "categories"), getCategories);
+router.get("/products", qcCache(30, "products"), getProducts);
 router.get("/products/:productId/reviews", getProductReviews);
 router.post("/products/reviews", optionalAuth, submitProductReview);
 router.get("/products/:productId/also-bought", getAlsoBought);
-router.get("/products/:productId", getProductById);
-router.get("/zones/public", listPublicZones);
+router.get("/products/:productId", qcCache(30, "product"), getProductById);
+router.get("/zones/public", qcCache(300, "zones"), listPublicZones);
 router.get("/zones/detect", detectQuickZonePublic);
-router.get("/billing/settings", getPublicBillingSettings);
-router.get("/business-categories", getBusinessCategories);
-router.get("/stores", getStores);
-router.get("/stores/:storeId", getStoreDetails);
+router.get("/billing/settings", qcCache(120, "billing"), getPublicBillingSettings);
+router.get("/business-categories", qcCache(60, "biz_cat"), getBusinessCategories);
+router.get("/stores", qcCache(30, "stores"), getStores);
+router.get("/stores/:storeId", qcCache(30, "store"), getStoreDetails);
 
 // Location endpoints
 router.get("/location/geocode", geocodeAddress);
@@ -231,7 +236,7 @@ router.put("/cart/update", optionalAuth, updateCartItem);
 router.delete("/cart/remove/:productId", optionalAuth, removeCartItem);
 router.delete("/cart/clear", optionalAuth, clearCart);
 
-router.get("/delivery-options", getPublicQuickDeliveryOptionsController);
+router.get("/delivery-options", qcCache(60, "delivery_opts"), getPublicQuickDeliveryOptionsController);
 router.get("/peak-hour-rules/active", getActivePeakHourSurchargeController);
 router.post("/orders", optionalAuth, placeOrder);
 router.post("/checkout/verify-payment", optionalAuth, verifyQuickCheckout);

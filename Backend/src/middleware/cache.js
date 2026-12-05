@@ -79,38 +79,35 @@ async function scanDeleteRedisKeys(redis, pattern) {
  * @param {string} prefix - Optional key prefix for Redis (e.g. 'restaurants').
  * @returns {import('express').RequestHandler}
  */
-export const cacheResponse = (ttlInSeconds = 300, prefix = 'api_cache') => {
+export const cacheResponse = (ttlInSeconds = 300, prefix = 'api_cache', options = {}) => {
     return async (req, res, next) => {
         if (req.method !== 'GET') return next();
 
-        const key = `${prefix}:${req.method}:${req.originalUrl || req.url}`;
+        const key = `${prefix}:${req.method}:${options.roundCoords ? roundedCoordsUrl(req.originalUrl || req.url) : (req.originalUrl || req.url)}`;
         const redis = config.redisEnabled ? getRedisClient() : null;
         const redisReady = Boolean(redis?.isReady);
 
         try {
-            if (redisReady) {
-                const cachedData = await redis.get(key);
-                if (cachedData) {
-                    res.setHeader('X-Cache', 'HIT');
-                    return res.json(JSON.parse(cachedData));
-                }
-            } else {
-                const cachedBody = await getMemoryCached(key);
-                if (cachedBody) {
-                    res.setHeader('X-Cache', 'HIT');
-                    return res.json(cachedBody);
-                }
+            // The body is cached as the JSON TEXT and sent back as-is: the old HIT path did
+            // JSON.parse + res.json (stringify again) on every request, which for 60-120 KB
+            // lists was the main CPU cost of a cache hit.
+            const cachedText = redisReady ? await redis.get(key) : await getMemoryCached(key);
+            if (cachedText) {
+                res.setHeader('X-Cache', 'HIT');
+                res.setHeader('Content-Type', 'application/json; charset=utf-8');
+                return res.send(typeof cachedText === 'string' ? cachedText : JSON.stringify(cachedText));
             }
 
             const originalJson = res.json.bind(res);
             res.json = (body) => {
                 if (res.statusCode < 400) {
                     res.setHeader('X-Cache', 'MISS');
+                    const text = JSON.stringify(body);
                     if (redisReady) {
-                        redis.set(key, JSON.stringify(body), { EX: ttlInSeconds })
+                        redis.set(key, text, { EX: ttlInSeconds })
                             .catch((err) => logger.error(`Redis caching failed for ${key}: ${err.message}`));
                     } else {
-                        setMemoryCached(key, body, ttlInSeconds);
+                        setMemoryCached(key, text, ttlInSeconds);
                     }
                 }
                 return originalJson(body);
@@ -121,6 +118,41 @@ export const cacheResponse = (ttlInSeconds = 300, prefix = 'api_cache') => {
             logger.warn(`Cache middleware error: ${err.message}`);
             next();
         }
+    };
+};
+
+/**
+ * Cache key helper: lat/lng (also latitude/longitude) rounded to 3 decimals (~110 m) so customers
+ * standing in the same street share one cached answer instead of every GPS jitter missing the cache.
+ */
+function roundedCoordsUrl(url) {
+    return String(url).replace(/([?&](?:lat|lng|latitude|longitude)=)(-?\d+\.?\d*)/gi, (_m, head, num) => `${head}${Number(num).toFixed(3)}`);
+}
+
+/**
+ * Express middleware: after any successful write (POST/PUT/PATCH/DELETE) under the router it is
+ * mounted on, drop every cached response whose key starts with `prefixPattern` (e.g. 'qc_*').
+ * Debounced so a burst of seller/admin writes triggers one scan, not hundreds.
+ */
+export const invalidateCacheOnWrite = (prefixPattern, minGapMs = 3000) => {
+    let last = 0;
+    let trailing = null;
+    return (req, res, next) => {
+        if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+        res.on('finish', () => {
+            if (res.statusCode >= 400) return;
+            const now = Date.now();
+            if (now - last >= minGapMs) {
+                last = now;
+                invalidateCache(prefixPattern);
+                return;
+            }
+            // inside the gap: one trailing clear so the last write of a burst is covered too
+            if (!trailing) {
+                trailing = setTimeout(() => { trailing = null; last = Date.now(); invalidateCache(prefixPattern); }, minGapMs);
+            }
+        });
+        next();
     };
 };
 

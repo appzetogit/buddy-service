@@ -19,7 +19,11 @@ const app = express();
 app.set('trust proxy', 1);
 
 // Gzip/Brotli-compatible compression for JSON responses
-app.use(compression());
+// Behind nginx the response is compressed there (gzip_types json): set NODE_COMPRESSION=false to skip the
+// second, Node-side compression pass (CPU on the single event-loop thread). Default stays on.
+if (process.env.NODE_COMPRESSION !== 'false') {
+    app.use(compression());
+}
 
 // Request ID tracing (before other middlewares so all logs can use it)
 app.use(requestIdMiddleware);
@@ -46,7 +50,11 @@ app.use(helmet({
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
 }));
 app.use(cors());
-app.use(morgan('dev'));
+// Production: log only failures (status >= 400); a line for every request is synchronous console I/O on the
+// hot path. LOG_ALL_REQUESTS=true brings back the full access log.
+app.use(morgan('dev', {
+    skip: (_req, res) => config.nodeEnv === 'production' && process.env.LOG_ALL_REQUESTS !== 'true' && res.statusCode < 400,
+}));
 
 // Locally uploaded files (replaces Cloudinary). Served before the API's JSON body parser since
 // these are plain GETs, not API calls, and shouldn't count against /api rate limits.

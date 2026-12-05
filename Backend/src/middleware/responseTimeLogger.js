@@ -9,6 +9,8 @@ export const responseTimeLogger = (req, res, next) => {
     const requestId = req.requestId || '-';
     res.on('finish', () => {
         const duration = Date.now() - start;
+        // Production: only slow (>= 1 s) or failed requests; every request used to add a synchronous log line.
+        if (process.env.NODE_ENV === 'production' && process.env.LOG_ALL_REQUESTS !== 'true' && duration < 1000 && res.statusCode < 400) return;
         logger.info(`[${requestId}] ${req.method} ${req.originalUrl} ${res.statusCode} ${duration}ms`);
     });
     next();

@@ -46,7 +46,7 @@ import masterProfileRoutes from '../core/profile/profile.routes.js';
 import identityRoutes from '../core/identity/identity.routes.js';
 import driverOnboardingRoutes from '../core/identity/driverOnboarding.routes.js';
 import driverModeRoutes from '../core/identity/driverMode.routes.js';
-import { cacheResponse } from '../middleware/cache.js';
+import { cacheResponse, invalidateCacheOnWrite } from '../middleware/cache.js';
 import locationRoutes from '../core/location/routes/location.routes.js';
 
 const router = express.Router();
@@ -93,6 +93,8 @@ router.use('/v1/common/admin/access', authMiddleware, requireRoles('ADMIN'), adm
 router.use('/v1/gigs/admin', gigAdminRouter);
 router.use('/v1/gigs/rider', gigRiderRouter);
 router.use('/v1/food/admin', authMiddleware, requireRoles('ADMIN'), adminAccessGuard, restaurantAdminRoutes);
+router.use('/v1/quick-commerce/admin', invalidateCacheOnWrite('qc_*'));
+router.use('/v1/seller', invalidateCacheOnWrite('qc_*'));
 router.use('/v1/quick-commerce/admin', authMiddleware, requireRoles('ADMIN'), adminAccessGuard, quickCommerceAdminRoutes);
 router.use('/v1/quick-commerce/delivery', quickCommerceDeliveryRoutes);
 // Must be mounted before the generic '/v1/quick-commerce' router below, or that router's own

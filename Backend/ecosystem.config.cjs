@@ -23,6 +23,26 @@ module.exports = {
       },
     },
     {
+      // Scale-out pool for PUBLIC READ traffic (catalog, restaurants, banners...). nginx sends those GETs to
+      // port 9100 (see docs/performance-scaling.md); everything else - login, orders, payments, Socket.IO,
+      // Taxi, riders - stays on the main process above. API_ONLY=true => no sockets / loops / queues here,
+      // so any number of instances is safe. Set instances to your CPU count - 1.
+      name: 'Buddy-service-api',
+      script: 'server.js',
+      cwd: __dirname,
+      instances: 3,
+      exec_mode: 'cluster',
+      autorestart: true,
+      max_memory_restart: '700M',
+      env: {
+        NODE_ENV: 'production',
+        API_ONLY: 'true',
+        PORT: 9100,
+        HOST: '127.0.0.1',
+        NODE_COMPRESSION: 'false',
+      },
+    },
+    {
       name: 'buddy-worker-order',
       script: 'src/queues/workers/order.worker.js',
       cwd: __dirname,

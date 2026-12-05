@@ -48,8 +48,32 @@ const gracefulShutdown = async (signal) => {
     }, SHUTDOWN_TIMEOUT_MS);
 };
 
+/**
+ * API_ONLY=true: a stateless read-only API worker (used as the scaled-out "api pool" in pm2 cluster mode).
+ * It serves HTTP only - no Socket.IO, Taxi dispatch/surge loops, watchdogs, queues or schedulers - so any
+ * number of copies can run without doing the background jobs twice. The single main process keeps all of that.
+ */
+const startApiOnly = async () => {
+    validateConfig();
+    await connectDB();
+    if (config.redisEnabled) await connectRedis();
+    const httpServer = http.createServer(app);
+    server = httpServer.listen(config.port, config.host, () => {
+        logger.info(`API-only worker (pid ${process.pid}) listening on ${config.host}:${config.port}`);
+    });
+    server.keepAliveTimeout = 65000; // longer than nginx's upstream keepalive so reused connections are never cut mid-request
+    server.headersTimeout = 66000;
+    process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+    process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+    process.on('uncaughtException', (err) => { logger.error(`Uncaught Exception: ${err?.message || err}`); process.exit(1); });
+};
+
 const startServer = async () => {
     try {
+        if (process.env.API_ONLY === 'true') {
+            await startApiOnly();
+            return;
+        }
         validateConfig();
         initializeFirebaseRealtime();
 
@@ -121,6 +145,9 @@ const startServer = async () => {
         }
 
         // 6. Start the HTTP server
+        // keep-alive longer than nginx's upstream keepalive so reused connections are not cut mid-request
+        httpServer.keepAliveTimeout = 65000;
+        httpServer.headersTimeout = 66000;
         server = httpServer.listen(config.port, config.host, () => {
             logger.info(`Server running in ${config.nodeEnv} mode on ${config.host}:${config.port}`);
             console.log(`🌐 [URL] http://localhost:${config.port}`);
