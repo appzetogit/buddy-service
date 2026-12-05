@@ -12,12 +12,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 JMX = os.path.join(HERE, "buddy-readonly-load.jmx")
 JMETER = r"C:\Program Files\apache-jmeter-5.6.3\bin\jmeter.bat"
 ENVF = "/root/Buddy-service/Backend/.env"
+BAK = f"{ENVF}.bak-loadtest-{int(time.time())}"  # unique per run, so a restore always returns THIS run's starting .env
 STAGES = [  # users, ramp seconds, total seconds
     (100, 20, 140),
     (250, 30, 150),
     (500, 45, 165),
     (750, 60, 180),
     (1000, 60, 240),
+    (1500, 90, 270),   # bonus stage, only runs if 1000 was healthy
 ]
 ABORT_ERR_PCT = 10.0   # errors in the last 30 s
 ABORT_AVG_MS = 8000    # average response in the last 30 s
@@ -60,7 +62,7 @@ SAMPLE_CMD = (
     "cat /proc/loadavg | cut -d' ' -f1; "
     "awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo; "
     "top -bn1 | awk '/^%Cpu/{print 100-$8}'; "
-    "ps -eo comm,%cpu,rss --no-headers | awk '{c[$1]+=$2; r[$1]+=$3} END{print int(c[\"node\"]*10)/10, int(r[\"node\"]/1024), int(c[\"mongod\"]*10)/10, int(r[\"mongod\"]/1024), int(c[\"nginx\"]*10)/10, int(c[\"redis-server\"]*10)/10}'; "
+    "ps -eo %cpu,rss,comm,args --no-headers | awk '$3==\"mongod\"{mc+=$1;mr+=$2} $3==\"nginx\"{nc+=$1} $3==\"redis-server\"{rc+=$1} /server\.js/{nd+=$1;nr+=$2} END{print int(nd*10)/10, int(nr/1024), int(mc*10)/10, int(mr/1024), int(nc*10)/10, int(rc*10)/10}'; "
     "ss -tn state established '( sport = :443 or sport = :80 )' | wc -l"
 )
 
@@ -152,8 +154,8 @@ def stage(users, ramp, total, idx):
 results = {"stages": [], "abort": None}
 try:
     log("backing up .env and raising RATE_LIMIT_MAX for the test window")
-    run(f"cp -n {ENVF} {ENVF}.bak-loadtest && sed -i 's/^RATE_LIMIT_MAX=.*/RATE_LIMIT_MAX=1000000/' {ENVF} && grep -n '^RATE_LIMIT_MAX' {ENVF}")
-    run("pm2 restart Buddy-service-backend --update-env >/dev/null 2>&1; sleep 12", 60)
+    run(f"cp {ENVF} {BAK} && sed -i 's/^RATE_LIMIT_MAX=.*/RATE_LIMIT_MAX=1000000/' {ENVF} && grep -n '^RATE_LIMIT_MAX' {ENVF}")
+    run("pm2 restart Buddy-service-backend Buddy-service-api --update-env >/dev/null 2>&1; sleep 20", 60)
     ok, ht = health(); log("health after restart", ok, ht)
     if not ok:
         raise SystemExit("backend not healthy after restart")
@@ -172,7 +174,7 @@ try:
 finally:
     log("restoring .env and restarting backend")
     try:
-        log(run(f"[ -f {ENVF}.bak-loadtest ] && cp {ENVF}.bak-loadtest {ENVF} && grep -n '^RATE_LIMIT_MAX' {ENVF}; pm2 restart Buddy-service-backend --update-env >/dev/null 2>&1; sleep 10"), 60)
+        log(run(f"[ -f {BAK} ] && cp {BAK} {ENVF} && grep -n '^RATE_LIMIT_MAX' {ENVF}; pm2 restart Buddy-service-backend Buddy-service-api --update-env >/dev/null 2>&1; sleep 15"), 60)
         log("health after restore", health())
     except Exception as ex:
         log("RESTORE FAILED - restore manually:", ex)
