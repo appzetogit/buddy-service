@@ -50,11 +50,12 @@ app.use(helmet({
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
 }));
 app.use(cors());
-// Production: log only failures (status >= 400); a line for every request is synchronous console I/O on the
-// hot path. LOG_ALL_REQUESTS=true brings back the full access log.
-app.use(morgan('dev', {
-    skip: (_req, res) => config.nodeEnv === 'production' && process.env.LOG_ALL_REQUESTS !== 'true' && res.statusCode < 400,
-}));
+// Request access log. In production it is OFF by default: failed (>= 400) and slow (>= 1 s) requests are
+// already logged by errorHandler / responseTimeLogger, and morgan costs ~3 % CPU + a synchronous console
+// write per request. LOG_ALL_REQUESTS=true brings the full access log back.
+if (config.nodeEnv !== 'production' || process.env.LOG_ALL_REQUESTS === 'true') {
+    app.use(morgan('dev'));
+}
 
 // Locally uploaded files (replaces Cloudinary). Served before the API's JSON body parser since
 // these are plain GETs, not API calls, and shouldn't count against /api rate limits.

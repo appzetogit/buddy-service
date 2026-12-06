@@ -4,6 +4,7 @@ import { config } from '../config/env.js';
 
 const MEMORY_CACHE_MAX = Number(process.env.MEMORY_CACHE_MAX_ENTRIES || 500);
 const memoryStore = new Map();
+const inflight = new Map(); // key -> Promise<string|null> of the request currently computing it
 
 function patternToRegex(pattern) {
     const escaped = String(pattern).replace(/[.+?^${}()|[\]\\]/g, '\\$&');
@@ -98,6 +99,34 @@ export const cacheResponse = (ttlInSeconds = 300, prefix = 'api_cache', options 
                 return res.send(typeof cachedText === 'string' ? cachedText : JSON.stringify(cachedText));
             }
 
+            // Single-flight: when many requests miss the same key at once (cache expiry, restart, first
+            // visit) only the first one runs the handler; the others wait for its answer. Without this a
+            // burst of N users recomputes the same heavy list N times (restaurants list: 3.9 s average
+            // at 48 concurrent cold requests in the profile run).
+            const flightKey = `${redisReady ? 'r' : 'm'}:${key}`;
+            const pending = inflight.get(flightKey);
+            if (pending) {
+                const text = await pending;
+                if (text) {
+                    res.setHeader('X-Cache', 'COALESCED');
+                    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+                    return res.send(text);
+                }
+                return next(); // the leader failed / answered with an error: compute on our own
+            }
+            let finishFlight;
+            const flight = new Promise((resolve) => { finishFlight = resolve; });
+            inflight.set(flightKey, flight);
+            let flightDone = false;
+            const endFlight = (text) => {
+                if (flightDone) return;
+                flightDone = true;
+                inflight.delete(flightKey);
+                finishFlight(text);
+            };
+            res.on('close', () => endFlight(null));
+            setTimeout(() => endFlight(null), 20000).unref?.();
+
             const originalJson = res.json.bind(res);
             res.json = (body) => {
                 if (res.statusCode < 400) {
@@ -109,6 +138,9 @@ export const cacheResponse = (ttlInSeconds = 300, prefix = 'api_cache', options 
                     } else {
                         setMemoryCached(key, text, ttlInSeconds);
                     }
+                    endFlight(text);
+                } else {
+                    endFlight(null);
                 }
                 return originalJson(body);
             };

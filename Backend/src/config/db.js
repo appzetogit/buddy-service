@@ -20,9 +20,15 @@ export const assertMongoConnected = () => {
 
 export const connectDB = async () => {
     try {
-        const poolSize = Number(process.env.MONGO_MAX_POOL_SIZE || 10);
+        // Default pool was 10 connections: under load every request beyond 10 concurrent queries just queued in
+        // the driver. 50 is far below MongoDB's own limit even with the 3-instance API pool + workers.
+        const poolSize = Number(process.env.MONGO_MAX_POOL_SIZE || 50);
+        // Index creation on every start (1000+ createIndex calls) is only needed on the main process; the
+        // API-only pool never builds indexes (MONGO_AUTO_INDEX=false forces it off everywhere).
+        const autoIndex = !(process.env.API_ONLY === 'true' || process.env.MONGO_AUTO_INDEX === 'false');
         const conn = await mongoose.connect(config.mongodbUri, {
-            maxPoolSize: Number.isFinite(poolSize) && poolSize > 0 ? poolSize : 10,
+            autoIndex,
+            maxPoolSize: Number.isFinite(poolSize) && poolSize > 0 ? poolSize : 50,
             serverSelectionTimeoutMS: Number(process.env.MONGO_CONNECT_TIMEOUT_MS || 10000),
             socketTimeoutMS: Number(process.env.MONGO_SOCKET_TIMEOUT_MS || 45000),
         });

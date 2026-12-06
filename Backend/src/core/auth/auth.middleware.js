@@ -65,6 +65,23 @@ export const optionalAuthMiddleware = (req, res, next) => {
     return next();
 };
 
+// Short-lived "is this account still active" cache. Every authenticated request used to cost one MongoDB
+// findById (apps poll constantly). A deactivated / banned account is now locked out within ~10 s instead
+// of instantly. Per process, capped, no cross-process state needed.
+const ACTIVE_TTL_MS = Number(process.env.AUTH_ACTIVE_CACHE_MS || 10000);
+const activeCache = new Map();
+const activeCacheGet = (k) => {
+    const e = activeCache.get(k);
+    if (!e) return null;
+    if (e.exp <= Date.now()) { activeCache.delete(k); return null; }
+    return e;
+};
+const activeCacheSet = (k, ok) => {
+    if (ACTIVE_TTL_MS <= 0) return;
+    if (activeCache.size > 20000) activeCache.clear();
+    activeCache.set(k, { ok, exp: Date.now() + ACTIVE_TTL_MS });
+};
+
 export const authMiddleware = (req, res, next) => {
     const authHeader = req.headers.authorization || '';
     const token = authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
@@ -81,19 +98,25 @@ export const authMiddleware = (req, res, next) => {
         };
         if (decoded.role === 'USER') {
             // Enforce active status in real-time - deactivated users are logged out on next request.
+            const cachedUser = activeCacheGet(`U:${decoded.userId}`);
+            if (cachedUser?.ok) return next();
             FoodUser.findById(decoded.userId).select('isActive').lean().then((doc) => {
                 if (!doc || doc.isActive === false) {
                     return sendError(res, 401, 'User account is deactivated');
                 }
+                activeCacheSet(`U:${decoded.userId}`, true);
                 next();
             }).catch(() => sendError(res, 503, 'Service temporarily unavailable. Please retry.')); // not 401: a DB hiccup must not log the person out
             return;
         }
         if (decoded.role === 'RESTAURANT') {
+            const cachedRest = activeCacheGet(`R:${decoded.userId}`);
+            if (cachedRest?.ok) return next();
             FoodRestaurant.findById(decoded.userId).select('status isActive rejectionReason bannedAt').lean().then((doc) => {
                 if (!doc || isRestaurantBanned(doc)) {
                     return sendError(res, 403, 'Restaurant account has been banned');
                 }
+                activeCacheSet(`R:${decoded.userId}`, true);
                 next();
             }).catch(() => sendError(res, 503, 'Service temporarily unavailable. Please retry.')); // not 401: a DB hiccup must not log the person out
             return;

@@ -6,6 +6,8 @@ import { verifyAccessToken } from '../core/auth/token.util.js';
 
 
 let io = null;
+/** `${partnerId}:${orderId}` -> expiry ms; avoids a DB lookup on every rider location ping. */
+const locationAuthCache = new Map();
 
 function logDeliverySocket(message, extra = {}) {
     const suffix = Object.keys(extra).length ? ` ${JSON.stringify(extra)}` : '';
@@ -248,32 +250,6 @@ export const initSocket = async (server) => {
                 ? { _id: new mongoose.Types.ObjectId(rawOrderId) }
                 : { $or: [{ order_id: rawOrderId }, { orderId: rawOrderId }] };
 
-            const { FoodOrder } = await import('../modules/food/orders/models/order.model.js');
-
-            // Authorization: only the delivery partner actually assigned to this
-            // order may broadcast/persist a location for it - previously any
-            // authenticated delivery partner could spoof any orderId here.
-            try {
-                const assignedOrder = await FoodOrder.findOne({
-                    ...orderIdentityFilter,
-                    $or: [
-                        { 'dispatch.deliveryPartnerId': userId },
-                        { 'dispatch.sharedPartnerId': userId },
-                    ],
-                }).select('_id').lean();
-                if (!assignedOrder) {
-                    logDeliverySocket('Rejected update-location: partner not assigned to order', {
-                        socketId: socket.id,
-                        deliveryPartnerId: String(userId),
-                        orderId: rawOrderId,
-                    });
-                    return;
-                }
-            } catch (err) {
-                logger.error(`update-location authorization check failed: ${err.message}`);
-                return;
-            }
-
             const { getRedisClient } = await import('../config/redis.js');
             const redis = getRedisClient();
 
@@ -291,6 +267,42 @@ export const initSocket = async (server) => {
                 }
             }
 
+            const { FoodOrder } = await import('../modules/food/orders/models/order.model.js');
+
+            // Authorization: only the delivery partner actually assigned to this
+            // order may broadcast/persist a location for it - previously any
+            // authenticated delivery partner could spoof any orderId here.
+            try {
+                // Assignment cache: this check was a MongoDB findOne on EVERY location ping (every few
+                // seconds per rider). Positive results are remembered for 60 s.
+                const authKey = `${userId}:${rawOrderId}`;
+                const authHit = locationAuthCache.get(authKey);
+                const assignedOrder = authHit && authHit > now
+                    ? { _id: true }
+                    : await FoodOrder.findOne({
+                        ...orderIdentityFilter,
+                        $or: [
+                            { 'dispatch.deliveryPartnerId': userId },
+                            { 'dispatch.sharedPartnerId': userId },
+                        ],
+                    }).select('_id').lean();
+                if (assignedOrder && !(authHit && authHit > now)) {
+                    if (locationAuthCache.size > 5000) locationAuthCache.clear();
+                    locationAuthCache.set(authKey, now + 60000);
+                }
+                if (!assignedOrder) {
+                    logDeliverySocket('Rejected update-location: partner not assigned to order', {
+                        socketId: socket.id,
+                        deliveryPartnerId: String(userId),
+                        orderId: rawOrderId,
+                    });
+                    return;
+                }
+            } catch (err) {
+                logger.error(`update-location authorization check failed: ${err.message}`);
+                return;
+            }
+
             const payload = {
                 orderId: String(data.orderId),
                 deliveryPartnerId: String(userId),
@@ -305,7 +317,7 @@ export const initSocket = async (server) => {
                 timestamp: now
             };
 
-            logDeliverySocket('Location update received', {
+            if (process.env.LOG_SOCKET_LOCATION === 'true') logDeliverySocket('Location update received', {
                 socketId: socket.id,
                 deliveryPartnerId: String(userId),
                 orderId: String(data.orderId),
