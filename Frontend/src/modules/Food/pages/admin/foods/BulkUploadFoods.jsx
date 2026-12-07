@@ -45,7 +45,7 @@ export default function AdminBulkUploadFoods() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", "food-bulk-upload-template.xlsx");
+      link.setAttribute("download", `food-${restaurants.find((r) => r.id === restaurantId)?.label || "restaurant"}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();

@@ -4,7 +4,7 @@ import { FoodRestaurant } from '../restaurant/models/restaurant.model.js';
 import { FoodItem } from '../admin/models/food.model.js';
 import { FoodCategory } from '../admin/models/category.model.js';
 import { uploadImageBuffer } from '../../../services/localUpload.service.js';
-import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS } from './bulkImage.js';
+import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS, sheetName, markTemplateOwner } from './bulkImage.js';
 import { ACTIVE_PUBLIC_CATEGORY_FILTER, GLOBAL_CATEGORY_FILTER, categoryAllowsFoodType } from './categoryWorkflow.js';
 
 // Bulk Excel import for Foods and Addons, shared by both the admin panel and
@@ -261,8 +261,9 @@ export async function bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId,
 
 export async function generateTemplateBuffer({ kind, includeRestaurant, restaurantId }) {
     const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet(kind === 'food' ? 'Foods' : 'Addons');
     const context = restaurantId ? await loadRestaurantCategories(restaurantId) : null;
+    // The tab carries the restaurant's name so the file is recognisable when opened.
+    const sheet = workbook.addWorksheet(sheetName(context?.restaurant.restaurantName, kind === 'food' ? 'Foods' : 'Addons'));
 
     const baseHeaders = kind === 'food'
         ? ['Food Name', 'Description', 'Price', 'Food Type', 'Category', 'Variants', 'Image URL']
@@ -289,6 +290,8 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
     const column = (title) => headers.indexOf(title) + 1;
     addDropdown(workbook, sheet, column('Food Type'), context?.restaurant.pureVegRestaurant ? ['Veg'] : ['Veg', 'Non-Veg']);
     if (context) addDropdown(workbook, sheet, column('Category'), [...context.byName.values()].map((c) => c.name));
+
+    if (context) markTemplateOwner(workbook, restaurantId, context.restaurant.restaurantName);
 
     return workbook.xlsx.writeBuffer();
 }

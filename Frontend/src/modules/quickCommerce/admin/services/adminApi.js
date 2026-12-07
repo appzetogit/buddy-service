@@ -268,7 +268,8 @@ export const adminApi = {
 
   deleteProduct: (id) => axiosInstance.delete(`/quick-commerce/admin/products/${id}`),
 
-  getProductBulkTemplate: () => axiosInstance.get('/quick-commerce/admin/products/bulk-template', {
+  getProductBulkTemplate: (sellerId) => axiosInstance.get('/quick-commerce/admin/products/bulk-template', {
+    params: { sellerId },
     responseType: 'blob',
   }),
 

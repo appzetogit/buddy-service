@@ -1,10 +1,11 @@
 import ExcelJS from 'exceljs';
 import { createSellerProductController, updateSellerProductController } from '../controllers/seller.controller.js';
 import { buildSellerCategoryTree } from './sellerCatalog.service.js';
+import { Seller } from '../models/seller.model.js';
 import { SellerProduct } from '../models/sellerProduct.model.js';
 // Generic Excel-row / image helpers shared with the food module.
 import { parseWorkbookRows, buildImageMap } from '../../../food/shared/bulkImport.service.js';
-import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS } from '../../../food/shared/bulkImage.js';
+import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS, sheetName, markTemplateOwner } from '../../../food/shared/bulkImage.js';
 
 export { parseWorkbookRows, buildImageMap };
 
@@ -190,9 +191,12 @@ export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryR
     return { dryRun, ok, created, updated, failed, totalRows: rows.length };
 }
 
-export async function generateSellerTemplateBuffer() {
+export async function generateSellerTemplateBuffer(sellerId) {
+    const seller = sellerId ? await Seller.findById(sellerId).select('shopName name').lean() : null;
+    if (sellerId && !seller) throw makeError('Seller not found');
+    const shopName = seller?.shopName || seller?.name || '';
     const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet('Products');
+    const sheet = workbook.addWorksheet(sheetName(shopName, 'Products'));
 
     const headers = [
         'Product Name', 'Description', 'Brand', 'Category Path', 'Tags',
@@ -205,6 +209,7 @@ export async function generateSellerTemplateBuffer() {
 
     const notes = workbook.addWorksheet('Instructions');
     [
+        ...(seller ? [`Store: ${shopName}`] : []),
         'Fill one row per product on the first sheet.',
         'Category Path: pick from the dropdown (Header > Category > Subcategory).',
         'Either fill Price / Stock / Image URLs (single product) OR Variants (several sizes/packs).',
@@ -217,6 +222,7 @@ export async function generateSellerTemplateBuffer() {
     notes.getColumn(1).width = 110;
 
     addDropdown(workbook, sheet, headers.indexOf('Category Path') + 1, [...(await listCategoryPaths()).values()].map((p) => p.label));
+    if (seller) markTemplateOwner(workbook, sellerId, shopName);
 
     return workbook.xlsx.writeBuffer();
 }

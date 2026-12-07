@@ -43,16 +43,20 @@ export default function BulkUploadProducts() {
   }, []);
 
   const downloadTemplate = async () => {
+    if (!sellerId) {
+      toast.error('Please select a seller first');
+      return;
+    }
     try {
       setDownloadingTemplate(true);
-      const response = await adminApi.getProductBulkTemplate();
+      const response = await adminApi.getProductBulkTemplate(sellerId);
       const blob = new Blob([response.data], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', 'product-bulk-upload-template.xlsx');
+      link.setAttribute('download', `products-${sellerOptions.find((s) => s.id === sellerId)?.label || 'seller'}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();

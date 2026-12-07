@@ -76,6 +76,9 @@ Check (`dryRun=true`):
 
 Import: same shape, with `created` and `updated` filled (`{ row, id, name }`) and `ok` empty.
 
+**Template belongs to one account.** A template downloaded by another restaurant / store is rejected with HTTP 400:
+`This template was downloaded for "<name>". ...`. Show `message` as it is. Always upload the file made from the app's own "Download template".
+
 A wrong file (no file, no rows, over 500 rows) returns HTTP 400 with `message`.
 
 ## Excel columns (for in-app help text)

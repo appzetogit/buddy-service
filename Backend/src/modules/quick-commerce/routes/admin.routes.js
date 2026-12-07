@@ -129,6 +129,8 @@ router.delete("/categories/:categoryId", removeCategory);
 
 // Products
 router.get("/products", getAdminProducts);
+// Must stay above /products/:productId, which would otherwise read "bulk-template" as a product id.
+router.get("/products/bulk-template", downloadProductBulkTemplateAdmin);
 router.get("/products/:productId", getAdminProductById);
 router.post(
   "/products",
@@ -157,7 +159,7 @@ router.put(
 router.delete("/products/:productId", removeProduct);
 
 // Bulk Upload (Excel + images). Admin picks the seller via the `sellerId` form field.
-router.get("/products/bulk-template", downloadProductBulkTemplateAdmin);
+// router.get("/products/bulk-template", downloadProductBulkTemplateAdmin);  (moved above /products/:productId)
 router.post(
   "/products/bulk-upload",
   bulkUpload.fields([{ name: "file", maxCount: 1 }, { name: "images", maxCount: 300 }]),

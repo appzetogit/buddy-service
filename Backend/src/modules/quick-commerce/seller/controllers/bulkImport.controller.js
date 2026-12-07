@@ -5,12 +5,14 @@ import {
     bulkCreateSellerProducts,
     generateSellerTemplateBuffer
 } from '../services/bulkImport.service.js';
+import { assertTemplateOwner } from '../../../food/shared/bulkImage.js';
 
 const sellerScope = (req) => req.user?.userId;
 
 export async function downloadProductBulkTemplate(req, res, next) {
     try {
-        const buffer = await generateSellerTemplateBuffer();
+        // Admin route passes ?sellerId=; a seller always gets their own.
+        const buffer = await generateSellerTemplateBuffer(String(req.query?.sellerId || '').trim() || sellerScope(req));
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         res.setHeader('Content-Disposition', 'attachment; filename="product-bulk-upload-template.xlsx"');
         res.send(Buffer.from(buffer));
@@ -24,6 +26,7 @@ export async function bulkUploadProductsExcelController(req, res, next) {
         const sellerId = sellerScope(req);
         const file = req.files?.file?.[0];
         if (!file) return sendError(res, 400, 'Excel file is required');
+        await assertTemplateOwner(file.buffer, sellerId);
         const rows = await parseWorkbookRows(file.buffer);
         if (rows.length === 0) return sendError(res, 400, 'No data rows found in the excel file');
         const imagesMap = buildImageMap(req.files?.images || []);
@@ -36,6 +39,7 @@ export async function bulkUploadProductsExcelController(req, res, next) {
 
 // Admin: same flow, but the seller is the one the admin picked (form field), not the authenticated user.
 export async function downloadProductBulkTemplateAdmin(req, res, next) {
+    if (!String(req.query?.sellerId || '').trim()) return sendError(res, 400, 'sellerId is required');
     return downloadProductBulkTemplate(req, res, next);
 }
 
@@ -45,6 +49,7 @@ export async function bulkUploadProductsExcelAdminController(req, res, next) {
         if (!sellerId) return sendError(res, 400, 'sellerId is required');
         const file = req.files?.file?.[0];
         if (!file) return sendError(res, 400, 'Excel file is required');
+        await assertTemplateOwner(file.buffer, sellerId, { required: true });
         const rows = await parseWorkbookRows(file.buffer);
         if (rows.length === 0) return sendError(res, 400, 'No data rows found in the excel file');
         const imagesMap = buildImageMap(req.files?.images || []);

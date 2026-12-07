@@ -3,6 +3,7 @@
 import dns from 'dns/promises';
 import net from 'net';
 import sharp from 'sharp';
+import ExcelJS from 'exceljs';
 import { ValidationError } from '../../../core/auth/errors.js';
 import { uploadImageBufferDetailed, extractImagePublicIdFromUrl } from '../../../services/localUpload.service.js';
 
@@ -77,6 +78,33 @@ export async function saveImageFromUrl(value, folder) {
     const buffer = await fetchImage(url);
     const saved = await uploadImageBufferDetailed(buffer, folder);
     return { url: saved.secure_url, publicId: saved.public_id };
+}
+
+/** Excel tab names allow 31 characters and none of []:*?/\\ */
+export const sheetName = (name, fallback) => String(name || '').replace(/[[\]:*?/\\']/g, ' ').trim().slice(0, 31) || fallback;
+
+/** Remembers which restaurant / store a template was made for (hidden sheet). */
+export function markTemplateOwner(workbook, id, name) {
+    const sheet = workbook.addWorksheet('Owner', { state: 'veryHidden' });
+    sheet.addRow([String(id), String(name || '')]);
+}
+
+/**
+ * Rejects the whole file when it was downloaded for a different restaurant / store than the one being uploaded to.
+ * `required`: the admin picks the target by hand, so a file with no owner mark is refused too.
+ */
+export async function assertTemplateOwner(buffer, targetId, { required = false } = {}) {
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(buffer);
+    const sheet = workbook.getWorksheet('Owner');
+    const id = String(sheet?.getCell('A1').value || '');
+    if (!id) {
+        if (required) throw new ValidationError('This file is not a template of the selected account. Download the template again after selecting it.');
+        return;
+    }
+    if (id !== String(targetId)) {
+        throw new ValidationError(`This template was downloaded for "${sheet.getCell('B1').value || 'another account'}". Select that one, or download a new template for the selected one.`);
+    }
 }
 
 /** In-cell dropdown for rows 2..MAX_BULK_ROWS+1; the options live on a hidden sheet. */
