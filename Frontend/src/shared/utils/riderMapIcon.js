@@ -1,4 +1,4 @@
-// Colourful 3D top-view vehicle pictures for the live map (the same artwork the admin uses for Taxi vehicles).
+// Buddy-theme (green) top-view vehicle pictures for the live map (the same artwork the admin uses for Taxi vehicles).
 // Files live in /public/map-vehicles so they load instantly and never depend on a third-party host.
 const BASE = '/map-vehicles';
 // const DEFAULT_ICON = '/MapRider.png';
@@ -22,13 +22,13 @@ export const riderMapIcon = (vehicle, { parcel = false } = {}) => {
   ).toLowerCase();
   if (!type) return DEFAULT_ICON;
   if (/bike|scoot|moped|cycle/.test(type)) return DEFAULT_ICON; // was: parcel ? DEFAULT_ICON : `${BASE}/bike.webp`
-  if (/auto|rickshaw|tuk/.test(type)) return `${BASE}/auto.webp`;
-  if (/suv|xl|innova|van/.test(type)) return `${BASE}/suv.webp`;
-  if (/lcv|tempo|pickup|mini_?truck/.test(type)) return `${BASE}/minitruck.webp`;
-  if (/truck|hcv|mcv/.test(type)) return `${BASE}/truck.webp`;
-  if (/luxur|luxary/.test(type)) return `${BASE}/luxury.webp`;
-  if (/premium/.test(type)) return `${BASE}/premium.webp`;
-  if (/car|cab|sedan|hatch/.test(type)) return `${BASE}/car.webp`;
+  if (/auto|rickshaw|tuk/.test(type)) return `${BASE}/buddy-auto.png`;
+  if (/suv|xl|innova|van/.test(type)) return `${BASE}/buddy-suv.png`;
+  if (/lcv|tempo|pickup|mini_?truck/.test(type)) return `${BASE}/buddy-minitruck.png`;
+  if (/truck|hcv|mcv/.test(type)) return `${BASE}/buddy-truck.png`;
+  if (/luxur|luxary/.test(type)) return `${BASE}/buddy-luxury.png`;
+  if (/premium/.test(type)) return `${BASE}/buddy-premium.png`;
+  if (/car|cab|sedan|hatch/.test(type)) return `${BASE}/buddy-car.png`;
   return DEFAULT_ICON;
 };
 

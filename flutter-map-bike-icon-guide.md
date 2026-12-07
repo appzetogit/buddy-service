@@ -6,13 +6,28 @@ The client wants this rider icon for **bike** orders in Food, Marketplace (Quick
 
 Download it once and add it to the app as an asset (`assets/map/buddy_bike.png`), so the marker never waits for the network.
 
+## All vehicle icons (same green Buddy theme, face north, 256x256 transparent)
+
+| Vehicle | URL |
+|---|---|
+| Bike | `https://sooperbuddy.in/buddy-bike.png` |
+| Auto | `https://sooperbuddy.in/map-vehicles/buddy-auto.png` |
+| Car / Cab | `https://sooperbuddy.in/map-vehicles/buddy-car.png` |
+| SUV | `https://sooperbuddy.in/map-vehicles/buddy-suv.png` |
+| Premium | `https://sooperbuddy.in/map-vehicles/buddy-premium.png` |
+| Luxury | `https://sooperbuddy.in/map-vehicles/buddy-luxury.png` |
+| Mini truck | `https://sooperbuddy.in/map-vehicles/buddy-minitruck.png` |
+| Truck | `https://sooperbuddy.in/map-vehicles/buddy-truck.png` |
+
+The same marker code and route snapping below apply to every vehicle. For Taxi, `vehicleIconUrl` in the ride payload already points to these for new rides.
+
 ## Which icon to use
 
 | Job | Icon |
 |---|---|
 | Food / Marketplace delivery, rider on a bike or scooter | `buddy_bike.png` |
 | Taxi / Parcel ride with a bike | `vehicleIconUrl` from the ride payload (it is this icon for new rides); if empty, `buddy_bike.png` |
-| Taxi with car / auto / truck | unchanged (`vehicleIconUrl`) |
+| Taxi with car / auto / truck | `vehicleIconUrl`; if empty, the matching URL from the table above |
 
 ## Marker (google_maps_flutter)
 
