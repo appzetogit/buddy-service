@@ -14,8 +14,10 @@ async function runBulkImport(req, res, next, { kind, isAdmin, restaurantId }) {
         const rows = await parseWorkbookRows(file.buffer);
         if (rows.length === 0) return sendError(res, 400, 'No data rows found in the excel file');
         const imagesMap = buildImageMap(req.files?.images || []);
+        // Admin picks one restaurant in the panel; without it the sheet's "Restaurant Name" column is used.
+        if (isAdmin) restaurantId = String(req.body?.restaurantId || '').trim() || undefined;
         const data = kind === 'food'
-            ? await bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId })
+            ? await bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, dryRun: req.body?.dryRun === 'true' })
             : await bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId });
         return sendResponse(res, 200, 'Bulk upload processed', data);
     } catch (error) {
@@ -25,7 +27,8 @@ async function runBulkImport(req, res, next, { kind, isAdmin, restaurantId }) {
 
 async function downloadTemplate(req, res, next, { kind, includeRestaurant }) {
     try {
-        const buffer = await generateTemplateBuffer({ kind, includeRestaurant });
+        const restaurantId = includeRestaurant ? String(req.query?.restaurantId || '').trim() : req.user?.userId;
+        const buffer = await generateTemplateBuffer({ kind, includeRestaurant, restaurantId: restaurantId || undefined });
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         res.setHeader('Content-Disposition', `attachment; filename="${kind}-bulk-upload-template.xlsx"`);
         res.send(Buffer.from(buffer));

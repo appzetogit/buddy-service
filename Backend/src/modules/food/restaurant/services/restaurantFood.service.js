@@ -21,6 +21,8 @@ import {
     GLOBAL_CATEGORY_FILTER
 } from '../../shared/categoryWorkflow.js';
 
+import { extractImagePublicIdFromUrl } from '../../../../services/localUpload.service.js';
+
 const toStr = (v) => (v != null ? String(v).trim() : '');
 
 const TERMINAL_ORDER_STATUSES = [
@@ -79,6 +81,7 @@ const shouldUploadImageUrl = (value) => {
     const url = toStr(value);
     if (!url) return false;
     if (isCloudinaryUrl(url)) return false;
+    if (extractImagePublicIdFromUrl(url)) return false;
     if (/^data:/i.test(url) || /^blob:/i.test(url)) return false;
     return /^https?:\/\//i.test(url);
 };

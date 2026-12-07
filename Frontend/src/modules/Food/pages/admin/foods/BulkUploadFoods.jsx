@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import BulkFileCheck from "@/shared/components/BulkFileCheck";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { adminAPI } from "@food/api";
@@ -13,10 +14,31 @@ export default function AdminBulkUploadFoods() {
   const [downloadingTemplate, setDownloadingTemplate] = useState(false);
   const [bulkResult, setBulkResult] = useState(null);
 
+  const [restaurants, setRestaurants] = useState([]);
+  const [restaurantId, setRestaurantId] = useState("");
+
+  useEffect(() => {
+    adminAPI
+      .getRestaurants({ status: "approved" })
+      .then((res) => {
+        const list = res?.data?.data?.restaurants || res?.data?.data || [];
+        setRestaurants(
+          (Array.isArray(list) ? list : [])
+            .map((r) => ({ id: String(r._id || r.id), label: r.restaurantName || r.name || "Restaurant" }))
+            .sort((a, b) => a.label.localeCompare(b.label)),
+        );
+      })
+      .catch(() => toast.error("Failed to load restaurants"));
+  }, []);
+
   const downloadTemplate = async () => {
+    if (!restaurantId) {
+      toast.error("Please select a restaurant first");
+      return;
+    }
     try {
       setDownloadingTemplate(true);
-      const response = await adminAPI.getFoodBulkTemplate();
+      const response = await adminAPI.getFoodBulkTemplate(restaurantId);
       const blob = new Blob([response.data], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
@@ -37,6 +59,10 @@ export default function AdminBulkUploadFoods() {
 
   const handleBulkUpload = async (e) => {
     e.preventDefault();
+    if (!restaurantId) {
+      toast.error("Please select a restaurant first");
+      return;
+    }
     if (!excelFile) {
       toast.error("Please select the filled excel file first");
       return;
@@ -47,6 +73,7 @@ export default function AdminBulkUploadFoods() {
 
     try {
       const data = new FormData();
+      data.append("restaurantId", restaurantId);
       data.append("file", excelFile);
       imageFiles.forEach((file) => data.append("images", file));
 
@@ -55,6 +82,9 @@ export default function AdminBulkUploadFoods() {
       setBulkResult(result);
       if ((result.created || []).length > 0) {
         toast.success(`${result.created.length} food item(s) created`);
+      }
+      if ((result.updated || []).length > 0) {
+        toast.success(`${result.updated.length} food item(s) updated`);
       }
       if ((result.failed || []).length > 0) {
         toast.error(`${result.failed.length} row(s) failed — see details below`);
@@ -81,16 +111,30 @@ export default function AdminBulkUploadFoods() {
         <div>
           <h3 className="text-base sm:text-lg font-semibold text-gray-900 tracking-tight">Bulk Food Upload</h3>
           <p className="text-xs text-gray-500 mt-0.5">
-            Fill an excel with food items for any restaurant (variants included) and upload it together with a folder of images.
+            Pick a restaurant, fill its excel (variants and image links included) and upload it.
           </p>
         </div>
 
         <form onSubmit={handleBulkUpload} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Restaurant</label>
+            <select
+              value={restaurantId}
+              onChange={(e) => { setRestaurantId(e.target.value); setBulkResult(null); }}
+              disabled={isUploading}
+              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-xs bg-white"
+            >
+              <option value="">Select restaurant</option>
+              {restaurants.map((r) => (
+                <option key={r.id} value={r.id}>{r.label}</option>
+              ))}
+            </select>
+          </div>
+
           <ol className="text-xs text-gray-600 list-decimal list-inside space-y-1 bg-gray-50 rounded-xl p-3.5 border border-gray-200">
-            <li>Download the excel template below and fill one row per food item.</li>
-            <li>Fill the "Restaurant Name" column exactly as it appears in the Restaurants list — each row is created for that restaurant.</li>
-            <li>Put every image referenced in the Image column into one folder.</li>
-            <li>Upload the filled excel and select that whole folder below.</li>
+            <li>Select the restaurant, download its excel template and fill one row per food item.</li>
+            <li>Pick Category and Food Type from the dropdowns, and paste each picture's link in Image URL.</li>
+            <li>Upload the filled excel. Items with the same name are updated.</li>
           </ol>
 
           <button
@@ -113,6 +157,9 @@ export default function AdminBulkUploadFoods() {
             />
           </div>
 
+          <BulkFileCheck file={excelFile} upload={adminAPI.bulkUploadFoodsExcel} field="restaurantId" value={restaurantId} />
+
+          {/* Folder upload hidden: images now come from the Image URL column in the excel.
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1">
               Images Folder ({imageFiles.length} selected)
@@ -131,17 +178,23 @@ export default function AdminBulkUploadFoods() {
               Pick the whole folder that has every image the excel refers to — all images inside are picked up automatically.
             </p>
           </div>
+          */}
 
           {bulkResult && (
             <div className="border border-gray-200 rounded-lg divide-y divide-gray-100 text-xs">
               <div className="px-3 py-2 flex items-center justify-between bg-gray-50">
                 <span className="font-medium text-gray-700">
-                  {bulkResult.created?.length || 0} of {bulkResult.totalRows || 0} created
+                  {bulkResult.created?.length || 0} created, {bulkResult.updated?.length || 0} updated of {bulkResult.totalRows || 0}
                 </span>
               </div>
               {(bulkResult.created || []).map((row) => (
                 <div key={row.id} className="px-3 py-2 text-green-700">
                   Row {row.row}: {row.name}
+                </div>
+              ))}
+              {(bulkResult.updated || []).map((row) => (
+                <div key={`u-${row.row}`} className="px-3 py-2 text-blue-700">
+                  Row {row.row}: {row.name} (updated)
                 </div>
               ))}
               {(bulkResult.failed || []).map((row, i) => (

@@ -1,0 +1,96 @@
+// Image URLs typed into the bulk-upload excel: the server downloads them and stores its own copy.
+// Used by both Food and Quick Commerce bulk imports.
+import dns from 'dns/promises';
+import net from 'net';
+import sharp from 'sharp';
+import { ValidationError } from '../../../core/auth/errors.js';
+import { uploadImageBufferDetailed, extractImagePublicIdFromUrl } from '../../../services/localUpload.service.js';
+
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+export const MAX_BULK_ROWS = 500;
+
+// Restaurants/sellers type these URLs, so never let them reach the server's own network (SSRF).
+const blocked = new net.BlockList();
+[['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16],
+    ['172.16.0.0', 12], ['192.168.0.0', 16], ['224.0.0.0', 3]].forEach(([ip, bits]) => blocked.addSubnet(ip, bits, 'ipv4'));
+
+export const isPublicAddress = (ip) => {
+    if (net.isIPv4(ip)) return !blocked.check(ip, 'ipv4');
+    // Only global unicast IPv6 (2000::/3); this also rejects ::1, ULA, link-local and IPv4-mapped forms.
+    return net.isIPv6(ip) && /^[23]/.test(ip);
+};
+
+export const isImageUrl = (value) => /^https?:\/\//i.test(String(value || '').trim());
+
+/** "url1, url2" -> ['url1','url2']; a comma inside a URL is kept. Plain filenames split on commas. */
+export const splitImageList = (value) => {
+    const text = String(value || '').trim();
+    const parts = isImageUrl(text) ? text.split(/[,;\s]+(?=https?:\/\/)/i) : text.split(',');
+    return parts.map((s) => s.trim().replace(/[,;]+$/, '')).filter(Boolean);
+};
+
+async function download(url, hops = 0) {
+    const { protocol, hostname } = new URL(url);
+    if (!/^https?:$/.test(protocol)) throw new ValidationError('Image URL must start with http or https');
+    const addresses = await dns.lookup(hostname.replace(/^\[|\]$/g, ''), { all: true }).catch(() => []);
+    // shortcut: DNS is resolved again by fetch (rebinding window), pin the address if this ever faces hostile users.
+    if (!addresses.length || !addresses.every((a) => isPublicAddress(a.address))) {
+        throw new ValidationError(`Image URL is not reachable: ${url}`);
+    }
+    const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
+    if (response.status >= 300 && response.status < 400 && hops < 3) {
+        return download(new URL(response.headers.get('location'), url).href, hops + 1);
+    }
+    if (!response.ok) throw new ValidationError(`Image URL returned ${response.status}: ${url}`);
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of response.body) {
+        size += chunk.length;
+        if (size > MAX_IMAGE_BYTES) throw new ValidationError(`Image is larger than 8MB: ${url}`);
+        chunks.push(chunk);
+    }
+    return Buffer.concat(chunks);
+}
+
+async function fetchImage(url) {
+    try {
+        const buffer = await download(url);
+        await sharp(buffer).metadata(); // rejects HTML pages and other non-images
+        return buffer;
+    } catch (error) {
+        if (error instanceof ValidationError) throw error;
+        throw new ValidationError(`Not a usable image URL: ${url}`);
+    }
+}
+
+/** Validation run: throws when the URL does not give an image; saves nothing. */
+export async function checkImageUrl(value) {
+    const url = String(value || '').trim();
+    if (!extractImagePublicIdFromUrl(url)) await fetchImage(url);
+}
+
+/** External image URL -> { url, publicId } of our stored copy. Our own upload URLs are kept as they are. */
+export async function saveImageFromUrl(value, folder) {
+    const url = String(value || '').trim();
+    const own = extractImagePublicIdFromUrl(url);
+    if (own) return { url, publicId: own };
+    const buffer = await fetchImage(url);
+    const saved = await uploadImageBufferDetailed(buffer, folder);
+    return { url: saved.secure_url, publicId: saved.public_id };
+}
+
+/** In-cell dropdown for rows 2..MAX_BULK_ROWS+1; the options live on a hidden sheet. */
+export function addDropdown(workbook, sheet, column, options) {
+    if (!column || !options.length) return;
+    const lists = workbook.getWorksheet('Lists') || workbook.addWorksheet('Lists', { state: 'veryHidden' });
+    const listColumn = lists.actualColumnCount + 1;
+    options.forEach((option, i) => { lists.getCell(i + 1, listColumn).value = option; });
+    const letter = lists.getColumn(listColumn).letter;
+    const formula = `Lists!$${letter}$1:$${letter}$${options.length}`;
+    for (let r = 2; r <= MAX_BULK_ROWS + 1; r += 1) {
+        sheet.getCell(r, column).dataValidation = {
+            type: 'list', allowBlank: true, formulae: [formula],
+            showErrorMessage: true, errorTitle: 'Invalid value', error: 'Please choose a value from the dropdown list.',
+        };
+    }
+}

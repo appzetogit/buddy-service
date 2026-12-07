@@ -75,7 +75,7 @@ export const sellerApi = {
   // Raw response (not run through call()) so callers get the same
   // { data: { created, failed, totalRows } } shape as the food module's bulk upload.
   bulkUploadProductsExcel: (formData) =>
-    axiosInstance.post("/seller/products/bulk-upload", formData).then((res) => {
+    axiosInstance.post("/seller/products/bulk-upload", formData, { timeout: 600000 }).then((res) => {
       bustSellerGetCache("/seller/products", "/seller/stats");
       return res;
     }),

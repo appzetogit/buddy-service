@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
+import BulkFileCheck from "@/shared/components/BulkFileCheck";
 import Button from "@shared/components/ui/Button";
 import Badge from "@shared/components/ui/Badge";
 import {
@@ -556,6 +557,9 @@ const AddProduct = () => {
         toast.success(`${result.created.length} product(s) created`);
         clearSellerProductAddDraft();
       }
+      if ((result.updated || []).length > 0) {
+        toast.success(`${result.updated.length} product(s) updated`);
+      }
       if ((result.failed || []).length > 0) {
         toast.error(`${result.failed.length} row(s) failed — see details below`);
       }
@@ -649,15 +653,15 @@ const AddProduct = () => {
           <div>
             <h3 className="text-base sm:text-lg font-semibold text-[#1c1c1e] tracking-tight">Bulk Product Upload</h3>
             <p className="text-xs text-slate-500 font-normal mt-0.5">
-              Fill an excel with your products (variants included) and upload it together with a folder of images.
+              Fill an excel with your products (variants and image links included) and upload it.
             </p>
           </div>
 
           <form onSubmit={handleBulkUpload} className="space-y-4">
             <ol className="text-xs text-slate-600 list-decimal list-inside space-y-1 bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/60">
               <li>Download the excel template below and fill one row per product.</li>
-              <li>Put every image referenced in the Images / Variant Images columns into one folder.</li>
-              <li>Upload the filled excel and select that whole folder below.</li>
+              <li>Pick Category Path from the dropdown, and paste picture links in the Image URL columns.</li>
+              <li>Upload the filled excel. Products with the same name are updated.</li>
             </ol>
 
             <button
@@ -685,6 +689,9 @@ const AddProduct = () => {
               />
             </div>
 
+            <BulkFileCheck file={excelFile} upload={sellerApi.bulkUploadProductsExcel} />
+
+            {/* Folder upload hidden: images now come from the Image URL column in the excel.
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
                 Images Folder ({imageFiles.length} selected)
@@ -703,17 +710,23 @@ const AddProduct = () => {
                 Pick the whole folder that has every image the excel refers to — all images inside are picked up automatically.
               </p>
             </div>
+            */}
 
             {bulkResult && (
               <div className="border border-slate-200 rounded-lg divide-y divide-slate-100 text-xs">
                 <div className="px-3 py-2 flex items-center justify-between bg-slate-50">
                   <span className="font-medium text-slate-700">
-                    {bulkResult.created?.length || 0} of {bulkResult.totalRows || 0} created
+                    {bulkResult.created?.length || 0} created, {bulkResult.updated?.length || 0} updated of {bulkResult.totalRows || 0}
                   </span>
                 </div>
                 {(bulkResult.created || []).map((row) => (
                   <div key={row.id} className="px-3 py-2 text-green-700">
                     Row {row.row}: {row.name}
+                  </div>
+                ))}
+                {(bulkResult.updated || []).map((row) => (
+                  <div key={`u-${row.row}`} className="px-3 py-2 text-blue-700">
+                    Row {row.row}: {row.name} (updated)
                   </div>
                 ))}
                 {(bulkResult.failed || []).map((row, i) => (

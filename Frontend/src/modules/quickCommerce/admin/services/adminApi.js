@@ -274,6 +274,7 @@ export const adminApi = {
 
   bulkUploadProductsExcel: (formData) => axiosInstance.post('/quick-commerce/admin/products/bulk-upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 600000, // the server downloads every image URL
   }),
 
   getOrders: (params) => axiosInstance.get('/quick-commerce/admin/orders', { params }),

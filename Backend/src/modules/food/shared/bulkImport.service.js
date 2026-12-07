@@ -1,7 +1,11 @@
 import ExcelJS from 'exceljs';
 import { ValidationError } from '../../../core/auth/errors.js';
 import { FoodRestaurant } from '../restaurant/models/restaurant.model.js';
+import { FoodItem } from '../admin/models/food.model.js';
+import { FoodCategory } from '../admin/models/category.model.js';
 import { uploadImageBuffer } from '../../../services/localUpload.service.js';
+import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS } from './bulkImage.js';
+import { ACTIVE_PUBLIC_CATEGORY_FILTER, GLOBAL_CATEGORY_FILTER, categoryAllowsFoodType } from './categoryWorkflow.js';
 
 // Bulk Excel import for Foods and Addons, shared by both the admin panel and
 // the restaurant dashboard so every caller reuses the exact same per-item
@@ -13,7 +17,8 @@ const norm = (value) => String(value ?? '').trim().toLowerCase().replace(/[\s_]+
 const cellText = (cell) => {
     let value = cell.value;
     if (value && typeof value === 'object') {
-        if ('text' in value) value = value.text; // rich text
+        if ('richText' in value) value = value.richText.map((part) => part.text).join('');
+        else if ('text' in value) value = value.text?.richText ? value.text.richText.map((part) => part.text).join('') : value.text;
         else if ('result' in value) value = value.result; // formula
         else if ('hyperlink' in value) value = value.text || value.hyperlink;
     }
@@ -46,6 +51,7 @@ export async function parseWorkbookRows(buffer) {
         });
         if (hasValue) rows.push(obj);
     }
+    if (rows.length > MAX_BULK_ROWS) throw new ValidationError(`Maximum ${MAX_BULK_ROWS} rows per upload`);
     return rows;
 }
 
@@ -85,55 +91,138 @@ async function resolveRestaurantIdByName(name) {
 }
 
 async function uploadRowImage(row, imagesMap, folder) {
-    const filename = row.image;
+    const filename = row.imageurl || row.image;
     if (!filename) return '';
+    if (isImageUrl(filename)) return (await saveImageFromUrl(splitImageList(filename)[0], folder)).url;
     const file = imagesMap.get(norm(filename));
     if (!file) throw new ValidationError(`Image "${filename}" was not found among the uploaded images`);
     return uploadImageBuffer(file.buffer, folder);
 }
 
-export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, folder = 'appzeto/bulk/foods' }) {
-    const { createFood } = await import('../admin/services/admin.service.js');
-    const { createRestaurantFood } = await import('../restaurant/services/restaurantFood.service.js');
+/** Categories this restaurant may use: its own + global, approved and active (pure veg: veg only). Own ones win a name clash. */
+async function loadRestaurantCategories(restaurantId) {
+    const restaurant = await FoodRestaurant.findById(restaurantId).select('pureVegRestaurant restaurantName').lean();
+    if (!restaurant) throw new ValidationError('Restaurant not found');
+    const approved = [{ approvalStatus: 'approved' }, { approvalStatus: { $exists: false }, isApproved: { $ne: false } }];
+    const docs = await FoodCategory.find({
+        ...ACTIVE_PUBLIC_CATEGORY_FILTER,
+        ...(restaurant.pureVegRestaurant ? { foodTypeScope: 'Veg' } : {}),
+        $and: [{ $or: [{ restaurantId }, ...GLOBAL_CATEGORY_FILTER] }, { $or: approved }],
+    }).select('name restaurantId foodTypeScope').sort({ name: 1 }).lean();
+    const byName = new Map();
+    for (const doc of docs) {
+        const key = norm(doc.name);
+        if (!byName.has(key) || doc.restaurantId) byName.set(key, doc);
+    }
+    return { restaurant, byName };
+}
+
+const parseFoodType = (value) => {
+    const key = norm(value).replace(/-/g, '');
+    if (!key) return undefined;
+    if (key === 'veg') return 'Veg';
+    if (key === 'nonveg' || key === 'egg') return 'Non-Veg';
+    throw new ValidationError('Food Type must be "Veg" or "Non-Veg"');
+};
+
+const exactName = (name) => ({ $regex: `^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' });
+
+/** `dryRun` = validate only: every problem of every row is reported and nothing is saved. */
+export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, dryRun = false, folder = 'food/items' }) {
+    const { createFood, updateFood } = await import('../admin/services/admin.service.js');
+    const { createRestaurantFood, updateRestaurantFood } = await import('../restaurant/services/restaurantFood.service.js');
 
     const created = [];
+    const updated = [];
     const failed = [];
+    const ok = [];
+    const categoryCache = new Map();
 
     for (const row of rows) {
-        const name = row.foodname || row.name || '';
+        const name = String(row.foodname || row.name || '').trim();
         try {
-            if (!name) throw new ValidationError('Food Name is required');
-            const image = await uploadRowImage(row, imagesMap, folder);
-            const variants = parseVariantsCell(row.variants);
-            if (variants.length === 0 && !(Number(row.price) > 0)) {
-                throw new ValidationError('Price is required when no Variants are given');
+            const issues = [];
+            if (!name) issues.push('Food Name is required');
+            if (name.length > 200) issues.push('Food Name is too long (max 200)');
+
+            const targetId = restaurantId || await resolveRestaurantIdByName(row.restaurantname);
+            if (!categoryCache.has(targetId)) categoryCache.set(targetId, await loadRestaurantCategories(targetId));
+            const { restaurant, byName } = categoryCache.get(targetId);
+
+            const existing = name ? await FoodItem.findOne({ restaurantId: targetId, name: exactName(name) }).lean() : null;
+
+            const categoryName = row.category || row.categoryname || '';
+            const category = categoryName ? byName.get(norm(categoryName)) : null;
+            if (categoryName && !category) issues.push(`Category "${categoryName}" not found for this restaurant`);
+            if (!categoryName && !existing) issues.push('Category is required');
+
+            let foodType;
+            try { foodType = parseFoodType(row.foodtype); } catch (err) { issues.push(err.message); }
+            const finalType = foodType || existing?.foodType || 'Veg';
+            if (restaurant.pureVegRestaurant && finalType !== 'Veg') issues.push('Pure veg restaurant cannot have Non-Veg food');
+            if (category && !categoryAllowsFoodType(category.foodTypeScope, finalType)) {
+                issues.push(`Category "${category.name}" is ${category.foodTypeScope} only, but Food Type is ${finalType}`);
             }
 
-            const body = {
-                name,
-                description: row.description || '',
-                price: row.price ? Number(row.price) : undefined,
-                otherPrice: row.otherprice ? Number(row.otherprice) : undefined,
-                foodType: /non/i.test(row.foodtype || '') ? 'Non-Veg' : 'Veg',
-                categoryName: row.categoryname || '',
-                variants,
-                image,
-                images: image ? [image] : [],
-                tags: row.tags ? row.tags.split(',').map((t) => t.trim()).filter(Boolean) : [],
-                isRecommended: /^y/i.test(row.isrecommended || '')
-            };
+            const variants = parseVariantsCell(row.variants);
+            const variantCount = String(row.variants || '').split(';').filter((c) => c.trim()).length;
+            if (variants.length !== variantCount) issues.push('Variants format is Name:Price:Unit;Name:Price:Unit (price above 0)');
+            const price = row.price ? Number(row.price) : undefined;
+            if (price !== undefined && !(price > 0)) issues.push(`Price "${row.price}" must be a number above 0`);
+            if (!existing && !row.variants && price === undefined) issues.push('Price is required when no Variants are given');
 
-            const doc = isAdmin
-                ? await createFood({ ...body, restaurantId: await resolveRestaurantIdByName(row.restaurantname) })
-                : await createRestaurantFood(restaurantId, body);
+            const imageCell = row.imageurl || row.image || '';
+            if (dryRun && imageCell) {
+                try {
+                    if (isImageUrl(imageCell)) await checkImageUrl(splitImageList(imageCell)[0]);
+                    else if (!imagesMap.get(norm(imageCell))) issues.push(`Image URL "${imageCell}" must start with http or https`);
+                } catch (err) { issues.push(err.message); }
+            }
 
-            created.push({ row: row.rowNumber, id: String(doc._id), name });
+            if (issues.length) throw new ValidationError(issues.join(' | '));
+            if (dryRun) {
+                ok.push({ row: row.rowNumber, name, action: existing ? 'update' : 'create' });
+                continue;
+            }
+
+            const image = await uploadRowImage(row, imagesMap, folder);
+
+            // A blank cell means "leave as it is" when the item already exists.
+            const body = { name };
+            if (row.description) body.description = row.description;
+            if (category) Object.assign(body, { categoryId: String(category._id), categoryName: category.name });
+            if (foodType) body.foodType = foodType;
+            if (image) body.image = image;
+            if (variants.length) {
+                // Keep the id of a same-named variant so carts that already hold it stay valid.
+                body.variants = variants.map((v) => {
+                    const old = existing?.variants?.find((o) => norm(o.name) === norm(v.name));
+                    return old ? { ...v, _id: String(old._id) } : v;
+                });
+            } else if (price !== undefined) {
+                body.price = price;
+                if (existing?.variants?.length) body.variants = [];
+            }
+
+            let doc;
+            if (existing) {
+                doc = isAdmin
+                    ? await updateFood(String(existing._id), body)
+                    : await updateRestaurantFood(targetId, String(existing._id), body);
+                updated.push({ row: row.rowNumber, id: String(doc._id), name });
+            } else {
+                body.foodType = finalType;
+                doc = isAdmin
+                    ? await createFood({ ...body, restaurantId: targetId })
+                    : await createRestaurantFood(targetId, body);
+                created.push({ row: row.rowNumber, id: String(doc._id), name });
+            }
         } catch (err) {
-            failed.push({ row: row.rowNumber, name, reason: err?.message || 'Failed to create this item' });
+            failed.push({ row: row.rowNumber, name, reason: err?.message || 'Failed to save this item' });
         }
     }
 
-    return { created, failed, totalRows: rows.length };
+    return { dryRun, ok, created, updated, failed, totalRows: rows.length };
 }
 
 export async function bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId, folder = 'appzeto/bulk/addons' }) {
@@ -159,9 +248,7 @@ export async function bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId,
                 images: image ? [image] : []
             };
 
-            const doc = isAdmin
-                ? await createRestaurantAddon(await resolveRestaurantIdByName(row.restaurantname), body)
-                : await createRestaurantAddon(restaurantId, body);
+            const doc = await createRestaurantAddon(restaurantId || await resolveRestaurantIdByName(row.restaurantname), body);
 
             created.push({ row: row.rowNumber, id: String(doc._id), name });
         } catch (err) {
@@ -172,35 +259,36 @@ export async function bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId,
     return { created, failed, totalRows: rows.length };
 }
 
-export async function generateTemplateBuffer({ kind, includeRestaurant }) {
+export async function generateTemplateBuffer({ kind, includeRestaurant, restaurantId }) {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet(kind === 'food' ? 'Foods' : 'Addons');
+    const context = restaurantId ? await loadRestaurantCategories(restaurantId) : null;
 
     const baseHeaders = kind === 'food'
-        ? ['Food Name', 'Description', 'Price', 'Other Price', 'Food Type', 'Variants', 'Category Name', 'Image', 'Tags', 'Is Recommended']
-        : ['Addon Name', 'Description', 'Price', 'Food Type', 'Image'];
-    const headers = includeRestaurant ? ['Restaurant Name', ...baseHeaders] : baseHeaders;
+        ? ['Food Name', 'Description', 'Price', 'Food Type', 'Category', 'Variants', 'Image URL']
+        : ['Addon Name', 'Description', 'Price', 'Food Type', 'Image URL'];
+    const headers = includeRestaurant && !restaurantId ? ['Restaurant Name', ...baseHeaders] : baseHeaders;
 
     sheet.addRow(headers);
     sheet.getRow(1).font = { bold: true };
-    headers.forEach((_, i) => { sheet.getColumn(i + 1).width = 24; });
+    headers.forEach((header, i) => { sheet.getColumn(i + 1).width = header === 'Image URL' ? 70 : 24; });
 
-    const foodExample = ['Margherita Pizza', 'Classic cheese pizza', 199, 249, 'Veg', 'Small:149:piece;Medium:199:piece;Large:299:piece', 'Pizza', 'margherita.jpg', 'bestseller,cheese', 'Yes'];
-    const addonExample = ['Extra Cheese', 'Add more cheese on top', 20, 'Veg', 'extra-cheese.jpg'];
-    const example = kind === 'food' ? foodExample : addonExample;
-    sheet.addRow(includeRestaurant ? ['Trisha Restaurant', ...example] : example);
-
+    // The data sheet must stay first; the importer reads only that one.
     const notes = workbook.addWorksheet('Instructions');
-    notes.addRow(['1. Fill one row per item on the first sheet.']);
-    notes.addRow(['2. Image column = the exact filename of an image you upload together with this excel (e.g. margherita.jpg).']);
-    if (kind === 'food') {
-        notes.addRow(['3. Variants (optional) = Name:Price:Unit separated by semicolons, e.g. Small:149:piece;Large:299:piece. Leave blank to use the Price column instead.']);
-    }
-    if (includeRestaurant) {
-        notes.addRow([`${kind === 'food' ? '4' : '3'}. Restaurant Name must exactly match an existing restaurant.`]);
-    }
-    notes.addRow([`${kind === 'food' ? (includeRestaurant ? '5' : '4') : (includeRestaurant ? '4' : '3')}. Food Type must be "Veg" or "Non-Veg".`]);
-    notes.getColumn(1).width = 100;
+    [
+        context ? `Restaurant: ${context.restaurant.restaurantName}` : 'Restaurant Name must exactly match an existing restaurant.',
+        'Fill one row per item on the first sheet.',
+        'Image URL = a direct http/https link to the picture (jpg, jpeg, png, webp, gif), up to 8MB.',
+        'Food Type and Category: pick from the dropdown in the cell.',
+        kind === 'food' ? 'Variants (optional) = Name:Price:Unit separated by ; e.g. Small:149:piece;Large:299:piece. Leave blank to use Price.' : '',
+        kind === 'food' ? 'An item with the same name is updated; blank cells keep the current value.' : '',
+        `Maximum ${MAX_BULK_ROWS} rows per file.`,
+    ].filter(Boolean).forEach((line) => notes.addRow([line]));
+    notes.getColumn(1).width = 110;
+
+    const column = (title) => headers.indexOf(title) + 1;
+    addDropdown(workbook, sheet, column('Food Type'), context?.restaurant.pureVegRestaurant ? ['Veg'] : ['Veg', 'Non-Veg']);
+    if (context) addDropdown(workbook, sheet, column('Category'), [...context.byName.values()].map((c) => c.name));
 
     return workbook.xlsx.writeBuffer();
 }

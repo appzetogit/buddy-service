@@ -630,13 +630,15 @@ export const adminAPI = {
     }),
   deleteFood: (id) =>
     apiClient.delete(`/food/admin/foods/${id}`, { contextModule: "admin" }),
-  getFoodBulkTemplate: () =>
+  getFoodBulkTemplate: (restaurantId) =>
     apiClient.get("/food/admin/foods/bulk-template", {
+      params: { restaurantId },
       responseType: "blob",
       contextModule: "admin",
     }),
   bulkUploadFoodsExcel: (formData) =>
     apiClient.post("/food/admin/foods/bulk-upload", formData, {
+      timeout: 600000, // the server downloads every image URL
       contextModule: "admin",
     }),
   /** Food approvals (admin) - pending items created by restaurants */
@@ -1540,6 +1542,7 @@ export const restaurantAPI = {
     }),
   bulkUploadFoodsExcel: (formData) =>
     apiClient.post("/food/restaurant/foods/bulk-upload", formData, {
+      timeout: 600000, // the server downloads every image URL
       contextModule: "restaurant",
     }),
   getAddonBulkTemplate: () =>

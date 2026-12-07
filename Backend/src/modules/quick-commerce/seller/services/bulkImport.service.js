@@ -1,12 +1,15 @@
 import ExcelJS from 'exceljs';
-import { QuickCategory } from '../../models/category.model.js';
-import { createSellerProductController } from '../controllers/seller.controller.js';
-// Generic Excel-row / image-filename helpers already built for the food module — reused as-is.
+import { createSellerProductController, updateSellerProductController } from '../controllers/seller.controller.js';
+import { buildSellerCategoryTree } from './sellerCatalog.service.js';
+import { SellerProduct } from '../models/sellerProduct.model.js';
+// Generic Excel-row / image helpers shared with the food module.
 import { parseWorkbookRows, buildImageMap } from '../../../food/shared/bulkImport.service.js';
+import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS } from '../../../food/shared/bulkImage.js';
 
 export { parseWorkbookRows, buildImageMap };
 
 const norm = (value) => String(value ?? '').trim().toLowerCase().replace(/[\s_]+/g, '');
+const normPath = (value) => String(value).split('>').map(norm).join('>');
 
 const makeError = (message) => {
     const err = new Error(message);
@@ -14,34 +17,22 @@ const makeError = (message) => {
     return err;
 };
 
-const escapeRegex = (value) => String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const exactCi = (value) => ({ $regex: `^${escapeRegex(value)}$`, $options: 'i' });
-const SELECTABLE = { isActive: { $ne: false }, status: { $ne: 'inactive' } };
+const exactCi = (value) => ({ $regex: `^${String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' });
 
-export async function resolveCategoryPathByName({ headerName, categoryName, subcategoryName }) {
-    if (!String(headerName || '').trim()) throw makeError('Header Category is required');
-
-    const headers = await QuickCategory.find({ type: 'header', name: exactCi(headerName), ...SELECTABLE }).lean();
-    const header = headers[0];
-    if (!header) throw makeError(`Header category "${headerName}" not found`);
-
-    let category = null;
-    if (String(categoryName || '').trim()) {
-        category = await QuickCategory.findOne({ type: 'category', parentId: header._id, name: exactCi(categoryName), ...SELECTABLE }).lean();
-        if (!category) throw makeError(`Category "${categoryName}" not found under "${headerName}"`);
-    }
-
-    let subcategory = null;
-    if (category && String(subcategoryName || '').trim()) {
-        subcategory = await QuickCategory.findOne({ type: 'subcategory', parentId: category._id, name: exactCi(subcategoryName), ...SELECTABLE }).lean();
-        if (!subcategory) throw makeError(`Subcategory "${subcategoryName}" not found under "${categoryName}"`);
-    }
-
-    return {
-        headerId: String(header._id),
-        categoryId: category ? String(category._id) : undefined,
-        subcategoryId: subcategory ? String(subcategory._id) : undefined
+/** Every selectable category as "Header > Category > Subcategory" (the dropdown values). */
+async function listCategoryPaths() {
+    const paths = new Map();
+    const walk = (node, trail, ids) => {
+        const names = [...trail, node.name];
+        const next = { ...ids, [`${node.type}Id`]: String(node._id) };
+        if (next.headerId && next.categoryId) {
+            const label = names.join(' > ');
+            paths.set(normPath(label), { label, ids: next });
+        }
+        node.children.forEach((child) => walk(child, names, next));
     };
+    (await buildSellerCategoryTree()).forEach((root) => walk(root, [], {}));
+    return paths;
 }
 
 // "Small:100:90:20;Large:150:140:10" -> [{name, price, salePrice, stock}]. SalePrice may be blank.
@@ -63,131 +54,169 @@ export function parseSellerVariantsCell(value) {
         .filter((v) => v.name && Number.isFinite(v.price) && v.price > 0);
 }
 
-// "s1.jpg,s2.jpg|l1.jpg" -> [["s1.jpg","s2.jpg"], ["l1.jpg"]], one group per variant in order.
-export function parseVariantImageGroups(value) {
-    if (!value) return [];
-    return String(value)
-        .split('|')
-        .map((group) => group.split(',').map((f) => f.trim()).filter(Boolean));
+async function resolveImages(entries, imagesMap, dryRun) {
+    const urls = [];
+    const files = [];
+    for (const entry of entries.slice(0, 3)) {
+        if (isImageUrl(entry)) {
+            if (dryRun) { await checkImageUrl(entry); urls.push(entry); }
+            else urls.push((await saveImageFromUrl(entry, 'quick-commerce/products/variants')).url);
+        }
+        else if (imagesMap.get(norm(entry))) files.push(imagesMap.get(norm(entry)));
+        else throw makeError(`Image "${entry}" is not a URL`);
+    }
+    return { urls, files };
 }
 
-async function buildRowPayload(row, imagesMap) {
-    const name = row.productname || row.name || '';
-    if (!name) throw makeError('Product Name is required');
+// Collects every problem of the row; images are saved only when the rest of the row is fine.
+async function buildRowPayload(row, imagesMap, categoryPaths, existing, dryRun) {
+    const issues = [];
+    const name = String(row.productname || row.name || '').trim();
+    const oldVariants = existing?.variants || [];
 
-    let variantSpecs = parseSellerVariantsCell(row.variants);
-    let variantImageGroups = parseVariantImageGroups(row.variantimages);
+    // "Header > Category > Subcategory" dropdown; the older three-column sheet still works.
+    const pathText = row.categorypath
+        || [row.headercategory || row.header, row.category, row.subcategory].filter(Boolean).join('>');
+    const path = pathText ? categoryPaths.get(normPath(pathText)) : null;
+    if (pathText && !path) issues.push(`Category "${pathText}" not found`);
+    if (!pathText && !existing) issues.push('Category Path is required');
 
-    if (variantSpecs.length === 0) {
-        const price = Number(row.price);
-        if (!Number.isFinite(price) || price <= 0) {
-            throw makeError('Price is required when no Variants are given');
+    let specs = parseSellerVariantsCell(row.variants);
+    const variantCount = String(row.variants || '').split(';').filter((c) => c.trim()).length;
+    if (specs.length !== variantCount) issues.push('Variants format is Name:Price:SalePrice:Stock;... (price above 0)');
+    const rowImages = splitImageList(row.imageurls || row.imageurl || row.images);
+    let imageGroups = String(row.variantimageurls || row.variantimages || '').split('|').map(splitImageList);
+
+    if (!row.variants) {
+        const old = oldVariants[0];
+        if (oldVariants.length > 1) {
+            if (row.price || row.saleprice || row.stock) issues.push('This product has several variants: fill the Variants column');
+            specs = oldVariants.map((v) => ({ name: v.name, price: v.price, salePrice: v.salePrice, stock: v.stock }));
+        } else {
+            const price = row.price ? Number(row.price) : Number(old?.price);
+            if (!Number.isFinite(price) || price <= 0) issues.push(row.price ? `Price "${row.price}" must be a number above 0` : 'Price is required when no Variants are given');
+            specs = [{
+                name: row.variantlabel || old?.name || 'Default',
+                price,
+                salePrice: row.saleprice ? Number(row.saleprice) : Number(old?.salePrice || 0),
+                stock: row.stock ? Number(row.stock) : Number(old?.stock || 0),
+            }];
         }
-        variantSpecs = [{
-            name: row.variantlabel || 'Default',
-            price,
-            salePrice: row.saleprice ? Number(row.saleprice) : 0,
-            stock: row.stock ? Number(row.stock) : 0
-        }];
-        variantImageGroups = [String(row.images || '').split(',').map((f) => f.trim()).filter(Boolean)];
+        imageGroups = [rowImages];
     }
 
-    if (variantSpecs.length > 5) throw makeError('Maximum 5 variants allowed per product');
+    if (specs.length > 5) issues.push('Maximum 5 variants allowed per product');
+    specs.forEach((spec, index) => {
+        if (spec.salePrice > spec.price) issues.push(`Variant "${spec.name}": sale price is higher than price`);
+        if (!(spec.stock >= 0)) issues.push(`Variant "${spec.name}": stock must be a number, 0 or more`);
+        if (spec.salePrice && !Number.isFinite(spec.salePrice)) issues.push(`Variant "${spec.name}": sale price must be a number`);
+        const hasImage = imageGroups[index]?.length || (index === 0 && rowImages.length)
+            || oldVariants.find((v) => norm(v.name) === norm(spec.name))?.images?.length;
+        if (!hasImage) issues.push(`Variant "${spec.name}": an image URL is required`);
+    });
+    if (issues.length && !dryRun) throw makeError(issues.join(' | '));
 
     const files = {};
-    variantSpecs.forEach((variant, index) => {
-        const filenames = variantImageGroups[index] || [];
-        const matched = filenames.map((fn) => imagesMap.get(norm(fn))).filter(Boolean);
-        if (matched.length === 0) {
-            throw makeError(`Variant "${variant.name}": no matching image found (checked: ${filenames.join(', ') || 'none listed'})`);
+    const variants = [];
+    for (const [index, spec] of specs.entries()) {
+        const old = oldVariants.find((v) => norm(v.name) === norm(spec.name));
+        const given = imageGroups[index]?.length ? imageGroups[index] : (index === 0 ? rowImages : []);
+        let resolved = { urls: [], files: [] };
+        try {
+            resolved = await resolveImages(given, imagesMap, dryRun);
+        } catch (err) {
+            issues.push(err.message);
         }
-        files[`variantImages_${index}`] = matched;
-    });
+        const { urls, files: uploads } = resolved;
+        if (uploads.length) files[`variantImages_${index}`] = uploads;
+        const images = given.length ? urls : [...(old?.images || [])];
+        variants.push({ ...spec, images, ...(old?.sku ? { sku: old.sku } : {}) });
+    }
 
-    const categoryIds = await resolveCategoryPathByName({
-        headerName: row.headercategory || row.header,
-        categoryName: row.category,
-        subcategoryName: row.subcategory,
-    });
+    if (issues.length) throw makeError(issues.join(' | '));
 
-    const body = {
-        name,
-        description: row.description || '',
-        brand: row.brand || '',
-        tags: row.tags || '',
-        variants: JSON.stringify(variantSpecs.map((v) => ({ name: v.name, price: v.price, salePrice: v.salePrice, stock: v.stock }))),
-        headerId: categoryIds.headerId,
-        categoryId: categoryIds.categoryId,
-        subcategoryId: categoryIds.subcategoryId,
-        status: 'active'
-    };
-
+    const body = { name, variants: JSON.stringify(variants), ...(path ? path.ids : {}) };
+    // Left out when blank so an existing product keeps its value.
+    if (row.description) body.description = row.description;
+    if (row.brand) body.brand = row.brand;
+    if (row.tags) body.tags = row.tags;
+    body.status = existing?.status || 'active';
 
     return { body, files };
 }
 
-async function createOneSellerProduct(sellerId, body, files) {
-    const req = { body, files, user: { userId: sellerId } };
+/** Run the same controller the panel's single add/edit form uses. */
+async function runController(controller, req) {
     let statusCode = 200;
     let payload = null;
     const res = {
         status(code) { statusCode = code; return this; },
         json(data) { payload = data; return this; }
     };
-    await createSellerProductController(req, res);
+    await controller(req, res);
     if (statusCode >= 400 || payload?.success === false) {
-        throw new Error(payload?.message || 'Failed to create product');
+        throw new Error(payload?.message || 'Failed to save product');
     }
     return payload.result;
 }
 
-export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId }) {
+export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun = false }) {
+    const ok = [];
     const created = [];
+    const updated = [];
     const failed = [];
+    const categoryPaths = await listCategoryPaths();
 
     for (const row of rows) {
-        const name = row.productname || row.name || '';
+        const name = String(row.productname || row.name || '').trim();
         try {
-            const { body, files } = await buildRowPayload(row, imagesMap);
-            const result = await createOneSellerProduct(sellerId, body, files);
-            created.push({ row: row.rowNumber, id: String(result._id || result.id), name: result.name || name });
+            if (!name) throw makeError('Product Name is required');
+            const existing = await SellerProduct.findOne({ sellerId, name: exactCi(name) }).lean();
+            const { body, files } = await buildRowPayload(row, imagesMap, categoryPaths, existing, dryRun);
+            if (dryRun) {
+                ok.push({ row: row.rowNumber, name, action: existing ? 'update' : 'create' });
+                continue;
+            }
+            const req = { body, files, user: { userId: sellerId } };
+            const result = existing
+                ? await runController(updateSellerProductController, { ...req, params: { productId: String(existing._id) } })
+                : await runController(createSellerProductController, req);
+            (existing ? updated : created).push({ row: row.rowNumber, id: String(result._id || result.id), name: result.name || name });
         } catch (err) {
-            failed.push({ row: row.rowNumber, name, reason: err?.message || 'Failed to create this product' });
+            failed.push({ row: row.rowNumber, name, reason: err?.message || 'Failed to save this product' });
         }
     }
 
-    return { created, failed, totalRows: rows.length };
+    return { dryRun, ok, created, updated, failed, totalRows: rows.length };
 }
 
 export async function generateSellerTemplateBuffer() {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Products');
 
-    const baseHeaders = [
-        'Product Name', 'Description', 'Brand', 'Header Category', 'Category', 'Subcategory', 'Tags',
-        'Price', 'Sale Price', 'Stock', 'Variant Label', 'Images',
-        'Variants', 'Variant Images'
+    const headers = [
+        'Product Name', 'Description', 'Brand', 'Category Path', 'Tags',
+        'Price', 'Sale Price', 'Stock', 'Variant Label', 'Image URLs',
+        'Variants', 'Variant Image URLs'
     ];
-    const headers = baseHeaders;
-
     sheet.addRow(headers);
     sheet.getRow(1).font = { bold: true };
-    headers.forEach((_, i) => { sheet.getColumn(i + 1).width = 22; });
-
-    const qcExample = [
-        'Amul Fresh Milk', 'Pure and fresh toned milk', 'Amul', 'Grocery', 'Dairy & Breakfast', 'Milk',
-        'dairy,fresh', '', '', '', '', '',
-        'Small:28:25:100;Large:55:50:60', 'small1.jpg,small2.jpg|large1.jpg'
-    ];
-    sheet.addRow(qcExample);
+    headers.forEach((header, i) => { sheet.getColumn(i + 1).width = /URL|Path/.test(header) ? 60 : 22; });
 
     const notes = workbook.addWorksheet('Instructions');
-    notes.addRow(['1. Fill one row per product on the first sheet.']);
-    notes.addRow(['2. Either fill Variants (for multiple sizes/packs) OR just Price/Stock/Images for a single-variant product.']);
-    notes.addRow(['3. Variants format: Name:Price:SalePrice:Stock separated by semicolons, e.g. Small:100:90:20;Large:150:140:10. Leave SalePrice blank if none, e.g. Small:100::20.']);
-    notes.addRow(['4. Variant Images: one group per variant separated by |, filenames within a group separated by commas, in the same order as Variants, e.g. small1.jpg,small2.jpg|large1.jpg. Each variant needs at least 1 image, max 3.']);
-    notes.addRow(['5. Header Category / Category / Subcategory must exactly match existing category names in your store.']);
+    [
+        'Fill one row per product on the first sheet.',
+        'Category Path: pick from the dropdown (Header > Category > Subcategory).',
+        'Either fill Price / Stock / Image URLs (single product) OR Variants (several sizes/packs).',
+        'Image URLs: direct http/https links (jpg, jpeg, png, webp, gif), up to 3, separated by commas.',
+        'Variants: Name:Price:SalePrice:Stock separated by ; e.g. Small:100:90:20;Large:150:140:10 (SalePrice may be blank).',
+        'Variant Image URLs: one group per variant separated by |, in the same order as Variants.',
+        'A product with the same name is updated; blank cells keep the current value.',
+        `Maximum ${MAX_BULK_ROWS} rows per file.`,
+    ].forEach((line) => notes.addRow([line]));
     notes.getColumn(1).width = 110;
+
+    addDropdown(workbook, sheet, headers.indexOf('Category Path') + 1, [...(await listCategoryPaths()).values()].map((p) => p.label));
 
     return workbook.xlsx.writeBuffer();
 }
