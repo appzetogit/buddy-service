@@ -5,7 +5,8 @@ import { adminApi } from "../services/adminApi"
 import { getGoogleMapsApiKey } from "@food/utils/googleMapsApiKey"
 import { loadGoogleMaps as loadMapsScript } from "@core/services/googleMapsLoader"
 import { subscribeAllDeliveryLocations } from "@food/realtimeTracking"
-import bikeLogo from "@food/assets/bikelogo.png"
+// import bikeLogo from "@food/assets/bikelogo.png"
+const bikeLogo = "/buddy-bike.png"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
 const debugError = (...args) => {}

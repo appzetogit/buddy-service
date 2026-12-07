@@ -1,7 +1,8 @@
 // Colourful 3D top-view vehicle pictures for the live map (the same artwork the admin uses for Taxi vehicles).
 // Files live in /public/map-vehicles so they load instantly and never depend on a third-party host.
 const BASE = '/map-vehicles';
-const DEFAULT_ICON = '/MapRider.png'; // the Buddy Service delivery rider (Food / Marketplace)
+// const DEFAULT_ICON = '/MapRider.png';
+const DEFAULT_ICON = '/buddy-bike.png'; // the Buddy rider: every bike on the map (Food, Marketplace, Taxi)
 
 /**
  * The picture shown on the map for a rider. Order of preference:
@@ -20,7 +21,7 @@ export const riderMapIcon = (vehicle, { parcel = false } = {}) => {
     v.vehicleIconType || (Array.isArray(v.vehicleType) ? v.vehicleType[0] : v.vehicleType) || '',
   ).toLowerCase();
   if (!type) return DEFAULT_ICON;
-  if (/bike|scoot|moped|cycle/.test(type)) return parcel ? DEFAULT_ICON : `${BASE}/bike.webp`;
+  if (/bike|scoot|moped|cycle/.test(type)) return DEFAULT_ICON; // was: parcel ? DEFAULT_ICON : `${BASE}/bike.webp`
   if (/auto|rickshaw|tuk/.test(type)) return `${BASE}/auto.webp`;
   if (/suv|xl|innova|van/.test(type)) return `${BASE}/suv.webp`;
   if (/lcv|tempo|pickup|mini_?truck/.test(type)) return `${BASE}/minitruck.webp`;
