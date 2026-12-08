@@ -174,6 +174,9 @@ export const adminApi = {
     };
   },
 
+  getDisplayOrder: (params) => axiosInstance.get('/quick-commerce/admin/display-order', { params }),
+  saveDisplayOrder: (body) => axiosInstance.put('/quick-commerce/admin/display-order', body),
+
   getCategories: async (params) => {
     const response = await axiosInstance.get('/quick-commerce/admin/categories', { params });
     const items = response.data?.result?.items || response.data?.results || [];

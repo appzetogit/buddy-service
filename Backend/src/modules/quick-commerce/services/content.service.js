@@ -17,7 +17,7 @@ import {
 } from '../utils/coupon.helpers.js';
 import { validateAndNormalizeQuickCouponPayload } from '../utils/couponValidation.helpers.js';
 
-const CATEGORY_SELECT_FIELDS = '_id name slug image status isActive type parentId iconId headerColor accentColor handlingFees adminCommission gst returnsEnabled returnWindowHours approvalStatus sortOrder businessType';
+const CATEGORY_SELECT_FIELDS = '_id name slug image status isActive type parentId iconId headerColor accentColor handlingFees adminCommission gst returnsEnabled returnWindowHours approvalStatus sortOrder businessType displayRank';
 const PRODUCT_SELECT_FIELDS = '_id name slug mainImage image galleryImages categoryId subcategoryId headerId price salePrice mrp packingFee unit stock status isActive brand description tags variants deliveryTime rating badge approvalStatus sellerId';
 
 
@@ -401,7 +401,7 @@ export const getQuickExperienceSections = async ({ pageType = 'home', headerId =
       cache.categories.treeInfo = treeInfo;
       return treeInfo;
     }
-    const allCategories = await QuickCategory.find(normalizeStatusQuery()).select(CATEGORY_SELECT_FIELDS).lean();
+    const allCategories = await QuickCategory.find(normalizeStatusQuery()).select(CATEGORY_SELECT_FIELDS).sort({ displayRank: -1, sortOrder: 1, name: 1 }).lean();
     const treeInfo = buildCategoryTreeInfo(allCategories);
     cache.categories.data = allCategories;
     cache.categories.treeInfo = treeInfo;
@@ -492,7 +492,7 @@ export const getQuickExperienceSections = async ({ pageType = 'home', headerId =
             approvedOrLegacyFilter,
             VISIBLE_ROW_FILTER
           ]
-        }).select(PRODUCT_SELECT_FIELDS).sort({ createdAt: -1 }).limit(500).lean()
+        }).select(PRODUCT_SELECT_FIELDS).sort({ displayRank: -1, createdAt: -1 }).limit(500).lean()
       : Promise.resolve([]),
     (categoryIds.size || subcategoryIds.size)
       ? QuickCategory.find({
@@ -1259,9 +1259,7 @@ export const getQuickCategories = async (query = {}) => {
 
   const categories = await QuickCategory.find(filter)
     .select(CATEGORY_SELECT_FIELDS)
-    .sort({ sortOrder: 1, name: 1 })
-    .sort({ order: 1, name: 1 })
-    .sort({ sortOrder: 1, name: 1 })
+    .sort({ displayRank: -1, sortOrder: 1, name: 1 })
     .lean();
 
   if (!query.parentId) {

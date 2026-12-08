@@ -11,6 +11,8 @@ const foodVariantSchema = new mongoose.Schema(
 
 const foodSchema = new mongoose.Schema(
     {
+        /** Admin-chosen position, see core/displayOrder. */
+        displayRank: { type: Number },
         restaurantId: { type: mongoose.Schema.Types.ObjectId, ref: 'FoodRestaurant', required: true, index: true },
         categoryId: { type: mongoose.Schema.Types.ObjectId, ref: 'FoodCategory', index: true },
         categoryName: { type: String, trim: true, default: '' },

@@ -1,3 +1,4 @@
+import { byRank } from '../../../core/displayOrder/displayOrder.js';
 import mongoose from 'mongoose';
 import {
   countShopsByBusinessCategory,
@@ -478,7 +479,7 @@ export const getHomeData = async (req, res) => {
   const [categories, products, settings, heroConfig, experienceSections, offerSections] = await Promise.all([
     getQuickCategories(),
     zoneScope.serviceAvailable
-      ? QuickProduct.find(productQuery).sort({ createdAt: -1 }).limit(18).lean()
+      ? QuickProduct.find(productQuery).sort({ displayRank: -1, createdAt: -1 }).limit(18).lean()
       : Promise.resolve([]),
     getQuickSettings(),
     getQuickHeroConfig({ pageType, headerId }),
@@ -569,7 +570,7 @@ export const getBootstrapData = async (req, res) => {
       zoneScope.serviceAvailable
         ? QuickProduct.find(productQuery)
             .select('_id name slug mainImage image categoryId subcategoryId headerId price salePrice mrp packingFee unit weight stock status isActive approvalStatus deliveryTime rating badge sellerId variants brand description galleryImages')
-            .sort({ createdAt: -1 })
+            .sort({ displayRank: -1, createdAt: -1 })
             .limit(20)
             .lean()
         : Promise.resolve([]),
@@ -1107,14 +1108,14 @@ export const getProducts = async (req, res) => {
     const skip = (parsedPage - 1) * parsedLimit;
     
     [products, total] = await Promise.all([
-      QuickProduct.find(query).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(parsedLimit).lean(),
+      QuickProduct.find(query).sort({ displayRank: -1, createdAt: -1, _id: -1 }).skip(skip).limit(parsedLimit).lean(),
       QuickProduct.countDocuments(query)
     ]);
     totalPages = Math.ceil(total / parsedLimit);
     hasMore = parsedPage < totalPages;
   } else {
     parsedLimit = Number(limit) > 0 ? Math.min(Number(limit), 100) : 50;
-    products = await QuickProduct.find(query).sort({ createdAt: -1, _id: -1 }).limit(parsedLimit).lean();
+    products = await QuickProduct.find(query).sort({ displayRank: -1, createdAt: -1, _id: -1 }).limit(parsedLimit).lean();
   }
 
   const sellerMap = await buildSellerMap(products);
@@ -1477,7 +1478,7 @@ export const getStores = async (req, res) => {
     }
 
     const sellers = await Seller.find(query)
-      .select('_id name shopName location shopInfo.shopImage shopInfo.openingHours rating totalRatings businessCategoryIds isAcceptingOrders')
+      .select('_id name shopName location shopInfo.shopImage shopInfo.openingHours rating totalRatings businessCategoryIds isAcceptingOrders displayRank')
       .lean();
     const businessCategoryMap = await loadBusinessCategoryMap(sellers.flatMap((seller) => seller.businessCategoryIds || []));
     const sellerIds = sellers.map((x) => x._id);
@@ -1558,10 +1559,11 @@ export const getStores = async (req, res) => {
           .filter((c) => c && c.status === 'active')
           .map((c) => ({ id: c.id, label: c.label, imageUrl: c.imageUrl })),
         offers: (couponsBySeller.get(String(seller._id)) || []).slice(0, 3),
+        displayRank: seller.displayRank || 0,
       };
     });
-    // Nearest first when the customer's location is known.
-    results.sort((a, b) => (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9));
+    // Admin positions first, then nearest when the customer's location is known.
+    results.sort((a, b) => byRank(a, b) || (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9));
 
     return res.json({ success: true, results, ...zoneMeta });
   } catch (error) {

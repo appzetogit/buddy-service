@@ -41,6 +41,7 @@ const AllZonesMap = React.lazy(() => import("../pages/AllZonesMap"))
 const DeliveryBoyViewMap = React.lazy(() => import("../pages/DeliveryBoyViewMap"))
 const SellerCouponRequest = React.lazy(() => import("../pages/SellerCouponRequest"))
 const AdminReturns = React.lazy(() => import("../pages/AdminReturns"))
+const DisplayOrder = React.lazy(() => import("../pages/DisplayOrder"))
 
 function QuickCommerceAdminRoutesInner() {
   return (
@@ -52,6 +53,7 @@ function QuickCommerceAdminRoutesInner() {
       <Route path="/categories/sub" element={<SubCategories />} />
       <Route path="/categories/hierarchy" element={<CategoryHierarchy />} />
       <Route path="/products" element={<ProductManagement />} />
+      <Route path="/display-order" element={<DisplayOrder />} />
       <Route path="/products/bulk-upload" element={<BulkUploadProducts />} />
       <Route path="/zone-setup" element={<QuickZoneSetup />} />
       <Route path="/zone-setup/add" element={<QuickAddZone />} />

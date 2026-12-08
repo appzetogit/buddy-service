@@ -10,6 +10,8 @@ const normalizeRatingValue = (value) => {
 
 const restaurantSchema = new mongoose.Schema(
   {
+    /** Admin-chosen position, see core/displayOrder. */
+    displayRank: { type: Number },
     restaurantName: {
       type: String,
       required: true,

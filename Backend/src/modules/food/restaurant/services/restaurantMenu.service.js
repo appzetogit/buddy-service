@@ -1,3 +1,4 @@
+import { byRank } from '../../../../core/displayOrder/displayOrder.js';
 import mongoose from 'mongoose';
 import { ValidationError } from '../../../../core/auth/errors.js';
 import { buildPaginationMeta } from '../../../../utils/helpers.js';
@@ -23,7 +24,7 @@ const buildMenuFromFoods = async (foods = [], options = {}) => {
 
     const categoryDocs = categoryIds.length
         ? await FoodCategory.find({ _id: { $in: categoryIds } })
-            .select('name image sortOrder isActive adminDeactivated approvalStatus isApproved')
+            .select('name image sortOrder displayRank isActive adminDeactivated approvalStatus isApproved')
             .lean()
         : [];
     const categoryMap = new Map(categoryDocs.map((doc) => [String(doc._id), doc]));
@@ -47,6 +48,7 @@ const buildMenuFromFoods = async (foods = [], options = {}) => {
                 id: categoryId || null,
                 name: sectionName,
                 image: categoryDoc?.image || '',
+                displayRank: categoryDoc?.displayRank || 0,
                 sortOrder: Number.isFinite(Number(categoryDoc?.sortOrder)) ? Number(categoryDoc.sortOrder) : Number.MAX_SAFE_INTEGER,
                 categoryDisabled,
                 categoryDisabledByAdmin: categoryDoc?.adminDeactivated === true,
@@ -58,6 +60,7 @@ const buildMenuFromFoods = async (foods = [], options = {}) => {
 
         byCategory.get(groupKey).items.push({
             id: String(food._id),
+            displayRank: food.displayRank || 0,
             _id: food._id,
             categoryId: categoryId || null,
             categoryName: sectionName,
@@ -85,6 +88,7 @@ const buildMenuFromFoods = async (foods = [], options = {}) => {
     }
 
     const orderedGroups = Array.from(byCategory.values()).sort((a, b) => {
+        if (byRank(a, b)) return byRank(a, b);
         if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
         return String(a.name || '').localeCompare(String(b.name || ''));
     });
@@ -94,12 +98,13 @@ const buildMenuFromFoods = async (foods = [], options = {}) => {
         categoryId: group.id || null,
         name: group.name,
         image: group.image || '',
-        sortOrder: Number.isFinite(Number(group.sortOrder)) ? Number(group.sortOrder) : 0,
+        sortOrder: idx,
         categoryDisabled: group.categoryDisabled === true,
         categoryDisabledByAdmin: group.categoryDisabledByAdmin === true,
         categoryIsActive: group.categoryIsActive !== false,
         itemCount: group.items.length,
         items: group.items.sort((a, b) => {
+            if (byRank(a, b)) return byRank(a, b);
             const at = new Date(a.createdAt || a.requestedAt || 0).getTime();
             const bt = new Date(b.createdAt || b.requestedAt || 0).getTime();
             return bt - at;
@@ -232,6 +237,9 @@ export async function getPublicApprovedRestaurantMenu(restaurantIdOrSlug, query 
     const allFoods = await FoodItem.find(allFoodsFilter)
         .select('categoryName sectionName sortOrder categoryId')
         .lean();
+    const rankDocs = await FoodCategory.find({ _id: { $in: allFoods.map((f) => f.categoryId).filter(Boolean) }, displayRank: { $gt: 0 } })
+        .select('displayRank').lean();
+    const rankById = new Map(rankDocs.map((c) => [String(c._id), c.displayRank]));
 
     // Group allFoods to build complete categories list
     const categoryMap = new Map();
@@ -241,6 +249,7 @@ export async function getPublicApprovedRestaurantMenu(restaurantIdOrSlug, query 
             categoryMap.set(catName, {
                 name: catName,
                 itemCount: 0,
+                displayRank: rankById.get(String(food.categoryId)) || 0,
                 sortOrder: food.sortOrder || 0
             });
         }
@@ -248,22 +257,19 @@ export async function getPublicApprovedRestaurantMenu(restaurantIdOrSlug, query 
     }
 
     const categories = Array.from(categoryMap.values())
-        .map(cat => ({
+        .sort((a, b) => byRank(a, b) || a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
+        .map((cat, index) => ({
             id: cat.name.toLowerCase().replace(/\s+/g, '-'),
             categoryId: cat.name.toLowerCase().replace(/\s+/g, '-'),
             name: cat.name,
-            sortOrder: cat.sortOrder,
+            sortOrder: index,
             itemCount: cat.itemCount
-        }))
-        .sort((a, b) => {
-            if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
-            return a.name.localeCompare(b.name);
-        });
+        }));
 
     // Query paginated items for sections
     const [foods, totalItems] = await Promise.all([
         FoodItem.find(filter)
-            .sort({ createdAt: -1 })
+            .sort({ displayRank: -1, createdAt: -1 })
             .skip(skip)
             .limit(limit)
             .lean(),

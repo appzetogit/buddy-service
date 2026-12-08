@@ -647,6 +647,8 @@ export const adminAPI = {
       params,
       contextModule: "admin",
     }),
+  getDisplayOrder: (params) => apiClient.get("/food/admin/display-order", { params, contextModule: "admin" }),
+  saveDisplayOrder: (body) => apiClient.put("/food/admin/display-order", body, { contextModule: "admin" }),
   bulkApproveFoodItems: ({ foodIds, addonIds }) =>
     apiClient.post("/food/admin/foods/bulk-approve", { foodIds, addonIds }, { contextModule: "admin" }),
   approveFoodItem: (id) =>

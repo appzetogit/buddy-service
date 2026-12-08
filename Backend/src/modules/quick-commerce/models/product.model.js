@@ -13,6 +13,8 @@ const quickVariantSchema = new mongoose.Schema({
 }, { _id: true });
 
 const quickProductSchema = new mongoose.Schema({
+  /** Admin-chosen position, see core/displayOrder. */
+  displayRank: { type: Number },
   name: { type: String, required: true, trim: true },
   slug: { type: String, required: true, index: true },
   image: { type: String, default: '' },

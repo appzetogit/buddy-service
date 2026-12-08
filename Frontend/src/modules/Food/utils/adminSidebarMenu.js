@@ -39,6 +39,12 @@ export const adminSidebarMenu = [
         icon: "FolderTree",
         subItems: [{ label: "Category", path: "/admin/food/categories" }],
       },
+      {
+        type: "link",
+        label: "Display Order",
+        path: "/admin/food/display-order",
+        icon: "FolderTree",
+      },
     ],
   },
   {

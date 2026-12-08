@@ -76,6 +76,8 @@ const sellerShopInfoSchema = new mongoose.Schema(
 
 const sellerSchema = new mongoose.Schema(
   {
+    /** Admin-chosen position, see core/displayOrder. */
+    displayRank: { type: Number },
     name: {
       type: String,
       trim: true,

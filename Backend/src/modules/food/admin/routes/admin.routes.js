@@ -1,3 +1,4 @@
+import { foodDisplayOrder } from '../controllers/displayOrder.controller.js';
 import express from 'express';
 import { AuthError } from '../../../../core/auth/errors.js';
 import * as adminController from '../controllers/admin.controller.js';
@@ -54,6 +55,10 @@ const requireAdmin = (req, _res, next) => {
 };
 
 router.use(requireAdmin);
+
+// ----- Display order (user app positions) -----
+router.get('/display-order', foodDisplayOrder.list);
+router.put('/display-order', foodDisplayOrder.save);
 
 // ----- Broadcast Notifications -----
 router.post('/notifications/broadcast', notificationBroadcastController.createBroadcastNotificationController);

@@ -241,7 +241,7 @@ export async function listPublicCategories(query = {}) {
 
     const [list, total] = await Promise.all([
         FoodCategory.find(filter)
-            .sort({ sortOrder: 1, createdAt: -1 })
+            .sort({ displayRank: -1, sortOrder: 1, createdAt: -1 })
             .skip(skip)
             .limit(limit)
             .select('name image type foodTypeScope zoneId sortOrder createdAt updatedAt')

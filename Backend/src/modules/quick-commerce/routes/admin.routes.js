@@ -1,3 +1,4 @@
+import { quickDisplayOrder } from "../controllers/displayOrder.controller.js";
 import express from "express";
 import { upload } from "../../../middleware/upload.js";
 import {
@@ -122,6 +123,10 @@ const router = express.Router();
 router.get("/stats", getAdminStats);
 
 // Categories
+// Display order (user app positions)
+router.get("/display-order", quickDisplayOrder.list);
+router.put("/display-order", quickDisplayOrder.save);
+
 router.get("/categories", getAdminCategories);
 router.post("/categories", upload.single("image"), createCategory);
 router.put("/categories/:categoryId", upload.single("image"), updateCategory);

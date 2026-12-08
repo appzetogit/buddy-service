@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 
 const foodCategorySchema = new mongoose.Schema(
     {
+        /** Admin-chosen position, see core/displayOrder. */
+        displayRank: { type: Number },
         name: { type: String, required: true, trim: true, index: true },
         image: { type: String, trim: true, default: '' },
         imagePublicId: { type: String, trim: true, default: '' },

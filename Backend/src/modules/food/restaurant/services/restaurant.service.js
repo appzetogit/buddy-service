@@ -1706,8 +1706,8 @@ export const listApprovedRestaurants = async (query = {}) => {
             if (sortBy === 'price-high') return { $sort: { featuredPrice: -1, distanceMeters: 1 } };
             if (sortBy === 'newest') return { $sort: { createdAt: -1 } };
             if (sortBy === 'deliveryTime') return { $sort: { estimatedDeliveryTimeMinutes: 1, distanceMeters: 1 } };
-            // nearest (default)
-            return { $sort: { distanceMeters: 1 } };
+            // Admin positions lead the default list; a sort the customer picks wins over them.
+            return { $sort: sortBy ? { distanceMeters: 1 } : { displayRank: -1, distanceMeters: 1 } };
         })();
 
         const basePipeline = [
@@ -1753,7 +1753,7 @@ export const listApprovedRestaurants = async (query = {}) => {
         if (sortBy === 'price-low') return { featuredPrice: 1, createdAt: -1 };
         if (sortBy === 'price-high') return { featuredPrice: -1, createdAt: -1 };
         if (sortBy === 'deliveryTime') return { estimatedDeliveryTimeMinutes: 1, createdAt: -1 };
-        return { createdAt: -1 };
+        return sortBy ? { createdAt: -1 } : { displayRank: -1, createdAt: -1 };
     })();
 
     const [restaurantsRaw, total] = await Promise.all([

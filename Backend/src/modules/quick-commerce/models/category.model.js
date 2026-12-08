@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 
 const quickCategorySchema = new mongoose.Schema({
+  /** Admin-chosen position, see core/displayOrder. */
+  displayRank: { type: Number },
   name: { type: String, required: true, trim: true },
   slug: { type: String, required: true, unique: true, index: true },
   image: { type: String, default: '' },

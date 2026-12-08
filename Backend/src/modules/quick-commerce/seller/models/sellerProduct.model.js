@@ -17,6 +17,8 @@ const sellerVariantSchema = new mongoose.Schema(
 
 const sellerProductSchema = new mongoose.Schema(
   {
+    /** Admin-chosen position, see core/displayOrder. */
+    displayRank: { type: Number },
     sellerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Seller",

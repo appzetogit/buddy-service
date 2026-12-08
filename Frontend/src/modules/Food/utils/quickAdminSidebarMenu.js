@@ -25,6 +25,7 @@ export const quickAdminSidebarMenu = [
         ],
       },
       { type: "link", label: "Products", permissionKey: "products", path: "/admin/quick-commerce/products", icon: "Package" },
+      { type: "link", label: "Display Order", permissionKey: "categories", path: "/admin/quick-commerce/display-order", icon: "FolderTree" },
       { type: "link", label: "Zone Setup", permissionKey: "zone_setup", path: "/admin/quick-commerce/zone-setup", icon: "MapPin" },
       {
         type: "expandable",
