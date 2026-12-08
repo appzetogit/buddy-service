@@ -1079,7 +1079,8 @@ export default function Inventory() {
 
   // Load first page of data when dependencies change
   useEffect(() => {
-    if (activeTab === "all-items") {
+    // also once when the page opens on the Add-ons tab, so the Menu Items badge is right there too
+    if (activeTab === "all-items" || totalItemsCount === 0) {
       setPage(1)
       fetchMenuData(1, false)
     }
@@ -1961,7 +1962,7 @@ export default function Inventory() {
       <div ref={tabBarRef} className="sticky top-[52px] lg:top-0 z-30 bg-[#f4f6f9]/95 backdrop-blur-sm py-2 px-4 -mx-4 lg:px-6 lg:-mx-6 transition-all duration-200">
         <InventoryToolbar
           activeTab={activeTab}
-          totalItems={activeTab === "add-ons" ? addons.length : totalItemsCount}
+          totalItems={totalItemsCount} // the "Menu Items" badge, also while the Add-ons tab is open
           addonsCount={addons.length}
           onTabChange={setActiveTab}
           searchQuery={searchQuery}

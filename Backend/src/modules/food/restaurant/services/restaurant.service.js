@@ -498,6 +498,8 @@ export const getCurrentRestaurantProfile = async (restaurantId) => {
         .select(
             [
                 'restaurantName',
+                'rating',
+                'totalRatings',
                 'cuisines',
                 'location',
                 'addressLine1',

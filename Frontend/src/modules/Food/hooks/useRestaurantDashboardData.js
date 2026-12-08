@@ -50,11 +50,14 @@ const countOrdersByStatus = (orders = []) => {
   return counts
 }
 
+// the API has several of these: cancelled, cancelled_by_user, cancelled_by_restaurant, cancelled_by_admin
+const isCancelled = (status) => status.startsWith("cancelled")
+
 const sumTodayRevenue = (orders = []) =>
   orders.reduce((sum, order) => {
     if (!isToday(order?.createdAt)) return sum
     const status = normalizeOrderStatus(order?.status || order?.orderStatus)
-    if (status === "cancelled") return sum
+    if (isCancelled(status)) return sum
     const total = Number(order?.pricing?.total ?? order?.total ?? 0)
     return sum + (Number.isFinite(total) ? total : 0)
   }, 0)
@@ -63,7 +66,7 @@ const countTodayOrders = (orders = []) =>
   orders.filter((order) => {
     if (!isToday(order?.createdAt)) return false
     const status = normalizeOrderStatus(order?.status || order?.orderStatus)
-    return status !== "cancelled"
+    return !isCancelled(status)
   }).length
 
 const extractComplaints = (response) => {
