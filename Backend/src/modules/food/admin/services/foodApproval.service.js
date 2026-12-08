@@ -125,6 +125,49 @@ export async function listPendingFoodApprovals(query = {}) {
     return { requests: allRequests, page, limit, total: allRequests.length };
 }
 
+/** Approve many pending foods / add-ons at once. Each restaurant gets ONE notification, not one per item. */
+export async function bulkApprove({ foodIds = [], addonIds = [] } = {}) {
+    const clean = (ids) => (Array.isArray(ids) ? ids : []).filter((id) => mongoose.Types.ObjectId.isValid(String(id)));
+    const foods = clean(foodIds);
+    const addons = clean(addonIds);
+    if (!foods.length && !addons.length) throw new ValidationError('Select at least one item');
+    if (foods.length + addons.length > 1000) throw new ValidationError('Maximum 1000 items at a time');
+
+    // Only items that are still pending (another admin may have handled some already).
+    const foodFilter = { _id: { $in: foods }, approvalStatus: 'pending' };
+    const addonFilter = { _id: { $in: addons }, approvalStatus: 'pending', isDeleted: { $ne: true } };
+    const [foodDocs, addonDocs] = await Promise.all([
+        FoodItem.find(foodFilter).select('restaurantId').lean(),
+        FoodAddon.find(addonFilter).select('restaurantId').lean(),
+    ]);
+    const done = { approvedAt: new Date(), rejectedAt: null, rejectionReason: '', approvalStatus: 'approved' };
+    await Promise.all([
+        foodDocs.length && FoodItem.updateMany(foodFilter, { $set: done }),
+        // add-ons publish their draft on approval, same as the single approve
+        addonDocs.length && FoodAddon.updateMany(addonFilter, [{ $set: { ...done, published: '$draft' } }]),
+    ]);
+
+    const perRestaurant = new Map();
+    for (const doc of [...foodDocs, ...addonDocs]) {
+        const key = String(doc.restaurantId);
+        perRestaurant.set(key, (perRestaurant.get(key) || 0) + 1);
+    }
+    // Not awaited: pushes must not hold up the admin's response.
+    import('../../../../core/notifications/firebase.service.js')
+        .then(({ notifyOwnersSafely }) => Promise.all([...perRestaurant].map(([restaurantId, count]) => notifyOwnersSafely(
+            [{ ownerType: 'RESTAURANT', ownerId: restaurantId }],
+            {
+                title: 'Menu Approved! 🍲',
+                body: `${count} of your menu item(s) have been approved and are now visible to customers.`,
+                image: 'https://i.ibb.co/3m2Yh7r/Appzeto-Brand-Image.png',
+                data: { type: 'food_approved', restaurantId },
+            }
+        ))))
+        .catch((e) => console.error('Failed to send bulk approval notification:', e));
+
+    return { approved: foodDocs.length + addonDocs.length, requested: foods.length + addons.length };
+}
+
 export async function approveFoodItem(id) {
     if (!id || !mongoose.Types.ObjectId.isValid(String(id))) {
         throw new ValidationError('Invalid food id');

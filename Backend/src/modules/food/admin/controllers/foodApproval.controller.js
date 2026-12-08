@@ -2,13 +2,23 @@ import { sendResponse, sendError } from '../../../../utils/response.js';
 import {
     listPendingFoodApprovals,
     approveFoodItem,
-    rejectFoodItem
+    rejectFoodItem,
+    bulkApprove
 } from '../services/foodApproval.service.js';
 
 export async function getPendingFoodApprovals(req, res, next) {
     try {
         const data = await listPendingFoodApprovals(req.query || {});
         return sendResponse(res, 200, 'Pending food approvals fetched successfully', data);
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function bulkApproveController(req, res, next) {
+    try {
+        const data = await bulkApprove(req.body || {});
+        return sendResponse(res, 200, `${data.approved} item(s) approved`, data);
     } catch (error) {
         next(error);
     }

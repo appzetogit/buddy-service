@@ -65,6 +65,8 @@ export default function FoodApproval() {
   const [rejectReason, setRejectReason] = useState("")
   const [processing, setProcessing] = useState(false)
   const isMountedRef = useRef(true)
+  const [restaurantFilter, setRestaurantFilter] = useState("")
+  const [selectedIds, setSelectedIds] = useState(() => new Set())
 
   // Fetch pending food approval requests
   const fetchFoodRequests = useCallback(async ({ silent = false } = {}) => {
@@ -72,7 +74,7 @@ export default function FoodApproval() {
       if (!silent) {
         setLoading(true)
       }
-      const response = await adminAPI.getPendingFoodApprovals()
+      const response = await adminAPI.getPendingFoodApprovals({ limit: 1000 }) // default is 200
       const data = response?.data?.data?.requests || response?.data?.requests || []
       if (!isMountedRef.current) return
       setFoodRequests(data)
@@ -121,13 +123,27 @@ export default function FoodApproval() {
     }
   }, [fetchFoodRequests])
 
-  // Filter requests based on search query
+  // Restaurants that have something pending, with how many
+  const restaurantOptions = useMemo(() => {
+    const map = new Map()
+    foodRequests.forEach((r) => {
+      const entry = map.get(r.restaurantMongoId) || { id: r.restaurantMongoId, name: r.restaurantName || "Unknown", count: 0 }
+      entry.count += 1
+      map.set(r.restaurantMongoId, entry)
+    })
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name))
+  }, [foodRequests])
+
+  // Filter requests based on restaurant and search query
   const filteredRequests = useMemo(() => {
+    const inRestaurant = restaurantFilter
+      ? foodRequests.filter((r) => r.restaurantMongoId === restaurantFilter)
+      : foodRequests
     if (!searchQuery.trim()) {
-      return foodRequests
+      return inRestaurant
     }
     const query = searchQuery.toLowerCase().trim()
-    return foodRequests.filter((request) =>
+    return inRestaurant.filter((request) =>
       request.itemName?.toLowerCase().includes(query) ||
       request.category?.toLowerCase().includes(query) ||
       request.restaurantName?.toLowerCase().includes(query) ||
@@ -135,9 +151,39 @@ export default function FoodApproval() {
       request.approvalStatus?.toLowerCase().includes(query) ||
       request.entityType?.toLowerCase().includes(query)
     )
-  }, [foodRequests, searchQuery])
+  }, [foodRequests, searchQuery, restaurantFilter])
 
   const totalRequests = filteredRequests.length
+
+  // Only rows that are on screen can be approved in bulk
+  const actionable = filteredRequests.filter((r) => r.isActionable)
+  const selected = actionable.filter((r) => selectedIds.has(String(r._id || r.id)))
+  const allSelected = actionable.length > 0 && selected.length === actionable.length
+
+  const toggleOne = (id) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+  const toggleAll = () =>
+    setSelectedIds(allSelected ? new Set() : new Set(actionable.map((r) => String(r._id || r.id))))
+
+  const handleBulkApprove = async () => {
+    if (!selected.length || !window.confirm(`Approve ${selected.length} item(s)?`)) return
+    try {
+      setProcessing(true)
+      const idsOf = (type) => selected.filter((r) => (r.entityType === "addon") === (type === "addon")).map((r) => String(r._id || r.id))
+      const res = await adminAPI.bulkApproveFoodItems({ foodIds: idsOf("food"), addonIds: idsOf("addon") })
+      toast.success(res?.data?.message || "Items approved")
+      setSelectedIds(new Set())
+      await fetchFoodRequests()
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to approve the selected items")
+    } finally {
+      setProcessing(false)
+    }
+  }
 
   // Handle approve food item or addon
   const handleApprove = async (request) => {
@@ -239,8 +285,19 @@ export default function FoodApproval() {
             </div>
           </div>
 
-          {/* Search Bar */}
-          <div className="mb-4">
+          {/* Restaurant filter + search + bulk approve */}
+          <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
+            <select
+              value={restaurantFilter}
+              onChange={(e) => { setRestaurantFilter(e.target.value); setSelectedIds(new Set()) }}
+              aria-label="Filter by restaurant"
+              className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm md:w-64 focus:outline-none focus:border-[#16a34a]"
+            >
+              <option value="">All restaurants ({foodRequests.length})</option>
+              {restaurantOptions.map((r) => (
+                <option key={r.id} value={r.id}>{r.name} ({r.count})</option>
+              ))}
+            </select>
             <div className="relative flex-1">
               <span className="absolute inset-y-0 left-2.5 flex items-center text-gray-400">
                 <Search className="w-4 h-4" />
@@ -249,10 +306,19 @@ export default function FoodApproval() {
                 type="text"
                 placeholder="Search by name, category, restaurant or status"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => { setSearchQuery(e.target.value); setSelectedIds(new Set()) }}
                 className="w-full rounded-md border border-gray-300 bg-white py-1.5 pl-9 pr-3 text-sm focus:outline-none focus:border-[#16a34a] focus:ring-1 focus:ring-[#16a34a]"
               />
             </div>
+            <button
+              type="button"
+              onClick={handleBulkApprove}
+              disabled={processing || !selected.length}
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-green-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+              Approve selected ({selected.length})
+            </button>
           </div>
 
           {/* Table */}
@@ -266,6 +332,9 @@ export default function FoodApproval() {
                 <table className="min-w-full divide-y divide-gray-200 text-sm">
                   <thead style={{ backgroundColor: "rgba(0, 111, 189, 0.1)" }}>
                     <tr>
+                      <th className="px-3 py-3 text-left">
+                        <input type="checkbox" checked={allSelected} onChange={toggleAll} disabled={!actionable.length} aria-label="Select all" className="h-4 w-4 cursor-pointer accent-green-600" />
+                      </th>
                       <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                         S.No
                       </th>
@@ -298,13 +367,23 @@ export default function FoodApproval() {
                   <tbody className="divide-y divide-gray-200 bg-white">
                     {filteredRequests.length === 0 ? (
                       <tr>
-                        <td colSpan="9" className="px-3 py-8 text-center text-sm text-gray-500">
+                        <td colSpan="10" className="px-3 py-8 text-center text-sm text-gray-500">
                           {loading ? "Loading..." : "No food or add-on records found."}
                         </td>
                       </tr>
                     ) : (
                       filteredRequests.map((request, index) => (
                         <tr key={request._id || request.id} className="hover:bg-gray-50">
+                          <td className="px-3 py-3">
+                            <input
+                              type="checkbox"
+                              checked={selectedIds.has(String(request._id || request.id))}
+                              onChange={() => toggleOne(String(request._id || request.id))}
+                              disabled={!request.isActionable}
+                              aria-label={`Select ${request.itemName}`}
+                              className="h-4 w-4 cursor-pointer accent-green-600"
+                            />
+                          </td>
                           <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-700 font-semibold">
                             {index + 1}
                           </td>

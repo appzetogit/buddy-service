@@ -647,6 +647,8 @@ export const adminAPI = {
       params,
       contextModule: "admin",
     }),
+  bulkApproveFoodItems: ({ foodIds, addonIds }) =>
+    apiClient.post("/food/admin/foods/bulk-approve", { foodIds, addonIds }, { contextModule: "admin" }),
   approveFoodItem: (id) =>
     apiClient.patch(
       `/food/admin/foods/${String(id)}/approve`,
