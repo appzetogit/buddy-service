@@ -5582,6 +5582,8 @@ const buildDeliveryPartnerDetail = (partner, identity = null) => {
                       photoUrl: pickText(foodVehicle.photoUrl) || null,
                       rcUrl: pickText(foodVehicle.rcUrl) || null,
                       insuranceUrl: pickText(foodVehicle.insuranceUrl) || null,
+                      commercialPermitUrl: pickText(foodVehicle.commercialPermitUrl) || null,
+                      pucUrl: pickText(foodVehicle.pucUrl) || null,
                   }
                 : null,
     };

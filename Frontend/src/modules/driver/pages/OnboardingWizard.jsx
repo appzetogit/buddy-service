@@ -106,7 +106,7 @@ export default function OnboardingWizard() {
 
   const [state, setState] = useState({
     onboardingServices: [],
-    foodVehicle: { type: "bike", number: "", make: "", model: "", color: "", photoUrl: "", rcUrl: "", insuranceUrl: "" },
+    foodVehicle: { type: "bike", number: "", make: "", model: "", color: "", photoUrl: "", rcUrl: "", insuranceUrl: "", pucUrl: "", commercialPermitUrl: "" },
     basics: { name: "", email: "", gender: "", city: "", state: "" },
     kyc: {
       aadhaar: { number: "", documentUrl: "", backDocumentUrl: "" },
@@ -188,6 +188,8 @@ export default function OnboardingWizard() {
             photoUrl: foodVehicle.photoUrl || "",
             rcUrl: foodVehicle.rcUrl || "",
             insuranceUrl: foodVehicle.insuranceUrl || "",
+            pucUrl: foodVehicle.pucUrl || "",
+            commercialPermitUrl: foodVehicle.commercialPermitUrl || "",
           },
           basics: {
             name: data?.basics?.name || prev.basics.name,
@@ -359,6 +361,8 @@ export default function OnboardingWizard() {
         number: finalState.foodVehicle.number,
         make: finalState.foodVehicle.make,
         model: finalState.foodVehicle.model,
+        pucUrl: finalState.foodVehicle.pucUrl,
+        commercialPermitUrl: finalState.foodVehicle.commercialPermitUrl,
       });
     } else if (current.key === "basics") {
       await persistAndAdvance(driverOnboardingAPI.saveBasics, finalState.basics);
@@ -599,6 +603,24 @@ export default function OnboardingWizard() {
                     error={showErr("foodVehicle.model")}
                     placeholder="e.g. Activa, Splendor"
                   />
+                  <SectionCard title="PUC Certificate" optional>
+                    <DocumentUpload
+                      label="PUC certificate photo"
+                      hint="Pollution Under Control certificate"
+                      value={state.foodVehicle.pucUrl}
+                      onChange={(url, file) => handleUploadChange("foodVehicle.pucUrl", url, file)}
+                      optional
+                    />
+                  </SectionCard>
+                  <SectionCard title="Commercial Permit" optional>
+                    <DocumentUpload
+                      label="Commercial permit photo"
+                      hint="If your vehicle has a commercial permit"
+                      value={state.foodVehicle.commercialPermitUrl}
+                      onChange={(url, file) => handleUploadChange("foodVehicle.commercialPermitUrl", url, file)}
+                      optional
+                    />
+                  </SectionCard>
                 </>
               )}
 

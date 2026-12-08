@@ -247,6 +247,7 @@ export async function validateOnboardingImageFile(file) {
 }
 
 export const STEP_MEDIA_PATHS = {
+  vehicle_food: ["foodVehicle.pucUrl", "foodVehicle.commercialPermitUrl"],
   kyc: [
     "kyc.aadhaar.documentUrl",
     "kyc.aadhaar.backDocumentUrl",

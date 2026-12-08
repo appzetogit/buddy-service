@@ -1081,6 +1081,19 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
                         </div>
                       )}
 
+                      {[["PUC Certificate", viewDetails.vehicle?.pucUrl], ["Commercial Permit", viewDetails.vehicle?.commercialPermitUrl]]
+                        .filter(([, url]) => url)
+                        .map(([title, url]) => (
+                          <div key={title}>
+                            <label className="text-xs font-semibold text-slate-500 uppercase">{title}</label>
+                            <div className="mt-2">
+                              <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700">
+                                <ExternalLink className="w-3 h-3" /> View Document
+                              </a>
+                            </div>
+                          </div>
+                        ))}
+
                       {/* Vehicle RC */}
                       {viewDetails.documents.vehicleRC && (viewDetails.documents.vehicleRC.number || viewDetails.documents.vehicleRC.document) && (
                         <div>

@@ -244,7 +244,7 @@ export const updateServices = async (identity, body) => {
 };
 
 export const updateFoodVehicle = async (identity, body) => {
-  const { type, number, make, model, color, photoUrl, rcUrl, insuranceUrl } = body || {};
+  const { type, number, make, model, color, photoUrl, rcUrl, insuranceUrl, commercialPermitUrl, pucUrl } = body || {};
   const vehicleType = normalizeFoodVehicleType(type);
   if (!FOOD_VEHICLE_TYPES.includes(vehicleType)) {
     throw new ValidationError('Select a valid food delivery vehicle type');
@@ -266,6 +266,9 @@ export const updateFoodVehicle = async (identity, body) => {
     photoUrl: assertOptionalHttpUrl(photoUrl, 'Vehicle photo') || '',
     rcUrl: assertOptionalHttpUrl(rcUrl, 'RC document') || '',
     insuranceUrl: assertOptionalHttpUrl(insuranceUrl, 'Insurance document') || '',
+    // Not sent (older app) keeps what is saved; an empty string removes it.
+    commercialPermitUrl: assertOptionalHttpUrl(commercialPermitUrl ?? identity.foodVehicle?.commercialPermitUrl, 'Commercial permit') || '',
+    pucUrl: assertOptionalHttpUrl(pucUrl ?? identity.foodVehicle?.pucUrl, 'PUC certificate') || '',
   };
   await assertUniqueVehicleNumber(identity, identity.foodVehicle.number);
   identity.markModified('foodVehicle');
