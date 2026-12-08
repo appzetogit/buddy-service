@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import BulkFileCheck from "@/shared/components/BulkFileCheck";
+import ExcelFilePicker from "@/shared/components/ExcelFilePicker";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { restaurantAPI } from "@food/api";
@@ -105,13 +106,7 @@ export default function BulkUploadFoods() {
 
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1">Excel File (.xlsx)</label>
-            <input
-              type="file"
-              accept=".xlsx,.xls"
-              onChange={(e) => setExcelFile(e.target.files?.[0] || null)}
-              className="text-xs w-full"
-              disabled={isUploading}
-            />
+            <ExcelFilePicker file={excelFile} onSelect={setExcelFile} disabled={isUploading} />
           </div>
 
           <BulkFileCheck file={excelFile} upload={restaurantAPI.bulkUploadFoodsExcel} />

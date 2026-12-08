@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import BulkFileCheck from "@/shared/components/BulkFileCheck";
+import ExcelFilePicker from "@/shared/components/ExcelFilePicker";
 import Button from "@shared/components/ui/Button";
 import Badge from "@shared/components/ui/Badge";
 import {
@@ -680,13 +681,7 @@ const AddProduct = () => {
 
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">Excel File (.xlsx)</label>
-              <input
-                type="file"
-                accept=".xlsx,.xls"
-                onChange={(e) => setExcelFile(e.target.files?.[0] || null)}
-                className="text-xs w-full"
-                disabled={isUploading}
-              />
+              <ExcelFilePicker file={excelFile} onSelect={setExcelFile} disabled={isUploading} />
             </div>
 
             <BulkFileCheck file={excelFile} upload={sellerApi.bulkUploadProductsExcel} />
