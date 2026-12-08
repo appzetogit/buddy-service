@@ -1,3 +1,4 @@
+import { timeSlotFromBody } from '../../shared/timeSlot.js';
 import mongoose from 'mongoose';
 import { ConflictError, ValidationError } from '../../../../core/auth/errors.js';
 import { FoodItem } from '../../admin/models/food.model.js';
@@ -225,6 +226,13 @@ const getAccessibleCategoryFilter = (context, allowPending = false) => ({
     ]
 });
 
+const comparable = (key, value) => (key === 'variants'
+    ? JSON.stringify((value || []).map((v) => [String(v.name || '').trim(), Number(v.price), v.unit || 'piece']))
+    : String(value ?? ''));
+
+const contentChanged = (existing, update) => ['name', 'description', 'image', 'variants', 'price', 'foodType', 'categoryId', 'categoryName', 'preparationTime']
+    .some((key) => update[key] !== undefined && comparable(key, update[key]) !== comparable(key, existing[key]));
+
 const resolveCategoryForRestaurant = async (context, body = {}, { allowPending = false } = {}) => {
     const categoryIdRaw = toStr(body.categoryId);
     const categoryNameRaw = toStr(body.categoryName);
@@ -321,6 +329,7 @@ export async function createRestaurantFood(restaurantId, body = {}, options = {}
         foodType,
         isAvailable,
         preparationTime,
+        ...timeSlotFromBody(body),
         approvalStatus: 'pending',
         requestedAt: new Date()
     });
@@ -399,18 +408,12 @@ export async function updateRestaurantFood(restaurantId, foodId, body = {}, opti
         update.categoryName = categoryName || '';
     }
 
-    const requiresReapproval = (
-        body.name !== undefined ||
-        body.description !== undefined ||
-        body.image !== undefined ||
-        body.variants !== undefined ||
-        body.variations !== undefined ||
-        body.price !== undefined ||
-        body.foodType !== undefined ||
-        body.categoryId !== undefined ||
-        body.categoryName !== undefined ||
-        body.preparationTime !== undefined
-    );
+    // Only a real change of what the customer sees goes back to admin; the time slot and stock do not.
+    // The apps send every field on save, so presence alone means nothing. A rejected item is resubmitted by saving it.
+    const sentContent = ['name', 'description', 'image', 'variants', 'variations', 'price', 'foodType', 'categoryId', 'categoryName', 'preparationTime']
+        .some((key) => body[key] !== undefined);
+    const requiresReapproval = existing.approvalStatus === 'rejected' ? sentContent : sentContent && contentChanged(existing, update);
+    Object.assign(update, timeSlotFromBody(body));
 
     if (requiresReapproval) {
         update.approvalStatus = 'pending';

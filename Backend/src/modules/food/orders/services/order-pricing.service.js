@@ -1,3 +1,4 @@
+import { isInTimeSlot, timeSlotLabel } from '../../shared/timeSlot.js';
 import mongoose from 'mongoose';
 import { FoodRestaurant } from '../../restaurant/models/restaurant.model.js';
 import { FoodFeeSettings } from '../../admin/models/feeSettings.model.js';
@@ -35,7 +36,7 @@ import {
  * Returns hydrated items with server prices.
  * Supports both FoodItem (menu) and FoodAddon (complete-your-meal addons).
  */
-export async function validateAndHydrateCartItems(items = []) {
+export async function validateAndHydrateCartItems(items = [], at = new Date()) {
   if (!Array.isArray(items) || items.length === 0) {
     throw new ValidationError('No items in order');
   }
@@ -55,7 +56,7 @@ export async function validateAndHydrateCartItems(items = []) {
 
   const catalogItems = await FoodItem.find({ _id: { $in: ids } })
     .select(
-      'name price variants image description foodType isAvailable preparationTime restaurantId approvalStatus',
+      'name price variants image description foodType isAvailable preparationTime restaurantId approvalStatus availableFrom availableTo',
     )
     .lean();
 
@@ -138,6 +139,10 @@ export async function validateAndHydrateCartItems(items = []) {
     }
     if (doc.isAvailable === false) {
       throw new ValidationError(`"${doc.name}" is currently unavailable`);
+    }
+
+    if (!isInTimeSlot(doc, at)) {
+      throw new ValidationError(`"${doc.name}" is available only from ${timeSlotLabel(doc).replace(' - ', ' to ')}`);
     }
 
     const lineRestaurantId = String(line.restaurantId || '');
@@ -259,7 +264,8 @@ export function buildRestaurantGroups(items, restaurants, defaultPackagingFee = 
 
 export async function calculateOrderPricing(userId, dto) {
   const rawItems = Array.isArray(dto.items) ? dto.items : [];
-  const items = await validateAndHydrateCartItems(rawItems);
+  // A scheduled order is checked against its delivery time, not the time it is placed.
+  const items = await validateAndHydrateCartItems(rawItems, dto.scheduledAt ? new Date(dto.scheduledAt) : new Date());
 
   await validateRestaurantChainForItems(items);
 

@@ -1,3 +1,4 @@
+import { timeSlotFilter, timeSlotLabel } from '../../shared/timeSlot.js';
 import { byRank } from '../../../../core/displayOrder/displayOrder.js';
 import mongoose from 'mongoose';
 import { ValidationError } from '../../../../core/auth/errors.js';
@@ -82,6 +83,9 @@ const buildMenuFromFoods = async (foods = [], options = {}) => {
             approvedAt: food.approvedAt,
             rejectedAt: food.rejectedAt,
             preparationTime: food.preparationTime || '',
+            availableFrom: food.availableFrom || '',
+            availableTo: food.availableTo || '',
+            timeSlotLabel: timeSlotLabel(food),
             createdAt: food.createdAt,
             updatedAt: food.updatedAt
         });
@@ -223,6 +227,7 @@ export async function getPublicApprovedRestaurantMenu(restaurantIdOrSlug, query 
     if (visibleCategoryFilter) {
         filter.$and = [...(filter.$and || []), visibleCategoryFilter];
     }
+    filter.$and = [...(filter.$and || []), timeSlotFilter()];
 
     if (query.search) {
         const term = String(query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -234,6 +239,7 @@ export async function getPublicApprovedRestaurantMenu(restaurantIdOrSlug, query 
     if (visibleCategoryFilter) {
         allFoodsFilter.$and = [...(allFoodsFilter.$and || []), visibleCategoryFilter];
     }
+    allFoodsFilter.$and = [...(allFoodsFilter.$and || []), timeSlotFilter()];
     const allFoods = await FoodItem.find(allFoodsFilter)
         .select('categoryName sectionName sortOrder categoryId')
         .lean();

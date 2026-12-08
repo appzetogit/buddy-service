@@ -1,3 +1,4 @@
+import TimeSlotFields from "@/shared/components/TimeSlotFields"
 import { useState, useMemo, useEffect, useCallback } from "react"
 import { useSearchParams, useNavigate } from "react-router-dom"
 import { Search, Trash2, Loader2, Eye, Pencil, Plus, Save, ChevronDown, ChevronLeft, ChevronRight, Utensils, CheckCircle2, XCircle, RotateCw, MoreVertical, UploadCloud } from "lucide-react"
@@ -25,6 +26,8 @@ const createFoodForm = () => ({
   foodType: "Non-Veg",
   isAvailable: true,
   preparationTime: "",
+  availableFrom: "",
+  availableTo: "",
 })
 
 const createVariantDraft = (variant = {}) => ({
@@ -144,6 +147,8 @@ export default function FoodsList() {
               approvalStatus: f.approvalStatus || "approved",
               description: f.description || "",
               preparationTime: f.preparationTime || "",
+              availableFrom: f.availableFrom || "",
+              availableTo: f.availableTo || "",
               isAvailable: f.isAvailable !== false,
               createdAt: f.createdAt,
               updatedAt: f.updatedAt,
@@ -295,6 +300,8 @@ export default function FoodsList() {
       foodType: String(food.foodType || "Non-Veg"),
       isAvailable: food.isAvailable !== false,
       preparationTime: String(food.preparationTime || ""),
+      availableFrom: food.availableFrom || "",
+      availableTo: food.availableTo || "",
     })
     setSelectedImageFile(null)
     setImagePreviewUrl(String(food.image || ""))
@@ -430,6 +437,8 @@ export default function FoodsList() {
         foodType: foodForm.foodType === "Veg" ? "Veg" : "Non-Veg",
         isAvailable: foodForm.isAvailable !== false,
         preparationTime: String(foodForm.preparationTime || "").trim(),
+        availableFrom: foodForm.availableFrom,
+        availableTo: foodForm.availableTo,
       }
 
       if (foodFormMode === "edit") {
@@ -999,6 +1008,9 @@ export default function FoodsList() {
                   </select>
                   <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
                 </div>
+              </div>
+              <div className="md:col-span-2">
+                <TimeSlotFields value={foodForm} onChange={(slot) => setFoodForm((prev) => ({ ...prev, ...slot }))} />
               </div>
               {imagePreviewUrl ? (
                 <div className="md:col-span-2">

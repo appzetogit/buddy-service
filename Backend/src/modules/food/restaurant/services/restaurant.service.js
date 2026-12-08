@@ -1,3 +1,4 @@
+import { timeSlotFilter } from '../../shared/timeSlot.js';
 import { getRestaurantOrderableStatus } from '../../shared/utils/restaurantAvailability.js';
 import { zoneRestaurantIds } from '../../shared/zoneRestaurants.js';
 import { FoodRestaurant } from '../models/restaurant.model.js';
@@ -1597,6 +1598,7 @@ export const listApprovedRestaurants = async (query = {}) => {
                 categoryId: new mongoose.Types.ObjectId(categoryIdRaw),
                 approvalStatus: 'approved',
                 isAvailable: true,
+                $and: [timeSlotFilter()],
             }),
         };
     }
@@ -1775,7 +1777,8 @@ export const listApprovedRestaurants = async (query = {}) => {
                 const featuredFilter = {
                     restaurantId: { $in: restaurantIds },
                     approvalStatus: 'approved',
-                    image: { $ne: '' }
+                    image: { $ne: '' },
+                    $and: [timeSlotFilter()]
                 };
                 const visibleCategoryFilter = await buildFoodVisibleCategoryFilter();
                 if (visibleCategoryFilter) {
@@ -1876,6 +1879,7 @@ export const listPublicFoods = async (query = {}) => {
     if (visibleCategoryFilter) {
         foodFilter.$and = [...(foodFilter.$and || []), visibleCategoryFilter];
     }
+    foodFilter.$and = [...(foodFilter.$and || []), timeSlotFilter()];
 
     const found = await FoodItem.find(foodFilter)
         .sort({ createdAt: -1 })

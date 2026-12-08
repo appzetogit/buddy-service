@@ -309,6 +309,7 @@ export async function createOrder(userId, dto, options = {}) {
     tip: dto.tip,
     fulfillment: dto.fulfillment,
     allowScheduling: Boolean(scheduledAtDate) || waitForRestaurantIds.length > 0,
+    scheduledAt: scheduledAtDate || undefined,
   });
   const isPickup = dto.fulfillment === 'pickup';
 

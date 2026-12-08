@@ -1,3 +1,4 @@
+import { timeSlotFromBody } from '../../shared/timeSlot.js';
 import mongoose from 'mongoose';
 
 import { idsFor } from '../../../../core/admin/zoneScope.js';
@@ -3551,6 +3552,8 @@ export async function getFoods(query) {
         foodType: f.foodType || 'Non-Veg',
         isAvailable: f.isAvailable !== false,
         preparationTime: f.preparationTime || '',
+        availableFrom: f.availableFrom || '',
+        availableTo: f.availableTo || '',
         approvalStatus: f.approvalStatus || 'approved',
         createdAt: f.createdAt,
         updatedAt: f.updatedAt
@@ -3688,6 +3691,7 @@ export async function createFood(body) {
         foodType,
         isAvailable: body.isAvailable !== false,
         preparationTime: typeof body.preparationTime === 'string' ? body.preparationTime.trim() : '',
+        ...timeSlotFromBody(body),
         approvalStatus: 'approved'
     });
     await doc.save();
@@ -3724,6 +3728,7 @@ export async function updateFood(id, body) {
     if (body.foodType !== undefined) doc.foodType = targetFoodType;
     if (body.isAvailable !== undefined) doc.isAvailable = body.isAvailable !== false;
     if (body.preparationTime !== undefined) doc.preparationTime = String(body.preparationTime || '').trim();
+    doc.set(timeSlotFromBody(body));
     if (body.categoryId !== undefined || body.categoryName !== undefined || body.category !== undefined || body.foodType !== undefined) {
         const nextCategoryName = body.categoryName !== undefined
             ? String(body.categoryName || '').trim()

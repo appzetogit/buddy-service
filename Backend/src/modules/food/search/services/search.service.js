@@ -1,3 +1,4 @@
+import { timeSlotFilter } from '../../shared/timeSlot.js';
 import { FoodRestaurant } from '../../restaurant/models/restaurant.model.js';
 import { attachOutletTimingsToRestaurants } from '../../restaurant/services/outletTimings.service.js';
 import { FoodItem } from '../../admin/models/food.model.js';
@@ -108,6 +109,7 @@ export const searchUnified = async (query = {}) => {
         const catFoodItems = await FoodItem.find({
             categoryId: category._id,
             approvalStatus: 'approved',
+            $and: [timeSlotFilter()],
         })
             .select('restaurantId')
             .lean();
@@ -149,6 +151,7 @@ export const searchUnified = async (query = {}) => {
         if (visibleCategoryFilter) {
             foodFilters.$and = [...(foodFilters.$and || []), visibleCategoryFilter];
         }
+        foodFilters.$and = [...(foodFilters.$and || []), timeSlotFilter()];
 
         const matchedFoods = await FoodItem.find(foodFilters)
             .select(FOOD_MATCH_FIELDS)

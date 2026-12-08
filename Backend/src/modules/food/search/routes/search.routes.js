@@ -8,7 +8,7 @@ const router = express.Router();
  * Unified Search Endpoint
  * GET /api/v1/food/search/unified
  */
-router.get('/unified', cacheResponse(90, 'food_search'), searchController);
+router.get('/unified', cacheResponse(60, 'food_search'), searchController);
 
 /**
  * Admin Categories Only Endpoint (to avoid restaurant-created ones as requested)

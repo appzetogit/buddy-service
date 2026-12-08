@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react"
+import TimeSlotFields, { NO_SLOT } from "@/shared/components/TimeSlotFields"
 import { useNavigate, useParams, useLocation } from "react-router-dom"
 import useRestaurantBackNavigation from "@food/hooks/useRestaurantBackNavigation"
 import { motion, AnimatePresence } from "framer-motion"
@@ -86,6 +87,7 @@ export default function ItemDetailsPage() {
   const [basePrice, setBasePrice] = useState("")
   const [variants, setVariants] = useState([])
   const [preparationTime, setPreparationTime] = useState("")
+  const [timeSlot, setTimeSlot] = useState(NO_SLOT)
   const [gst, setGst] = useState("5.0")
   const [isRecommended, setIsRecommended] = useState(false)
   const [isInStock, setIsInStock] = useState(true)
@@ -147,6 +149,7 @@ export default function ItemDetailsPage() {
     setVariants(itemVariants.map(createVariantDraft))
     setBasePrice(itemVariants.length === 0 ? item.price?.toString() || "" : "")
     setPreparationTime(item.preparationTime || "")
+    setTimeSlot({ availableFrom: item.availableFrom || "", availableTo: item.availableTo || "" })
     setGst(item.gst?.toString() || "5.0")
     setIsRecommended(item.isRecommended || false)
     setIsInStock(item.isAvailable !== false)
@@ -718,6 +721,7 @@ export default function ItemDetailsPage() {
       // Create/update FoodItem in DB (single call per explicit Save; no autosave spam)
       setSaveStatus("saving")
       let itemId
+      let sentForApproval = false
       if (isNewItem) {
         const createRes = await restaurantAPI.createFood({
           name: itemName.trim(),
@@ -728,6 +732,7 @@ export default function ItemDetailsPage() {
           foodType: foodType,
           isAvailable: isInStock,
           preparationTime: preparationTime || "",
+          ...timeSlot,
           categoryId: categoryId || undefined,
           categoryName,
         })
@@ -741,7 +746,7 @@ export default function ItemDetailsPage() {
         if (!itemId) {
           throw new Error("Invalid item id")
         }
-        await restaurantAPI.updateFood(itemId, {
+        const updateRes = await restaurantAPI.updateFood(itemId, {
           name: itemName.trim(),
           description: itemDescription.trim(),
           price: hasVariants ? undefined : parsedBasePrice,
@@ -750,9 +755,12 @@ export default function ItemDetailsPage() {
           foodType: foodType,
           isAvailable: isInStock,
           preparationTime: preparationTime || "",
+          ...timeSlot,
           categoryId: categoryId || undefined,
           categoryName,
         })
+        const saved = updateRes?.data?.data?.food || updateRes?.data?.food
+        sentForApproval = saved?.approvalStatus === "pending"
       }
 
       try {
@@ -781,7 +789,9 @@ export default function ItemDetailsPage() {
       toast.success(
         isNewItem
           ? `Item created successfully with ${imageCount} image(s)`
-          : `Item updated and sent for approval again with ${imageCount} image(s)`
+          : sentForApproval
+            ? `Item updated and sent for approval again with ${imageCount} image(s)`
+            : "Item updated"
       )
       await new Promise((resolve) => setTimeout(resolve, 200))
       navigate("/food/restaurant/inventory", { replace: true })
@@ -1153,6 +1163,8 @@ export default function ItemDetailsPage() {
                 </SelectContent>
               </Select>
             </div>
+
+            <TimeSlotFields value={timeSlot} onChange={setTimeSlot} />
           </div>
         </div>
 
