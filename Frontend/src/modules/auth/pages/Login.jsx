@@ -433,7 +433,7 @@ export default function UnifiedOTPFastLogin() {
 
           <button
             type="button"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/food/user")}
             className="absolute left-4 top-[max(0.5rem,env(safe-area-inset-top))] z-20 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/15 text-white shadow-sm backdrop-blur-sm transition hover:bg-white/25 sm:left-5"
             aria-label="Go back to home"
           >
@@ -443,7 +443,7 @@ export default function UnifiedOTPFastLogin() {
           <div className="relative z-10 flex flex-col items-center px-4 pb-2 pt-9 text-center sm:px-5 sm:pt-10">
             <button
               type="button"
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/food/user")}
               className="mb-1.5 flex flex-col items-center gap-1 transition hover:opacity-90"
               aria-label="Go to home"
             >

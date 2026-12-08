@@ -24,6 +24,7 @@ import quickCommerceSellerRoutes from '../modules/quick-commerce/seller/routes/s
 import quickCommerceDeliveryRoutes from '../modules/quick-commerce/delivery/quickDelivery.routes.js';
 import commonOnboardingFeeRoutes from '../modules/common/routes/onboardingFee.routes.js';
 import commonMapsRoutes from '../modules/common/routes/maps.routes.js';
+import { landingPagePublicRouter, landingPageAdminRouter } from '../modules/common/routes/landingPage.routes.js';
 import { homeConfigPublicRouter, homeConfigAdminRouter } from '../modules/common/routes/homeConfig.routes.js';
 import userRoutes from '../modules/food/user/routes/user.routes.js';
 import orderUserRoutes from '../modules/food/orders/routes/order.routes.user.js';
@@ -107,6 +108,8 @@ router.use('/v1/common/maps', commonMapsRoutes);
 // A login screen opened: get the WhatsApp OTP connection ready (public, cheap, one shared loop).
 router.post('/v1/common/otp/warm', (req, res) => { warmWhatsappConnection(); res.json({ success: true }); });
 router.use('/v1/common/home-config', homeConfigPublicRouter);
+router.use('/v1/common/landing-page', landingPagePublicRouter);
+router.use('/v1/common/admin/landing-page', authMiddleware, requireRoles('ADMIN'), adminAccessGuard, landingPageAdminRouter);
 router.use('/v1/common/payment-options', codPublicRouter);
 router.use('/v1/common/admin/cod-settings', authMiddleware, requireRoles('ADMIN'), adminAccessGuard, codAdminRouter);
 // Deleted accounts (user / seller / restaurant / driver) for the admin.

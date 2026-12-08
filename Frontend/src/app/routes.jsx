@@ -18,6 +18,8 @@ const SellerApp = lazy(() => import('../modules/seller/routes'))
 const TaxiApp = lazy(() => import('../modules/taxi/TaxiUserApp'))
 const SellerAuthPage = lazy(() => import('../modules/seller/pages/Auth'))
 
+const LandingPage = lazy(() => import('../modules/landing/LandingPage'))
+
 const PageLoader = () => <AppShellSkeleton />
 
 const THEME_VARS = ['--primary', '--secondary', '--primary-color', '--secondary-color']
@@ -88,6 +90,14 @@ const FoodAppWrapper = () => {
   )
 }
 
+// "/" is the website landing page. Inside the apps' webview it stays the food home.
+const RootPage = () => {
+  const ua = String(window.navigator?.userAgent || '').toLowerCase()
+  const inApp = Boolean(window.flutter_inappwebview || window.ReactNativeWebView) || window.location.protocol === 'file:' || ua.includes('; wv') || ua.includes(' wv')
+  if (inApp) return <Navigate to="/food/user" replace />
+  return <Suspense fallback={<PageLoader />}><LandingPage /></Suspense>
+}
+
 const AdminRouter = lazy(() => import('../modules/Food/components/admin/AdminRouter'))
 
 const AppRoutes = () => {
@@ -146,6 +156,7 @@ const AppRoutes = () => {
 
   return (
     <Routes>
+      <Route path="/" element={<RootPage />} />
       <Route path="/user/profile" element={<Navigate to="/food/user/profile" replace />} />
       <Route path="/user/profile/*" element={<UserProfilePathRedirect />} />
 

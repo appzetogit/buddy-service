@@ -137,7 +137,7 @@ export default function DesktopNavbar({ showLogo = true }) {
                         <div className="flex items-center md:gap-2 lg:gap-6 flex-shrink-0">
                             {/* Logo */}
                             {showLogo && (
-                                <Link to="/" className="flex items-center justify-center flex-shrink-0">
+                                <Link to="/food/user" className="flex items-center justify-center flex-shrink-0">
                                     <BusinessLogo
                                         className="h-10 w-auto md:h-10 lg:h-16 object-contain"
                                         fallback="logo"
@@ -274,7 +274,7 @@ export default function DesktopNavbar({ showLogo = true }) {
                         <div className="flex items-center justify-center gap-4 sm:gap-8 lg:gap-12 xl:gap-16 flex-wrap px-2">
                             {/* Delivery Tab */}
                             <Link
-                                to="/"
+                                to="/food/user"
                                 className={`food-landing-nav-tab flex flex-col items-center gap-1 px-2 py-1 relative ${isDelivery ? "food-landing-nav-tab--active" : ""}`}
                             >
                                 <span>Delivery</span>

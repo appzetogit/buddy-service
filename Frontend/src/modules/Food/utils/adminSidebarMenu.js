@@ -242,6 +242,7 @@ export const adminSidebarMenu = [
     type: "section",
     label: "BANNER SETTINGS",
     items: [
+      { type: "link", label: "Website Landing Page", path: "/admin/food/website-landing-page", icon: "Image" },
       { type: "link", label: "Landing Page Management", path: "/admin/food/hero-banner-management", icon: "Image" },
       { type: "link", label: "App Home Screen", path: "/admin/food/home-screen-management", icon: "LayoutDashboard" },
     ],

@@ -33,7 +33,7 @@ export default function BottomNavigation() {
       <div className="flex items-center justify-between h-auto">
         {/* Delivery Tab */}
         <Link
-          to="/"
+          to="/food/user"
           className={`flex-1 flex flex-col items-center gap-1 py-2.5 rounded-full transition-all duration-300 relative ${isDelivery
               ? "bg-secondary text-primary shadow-sm"
               : "text-muted-foreground hover:bg-muted/60"

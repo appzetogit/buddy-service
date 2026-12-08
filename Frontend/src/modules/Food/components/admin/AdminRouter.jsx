@@ -130,6 +130,7 @@ const ReactSite = lazy(() => import("@food/pages/admin/system/ReactSite"));
 const CleanDatabase = lazy(() => import("@food/pages/admin/system/CleanDatabase"));
 const AddonActivation = lazy(() => import("@food/pages/admin/system/AddonActivation"));
 const LandingPageManagement = lazy(() => import("@food/pages/admin/system/LandingPageManagement"));
+const WebsiteLandingPage = lazy(() => import("@food/pages/admin/system/WebsiteLandingPage"));
 const HomeScreenManagement = lazy(() => import("@food/pages/admin/system/HomeScreenManagement"));
 const DiningManagement = lazy(() => import("@food/pages/admin/system/DiningManagement"));
 const DiningList = lazy(() => import("@food/pages/admin/system/DiningList"));
@@ -317,6 +318,7 @@ export default function AdminRouter() {
             <Route path="clean-database" element={<CleanDatabase />} />
             <Route path="addon-activation" element={<AddonActivation />} />
             <Route path="hero-banner-management" element={<LandingPageManagement />} />
+            <Route path="website-landing-page" element={<WebsiteLandingPage />} />
             <Route path="home-screen-management" element={<HomeScreenManagement />} />
             <Route path="dining-management" element={ENABLE_DINING ? <DiningManagement /> : <Navigate to="/admin/food" replace />} />
             <Route path="dining-list" element={ENABLE_DINING ? <DiningList /> : <Navigate to="/admin/food" replace />} />

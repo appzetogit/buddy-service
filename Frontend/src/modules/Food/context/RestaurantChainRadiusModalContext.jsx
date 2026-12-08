@@ -74,7 +74,7 @@ export function RestaurantChainRadiusModalProvider({ children }) {
     if (details.type === "MAX_RESTAURANTS") {
       navigate("/cart")
     } else {
-      navigate("/")
+      navigate("/food/user")
     }
   }, [details.type, navigate])
 
