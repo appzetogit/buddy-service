@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import {
+import { FileSpreadsheet, 
   Loader2,
   Minus,
   Plus,
@@ -892,7 +892,7 @@ export default function Inventory() {
 
       const params = {
         page: targetPage,
-        limit: 15,
+        limit: 200, // was 15: the category list and counts are built from the loaded items
         search: searchQuery.trim(),
         filter: selectedFilter,
         recommendedIds: recommendedIds.join(",")
@@ -1053,7 +1053,7 @@ export default function Inventory() {
         const totalPagesCount = Number(pagination.totalPages) || 1
         setTotalPages(totalPagesCount)
         setHasMore(currentPage < totalPagesCount)
-        setTotalItemsCount(pagination.totalItems || 0)
+        setTotalItemsCount(pagination.total ?? pagination.totalItems ?? 0) // the API calls it `total`
       } else {
         if (!shouldAppend) {
           setCategories([])
@@ -1093,6 +1093,12 @@ export default function Inventory() {
     fetchMenuData(nextPage, true)
   }
 
+  // Load the remaining pages straight away (not on scroll), so categories don't appear one by one.
+  useEffect(() => {
+    if (activeTab === "all-items" && hasMore && !loadingInventory && !isFetchingMore) loadMoreItems()
+  }, [hasMore, page, loadingInventory, isFetchingMore, activeTab])
+
+  /* Previous scroll-based loading:
   // Setup intersection observer
   useEffect(() => {
     if (activeTab !== "all-items" || !hasMore || loadingInventory || isFetchingMore) return
@@ -1117,6 +1123,7 @@ export default function Inventory() {
       }
     }
   }, [hasMore, page, loadingInventory, isFetchingMore, activeTab])
+  */
 
   // Note: Menu items are now displayed from menu API
   // Stock status updates should be managed through the menu API, not inventory API
@@ -2331,6 +2338,7 @@ export default function Inventory() {
                                 <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 flex-shrink-0 rounded-xl overflow-hidden shadow-sm border border-slate-100/50 bg-slate-100 flex items-center justify-center">
                                   {item.image && typeof item.image === 'string' && item.image.trim() !== '' && item.image !== 'null' && item.image !== 'undefined' ? (
                                     <img
+                                      loading="lazy"
                                       src={item.image}
                                       alt={item.name}
                                       className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
@@ -2725,32 +2733,31 @@ export default function Inventory() {
         zIndex={71}
         bodyClassName="px-4 py-2 lg:px-5"
       >
-        <button
-          onClick={() => {
-            setIsAddPopupOpen(false)
-            navigate(`/food/restaurant/hub-menu/item/new`, {
-              state: {
-                backTo: "/food/restaurant/inventory",
-              },
-            })
-          }}
-          className="w-full rounded-lg px-4 py-3 text-left transition-colors hover:bg-gray-50"
-        >
-          <span className="text-sm font-medium text-gray-900">Add item</span>
-        </button>
-        <button
-          onClick={() => {
-            setIsAddPopupOpen(false)
-            navigate(`/food/restaurant/hub-menu/bulk-upload`, {
-              state: {
-                backTo: "/food/restaurant/inventory",
-              },
-            })
-          }}
-          className="w-full rounded-lg px-4 py-3 text-left transition-colors hover:bg-gray-50"
-        >
-          <span className="text-sm font-medium text-gray-900">Bulk upload (Excel)</span>
-        </button>
+        <div className="space-y-2.5 py-2">
+          {[
+            { label: "Add item", hint: "Add one dish with photo, price and variants", icon: Plus, path: "/food/restaurant/hub-menu/item/new" },
+            { label: "Bulk upload (Excel)", hint: "Add or update many dishes at once", icon: FileSpreadsheet, path: "/food/restaurant/hub-menu/bulk-upload" },
+          ].map(({ label, hint, icon: Icon, path }) => (
+            <button
+              key={path}
+              type="button"
+              onClick={() => {
+                setIsAddPopupOpen(false)
+                navigate(path, { state: { backTo: "/food/restaurant/inventory" } })
+              }}
+              className="flex w-full items-center gap-3 rounded-2xl border border-[var(--rt-border)] bg-white px-4 py-3.5 text-left shadow-sm transition hover:border-[var(--rt-primary-strong)] hover:bg-[var(--rt-primary-soft)]"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--rt-primary-soft)] text-[var(--rt-primary-strong)]">
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-gray-900">{label}</span>
+                <span className="block text-xs text-gray-500">{hint}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />
+            </button>
+          ))}
+        </div>
       </RestaurantPanelModal>
 
       {/* Floating add button */}

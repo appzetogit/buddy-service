@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import { useNavigate, useLocation } from "react-router-dom"
 import { LogOut, Store, X } from "lucide-react"
@@ -19,6 +19,11 @@ export default function RestaurantSidebar({ isOpen = false, onClose }) {
     restaurant?.restaurantName || restaurant?.name || "Partner panel"
   const ownerName =
     restaurant?.ownerName || restaurant?.contactPerson || restaurant?.owner?.name || "Restaurant owner"
+
+  const imageUrl = restaurant?.profileImage?.url || (typeof restaurant?.profileImage === "string" ? restaurant.profileImage : "")
+  const [imageFailed, setImageFailed] = useState(false)
+  useEffect(() => setImageFailed(false), [imageUrl])
+  const isPureVeg = restaurant?.pureVegRestaurant
 
   const handleNavigate = (route) => {
     if (route !== pathname) navigate(route)
@@ -65,11 +70,26 @@ export default function RestaurantSidebar({ isOpen = false, onClose }) {
         <div className="flex items-center justify-between gap-2 border-b border-[var(--rt-border)] px-4 py-4 sm:px-5 sm:py-5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--rt-primary-soft)] text-[var(--rt-primary-strong)] sm:h-11 sm:w-11">
-              <Store className="h-5 w-5" />
+              {imageUrl && !imageFailed ? (
+                <img src={imageUrl} alt="" onError={() => setImageFailed(true)} className="h-full w-full rounded-2xl object-cover" />
+              ) : (
+                <Store className="h-5 w-5" />
+              )}
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-gray-900">{restaurantName}</p>
-              <p className="text-xs text-gray-500">Restaurant panel</p>
+              {typeof isPureVeg === "boolean" ? (
+                <span
+                  className={`mt-0.5 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${
+                    isPureVeg ? "border-green-600 text-green-700" : "border-red-500 text-red-600"
+                  }`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${isPureVeg ? "bg-green-600" : "bg-red-500"}`} />
+                  {isPureVeg ? "Pure Veg" : "Veg & Non-Veg"}
+                </span>
+              ) : (
+                <p className="text-xs text-gray-500">Restaurant panel</p>
+              )}
             </div>
           </div>
           <button
