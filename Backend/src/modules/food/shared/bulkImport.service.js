@@ -4,7 +4,7 @@ import { FoodRestaurant } from '../restaurant/models/restaurant.model.js';
 import { FoodItem } from '../admin/models/food.model.js';
 import { FoodCategory } from '../admin/models/category.model.js';
 import { uploadImageBuffer } from '../../../services/localUpload.service.js';
-import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS, sheetName, markTemplateOwner } from './bulkImage.js';
+import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS, sheetName, markTemplateOwner, spellingIssue } from './bulkImage.js';
 import { ACTIVE_PUBLIC_CATEGORY_FILTER, GLOBAL_CATEGORY_FILTER, categoryAllowsFoodType } from './categoryWorkflow.js';
 
 // Bulk Excel import for Foods and Addons, shared by both the admin panel and
@@ -19,7 +19,7 @@ const cellText = (cell) => {
     if (value && typeof value === 'object') {
         if ('richText' in value) value = value.richText.map((part) => part.text).join('');
         else if ('text' in value) value = value.text?.richText ? value.text.richText.map((part) => part.text).join('') : value.text;
-        else if ('result' in value) value = value.result; // formula
+        else if ('formula' in value || 'sharedFormula' in value) value = value.result; // no result = empty cell
         else if ('hyperlink' in value) value = value.text || value.hyperlink;
     }
     return value == null ? '' : String(value).trim();
@@ -114,7 +114,11 @@ async function loadRestaurantCategories(restaurantId) {
         const key = norm(doc.name);
         if (!byName.has(key) || doc.restaurantId) byName.set(key, doc);
     }
-    return { restaurant, byName };
+    // This restaurant's categories that are not usable yet (waiting for approval, rejected or switched off).
+    const own = await FoodCategory.find({ restaurantId, _id: { $nin: docs.map((d) => d._id) } })
+        .select('name foodTypeScope approvalStatus isActive adminDeactivated').lean();
+    const ownByName = new Map(own.map((doc) => [norm(doc.name), doc]));
+    return { restaurant, byName, ownByName };
 }
 
 const parseFoodType = (value) => {
@@ -131,15 +135,25 @@ const exactName = (name) => ({ $regex: `^${name.replace(/[.*+?^${}()|[\]\\]/g, '
 export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, dryRun = false, folder = 'food/items' }) {
     const { createFood, updateFood } = await import('../admin/services/admin.service.js');
     const { createRestaurantFood, updateRestaurantFood } = await import('../restaurant/services/restaurantFood.service.js');
+    const { createRestaurantCategory } = await import('../restaurant/services/restaurantCategory.service.js');
+    const { approveCategory } = await import('../admin/services/admin.service.js');
 
     const created = [];
     const updated = [];
     const failed = [];
     const ok = [];
     const categoryCache = new Map();
+    const preview = []; // one entry per excel row, shown as the overview table
+    const newCategories = [];
 
     for (const row of rows) {
         const name = String(row.foodname || row.name || '').trim();
+        const view = {
+            row: row.rowNumber, name, category: row.category || row.categoryname || '', newCategory: false,
+            foodType: row.foodtype || '', price: row.variants || row.price || '', image: row.imageurl || row.image || '',
+            action: 'error', errors: [],
+        };
+        preview.push(view);
         try {
             const issues = [];
             if (!name) issues.push('Food Name is required');
@@ -147,18 +161,37 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
 
             const targetId = restaurantId || await resolveRestaurantIdByName(row.restaurantname);
             if (!categoryCache.has(targetId)) categoryCache.set(targetId, await loadRestaurantCategories(targetId));
-            const { restaurant, byName } = categoryCache.get(targetId);
+            const { restaurant, byName, ownByName } = categoryCache.get(targetId);
 
             const existing = name ? await FoodItem.findOne({ restaurantId: targetId, name: exactName(name) }).lean() : null;
 
             const categoryName = row.category || row.categoryname || '';
-            const category = categoryName ? byName.get(norm(categoryName)) : null;
-            if (categoryName && !category) issues.push(`Category "${categoryName}" not found for this restaurant`);
+            let category = categoryName ? byName.get(norm(categoryName)) : null;
+            let isNewCategory = false;
+            if (categoryName && !category) {
+                const own = ownByName.get(norm(categoryName));
+                if (own?.approvalStatus === 'rejected') issues.push(`Category "${own.name}" was rejected by admin`);
+                else if (own && (own.isActive === false || own.adminDeactivated)) issues.push(`Category "${own.name}" is switched off`);
+                else if (own) { category = own; view.newCategory = true; }
+                else {
+                    const unknown = rows
+                        .filter((r) => restaurantId || norm(r.restaurantname) === norm(row.restaurantname))
+                        .map((r) => String(r.category || r.categoryname || ''))
+                        .filter((n) => n && !byName.has(norm(n)) && !ownByName.has(norm(n)));
+                    const typo = spellingIssue(categoryName, [...byName.values(), ...ownByName.values()].map((c) => c.name), unknown);
+                    if (typo) issues.push(typo);
+                    else if (categoryName.length > 200) issues.push('Category name is too long');
+                    else { isNewCategory = true; view.newCategory = true; }
+                }
+            }
             if (!categoryName && !existing) issues.push('Category is required');
 
             let foodType;
             try { foodType = parseFoodType(row.foodtype); } catch (err) { issues.push(err.message); }
             const finalType = foodType || existing?.foodType || 'Veg';
+            view.foodType = finalType;
+            if (!view.category) view.category = existing?.categoryName || '';
+            if (!view.price && existing) view.price = String(existing.price ?? '');
             if (restaurant.pureVegRestaurant && finalType !== 'Veg') issues.push('Pure veg restaurant cannot have Non-Veg food');
             if (category && !categoryAllowsFoodType(category.foodTypeScope, finalType)) {
                 issues.push(`Category "${category.name}" is ${category.foodTypeScope} only, but Food Type is ${finalType}`);
@@ -180,12 +213,26 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
             }
 
             if (issues.length) throw new ValidationError(issues.join(' | '));
+            view.action = existing ? 'update' : 'create';
             if (dryRun) {
-                ok.push({ row: row.rowNumber, name, action: existing ? 'update' : 'create' });
+                ok.push({ row: row.rowNumber, name, action: view.action });
+                if (isNewCategory && !newCategories.some((n) => norm(n) === norm(categoryName))) newCategories.push(categoryName);
                 continue;
             }
 
             const image = await uploadRowImage(row, imagesMap, folder);
+
+            if (isNewCategory) {
+                // The diet type covers every row that uses this category.
+                const types = new Set(rows
+                    .filter((r) => norm(r.category || r.categoryname) === norm(categoryName))
+                    .map((r) => (/non|egg/i.test(r.foodtype || '') ? 'Non-Veg' : 'Veg')));
+                const foodTypeScope = restaurant.pureVegRestaurant ? 'Veg' : types.size > 1 ? 'Both' : [...types][0] || finalType;
+                const added = await createRestaurantCategory(targetId, { name: categoryName, foodTypeScope });
+                category = isAdmin ? await approveCategory(String(added._id)) : added; // admin is the approver
+                (isAdmin ? byName : ownByName).set(norm(categoryName), category);
+                newCategories.push(categoryName);
+            }
 
             // A blank cell means "leave as it is" when the item already exists.
             const body = { name };
@@ -208,21 +255,32 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
             if (existing) {
                 doc = isAdmin
                     ? await updateFood(String(existing._id), body)
-                    : await updateRestaurantFood(targetId, String(existing._id), body);
+                    : await updateRestaurantFood(targetId, String(existing._id), body, { allowPending: true });
                 updated.push({ row: row.rowNumber, id: String(doc._id), name });
             } else {
                 body.foodType = finalType;
                 doc = isAdmin
                     ? await createFood({ ...body, restaurantId: targetId })
-                    : await createRestaurantFood(targetId, body);
+                    : await createRestaurantFood(targetId, body, { allowPending: true });
                 created.push({ row: row.rowNumber, id: String(doc._id), name });
             }
         } catch (err) {
-            failed.push({ row: row.rowNumber, name, reason: err?.message || 'Failed to save this item' });
+            const reason = err?.message || 'Failed to save this item';
+            failed.push({ row: row.rowNumber, name, reason });
+            Object.assign(view, { action: 'error', errors: reason.split(' | ') });
         }
     }
 
-    return { dryRun, ok, created, updated, failed, totalRows: rows.length };
+    if (!dryRun && !isAdmin && newCategories.length) {
+        const { notifyAdminsSafely } = await import('../../../core/notifications/firebase.service.js');
+        void notifyAdminsSafely({
+            title: 'New category approval request',
+            body: `Bulk upload added categories for approval: ${newCategories.join(', ')}`,
+            data: { type: 'approval_request', subType: 'category' },
+        });
+    }
+
+    return { dryRun, ok, created, updated, failed, rows: preview, newCategories, totalRows: rows.length };
 }
 
 export async function bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId, folder = 'appzeto/bulk/addons' }) {
@@ -280,7 +338,8 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
         context ? `Restaurant: ${context.restaurant.restaurantName}` : 'Restaurant Name must exactly match an existing restaurant.',
         'Fill one row per item on the first sheet.',
         'Image URL = a direct http/https link to the picture (jpg, jpeg, png, webp, gif), up to 8MB.',
-        'Food Type and Category: pick from the dropdown in the cell.',
+        'Food Type: pick from the dropdown (a pure veg restaurant is filled with Veg automatically).',
+        kind === 'food' ? 'Category: pick from the dropdown, or type a new name. A new category added by a restaurant goes to admin for approval.' : '',
         kind === 'food' ? 'Variants (optional) = Name:Price:Unit separated by ; e.g. Small:149:piece;Large:299:piece. Leave blank to use Price.' : '',
         kind === 'food' ? 'An item with the same name is updated; blank cells keep the current value.' : '',
         `Maximum ${MAX_BULK_ROWS} rows per file.`,
@@ -289,7 +348,12 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
 
     const column = (title) => headers.indexOf(title) + 1;
     addDropdown(workbook, sheet, column('Food Type'), context?.restaurant.pureVegRestaurant ? ['Veg'] : ['Veg', 'Non-Veg']);
-    if (context) addDropdown(workbook, sheet, column('Category'), [...context.byName.values()].map((c) => c.name));
+    if (context) addDropdown(workbook, sheet, column('Category'), [...context.byName.values()].map((c) => c.name), { allowOther: true });
+    if (context?.restaurant.pureVegRestaurant) {
+        const letter = sheet.getColumn(column('Food Type')).letter;
+        // Shows "Veg" as soon as the row has a name; empty rows stay empty.
+        for (let r = 2; r <= MAX_BULK_ROWS + 1; r += 1) sheet.getCell(`${letter}${r}`).value = { formula: `IF(A${r}="","","Veg")`, result: '' };
+    }
 
     if (context) markTemplateOwner(workbook, restaurantId, context.restaurant.restaurantName);
 

@@ -1,13 +1,21 @@
 import { useEffect, useState } from "react";
 
+const STATUS = {
+  create: ["New", "bg-green-100 text-green-700"],
+  update: ["Will update", "bg-blue-100 text-blue-700"],
+  error: ["Error", "bg-red-100 text-red-700"],
+};
+
 /**
- * Checks a bulk-upload excel as soon as it is picked (dryRun: nothing is saved) and lists what is wrong in each row.
+ * Checks a bulk-upload excel as soon as it is picked (dryRun: nothing is saved) and shows every row in a table.
  * `field`/`value` carry the admin's selected restaurant or seller.
  */
 export default function BulkFileCheck({ file, upload, field, value }) {
   const [state, setState] = useState(null);
+  const [errorsOnly, setErrorsOnly] = useState(false);
 
   useEffect(() => {
+    setErrorsOnly(false);
     if (!file || (field && !value)) {
       setState(null);
       return undefined;
@@ -32,27 +40,79 @@ export default function BulkFileCheck({ file, upload, field, value }) {
   if (state.loading) return <p className="text-xs text-gray-500">Checking your file (rows and image links)…</p>;
   if (state.error) return <p className="text-xs text-red-600" role="alert">{state.error}</p>;
 
-  const { ok = [], failed = [], totalRows = 0 } = state.result;
-  const updates = ok.filter((row) => row.action === "update").length;
+  const { rows = [], failed = [], newCategories = [], totalRows = 0 } = state.result;
+  const count = (action) => rows.filter((row) => row.action === action).length;
+  const shown = errorsOnly ? rows.filter((row) => row.action === "error") : rows;
+  const isProduct = rows.some((row) => "stock" in row);
 
   return (
-    <div className="border border-gray-200 rounded-lg text-xs divide-y divide-gray-100" role="status">
-      <div className="px-3 py-2 bg-gray-50 font-medium text-gray-700">
-        File check: {totalRows} rows — {ok.length - updates} new, {updates} will update, {failed.length} with errors
+    <div className="border border-gray-200 rounded-lg text-xs divide-y divide-gray-100 text-left" role="status">
+      <div className="px-3 py-2 bg-gray-50 flex flex-wrap items-center justify-between gap-2">
+        <span className="font-semibold text-gray-700">
+          File check: {totalRows} rows — {count("create")} new, {count("update")} will update, {failed.length} with errors
+        </span>
+        {failed.length > 0 && (
+          <label className="flex items-center gap-1 cursor-pointer text-gray-600">
+            <input type="checkbox" checked={errorsOnly} onChange={(e) => setErrorsOnly(e.target.checked)} />
+            Show errors only
+          </label>
+        )}
       </div>
-      <div className="max-h-64 overflow-auto divide-y divide-gray-100">
-        {failed.map((row) => (
-          <div key={row.row} className="px-3 py-2 text-red-600">
-            Row {row.row}{row.name ? `: ${row.name}` : ""} — {row.reason}
-          </div>
-        ))}
-        {!failed.length && <div className="px-3 py-2 text-green-700">No problems found. You can import now.</div>}
-      </div>
-      {failed.length > 0 && (
-        <div className="px-3 py-2 text-gray-500">
-          Fix these rows in the excel and choose the file again. If you import now, rows with errors are skipped.
+
+      {newCategories.length > 0 && (
+        <div className="px-3 py-2 bg-amber-50 text-amber-800">
+          <b>New categories:</b> {newCategories.join(", ")}. Check the spelling.{" "}
+          {field ? "They will be added when you import." : "They will be sent to admin for approval when you import."}
         </div>
       )}
+
+      <div className="max-h-96 overflow-auto">
+        <table className="w-full min-w-[640px] border-collapse">
+          <thead className="sticky top-0 bg-white shadow-sm text-gray-500">
+            <tr>
+              {["Row", "Image", "Name", "Category", isProduct ? "Stock" : "Type", "Price / Variants", "Status"].map((h) => (
+                <th key={h} className="px-2 py-2 text-left font-medium">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((row) => {
+              const [label, colour] = STATUS[row.action] || STATUS.error;
+              return (
+                <tr key={row.row} className={`border-t border-gray-100 align-top ${row.action === "error" ? "bg-red-50" : ""}`}>
+                  <td className="px-2 py-2 text-gray-500">{row.row}</td>
+                  <td className="px-2 py-2">
+                    {/^https?:\/\//i.test(row.image) ? (
+                      <img src={row.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-9 w-9 rounded object-cover" />
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td className="px-2 py-2 text-gray-900 break-words max-w-[180px]">{row.name || "—"}</td>
+                  <td className="px-2 py-2 text-gray-700 break-words max-w-[200px]">
+                    {row.category || "—"}
+                    {row.newCategory && <span className="ml-1 rounded bg-amber-100 px-1 text-amber-800">new</span>}
+                  </td>
+                  <td className="px-2 py-2 text-gray-700">{(isProduct ? row.stock : row.foodType) || "—"}</td>
+                  <td className="px-2 py-2 text-gray-700 break-words max-w-[180px]">{row.price || "—"}</td>
+                  <td className="px-2 py-2 max-w-[260px]">
+                    <span className={`rounded px-1.5 py-0.5 font-medium ${colour}`}>{label}</span>
+                    {row.errors?.map((error) => (
+                      <p key={error} className="mt-1 text-red-600">{error}</p>
+                    ))}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className={`px-3 py-2 ${failed.length ? "text-gray-500" : "text-green-700"}`}>
+        {failed.length
+          ? "Fix these rows in the excel and choose the file again. If you import now, rows with errors are skipped."
+          : "No problems found. You can import now."}
+      </div>
     </div>
   );
 }

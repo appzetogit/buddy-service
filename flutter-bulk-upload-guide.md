@@ -6,6 +6,10 @@ For the **Restaurant app** and **Seller app**. What changed:
 2. The template has dropdowns (Category, Food Type) made for that restaurant / store. Always download a fresh one.
 3. The file can be **checked before importing** (`dryRun=true`).
 4. An item with the same name is **updated**, not duplicated.
+5. The check returns **every row** (`rows`), so show it as an overview table before import.
+6. A category that is not in the dropdown can be **typed**. It is created on import and sent to **admin for approval**.
+7. Spelling mistakes in categories are reported as row errors ("Did you mean ...?").
+8. Pure veg restaurant: the template already fills Food Type with Veg.
 
 Base URL: `https://sooperbuddy.in/api/v1`. All calls need `Authorization: Bearer <token>`.
 
@@ -64,17 +68,42 @@ Check (`dryRun=true`):
   "data": {
     "dryRun": true,
     "totalRows": 3,
-    "ok": [ { "row": 2, "name": "Margherita", "action": "create" } ],
-    "failed": [ { "row": 3, "name": "Bad One", "reason": "Category \"Nope\" not found for this restaurant | Price \"abc\" must be a number above 0" } ],
+    "rows": [
+      { "row": 2, "name": "Momo", "category": "Tibetan", "newCategory": true, "foodType": "Veg",
+        "price": "90", "image": "https://...", "action": "create", "errors": [] },
+      { "row": 3, "name": "Rice", "category": "Chiness", "newCategory": false, "foodType": "Veg",
+        "price": "100", "image": "", "action": "error",
+        "errors": ["Category \"Chiness\" looks like a spelling mistake. Did you mean \"Chinese\"?"] }
+    ],
+    "newCategories": ["Tibetan"],
+    "ok": [ { "row": 2, "name": "Momo", "action": "create" } ],
+    "failed": [ { "row": 3, "name": "Rice", "reason": "..." } ],
     "created": [],
     "updated": []
   }
 }
 ```
 
-`action` is `create` or `update`. `row` is the Excel row number. Several problems in one row are separated by ` | `, so show each on its own line.
+- `rows`: one entry per Excel row. `action` is `create`, `update` or `error`.
+- Seller rows have `stock` instead of `foodType`, and `category` is the full path.
+- `price` is text: a number, or the Variants cell.
+- `newCategory: true` = the category is new or still waiting for approval.
 
 Import: same shape, with `created` and `updated` filled (`{ row, id, name }`) and `ok` empty.
+
+## Overview screen
+
+- Top line: `X new, Y will update, Z errors`.
+- If `newCategories` is not empty, show a yellow note: "New categories: ... Check the spelling. They will be sent to admin for approval."
+- One card / table row per item: row number, thumbnail, name, category (+ "new" chip), food type or stock, price, status chip. Show each string of `errors` in red under it.
+- A "Show errors only" switch.
+- "Upload & Import" imports the good rows; error rows are skipped.
+
+## New category rules
+
+- Restaurant: `Category` cell. Seller: `Header > Category > Subcategory`; **Category and Subcategory** may be new, the **Header must already exist**.
+- Until admin approves, the items are saved but **hidden from customers**. A seller's product shows as `approvalStatus: "pending"`; show it as "Waiting for approval".
+- A category rejected by admin gives a row error.
 
 **Template belongs to one account.** A template downloaded by another restaurant / store is rejected with HTTP 400:
 `This template was downloaded for "<name>". ...`. Show `message` as it is. Always upload the file made from the app's own "Download template".
@@ -87,7 +116,7 @@ A wrong file (no file, no rows, over 500 rows) returns HTTP 400 with `message`.
 
 - Variants: `Small:149:piece;Large:299:piece` (leave blank to use Price)
 - Image URL: one direct link (jpg, jpeg, png, webp, gif), up to 8 MB. Optional for food.
-- Unknown category = that row fails. Create the category first, then download the template again.
+- A new category name is added and sent to admin for approval (see "New category rules").
 - Restaurant uploads and updates go to **admin approval**, same as single add / edit.
 
 **Seller:** Product Name, Description, Brand, Category Path (dropdown), Tags, Price, Sale Price, Stock, Variant Label, Image URLs, Variants, Variant Image URLs

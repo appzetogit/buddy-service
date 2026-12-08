@@ -53,7 +53,7 @@ export async function bulkUploadProductsExcelAdminController(req, res, next) {
         const rows = await parseWorkbookRows(file.buffer);
         if (rows.length === 0) return sendError(res, 400, 'No data rows found in the excel file');
         const imagesMap = buildImageMap(req.files?.images || []);
-        const data = await bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun: req.body?.dryRun === 'true' });
+        const data = await bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun: req.body?.dryRun === 'true', isAdmin: true });
         return sendResponse(res, 200, 'Bulk product upload processed', data);
     } catch (error) {
         next(error);

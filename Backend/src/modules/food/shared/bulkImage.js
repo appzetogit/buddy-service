@@ -108,7 +108,7 @@ export async function assertTemplateOwner(buffer, targetId, { required = false }
 }
 
 /** In-cell dropdown for rows 2..MAX_BULK_ROWS+1; the options live on a hidden sheet. */
-export function addDropdown(workbook, sheet, column, options) {
+export function addDropdown(workbook, sheet, column, options, { allowOther = false } = {}) {
     if (!column || !options.length) return;
     const lists = workbook.getWorksheet('Lists') || workbook.addWorksheet('Lists', { state: 'veryHidden' });
     const listColumn = lists.actualColumnCount + 1;
@@ -118,7 +118,46 @@ export function addDropdown(workbook, sheet, column, options) {
     for (let r = 2; r <= MAX_BULK_ROWS + 1; r += 1) {
         sheet.getCell(r, column).dataValidation = {
             type: 'list', allowBlank: true, formulae: [formula],
-            showErrorMessage: true, errorTitle: 'Invalid value', error: 'Please choose a value from the dropdown list.',
+            showErrorMessage: !allowOther, errorTitle: 'Invalid value', error: 'Please choose a value from the dropdown list.',
         };
     }
 }
+
+const editDistance = (a, b) => {
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i += 1) {
+        const next = [i];
+        for (let j = 1; j <= b.length; j += 1) {
+            next[j] = Math.min(prev[j] + 1, next[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        prev = next;
+    }
+    return prev[b.length];
+};
+
+const spellKey = (value) => String(value ?? '').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+
+/** True when two category names look like one word spelled two ways ("Chines" / "Chinese"). */
+export const looksSame = (a, b) => {
+    const x = spellKey(a);
+    const y = spellKey(b);
+    // Numbers are meaningful ("Combo 1" / "Combo 2").
+    if (x.replace(/\D/g, '') !== y.replace(/\D/g, '')) return false;
+    const length = Math.min(x.length, y.length);
+    const allowed = length < 4 ? 0 : length < 6 ? 1 : 2;
+    return editDistance(x, y) <= allowed;
+};
+
+/**
+ * Spelling warning for a category that does not exist yet: first against existing names, then against
+ * the other new names in the same file (the spelling used most wins; a tie flags both).
+ */
+export const spellingIssue = (name, existingNames, newInFile = []) => {
+    const known = existingNames.find((other) => looksSame(name, other));
+    if (known) return `Category "${name}" looks like a spelling mistake. Did you mean "${known}"?`;
+    const same = (other) => spellKey(other) === spellKey(name);
+    const mine = newInFile.filter(same).length;
+    const rival = newInFile.find((other) => !same(other) && looksSame(name, other)
+        && newInFile.filter((n) => spellKey(n) === spellKey(other)).length >= mine);
+    return rival ? `Category is written as both "${name}" and "${rival}" in this file. Use one spelling.` : '';
+};

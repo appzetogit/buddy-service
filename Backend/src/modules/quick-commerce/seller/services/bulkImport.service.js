@@ -1,11 +1,15 @@
 import ExcelJS from 'exceljs';
+import mongoose from 'mongoose';
+import { QuickCategory } from '../../models/category.model.js';
+import { clearContentCache } from '../../services/content.service.js';
+import { generateUniqueSlug } from '../../utils/category.helpers.js';
 import { createSellerProductController, updateSellerProductController } from '../controllers/seller.controller.js';
 import { buildSellerCategoryTree } from './sellerCatalog.service.js';
 import { Seller } from '../models/seller.model.js';
 import { SellerProduct } from '../models/sellerProduct.model.js';
 // Generic Excel-row / image helpers shared with the food module.
 import { parseWorkbookRows, buildImageMap } from '../../../food/shared/bulkImport.service.js';
-import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS, sheetName, markTemplateOwner } from '../../../food/shared/bulkImage.js';
+import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS, sheetName, markTemplateOwner, spellingIssue } from '../../../food/shared/bulkImage.js';
 
 export { parseWorkbookRows, buildImageMap };
 
@@ -34,6 +38,71 @@ async function listCategoryPaths() {
     };
     (await buildSellerCategoryTree()).forEach((root) => walk(root, [], {}));
     return paths;
+}
+
+const isSelectable = (doc) => doc.isActive !== false && doc.status !== 'inactive';
+
+/**
+ * Walks "Header > Category > Subcategory" through the categories. A missing Category / Subcategory is
+ * returned in `missing` to be created; a missing header is an error (it carries commission and GST).
+ */
+function resolvePath(pathText, docs, allPaths) {
+    const parts = String(pathText).split('>').map((p) => p.trim()).filter(Boolean);
+    const issues = [];
+    const found = [];
+    const missing = [];
+    if (parts.length < 2 || parts.length > 3) return { issues: [`Category "${pathText}" must be Header > Category or Header > Category > Subcategory`], found, missing };
+
+    const types = ['header', 'category', 'subcategory'];
+    for (const [level, part] of parts.entries()) {
+        const parent = found[level - 1];
+        const siblings = missing.length ? [] : docs.filter((d) => d.type === types[level] && (!level || String(d.parentId) === String(parent._id)));
+        const same = siblings.filter((d) => norm(d.name) === norm(part));
+        const doc = same.find(isSelectable) || same.find((d) => d.approvalStatus === 'pending') || same[0];
+        if (doc) {
+            if (!isSelectable(doc) && doc.approvalStatus !== 'pending') {
+                issues.push(`Category "${doc.name}" is ${doc.approvalStatus === 'rejected' ? 'rejected by admin' : 'switched off'}`);
+                break;
+            }
+            found.push(doc);
+            continue;
+        }
+        // New names typed at this level in the same file, for the "two spellings" check.
+        const newInFile = allPaths
+            .map((p) => String(p).split('>').map((x) => x.trim()))
+            .filter((p) => p[level] && p.slice(0, level).map(norm).join('>') === parts.slice(0, level).map(norm).join('>'))
+            .map((p) => p[level])
+            .filter((n) => !siblings.some((d) => norm(d.name) === norm(n)));
+        const typo = spellingIssue(part, siblings.map((d) => d.name), newInFile);
+        if (!level) {
+            issues.push(typo || `Header category "${part}" not found. Only admin can add a header category.`);
+            break;
+        }
+        if (typo) { issues.push(typo); break; }
+        if (part.length > 100) { issues.push('Category name is too long (max 100)'); break; }
+        missing.push({ name: part, type: types[level] });
+    }
+    return { issues, found, missing };
+}
+
+const idsOf = (chain) => Object.fromEntries(chain.map((doc) => [`${doc.type}Id`, String(doc._id)]));
+
+/** Seller uploads create the category as pending + hidden; an admin upload creates it live. */
+async function createCategories(found, missing, docs, isAdmin) {
+    for (const { name, type } of missing) {
+        const doc = await QuickCategory.create({
+            name,
+            type,
+            parentId: found[found.length - 1]._id,
+            slug: (await generateUniqueSlug(name)) || `category-${new mongoose.Types.ObjectId()}`,
+            status: isAdmin ? 'active' : 'inactive',
+            isActive: isAdmin,
+            approvalStatus: isAdmin ? 'approved' : 'pending',
+            approvedAt: isAdmin ? new Date() : null,
+        });
+        found.push(doc.toObject());
+        docs.push(found[found.length - 1]);
+    }
 }
 
 // "Small:100:90:20;Large:150:140:10" -> [{name, price, salePrice, stock}]. SalePrice may be blank.
@@ -70,16 +139,11 @@ async function resolveImages(entries, imagesMap, dryRun) {
 }
 
 // Collects every problem of the row; images are saved only when the rest of the row is fine.
-async function buildRowPayload(row, imagesMap, categoryPaths, existing, dryRun) {
-    const issues = [];
+async function buildRowPayload(row, imagesMap, categoryIssues, pathText, existing, dryRun) {
+    const issues = [...categoryIssues];
     const name = String(row.productname || row.name || '').trim();
     const oldVariants = existing?.variants || [];
 
-    // "Header > Category > Subcategory" dropdown; the older three-column sheet still works.
-    const pathText = row.categorypath
-        || [row.headercategory || row.header, row.category, row.subcategory].filter(Boolean).join('>');
-    const path = pathText ? categoryPaths.get(normPath(pathText)) : null;
-    if (pathText && !path) issues.push(`Category "${pathText}" not found`);
     if (!pathText && !existing) issues.push('Category Path is required');
 
     let specs = parseSellerVariantsCell(row.variants);
@@ -136,7 +200,7 @@ async function buildRowPayload(row, imagesMap, categoryPaths, existing, dryRun) 
 
     if (issues.length) throw makeError(issues.join(' | '));
 
-    const body = { name, variants: JSON.stringify(variants), ...(path ? path.ids : {}) };
+    const body = { name, variants: JSON.stringify(variants) };
     // Left out when blank so an existing product keeps its value.
     if (row.description) body.description = row.description;
     if (row.brand) body.brand = row.brand;
@@ -161,34 +225,74 @@ async function runController(controller, req) {
     return payload.result;
 }
 
-export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun = false }) {
+// "Header > Category > Subcategory" dropdown; the older three-column sheet still works.
+const pathOf = (row) => row.categorypath
+    || [row.headercategory || row.header, row.category, row.subcategory].filter(Boolean).join('>');
+
+export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun = false, isAdmin = false }) {
     const ok = [];
     const created = [];
     const updated = [];
     const failed = [];
-    const categoryPaths = await listCategoryPaths();
+    const preview = [];
+    const newCategories = new Set();
+    const docs = await QuickCategory.find({}).select('name type parentId isActive status approvalStatus').lean();
+    const allPaths = rows.map(pathOf).filter(Boolean);
 
     for (const row of rows) {
         const name = String(row.productname || row.name || '').trim();
+        const pathText = pathOf(row);
+        const view = {
+            row: row.rowNumber, name, category: pathText, newCategory: false,
+            price: row.variants || row.saleprice || row.price || '', stock: row.stock || '',
+            image: splitImageList(row.imageurls || row.imageurl || row.images)[0] || '',
+            action: 'error', errors: [],
+        };
+        preview.push(view);
         try {
             if (!name) throw makeError('Product Name is required');
             const existing = await SellerProduct.findOne({ sellerId, name: exactCi(name) }).lean();
-            const { body, files } = await buildRowPayload(row, imagesMap, categoryPaths, existing, dryRun);
+            const path = pathText ? resolvePath(pathText, docs, allPaths) : { issues: [], found: [], missing: [] };
+            const { body, files } = await buildRowPayload(row, imagesMap, path.issues, pathText, existing, dryRun);
+            const waiting = path.missing.length > 0 || path.found.some((d) => !isSelectable(d));
+            view.newCategory = waiting;
+            view.action = existing ? 'update' : 'create';
             if (dryRun) {
+                if (path.missing.length) newCategories.add(pathText);
                 ok.push({ row: row.rowNumber, name, action: existing ? 'update' : 'create' });
                 continue;
             }
-            const req = { body, files, user: { userId: sellerId } };
+            if (path.missing.length) {
+                await createCategories(path.found, path.missing, docs, isAdmin);
+                newCategories.add(pathText);
+            }
+            Object.assign(body, idsOf(path.found));
+            const hold = path.found.some((d) => !isSelectable(d));
+            const req = { body, files, user: { userId: sellerId }, allowPendingCategory: hold, holdForCategory: hold };
             const result = existing
                 ? await runController(updateSellerProductController, { ...req, params: { productId: String(existing._id) } })
                 : await runController(createSellerProductController, req);
             (existing ? updated : created).push({ row: row.rowNumber, id: String(result._id || result.id), name: result.name || name });
         } catch (err) {
-            failed.push({ row: row.rowNumber, name, reason: err?.message || 'Failed to save this product' });
+            const reason = err?.message || 'Failed to save this product';
+            failed.push({ row: row.rowNumber, name, reason });
+            Object.assign(view, { action: 'error', errors: reason.split(' | ') });
         }
     }
 
-    return { dryRun, ok, created, updated, failed, totalRows: rows.length };
+    if (!dryRun && newCategories.size) {
+        clearContentCache();
+        if (!isAdmin) {
+            const { notifyAdminsSafely } = await import('../../../../core/notifications/firebase.service.js');
+            void notifyAdminsSafely({
+                title: 'New category approval request',
+                body: `Seller bulk upload added categories for approval: ${[...newCategories].join(', ')}`,
+                data: { type: 'approval_request', subType: 'quick_category' },
+            });
+        }
+    }
+
+    return { dryRun, ok, created, updated, failed, rows: preview, newCategories: [...newCategories], totalRows: rows.length };
 }
 
 export async function generateSellerTemplateBuffer(sellerId) {
@@ -211,7 +315,7 @@ export async function generateSellerTemplateBuffer(sellerId) {
     [
         ...(seller ? [`Store: ${shopName}`] : []),
         'Fill one row per product on the first sheet.',
-        'Category Path: pick from the dropdown (Header > Category > Subcategory).',
+        'Category Path: pick from the dropdown, or type Header > New Category > New Subcategory. A new category added by a seller goes to admin for approval; the header must already exist.',
         'Either fill Price / Stock / Image URLs (single product) OR Variants (several sizes/packs).',
         'Image URLs: direct http/https links (jpg, jpeg, png, webp, gif), up to 3, separated by commas.',
         'Variants: Name:Price:SalePrice:Stock separated by ; e.g. Small:100:90:20;Large:150:140:10 (SalePrice may be blank).',
@@ -221,7 +325,7 @@ export async function generateSellerTemplateBuffer(sellerId) {
     ].forEach((line) => notes.addRow([line]));
     notes.getColumn(1).width = 110;
 
-    addDropdown(workbook, sheet, headers.indexOf('Category Path') + 1, [...(await listCategoryPaths()).values()].map((p) => p.label));
+    addDropdown(workbook, sheet, headers.indexOf('Category Path') + 1, [...(await listCategoryPaths()).values()].map((p) => p.label), { allowOther: true });
     if (seller) markTemplateOwner(workbook, sellerId, shopName);
 
     return workbook.xlsx.writeBuffer();

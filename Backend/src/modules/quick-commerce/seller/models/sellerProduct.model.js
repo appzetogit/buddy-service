@@ -137,6 +137,8 @@ const sellerProductSchema = new mongoose.Schema(
       ref: "quick_category",
       default: null,
     },
+    /** Held as pending only because its category is waiting for admin approval. */
+    awaitingCategory: { type: Boolean, default: false, index: true },
     approvalStatus: {
       type: String,
       enum: ["pending", "approved", "rejected"],

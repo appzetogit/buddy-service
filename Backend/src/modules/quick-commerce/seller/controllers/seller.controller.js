@@ -1664,12 +1664,16 @@ export const createSellerProductController = async (req, res) => {
       categoryId: req.body?.categoryId,
       subcategoryId: req.body?.subcategoryId,
       allowDefaultFallback: false,
+      allowPending: req.allowPendingCategory,
     });
 
     const sellerApproved = seller?.approvalStatus === "approved";
     basePayload.approvalStatus = sellerApproved ? "approved" : "pending";
     basePayload.approvedAt = sellerApproved ? new Date() : null;
     basePayload.isActive = basePayload.status === "active";
+    if (req.holdForCategory && sellerApproved) {
+      Object.assign(basePayload, { approvalStatus: "pending", approvedAt: null, awaitingCategory: true });
+    }
 
     const product = await SellerProduct.create({
       sellerId,
@@ -1754,6 +1758,7 @@ export const updateSellerProductController = async (req, res) => {
       categoryId: req.body?.categoryId || existing.categoryId,
       subcategoryId: req.body?.subcategoryId || existing.subcategoryId,
       allowDefaultFallback: false,
+      allowPending: req.allowPendingCategory || existing.awaitingCategory,
     });
 
     const payload = await parseProductPayload(req, existing);
@@ -1777,6 +1782,9 @@ export const updateSellerProductController = async (req, res) => {
     payload.approvalStatus = existing.approvalStatus || payload.approvalStatus;
     payload.approvedAt = existing.approvedAt || payload.approvedAt;
     payload.isActive = payload.status === "active";
+    if (req.holdForCategory && existing.approvalStatus === "approved") {
+      Object.assign(payload, { approvalStatus: "pending", awaitingCategory: true });
+    }
 
     Object.assign(existing, {
       ...payload,

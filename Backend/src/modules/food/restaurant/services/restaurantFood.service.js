@@ -213,9 +213,9 @@ const getRestaurantContext = async (restaurantId) => {
     };
 };
 
-const getAccessibleCategoryFilter = (context) => ({
+const getAccessibleCategoryFilter = (context, allowPending = false) => ({
     $or: [
-        { restaurantId: context.restaurantId, $or: APPROVED_CATEGORY_FILTER },
+        { restaurantId: context.restaurantId, $or: allowPending ? [...APPROVED_CATEGORY_FILTER, { approvalStatus: 'pending' }] : APPROVED_CATEGORY_FILTER },
         {
             $and: [
                 { $or: GLOBAL_CATEGORY_FILTER },
@@ -225,7 +225,7 @@ const getAccessibleCategoryFilter = (context) => ({
     ]
 });
 
-const resolveCategoryForRestaurant = async (context, body = {}) => {
+const resolveCategoryForRestaurant = async (context, body = {}, { allowPending = false } = {}) => {
     const categoryIdRaw = toStr(body.categoryId);
     const categoryNameRaw = toStr(body.categoryName);
     const foodType = normalizeFoodType(body.foodType);
@@ -235,7 +235,7 @@ const resolveCategoryForRestaurant = async (context, body = {}) => {
     }
 
     const baseFilter = {
-        ...getAccessibleCategoryFilter(context),
+        ...getAccessibleCategoryFilter(context, allowPending),
         ...ACTIVE_PUBLIC_CATEGORY_FILTER
     };
     if (context.pureVegRestaurant) {
@@ -273,7 +273,8 @@ const resolveCategoryForRestaurant = async (context, body = {}) => {
 
     await backfillLegacyCategoryWorkflow([category]);
 
-    if (String(category.approvalStatus || '') !== 'approved') {
+    // allowPending: bulk upload files items under a category it has just sent for approval; they stay hidden until both are approved.
+    if (String(category.approvalStatus || '') !== 'approved' && !(allowPending && category.approvalStatus === 'pending')) {
         throw new ValidationError('This category is awaiting admin approval');
     }
     if (context.pureVegRestaurant && String(category.foodTypeScope || '') !== 'Veg') {
@@ -290,7 +291,7 @@ const resolveCategoryForRestaurant = async (context, body = {}) => {
     };
 };
 
-export async function createRestaurantFood(restaurantId, body = {}) {
+export async function createRestaurantFood(restaurantId, body = {}, options = {}) {
     const context = await getRestaurantContext(restaurantId);
 
     const name = toStr(body.name);
@@ -305,7 +306,7 @@ export async function createRestaurantFood(restaurantId, body = {}) {
     const isAvailable = body.isAvailable !== false;
     const foodType = normalizeFoodType(body.foodType);
     const preparationTime = toStr(body.preparationTime);
-    const { categoryObjectId, categoryName } = await resolveCategoryForRestaurant(context, { ...body, foodType });
+    const { categoryObjectId, categoryName } = await resolveCategoryForRestaurant(context, { ...body, foodType }, options);
 
     const doc = await FoodItem.create({
         restaurantId,
@@ -343,7 +344,7 @@ export async function createRestaurantFood(restaurantId, body = {}) {
     return doc.toObject();
 }
 
-export async function updateRestaurantFood(restaurantId, foodId, body = {}) {
+export async function updateRestaurantFood(restaurantId, foodId, body = {}, options = {}) {
     const context = await getRestaurantContext(restaurantId);
     if (!foodId || !mongoose.Types.ObjectId.isValid(String(foodId))) {
         throw new ValidationError('Invalid food id');
@@ -393,7 +394,7 @@ export async function updateRestaurantFood(restaurantId, foodId, body = {}) {
             categoryId: body.categoryId !== undefined ? body.categoryId : existing.categoryId,
             categoryName: body.categoryName !== undefined ? body.categoryName : existing.categoryName,
             foodType: targetFoodType
-        });
+        }, options);
         update.categoryId = categoryObjectId;
         update.categoryName = categoryName || '';
     }

@@ -11,6 +11,7 @@ import { QuickWishlist } from '../models/wishlist.model.js';
 import { QuickReview } from '../models/review.model.js';
 import { QuickHeroConfig } from '../models/heroConfig.model.js';
 import { Seller } from '../seller/models/seller.model.js';
+import { SellerProduct } from '../seller/models/sellerProduct.model.js';
 import { SellerOrder } from '../seller/models/sellerOrder.model.js';
 import { SellerReturn } from '../seller/models/sellerReturn.model.js';
 import {
@@ -1844,6 +1845,22 @@ export const createCategory = async (req, res) => {
   }
 };
 
+/** Products held for this category go live once all their categories are approved, or are rejected with it. */
+const releaseHeldProducts = async (category) => {
+  const mine = { awaitingCategory: true, $or: [{ categoryId: category._id }, { subcategoryId: category._id }] };
+  if (category.approvalStatus === 'rejected') {
+    await SellerProduct.updateMany(mine, { approvalStatus: 'rejected', awaitingCategory: false });
+    return;
+  }
+  for (const product of await SellerProduct.find(mine).select('categoryId subcategoryId').lean()) {
+    const ids = [product.categoryId, product.subcategoryId].filter(Boolean);
+    const waiting = await QuickCategory.exists({ _id: { $in: ids }, approvalStatus: { $ne: 'approved' } });
+    if (!waiting) {
+      await SellerProduct.updateOne({ _id: product._id }, { approvalStatus: 'approved', approvedAt: new Date(), awaitingCategory: false });
+    }
+  }
+};
+
 export const updateCategory = async (req, res) => {
   try {
     const { categoryId } = req.params;
@@ -1937,6 +1954,7 @@ export const updateCategory = async (req, res) => {
         ? businessType
         : 'quick_commerce';
     }
+    const wasPending = category.approvalStatus === 'pending';
     const wasVisible = category.isActive !== false && category.status !== 'inactive';
     if (status !== undefined) {
       category.status = status;
@@ -1949,6 +1967,11 @@ export const updateCategory = async (req, res) => {
     if (approvalStatus !== undefined) {
       category.approvalStatus = approvalStatus || 'pending';
       category.approvedAt = category.approvalStatus === 'approved' ? new Date() : null;
+    }
+    // Switching a seller-requested category on is the approval.
+    if (wasPending && approvalStatus === undefined && status === 'active') {
+      category.approvalStatus = 'approved';
+      category.approvedAt = new Date();
     }
     if (accentColor !== undefined) category.accentColor = accentColor || '#0c831f';
     if (headerColor !== undefined) category.headerColor = headerColor || category.accentColor;
@@ -1984,6 +2007,8 @@ export const updateCategory = async (req, res) => {
     } else if (!wasVisible && becomesVisible) {
       cascade = await cascadeCategoryReactivation(category._id);
     }
+
+    if (wasPending && category.approvalStatus !== 'pending') await releaseHeldProducts(category);
 
     clearContentCache();
     return res.json({ success: true, result: toCategory(category), cascade });

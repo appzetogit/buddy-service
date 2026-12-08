@@ -92,7 +92,11 @@ export const resolveSellerCategoryIds = async ({
   categoryId,
   subcategoryId,
   allowDefaultFallback = true,
+  allowPending = false,
 }) => {
+  const selectable = allowPending
+    ? { $or: [SELECTABLE_CATEGORY_FILTER, { approvalStatus: "pending" }] }
+    : SELECTABLE_CATEGORY_FILTER;
   const selectedIds = [headerId, categoryId, subcategoryId]
     .map((value) => toObjectId(value))
     .filter(Boolean);
@@ -102,7 +106,7 @@ export const resolveSellerCategoryIds = async ({
     // cannot attach a product to a branch the admin has switched off.
     const docs = await QuickCategory.find({
       _id: { $in: selectedIds },
-      ...SELECTABLE_CATEGORY_FILTER,
+      ...selectable,
     }).lean();
     const byId = new Map(docs.map((doc) => [String(doc._id), doc]));
     const selectedHeader = headerId ? byId.get(String(headerId)) : null;
@@ -136,7 +140,7 @@ export const resolveSellerCategoryIds = async ({
           ? await QuickCategory.findOne({
               _id: selectedSubcategory.parentId,
               type: "category",
-              ...SELECTABLE_CATEGORY_FILTER,
+              ...selectable,
             }).lean()
           : null;
 
@@ -147,7 +151,7 @@ export const resolveSellerCategoryIds = async ({
           ? await QuickCategory.findOne({
               _id: category.parentId,
               type: "header",
-              ...SELECTABLE_CATEGORY_FILTER,
+              ...selectable,
             }).lean()
           : null;
 

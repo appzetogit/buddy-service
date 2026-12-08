@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { adminApi } from "../../services/adminApi";
+import PendingSellerCategories from "../../components/PendingSellerCategories";
 import { toast } from "sonner";
 import { useAuth } from "@core/context/AuthContext";
 import { getCurrentUser } from "@food/utils/auth";
@@ -314,6 +315,7 @@ const SubCategories = () => {
 
   return (
     <div className="space-y-6">
+      <PendingSellerCategories onChange={fetchCategories} />
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Subcategories</h1>
