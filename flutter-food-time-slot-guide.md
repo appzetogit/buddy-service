@@ -42,3 +42,8 @@ Future<TimeOfDay?> pick(BuildContext context, TimeOfDay initial) => showTimePick
 - An item in the cart can go out of its time. Calculate / place order then returns HTTP 400 with a message such as
   `"Poha" is available only from 6:00 AM to 10:00 AM`. Show that message and let the customer remove the item.
 - For scheduled orders send `scheduledAt` when placing the order; the time slot is checked against it.
+
+## Edit item screen: "Item not found"
+
+`GET /api/v1/food/restaurant/menu` returns only 20 items per page. To load one item for editing, call
+`GET /api/v1/food/restaurant/menu?itemId=<foodId>` instead of searching the first page.

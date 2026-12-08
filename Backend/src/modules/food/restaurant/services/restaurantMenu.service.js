@@ -141,6 +141,11 @@ export async function getRestaurantMenu(restaurantId, query = {}) {
     const skip = (page - 1) * limit;
 
     const filter = { restaurantId };
+    // One item for the edit screen; it may be far beyond the first page.
+    if (query.itemId) {
+        if (!mongoose.Types.ObjectId.isValid(String(query.itemId))) throw new ValidationError('Invalid item id');
+        filter._id = String(query.itemId);
+    }
 
     if (query.search) {
         const term = String(query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -209,7 +209,7 @@ export default function ItemDetailsPage() {
       if (!isNewItem && id) {
         try {
           setLoadingItem(true)
-          const menuResponse = await restaurantAPI.getMenu()
+          const menuResponse = await restaurantAPI.getMenu({ itemId: id })
           const menu = menuResponse.data?.data?.menu
           const sections = menu?.sections || []
 
