@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { motion, MotionConfig, useScroll } from "framer-motion";
 import {
   ArrowLeft, ArrowRight, Car, CheckCircle2, Download, Grid2x2, Mail, MapPin, Menu, Phone,
@@ -7,31 +7,29 @@ import {
 } from "lucide-react";
 import apiClient from "@/services/api";
 import { AppleIcon, FacebookIcon, GooglePlayIcon, InstagramIcon, XIcon, YouTubeIcon } from "./BrandIcons";
-import { DEFAULT_LANDING, mergeLanding } from "./landingContent";
+import { mergeLanding, serviceSlug } from "./landingContent";
+import ServiceDetail from "./ServiceDetail";
 
 const SERVICE_ICONS = [Utensils, ShoppingBag, Car];
 const STEP_ICONS = [Smartphone, UserPlus, Grid2x2, CheckCircle2];
 const NAV = [["Home", "home"], ["Services", "services"], ["How It Works", "how"], ["Partner With Us", "partner"], ["Contact", "contact"]];
-const BTN = "group inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:shadow-xl";
-const ARROW = "h-4 w-4 transition-transform group-hover:translate-x-1";
-
-// Scroll instead of changing the URL hash, which the app router would treat as navigation.
-const scrollTo = (id) => document.getElementById(`lp-${id}`)?.scrollIntoView({ behavior: "smooth" });
+export const BTN = "group inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:shadow-xl";
+export const ARROW = "h-4 w-4 transition-transform group-hover:translate-x-1";
 
 // Fade-and-rise when the block comes into view.
-const rise = (delay = 0, x = 0) => ({
+export const rise = (delay = 0, x = 0) => ({
   initial: { opacity: 0, y: x ? 0 : 36, x },
   whileInView: { opacity: 1, y: 0, x: 0 },
   viewport: { once: true, amount: 0.2 },
   transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] },
 });
-const float = (delay = 0, by = 12) => ({
+export const float = (delay = 0, by = 12) => ({
   animate: { y: [0, -by, 0] },
   transition: { duration: 4.5, delay, repeat: Infinity, ease: "easeInOut" },
 });
 
 // Inside the app a normal Link; web and tel/mail links are plain anchors.
-const Go = ({ to, children, ...props }) =>
+export const Go = ({ to, children, ...props }) =>
   to?.startsWith("/") ? <Link to={to} {...props}>{children}</Link>
     : <a href={to || undefined} {...(/^https?:/i.test(to || "") ? { target: "_blank", rel: "noreferrer" } : {})} {...props}>{children}</a>;
 
@@ -45,7 +43,7 @@ const StoreButton = ({ href, store }) => (
   </Go>
 );
 
-const Heading = ({ eyebrow, title, highlight, subtitle, center }) => (
+export const Heading = ({ eyebrow, title, highlight, subtitle, center }) => (
   <motion.div {...rise()} className={center ? "mx-auto max-w-2xl text-center" : ""}>
     {eyebrow && <p className="mb-3 inline-block rounded-full bg-[var(--tint)] px-4 py-1 text-xs font-bold uppercase tracking-widest text-[var(--ink)]">{eyebrow}</p>}
     <h2 className="text-3xl font-black tracking-tight text-[#17240f] sm:text-5xl">{title} <span className="text-[var(--ink)]">{highlight}</span></h2>
@@ -64,16 +62,34 @@ export default function LandingPage() {
   const [menu, setMenu] = useState(false);
   const [review, setReview] = useState(0);
   const { scrollYProgress } = useScroll();
+  const { slug } = useParams();
+  const { state } = useLocation();
+  const navigate = useNavigate();
+
+  // Scroll instead of changing the URL hash; on a service page the section lives on "/".
+  const scrollTo = (id) => {
+    const el = document.getElementById(`lp-${id}`);
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+    else navigate("/", { state: { section: id } });
+  };
+
+  useEffect(() => {
+    if (!data) return;
+    if (state?.section) document.getElementById(`lp-${state.section}`)?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [data, slug, state]);
 
   useEffect(() => {
     apiClient.get("/common/landing-page")
       .then((res) => setData(mergeLanding(res?.data?.data?.content)))
-      .catch(() => setData(DEFAULT_LANDING));
+      .catch(() => setData(mergeLanding(null)));
   }, []);
 
   useEffect(() => {
-    if (data) document.title = `${data.brand.name} ${data.brand.highlight} | ${data.brand.tagline}`;
-  }, [data]);
+    if (!data) return;
+    const page = data.services.cards.find((card) => serviceSlug(card) === slug);
+    document.title = `${page ? `${page.title} | ` : ""}${data.brand.name} ${data.brand.highlight}`;
+  }, [data, slug]);
 
   if (!data) return <div className="min-h-screen bg-white" />;
   const { brand, hero, services, steps, download, partner, reviews, contact, footer } = data;
@@ -82,6 +98,7 @@ export default function LandingPage() {
   const person = people[review % (people.length || 1)];
   const socials = [[FacebookIcon, contact.facebook, "Facebook"], [InstagramIcon, contact.instagram, "Instagram"], [YouTubeIcon, contact.youtube, "YouTube"], [XIcon, contact.twitter, "X"]];
   const shownNav = NAV.filter(([, id]) => ({ services: services.show, how: steps.show, partner: partner.show }[id] ?? true));
+  const service = slug ? services.cards.find((card) => serviceSlug(card) === slug) : null;
   const ticker = services.cards.map((c) => c.title).filter(Boolean);
 
   const logo = (
@@ -122,6 +139,9 @@ export default function LandingPage() {
           )}
         </header>
 
+        {service && <ServiceDetail service={service} others={services.cards.filter((card) => card !== service)} />}
+
+        {!service && (<>
         {/* Hero */}
         <div className="relative bg-gradient-to-br from-[var(--tint)] via-white to-[var(--tint)]">
           <motion.div aria-hidden="true" animate={{ scale: [1, 1.25, 1], opacity: [0.25, 0.4, 0.25] }} transition={{ duration: 8, repeat: Infinity }} className="pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-[var(--accent)] blur-[130px]" />
@@ -208,7 +228,10 @@ export default function LandingPage() {
                       <p aria-hidden="true" className="text-7xl font-black text-[var(--tint)]">0{i + 1}</p>
                       <h3 className="-mt-6 text-3xl font-black sm:text-4xl">{card.title}</h3>
                       <p className="mx-auto mt-4 max-w-md text-lg text-[#566350] md:mx-0">{card.text}</p>
-                      <Go to={card.link} className={`${BTN} mt-7`}>{card.button} <ArrowRight className={ARROW} /></Go>
+                      <div className="mt-7 flex flex-wrap items-center justify-center gap-5 md:justify-start">
+                        <Go to={card.link} className={BTN}>{card.button} <ArrowRight className={ARROW} /></Go>
+                        <Go to={`/services/${serviceSlug(card)}`} className="font-bold text-[var(--ink)] underline-offset-4 hover:underline">Know more</Go>
+                      </div>
                     </motion.div>
                   </div>
                 );
@@ -274,6 +297,8 @@ export default function LandingPage() {
           </section>
         )}
 
+        </>)}
+
         {/* Download band */}
         {download.show && (
           <section id="lp-download" className="relative scroll-mt-20 overflow-hidden bg-gradient-to-br from-[var(--accent)] to-[var(--ink)] py-20 text-white">
@@ -332,7 +357,7 @@ export default function LandingPage() {
                 <div className="mt-4 flex gap-3">{socials.map(([Icon, url, text]) => <Go key={text} to={url} aria-label={text} className="rounded-full bg-white p-2 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><Icon /></Go>)}</div>
               </div>
               {[
-                ["Our Services", services.cards.map((c) => [c.title, c.link])],
+                ["Our Services", services.cards.map((card) => [card.title, `/services/${serviceSlug(card)}`])],
                 ["Company", [["About Us", "/food/user/about"], ["Privacy Policy", "/food/user/privacy"], ["Terms & Conditions", "/food/user/terms"], ["Refund Policy", "/food/user/refund"]]],
               ].map(([title, links]) => (
                 <div key={title}>

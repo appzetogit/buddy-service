@@ -19,9 +19,30 @@ export const DEFAULT_LANDING = {
     highlight: "Services",
     subtitle: "Everything you need, in one powerful app",
     cards: [
-      { title: "Food Delivery", text: "Order from your favorite restaurants and get it delivered fast.", button: "Order Now", link: "/food/user", image: "/landing/food-photo.webp" },
-      { title: "Marketplace", text: "Shop from trusted sellers and get the best deals.", button: "Shop Now", link: "/quick", image: "/landing/grocery.webp" },
-      { title: "Taxi Booking", text: "Book a ride anytime, anywhere in just a click.", button: "Book Ride", link: "/taxi", image: "/landing/taxi-3d.webp" },
+      { title: "Food Delivery", text: "Order from your favorite restaurants and get it delivered fast.", button: "Order Now", link: "/food/user", image: "/landing/food-photo.webp", about: "Discover restaurants near you, pick your favourite dishes and get them delivered to your doorstep. Search by dish or cuisine, switch on Veg Mode, and follow your order from the kitchen to your door.",
+        features: [
+          { title: "Restaurants near you", text: "See the places that deliver to your location, with their menus and prices." },
+          { title: "Live order tracking", text: "Follow your delivery partner on the map until the food reaches you." },
+          { title: "Veg Mode", text: "One switch shows only vegetarian food." },
+          { title: "Easy payments", text: "Pay online or choose cash where it is available." },
+        ],
+        howToUse: [{ title: "Set your delivery location" }, { title: "Pick a restaurant and add dishes" }, { title: "Pay and place the order" }, { title: "Track it to your door" }] },
+      { title: "Marketplace", text: "Shop from trusted sellers and get the best deals.", button: "Shop Now", link: "/quick", image: "/landing/grocery.webp", about: "Shop everyday needs and more from sellers around you. Browse by category, add products to your cart and get them delivered without leaving home.",
+        features: [
+          { title: "Local sellers", text: "Buy from shops that serve your area." },
+          { title: "Clear categories", text: "Find what you need quickly by category and search." },
+          { title: "Order tracking", text: "Know where your order is until it arrives." },
+          { title: "Easy payments", text: "Pay online or choose cash where it is available." },
+        ],
+        howToUse: [{ title: "Set your delivery location" }, { title: "Add products to your cart" }, { title: "Pay and place the order" }, { title: "Receive it at home" }] },
+      { title: "Taxi Booking", text: "Book a ride anytime, anywhere in just a click.", button: "Book Ride", link: "/taxi", image: "/landing/taxi-3d.webp", about: "Book a ride for your daily travel. Choose your pickup and drop, select the vehicle that suits you and follow your ride on the map.",
+        features: [
+          { title: "Choose your vehicle", text: "Pick the ride type that fits your trip and budget." },
+          { title: "Fare before you book", text: "See the estimated fare before you confirm." },
+          { title: "Live ride tracking", text: "Watch your driver arrive and follow the trip on the map." },
+          { title: "Driver details", text: "See who is picking you up and in which vehicle." },
+        ],
+        howToUse: [{ title: "Enter pickup and drop" }, { title: "Select a vehicle" }, { title: "Confirm the booking" }, { title: "Enjoy the ride" }] },
     ],
   },
   steps: {
@@ -73,13 +94,24 @@ export const DEFAULT_LANDING = {
 
 // One blank row of each list, for the admin "Add" button.
 export const BLANK_ITEMS = {
-  "services.cards": { title: "", text: "", button: "Open", link: "", image: "" },
+  "services.cards": { title: "", text: "", button: "Open", link: "", image: "", about: "", features: [], howToUse: [] },
+  "services.cards.features": { title: "", text: "" },
+  "services.cards.howToUse": { title: "" },
   "steps.items": { title: "" },
   "download.apps": { name: "", androidLink: "", iosLink: "" },
   "partner.cards": { title: "", text: "", link: "", image: "", appName: "", androidLink: "", iosLink: "" },
   "reviews.items": { name: "", city: "", text: "" },
 };
 
+/** Address of a service's own page, from its title. */
+export const serviceSlug = (card) => String(card?.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
 /** Saved content over the defaults, section by section, so new fields keep working for old saves. */
-export const mergeLanding = (saved) =>
-  Object.fromEntries(Object.entries(DEFAULT_LANDING).map(([key, value]) => [key, { ...value, ...(saved?.[key] || {}) }]));
+export const mergeLanding = (saved) => {
+  const data = Object.fromEntries(Object.entries(DEFAULT_LANDING).map(([key, value]) => [key, { ...value, ...(saved?.[key] || {}) }]));
+  data.services.cards = data.services.cards.map((card) => ({
+    ...(DEFAULT_LANDING.services.cards.find((d) => d.link === card.link) || BLANK_ITEMS["services.cards"]),
+    ...card,
+  }));
+  return data;
+};

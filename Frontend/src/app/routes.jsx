@@ -157,6 +157,7 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={<RootPage />} />
+      <Route path="/services/:slug" element={<Suspense fallback={<PageLoader />}><LandingPage /></Suspense>} />
       <Route path="/user/profile" element={<Navigate to="/food/user/profile" replace />} />
       <Route path="/user/profile/*" element={<UserProfilePathRedirect />} />
 
