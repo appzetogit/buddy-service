@@ -1,3 +1,4 @@
+import { topRiderHandlers } from "../../food/admin/controllers/topRider.controller.js";
 import { quickDisplayOrder } from "../controllers/displayOrder.controller.js";
 import express from "express";
 import { upload } from "../../../middleware/upload.js";
@@ -124,6 +125,9 @@ router.get("/stats", getAdminStats);
 
 // Categories
 // Display order (user app positions)
+router.get("/top-riders", topRiderHandlers.get);
+router.put("/top-riders/settings", topRiderHandlers.saveSettings);
+router.patch("/top-riders/:id", topRiderHandlers.setRider);
 router.get("/display-order", quickDisplayOrder.list);
 router.put("/display-order", quickDisplayOrder.save);
 

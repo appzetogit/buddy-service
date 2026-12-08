@@ -1,3 +1,4 @@
+import { findTopRiders, endTopRoundAfter } from '../../food/orders/services/topRider.service.js';
 /**
  * Quick Commerce dispatch — rider first, exactly like Food.
  *
@@ -257,10 +258,10 @@ export async function dispatchQuickOrder(orderId, options = {}) {
         return order;
       }
     }
-    await QuickOrder.updateOne({ _id: order._id }, { $set: { 'dispatch.dispatchAttempt': attempt } });
     const pickup = resolveQuickPickup(order);
     if (!Number.isFinite(pickup.latitude) || !Number.isFinite(pickup.longitude)) {
       logger.warn(`[QuickDispatch] Order ${order._id} has no seller coordinates; cannot hunt riders.`);
+      await QuickOrder.updateOne({ _id: order._id }, { $set: { 'dispatch.dispatchAttempt': attempt } });
       return order;
     }
 
@@ -294,7 +295,7 @@ export async function dispatchQuickOrder(orderId, options = {}) {
       location: { type: 'Point', coordinates: [pickup.longitude, pickup.latitude] },
     };
 
-    const { partners = [] } = await listNearbyOnlineDeliveryPartners(pickupTarget, {
+    const searchOptions = {
       maxKm,
       limit: 15,
       requiredAmount,
@@ -304,7 +305,19 @@ export async function dispatchQuickOrder(orderId, options = {}) {
       // rider selection; this order itself must not count against them while we hunt.
       excludeOrderId: order._id,
       ...(order.scheduledAt ? { gigAt: order.scheduledAt } : {}),
-    });
+    };
+
+    // The very first offer of an order goes to top rated riders near the shop, if any. That round
+    // does not count in the hunt, so the normal ladder starts after it.
+    const top = (order.dispatch?.offeredTo || []).length === 0
+      ? await findTopRiders(listNearbyOnlineDeliveryPartners, pickupTarget, searchOptions)
+      : { riders: [] };
+    const isTopRound = top.riders.length > 0;
+    const offerSeconds = isTopRound ? top.settings.waitSeconds : settings.offerTimeoutSec;
+    if (!isTopRound) await QuickOrder.updateOne({ _id: order._id }, { $set: { 'dispatch.dispatchAttempt': attempt } });
+    const partners = isTopRound
+      ? top.riders
+      : (await listNearbyOnlineDeliveryPartners(pickupTarget, searchOptions)).partners || [];
 
     const alreadyOffered = new Set((order.dispatch?.offeredTo || []).map((o) => String(o.partnerId)));
     const fresh = partners.filter((p) => !alreadyOffered.has(String(p.partnerId)));
@@ -326,9 +339,9 @@ export async function dispatchQuickOrder(orderId, options = {}) {
 
     // Phase 1: the 3 nearest not-yet-asked riders. Phase 2 (round 3+): everyone eligible.
     const eligible = fresh.length > 0 ? fresh : partners;
-    const offerBatch = attempt >= settings.broadcastFromAttempt ? eligible : eligible.slice(0, 3);
+    const offerBatch = isTopRound || attempt >= settings.broadcastFromAttempt ? eligible : eligible.slice(0, 3);
 
-    const payload = buildQuickOfferPayload(order);
+    const payload = { ...buildQuickOfferPayload(order), offerTimeoutSec: offerSeconds };
     const distanceByPartner = new Map(offerBatch.map((p) => [String(p.partnerId), p.distanceKm]));
     const payloadFor = (partnerId) => ({
       ...payload,
@@ -343,7 +356,7 @@ export async function dispatchQuickOrder(orderId, options = {}) {
       partnerIds.map((partnerId) => ({ ownerType: 'DELIVERY_PARTNER', ownerId: partnerId })),
       {
         title: 'New Marketplace order!',
-        body: `You have ${settings.offerTimeoutSec} seconds to accept order #${order.orderId || order._id}.`,
+        body: `You have ${offerSeconds} seconds to accept order #${order.orderId || order._id}.`,
         ring: true,
         sendToAllDevices: true,
         data: { ...buildOfferPushData(payload), orderId: String(order._id), orderKind: 'quick' },
@@ -359,7 +372,7 @@ export async function dispatchQuickOrder(orderId, options = {}) {
           'dispatch.needsAdminAssign': false,
           'dispatch.assignedByAdmin': false,
           'dispatch.assignedAt': new Date(),
-          'dispatch.offerTimeoutSec': settings.offerTimeoutSec,
+          'dispatch.offerTimeoutSec': offerSeconds,
         },
         $push: {
           'dispatch.offeredTo': {
@@ -367,13 +380,17 @@ export async function dispatchQuickOrder(orderId, options = {}) {
               partnerId,
               at: new Date(),
               action: 'offered',
-              attemptNumber: attempt,
-              radiusKm: maxKm,
+              attemptNumber: isTopRound ? 0 : attempt,
+              radiusKm: isTopRound ? top.settings.radiusKm : maxKm,
             })),
           },
         },
       },
     );
+
+    if (isTopRound) {
+      endTopRoundAfter(offerSeconds, QuickOrder, order._id, () => dispatchQuickOrder(order._id));
+    }
 
     logger.info(`[QuickDispatch] Offered order ${order._id} to ${partnerIds.length} rider(s), attempt ${attempt}.`);
     return order;

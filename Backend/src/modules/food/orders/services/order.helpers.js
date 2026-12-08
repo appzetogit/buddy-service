@@ -2112,6 +2112,7 @@ export function buildOfferPushData(payload) {
     customerAddress: str(p.customerAddress),
     riderEarning: str(p.riderEarning),
     paymentMethod: str(p.paymentMethod),
+    offerTimeoutSec: str(p.offerTimeoutSec),
   };
 }
 

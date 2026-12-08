@@ -1,3 +1,4 @@
+import { topRiderHandlers } from '../controllers/topRider.controller.js';
 import { foodDisplayOrder } from '../controllers/displayOrder.controller.js';
 import express from 'express';
 import { AuthError } from '../../../../core/auth/errors.js';
@@ -57,6 +58,9 @@ const requireAdmin = (req, _res, next) => {
 router.use(requireAdmin);
 
 // ----- Display order (user app positions) -----
+router.get('/top-riders', topRiderHandlers.get);
+router.put('/top-riders/settings', topRiderHandlers.saveSettings);
+router.patch('/top-riders/:id', topRiderHandlers.setRider);
 router.get('/display-order', foodDisplayOrder.list);
 router.put('/display-order', foodDisplayOrder.save);
 

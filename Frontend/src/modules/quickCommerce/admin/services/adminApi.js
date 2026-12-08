@@ -174,6 +174,9 @@ export const adminApi = {
     };
   },
 
+  getTopRiders: (params) => axiosInstance.get('/quick-commerce/admin/top-riders', { params }),
+  saveTopRiderSettings: (body) => axiosInstance.put('/quick-commerce/admin/top-riders/settings', body),
+  setTopRider: (id, topRated) => axiosInstance.patch(`/quick-commerce/admin/top-riders/${id}`, { topRated }),
   getDisplayOrder: (params) => axiosInstance.get('/quick-commerce/admin/display-order', { params }),
   saveDisplayOrder: (body) => axiosInstance.put('/quick-commerce/admin/display-order', body),
 

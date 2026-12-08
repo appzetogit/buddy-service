@@ -45,6 +45,12 @@ export const adminSidebarMenu = [
         path: "/admin/food/display-order",
         icon: "FolderTree",
       },
+      {
+        type: "link",
+        label: "Top Rated Riders",
+        path: "/admin/food/top-riders",
+        icon: "CheckCircle2",
+      },
     ],
   },
   {

@@ -647,6 +647,9 @@ export const adminAPI = {
       params,
       contextModule: "admin",
     }),
+  getTopRiders: (params) => apiClient.get("/food/admin/top-riders", { params, contextModule: "admin" }),
+  saveTopRiderSettings: (body) => apiClient.put("/food/admin/top-riders/settings", body, { contextModule: "admin" }),
+  setTopRider: (id, topRated) => apiClient.patch(`/food/admin/top-riders/${id}`, { topRated }, { contextModule: "admin" }),
   getDisplayOrder: (params) => apiClient.get("/food/admin/display-order", { params, contextModule: "admin" }),
   saveDisplayOrder: (body) => apiClient.put("/food/admin/display-order", body, { contextModule: "admin" }),
   bulkApproveFoodItems: ({ foodIds, addonIds }) =>

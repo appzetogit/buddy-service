@@ -186,6 +186,8 @@ const dispatchSchema = new mongoose.Schema(
         assignedAt: { type: Date },
         acceptedAt: { type: Date },
         /** List of partners who were offered this order (to avoid repeats and track timeouts) */
+        /** End of the top rated riders' window (topRider.service). */
+        topRiderUntil: { type: Date, default: null },
         offeredTo: [{
             partnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'FoodDeliveryPartner' },
             at: { type: Date, default: Date.now },

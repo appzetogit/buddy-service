@@ -1,3 +1,4 @@
+import { findTopRiders, endTopRoundAfter } from './topRider.service.js';
 import { riderOrders } from '../../delivery/services/riderOrderSources.js';
 import mongoose from 'mongoose';
 import { FoodOrder, FoodSettings } from '../models/order.model.js';
@@ -121,6 +122,8 @@ export async function listNearbyOnlineDeliveryPartners(
     excludeOrderId = null,
     // Scheduled order: only riders who booked the gig covering this time are candidates.
     gigAt = null,
+    // Limit the search to these riders (top rated round); no "any online rider" fallback then.
+    onlyIds = null,
   } = {},
 ) {
   // Order stacking: a rider may hold up to `maxConcurrentOrders` accepted jobs (default 2)
@@ -183,6 +186,7 @@ export async function listNearbyOnlineDeliveryPartners(
   const allOnline = await FoodDeliveryPartner.find({
     availabilityStatus: "online",
     ...serviceFilter,
+    ...(onlyIds ? { _id: { $in: onlyIds } } : {}),
   })
     .select("_id status isVerified lastLat lastLng lastLocationAt name presence")
     .lean();
@@ -266,6 +270,8 @@ export async function listNearbyOnlineDeliveryPartners(
       }
     }
   }
+
+  if (picked.length === 0 && onlyIds) return { partners: [] };
 
   if (picked.length === 0) {
     const anyOnline = await FoodDeliveryPartner.find({
@@ -429,6 +435,11 @@ export async function tryAutoAssign(orderId, options = {}) {
   }
 
   try {
+    const topUntil = order.dispatch?.topRiderUntil;
+    if (topUntil && topUntil > new Date() && (order.dispatch.offeredTo || []).some((o) => o.action === 'offered')) {
+      await FoodOrder.collection.updateOne({ _id: order._id }, { $set: { 'dispatch.status': 'offered' } });
+      return order;
+    }
     // Scheduled order: only riders who booked the gig covering its time get it. Nobody booked ->
     // it waits in the admin panel for a manual assignment (never hunted wide, never auto-cancelled).
     if (order.scheduledAt) {
@@ -509,8 +520,15 @@ export async function tryAutoAssign(orderId, options = {}) {
       ...(pickupCoordinates ? { location: { type: 'Point', coordinates: pickupCoordinates } } : {}),
     };
 
-    const { partners } = await listNearbyOnlineDeliveryPartners(pickupTarget, searchOptions);
-
+    // The very first offer of an order goes to top rated riders near the restaurant, if any.
+    const top = offeredIds.length === 0
+      ? await findTopRiders(listNearbyOnlineDeliveryPartners, pickupTarget, searchOptions)
+      : { riders: [] };
+    const isTopRound = top.riders.length > 0;
+    const partners = isTopRound
+      ? top.riders
+      : (await listNearbyOnlineDeliveryPartners(pickupTarget, searchOptions)).partners;
+    const offerSeconds = isTopRound ? top.settings.waitSeconds : 60;
 
     // TIERED ALERT LOGIC
     const isPhase2 = attempt >= 3;
@@ -579,13 +597,13 @@ export async function tryAutoAssign(orderId, options = {}) {
       return order;
     }
 
-    const payload = buildDeliverySocketPayload(order, restaurantForPayload);
+    const payload = { ...buildDeliverySocketPayload(order, restaurantForPayload), offerTimeoutSec: offerSeconds };
 
     const phase1Batch = eligible.slice(0, Math.min(3, eligible.length));
 
     // Everyone this attempt offers to. Phase 2 is the wide broadcast that exists precisely
     // because nobody accepted, so it needs the same reach as phase 1 — not less.
-    const offerBatch = isPhase2 ? eligible : phase1Batch;
+    const offerBatch = isTopRound || isPhase2 ? eligible : phase1Batch;
 
     if (isPhase2) {
       logger.info(`[Phase 2] Broadcasting order ${order._id} to ${eligible.length} riders.`);
@@ -631,7 +649,7 @@ export async function tryAutoAssign(orderId, options = {}) {
       }));
       void notifyOwnersSafely(pushTargets, {
         title: 'New order available!',
-        body: `You have 60 seconds to accept Order #${order.order_id || order._id}.`,
+        body: `You have ${offerSeconds} seconds to accept Order #${order.order_id || order._id}.`,
         // Time-critical offer: ring through on a killed app.
         ring: true,
         // Ring every device this rider has registered (phone + web dashboard), rather than the
@@ -651,8 +669,9 @@ export async function tryAutoAssign(orderId, options = {}) {
       action: 'offered',
       allowOverLimit: Boolean(p.allowOverLimit),
       requiredCashForOrder: Number(p.requiredCashForOrder || requiredAmount || 0),
-      attemptNumber: attempt,
-      radiusKm: maxKm,
+      // 0 = the top rated round, so the normal ladder still starts at attempt 1 after it.
+      attemptNumber: isTopRound ? 0 : attempt,
+      radiusKm: isTopRound ? top.settings.radiusKm : maxKm,
     }));
 
     order.dispatch = order.dispatch || {};
@@ -668,13 +687,19 @@ export async function tryAutoAssign(orderId, options = {}) {
           'dispatch.status': 'offered',
           'dispatch.deliveryPartnerId': null,
           'dispatch.needsAdminAssign': false,
-          'dispatch.assignedByAdmin': false
+          'dispatch.assignedByAdmin': false,
+          'dispatch.topRiderUntil': isTopRound ? new Date(Date.now() + offerSeconds * 1000) : null
         },
         $push: {
           'dispatch.offeredTo': { $each: offeredToEntries }
         }
       }
     );
+    if (isTopRound) {
+      endTopRoundAfter(offerSeconds, FoodOrder, order._id, () => tryAutoAssign(order._id, { attempt: 1 }));
+      return order;
+    }
+
     // Re-check in 60s
     await addOrderJob({
       action: 'DISPATCH_TIMEOUT_CHECK',

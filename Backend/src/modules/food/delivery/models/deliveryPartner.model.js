@@ -189,6 +189,8 @@ const deliveryPartnerSchema = new mongoose.Schema(
             set: normalizeRatingValue
         },
         totalRatings: { type: Number, default: 0, min: 0 },
+        /** Admin pick: gets nearby orders before other riders (see topRider.service). */
+        topRated: { type: Boolean, default: false },
         employmentType: {
             type: String,
             enum: ['per_order', 'salary', 'seller_base'],
