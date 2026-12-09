@@ -825,7 +825,9 @@ export default function DeliveryHomeV2({ tab = 'feed' }) {
         : speed || 0;
 
       // Phase 11: Geo-fencing Auto-arrival (within 100m) - Disabled in DEV so UI steps can be tested manually
-      if (!isSimMode && !import.meta.env.DEV && distanceToTarget && distanceToTarget <= 100 && !lastAutoArrivalRef.current[tripStatus]) {
+      // Not for taxi / parcel: a browser's location (often a desktop's Wi-Fi
+      // guess) once marked a ride "at drop" that the rider's phone was km from.
+      if (!isSimMode && !import.meta.env.DEV && !isTaxiRide(currentOrder) && distanceToTarget && distanceToTarget <= 100 && !lastAutoArrivalRef.current[tripStatus]) {
         if (tripStatus === 'PICKING_UP') {
           lastAutoArrivalRef.current[tripStatus] = true;
           reachPickup().catch(() => { lastAutoArrivalRef.current[tripStatus] = false; });
