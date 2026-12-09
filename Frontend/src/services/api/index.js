@@ -647,6 +647,8 @@ export const adminAPI = {
       params,
       contextModule: "admin",
     }),
+  getDispatchWait: () => apiClient.get("/food/admin/dispatch-wait", { contextModule: "admin" }),
+  saveDispatchWait: (body) => apiClient.put("/food/admin/dispatch-wait", body, { contextModule: "admin" }),
   getTopRiders: (params) => apiClient.get("/food/admin/top-riders", { params, contextModule: "admin" }),
   saveTopRiderSettings: (body) => apiClient.put("/food/admin/top-riders/settings", body, { contextModule: "admin" }),
   setTopRider: (id, topRated) => apiClient.patch(`/food/admin/top-riders/${id}`, { topRated }, { contextModule: "admin" }),
@@ -2959,6 +2961,8 @@ export const orderAPI = {
     }),
   createOrder: (payload) =>
     apiClient.post("/food/orders", payload ?? {}, { contextModule: "user" }),
+  getRiderAvailability: (restaurantId) =>
+    apiClient.get("/food/orders/rider-availability", { params: { restaurantId }, contextModule: "user" }),
   verifyPayment: (body) =>
     apiClient.post("/food/orders/verify-payment", body ?? {}, {
       contextModule: "user",

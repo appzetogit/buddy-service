@@ -25,6 +25,7 @@ export const quickAdminSidebarMenu = [
         ],
       },
       { type: "link", label: "Products", permissionKey: "products", path: "/admin/quick-commerce/products", icon: "Package" },
+      { type: "link", label: "Driver Search Time", permissionKey: "products", path: "/admin/quick-commerce/driver-search-time", icon: "CheckCircle2" },
       { type: "link", label: "Top Rated Riders", permissionKey: "products", path: "/admin/quick-commerce/top-riders", icon: "CheckCircle2" },
       { type: "link", label: "Display Order", permissionKey: "categories", path: "/admin/quick-commerce/display-order", icon: "FolderTree" },
       { type: "link", label: "Zone Setup", permissionKey: "zone_setup", path: "/admin/quick-commerce/zone-setup", icon: "MapPin" },

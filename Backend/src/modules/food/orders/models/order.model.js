@@ -225,6 +225,8 @@ const dispatchSchema = new mongoose.Schema(
         restaurantAckResendAt: { type: Date, default: null },
         dispatchingAt: { type: Date },
         /** Scheduled order nobody booked a gig for (or no gig rider could take): waits for the admin to pick a rider. */
+        /** Customer chose to wait because every rider was busy: hunts for the (longer) queue time instead of the normal one. */
+        queuedForDriver: { type: Boolean, default: false },
         needsAdminAssign: { type: Boolean, default: false },
         needsAdminAssignReason: { type: String, default: '' },
         needsAdminAssignAt: { type: Date, default: null },

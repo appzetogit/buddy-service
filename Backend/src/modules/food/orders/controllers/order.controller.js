@@ -1,3 +1,5 @@
+import { getDispatchWaitSettings } from '../services/dispatchWait.service.js';
+import { listNearbyOnlineDeliveryPartners } from '../services/order-dispatch.service.js';
 import { sendResponse } from '../../../../utils/response.js';
 import { ValidationError } from '../../../../core/auth/errors.js';
 import * as orderService from '../services/order.service.js';
@@ -42,6 +44,21 @@ export async function restaurantEligibilityController(req, res, next) {
         return sendResponse(res, 200, 'Restaurant eligibility checked', result);
     } catch (err) {
         next(err);
+    }
+}
+
+/** Is any rider free near this restaurant right now? If not, the app offers to queue the order. */
+export async function riderAvailabilityController(req, res) {
+    const settings = await getDispatchWaitSettings();
+    const base = { queueEnabled: settings.queueEnabled, queueMaxMinutes: settings.queueMaxMinutes };
+    try {
+        const restaurantId = String(req.query?.restaurantId || '').trim();
+        if (!restaurantId) return sendResponse(res, 200, 'Rider availability', { available: true, ...base });
+        const { partners } = await listNearbyOnlineDeliveryPartners(restaurantId, { maxKm: 15, limit: 1, service: 'food' });
+        return sendResponse(res, 200, 'Rider availability', { available: partners.length > 0, ...base });
+    } catch {
+        // Never block checkout on this check.
+        return sendResponse(res, 200, 'Rider availability', { available: true, queueEnabled: false, queueMaxMinutes: 0 });
     }
 }
 

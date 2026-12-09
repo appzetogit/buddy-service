@@ -174,6 +174,8 @@ export const adminApi = {
     };
   },
 
+  getDispatchWait: () => axiosInstance.get('/quick-commerce/admin/dispatch-wait'),
+  saveDispatchWait: (body) => axiosInstance.put('/quick-commerce/admin/dispatch-wait', body),
   getTopRiders: (params) => axiosInstance.get('/quick-commerce/admin/top-riders', { params }),
   saveTopRiderSettings: (body) => axiosInstance.put('/quick-commerce/admin/top-riders/settings', body),
   setTopRider: (id, topRated) => axiosInstance.patch(`/quick-commerce/admin/top-riders/${id}`, { topRated }),

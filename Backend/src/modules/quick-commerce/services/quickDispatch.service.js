@@ -21,7 +21,7 @@ import {
   getRiderCapacity,
 } from '../../food/orders/services/rider-capacity.service.js';
 import { getIO, rooms } from '../../../config/socket.js';
-import { getQuickDeliverySettings } from './quickDeliverySettings.service.js';
+import { getQuickDeliverySettings, quickHuntLimitMs, quickHuntStartedAt } from './quickDeliverySettings.service.js';
 import { getNextPickup } from '../../food/orders/services/order-lifecycle.policy.js';
 import { logger } from '../../../utils/logger.js';
 import { buildDropProofs } from '../../food/orders/services/dropProof.util.js';
@@ -325,7 +325,8 @@ export async function dispatchQuickOrder(orderId, options = {}) {
     // Nobody new left to ask: out of budget -> cancel + refund; otherwise re-broadcast to everyone
     // in range and let the watchdog come back for the next round.
     if (fresh.length === 0) {
-      if (attempt >= settings.maxDispatchAttempts) {
+      // The attempt cap only ends the hunt once the time limit (or the queue time) has passed.
+      if (attempt >= settings.maxDispatchAttempts && !(Date.now() - quickHuntStartedAt(order) < (await quickHuntLimitMs(order)))) {
         const { cancelQuickOrderNoDriverFound } = await import('./quickOrderFlows.service.js');
         await cancelQuickOrderNoDriverFound(order._id);
         return order;

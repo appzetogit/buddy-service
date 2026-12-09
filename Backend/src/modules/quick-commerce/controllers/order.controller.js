@@ -1,3 +1,5 @@
+import { getDispatchWaitSettings } from '../../food/orders/services/dispatchWait.service.js';
+import { listNearbyOnlineDeliveryPartners } from '../../food/orders/services/order-dispatch.service.js';
 import { buildQuickInvoicePdf } from '../services/quickInvoice.service.js';
 import mongoose from 'mongoose';
 import { logger } from '../../../utils/logger.js';
@@ -436,6 +438,25 @@ const emitQuickOrderStatusUpdate = (order, message = '') => {
 };
 
 export const placeOrder = (req, res) => placeOrderCore(req, res, {});
+
+/** Customer app: is any rider free near this store right now? If not, the app offers to queue the order. */
+export const getRiderAvailability = async (req, res) => {
+  try {
+    const seller = await Seller.findById(String(req.query?.sellerId || '')).select('shopName name phone location shopInfo').lean();
+    const point = buildQuickPickupPointFromSeller(seller, req.query?.sellerId);
+    const settings = await getDispatchWaitSettings();
+    const base = { queueEnabled: settings.queueEnabled, queueMaxMinutes: settings.queueMaxMinutes };
+    if (!point?.location) return res.json({ success: true, result: { available: true, ...base } });
+    const { partners } = await listNearbyOnlineDeliveryPartners(
+      { _id: point.sourceId, location: { type: 'Point', coordinates: point.location.coordinates } },
+      { maxKm: 15, limit: 1, service: 'quickCommerce' },
+    );
+    return res.json({ success: true, result: { available: partners.length > 0, ...base } });
+  } catch (error) {
+    // Never block checkout on this check.
+    return res.json({ success: true, result: { available: true, queueEnabled: false, queueMaxMinutes: 0 } });
+  }
+};
 
 /**
  * Place a Quick Commerce order.
@@ -1113,6 +1134,8 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
       },
       orderStatus: isScheduledOrder || waitForShop ? 'scheduled' : 'placed',
       scheduledAt,
+      // Customer chose to wait because every rider was busy (only if the admin allows the queue).
+      dispatch: { queuedForDriver: req.body?.waitForDriver === true && !isScheduledOrder && (await getDispatchWaitSettings()).queueEnabled },
       awaitingShopOnline: !isScheduledOrder && waitForShop,
       awaitingShopSellerIds: !isScheduledOrder && waitForShop ? waitSellerIds : [],
       deliveryOption: deliveryMeta?.speedOption?.name || '',

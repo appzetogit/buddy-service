@@ -1,6 +1,7 @@
 import { QuickDeliverySettings } from '../admin/models/quickDeliverySettings.model.js';
 import { sanitizeDeliverySpeedOptions } from '../../food/admin/services/admin.service.js';
 import { isPeakHourRuleActiveAt, nowInZone } from '../../food/orders/services/order.helpers.js';
+import { getDispatchWaitSettings } from '../../food/orders/services/dispatchWait.service.js';
 import { getServiceCod } from '../../common/cod/cod.service.js';
 
 /** Values used until an admin saves the settings page (and as the fallback for missing fields). */
@@ -26,6 +27,18 @@ export const QUICK_DELIVERY_SETTINGS_DEFAULTS = Object.freeze({
   maxSellersPerOrder: 2,
   deliverySpeedOptions: [],
 });
+
+/** When this order's rider hunt began: the order went live, not checkout (scheduled orders sit for hours). */
+export const quickHuntStartedAt = (order) =>
+  Math.max(new Date(order.createdAt).getTime(), order.activatedAt ? new Date(order.activatedAt).getTime() : 0);
+
+/** How long it may hunt: the admin's no-rider time, or the longer queue time when the customer chose to wait. */
+export async function quickHuntLimitMs(order) {
+  const minutes = order?.dispatch?.queuedForDriver
+    ? (await getDispatchWaitSettings()).queueMaxMinutes
+    : (await getQuickDeliverySettings()).noRiderCancelMinutes;
+  return minutes * 60 * 1000;
+}
 
 const CACHE_TTL_MS = 15 * 1000;
 let cached = null;

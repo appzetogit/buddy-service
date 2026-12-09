@@ -117,6 +117,7 @@ export const customerApi = {
   },
 
   placeOrder: (data) => axiosInstance.post("/quick-commerce/orders", data, withQuickSession()),
+  getRiderAvailability: (sellerId) => axiosInstance.get("/quick-commerce/rider-availability", withQuickSession({ params: { sellerId } })),
   getOrders: (params) => quickGetWithDedupe("/quick-commerce/orders", params),
   getMyOrders: (params) => quickGetWithDedupe("/quick-commerce/orders", params),
   createOrder: (data) => axiosInstance.post("/quick-commerce/orders", data, withQuickSession()),

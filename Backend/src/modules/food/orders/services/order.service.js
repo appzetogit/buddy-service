@@ -1,3 +1,4 @@
+import { getDispatchWaitSettings, foodHuntLimitMs, huntStartedAt } from './dispatchWait.service.js';
 import mongoose from 'mongoose';
 import { FoodOrder, FoodSettings } from '../models/order.model.js';
 import { FoodCheckoutSession } from '../models/foodCheckoutSession.model.js';
@@ -812,7 +813,12 @@ export async function createOrder(userId, dto, options = {}) {
     fulfillment: isPickup ? "pickup" : "delivery",
     // Self pickup never enters dispatch: every dispatch query looks for
     // unassigned/offered/assigned, so no rider is offered it.
-    dispatch: { modeAtCreation: dispatchMode, status: isPickup ? "not_required" : "unassigned" },
+    dispatch: {
+      modeAtCreation: dispatchMode,
+      status: isPickup ? "not_required" : "unassigned",
+      // Customer chose to wait because every rider was busy (only if the admin allows the queue).
+      queuedForDriver: dto.waitForDriver === true && !isPickup && !isScheduledOrder && (await getDispatchWaitSettings()).queueEnabled,
+    },
     statusHistory: [
       {
         at: new Date(),
@@ -1771,19 +1777,9 @@ export async function recoverStuckOrders() {
       'dispatch.acceptedAt': { $exists: false },
     });
 
-    /** When this order actually started looking for a rider. */
-    const huntStartedAt = (order) => {
-      const times = [new Date(order.createdAt).getTime()];
-      // Scheduled orders are activated by a status transition into 'created' — that, not
-      // checkout time, is when the hunt begins.
-      for (const h of Array.isArray(order.statusHistory) ? order.statusHistory : []) {
-        if (h?.to === 'created' && h?.at) times.push(new Date(h.at).getTime());
-      }
-      return Math.max(...times.filter(Number.isFinite));
-    };
-
+    const waitSettings = await getDispatchWaitSettings();
     const noRiderTimeout = huntCandidates.filter(
-      (order) => now.getTime() - huntStartedAt(order) > NO_DRIVER_AUTO_CANCEL_MS,
+      (order) => now.getTime() - huntStartedAt(order) > foodHuntLimitMs(order, waitSettings),
     );
 
     // Any cancelled COD order (whatever path cancelled it) still holding an advance gets it back in the wallet.

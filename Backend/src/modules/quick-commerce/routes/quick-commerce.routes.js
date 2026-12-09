@@ -42,6 +42,7 @@ import {
   getOrderById,
   getOrderInvoice,
   placeOrder,
+  getRiderAvailability,
   verifyPayment,
   submitOrderRatingsController,
   verifyQuickCheckout,
@@ -238,6 +239,7 @@ router.delete("/cart/clear", optionalAuth, clearCart);
 
 router.get("/delivery-options", qcCache(60, "delivery_opts"), getPublicQuickDeliveryOptionsController);
 router.get("/peak-hour-rules/active", getActivePeakHourSurchargeController);
+router.get("/rider-availability", optionalAuth, getRiderAvailability);
 router.post("/orders", optionalAuth, placeOrder);
 router.post("/checkout/verify-payment", optionalAuth, verifyQuickCheckout);
 router.post("/checkout/cancel", optionalAuth, cancelQuickCheckout);

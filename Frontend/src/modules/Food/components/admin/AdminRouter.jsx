@@ -33,6 +33,7 @@ const RestaurantsBulkExport = lazy(() => import("@food/pages/admin/restaurant/Re
 // Food Management
 const FoodsList = lazy(() => import("@food/pages/admin/foods/FoodsList"));
 const BulkUploadFoods = lazy(() => import("@food/pages/admin/foods/BulkUploadFoods"));
+const DriverSearchTime = lazy(() => import("@food/pages/admin/delivery-partners/DriverSearchTime"));
 const TopRiders = lazy(() => import("@food/pages/admin/delivery-partners/TopRiders"));
 const DisplayOrder = lazy(() => import("@food/pages/admin/display-order/DisplayOrder"));
 const AddonsList = lazy(() => import("@food/pages/admin/addons/AddonsList"));
@@ -217,6 +218,7 @@ export default function AdminRouter() {
             <Route path="categories" element={<Category />} />
             <Route path="display-order" element={<DisplayOrder />} />
             <Route path="top-riders" element={<TopRiders />} />
+            <Route path="driver-search-time" element={<DriverSearchTime />} />
             <Route path="fee-settings" element={<FeeSettings />} />
             <Route path="referral-settings" element={<ReferralSettings />} />
             <Route path="foods" element={<FoodsList />} />

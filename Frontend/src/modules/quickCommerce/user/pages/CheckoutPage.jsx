@@ -24,6 +24,7 @@
 // ============================================================
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import DriversBusyModal from "@/shared/components/DriversBusyModal";
 import { Link, useLocation as useRouterLocation, useNavigate } from "react-router-dom";
 import Lottie from "lottie-react";
 import { useCart } from "../context/CartContext";
@@ -425,6 +426,9 @@ const CheckoutPage = () => {
   }, [selectedPayment]);
   const [showAllCartItems, setShowAllCartItems] = useState(false);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  // All riders busy: the customer chose to queue the order (read once by the next place-order call).
+  const waitForDriverRef = useRef(false);
+  const [busyPrompt, setBusyPrompt] = useState(null);
   const [selectedCoupon, setSelectedCoupon] = useState(storedCheckoutState.selectedCoupon || null);
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
   const [isResolvingAddressCoords, setIsResolvingAddressCoords] = useState(false);
@@ -1104,6 +1108,17 @@ const CheckoutPage = () => {
       scheduledAtIso = slot.toISOString();
     }
 
+    const waitForDriver = waitForDriverRef.current;
+    waitForDriverRef.current = false;
+    const [firstSellerId] = checkoutSellerIds;
+    if (!isScheduled && !waitForDriver && firstSellerId) {
+      const availability = await customerApi.getRiderAvailability(firstSellerId).then((r) => r?.data?.result).catch(() => null);
+      if (availability && availability.available === false && availability.queueEnabled) {
+        setBusyPrompt({ minutes: availability.queueMaxMinutes });
+        return;
+      }
+    }
+
     setIsPlacingOrder(true);
     try {
       const cartItemsForSync = getCheckoutCartItemsForSync();
@@ -1126,6 +1141,7 @@ const CheckoutPage = () => {
         deliveryFee,
         timeSlot: selectedTimeSlot,
         ...(scheduledAtIso ? { scheduledAt: scheduledAtIso } : {}),
+        ...(waitForDriver ? { waitForDriver: true } : {}),
         ...(selectedSpeedOption ? { deliverySpeedOptionId: selectedSpeedOption.id, deliveryOption: selectedSpeedOption.name } : {}),
       };
 
@@ -2183,6 +2199,16 @@ const CheckoutPage = () => {
       </div>
 
       {/* Mobile Footer */}
+      <DriversBusyModal
+        open={Boolean(busyPrompt)}
+        minutes={busyPrompt?.minutes}
+        onClose={() => setBusyPrompt(null)}
+        onWait={() => {
+          setBusyPrompt(null);
+          waitForDriverRef.current = true;
+          handlePlaceOrder();
+        }}
+      />
       <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 pb-[calc(0.65rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] z-50 rounded-t-2xl">
         <div className="max-w-4xl mx-auto">
           {selectedPayment === "cash" || selectedPayment === "wallet" ? (

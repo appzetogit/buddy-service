@@ -1,4 +1,5 @@
 import { topRiderHandlers } from "../../food/admin/controllers/topRider.controller.js";
+import { dispatchWaitHandlers } from "../../food/admin/controllers/dispatchWait.controller.js";
 import { quickDisplayOrder } from "../controllers/displayOrder.controller.js";
 import express from "express";
 import { upload } from "../../../middleware/upload.js";
@@ -125,6 +126,8 @@ router.get("/stats", getAdminStats);
 
 // Categories
 // Display order (user app positions)
+router.get("/dispatch-wait", dispatchWaitHandlers.get);
+router.put("/dispatch-wait", dispatchWaitHandlers.save);
 router.get("/top-riders", topRiderHandlers.get);
 router.put("/top-riders/settings", topRiderHandlers.saveSettings);
 router.patch("/top-riders/:id", topRiderHandlers.setRider);

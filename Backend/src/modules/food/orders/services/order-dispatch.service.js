@@ -1,4 +1,5 @@
 import { findTopRiders, endTopRoundAfter } from './topRider.service.js';
+import { stillInsideHuntWindow } from './dispatchWait.service.js';
 import { riderOrders } from '../../delivery/services/riderOrderSources.js';
 import mongoose from 'mongoose';
 import { FoodOrder, FoodSettings } from '../models/order.model.js';
@@ -555,7 +556,8 @@ export async function tryAutoAssign(orderId, options = {}) {
     if (eligible.length === 0) {
       logger.info(`tryAutoAssign: No NEW eligible partners in ${maxKm}km for order ${order._id}. Restarting hunt...`);
 
-      if (attempt >= MAX_DISPATCH_ATTEMPTS) {
+      // The attempt cap only ends the hunt once the admin's time limit (or the queue time) has passed.
+      if (attempt >= MAX_DISPATCH_ATTEMPTS && !(await stillInsideHuntWindow(order))) {
         try {
           const { cancelOrderNoDriverFound } = await import('./order.service.js');
           await cancelOrderNoDriverFound(order._id.toString());
@@ -729,7 +731,7 @@ export async function processDispatchTimeout(orderId, partnerId, options = {}) {
     ? jobAttempt
     : (order.dispatch?.offeredTo?.length || 0) + 1;
 
-  if (nextAttempt >= MAX_DISPATCH_ATTEMPTS) {
+  if (nextAttempt >= MAX_DISPATCH_ATTEMPTS && !(await stillInsideHuntWindow(order))) {
     try {
       const { cancelOrderNoDriverFound } = await import('./order.service.js');
       await cancelOrderNoDriverFound(order._id.toString());

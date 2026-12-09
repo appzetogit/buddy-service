@@ -34,6 +34,7 @@ import CartEmptyState from "@food/components/user/cart/CartEmptyState"
 import CartPageHeader, { CartSavingsBanner } from "@food/components/user/cart/CartPageHeader"
 import CartItemsCard from "@food/components/user/cart/CartItemsCard"
 import CartCheckoutBar from "@food/components/user/cart/CartCheckoutBar"
+import DriversBusyModal from "@/shared/components/DriversBusyModal"
 import RestaurantUnavailableModal from "@food/components/user/cart/RestaurantUnavailableModal"
 import AddMoneyModal from "@food/components/user/AddMoneyModal"
 import { useCartRestaurantValidation } from "@food/hooks/useCartRestaurantValidation"
@@ -337,6 +338,9 @@ function Cart() {
   const [sendCutlery, setSendCutlery] = useState(true)
   const [isPlacingOrder, setIsPlacingOrder] = useState(false)
   const placeOrderInFlightRef = useRef(false)
+  // All drivers busy: the customer chose to queue the order (read once by the next place-order call).
+  const waitForDriverRef = useRef(false)
+  const [busyPrompt, setBusyPrompt] = useState(null)
   const [showBillDetails, setShowBillDetails] = useState(true)
   const [deliveryOption, setDeliveryOption] = useState("standard")
   const [configuredSpeedOptions, setConfiguredSpeedOptions] = useState([])
@@ -1849,6 +1853,16 @@ function Cart() {
       return
     }
 
+    const waitForDriver = waitForDriverRef.current
+    waitForDriverRef.current = false
+    if (!isScheduled && !waitForDriver) {
+      const availability = await orderAPI.getRiderAvailability(finalRestaurantId).then((r) => r?.data?.data).catch(() => null)
+      if (availability && availability.available === false && availability.queueEnabled) {
+        setBusyPrompt({ minutes: availability.queueMaxMinutes })
+        return
+      }
+    }
+
     placeOrderInFlightRef.current = true
     setIsPlacingOrder(true)
 
@@ -1902,6 +1916,7 @@ function Cart() {
         // `useZone()` can return `null`. Zod expects string/undefined, not null.
         zoneId: zoneId || undefined,
         scheduledAt: isScheduled ? new Date(`${scheduledDate}T${scheduledTime}:00`).toISOString() : undefined,
+        waitForDriver: waitForDriver || undefined,
         deliveryOption: selectedDeliveryOption?.name || "Standard Delivery",
         deliverySpeedOptionId: selectedDeliveryOption?.id || deliveryOption || undefined,
         deliveryTime: selectedDeliveryOption?.time || "",
@@ -3163,6 +3178,17 @@ function Cart() {
         }
         onOpenPayment={() => setShowPaymentSheet(true)}
         onPlaceOrder={handlePlaceOrder}
+      />
+
+      <DriversBusyModal
+        open={Boolean(busyPrompt)}
+        minutes={busyPrompt?.minutes}
+        onClose={() => setBusyPrompt(null)}
+        onWait={() => {
+          setBusyPrompt(null)
+          waitForDriverRef.current = true
+          handlePlaceOrder()
+        }}
       />
 
       <RestaurantUnavailableModal

@@ -107,6 +107,8 @@ export function validateCreateOrderDto(body) {
         fulfillment: z.enum(['delivery', 'pickup']).optional(),
         zoneId: z.string().nullable().optional(),
         scheduledAt: z.string().datetime({ offset: true }).nullable().optional(),
+        // All riders busy: the customer chose to wait in the queue instead of cancelling.
+        waitForDriver: z.boolean().optional(),
         deliveryOption: z.string().optional(),
         deliverySpeedOptionId: z.string().optional(),
         deliveryTime: z.string().optional(),

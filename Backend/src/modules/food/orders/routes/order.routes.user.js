@@ -14,6 +14,7 @@ import {
     updateOrderInstructionsController,
     validateRestaurantChainController,
     restaurantEligibilityController,
+    riderAvailabilityController,
 } from '../controllers/order.controller.js';
 
 const router = express.Router();
@@ -25,6 +26,7 @@ router.post('/verify-payment', verifyPaymentController);
 router.post('/checkout/:checkoutId/cancel', cancelCheckoutController);
 router.get('/', listOrdersUserController);
 router.get('/restaurant-eligibility', restaurantEligibilityController);
+router.get('/rider-availability', riderAvailabilityController);
 router.get('/:orderId/payments', getOrderPaymentsUserController);
 router.get('/:orderId/drop-otp', getOrderDropOtpUserController);
 router.get('/:orderId/invoice', getOrderInvoiceUserController);

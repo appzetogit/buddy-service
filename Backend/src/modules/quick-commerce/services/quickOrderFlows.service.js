@@ -44,7 +44,7 @@ import {
   getSellerVisibleQuickOrderPaymentFilter,
   isQuickOrderVisibleToSeller,
 } from '../utils/sellerOrderVisibility.helpers.js';
-import { getQuickDeliverySettings } from './quickDeliverySettings.service.js';
+import { getQuickDeliverySettings, quickHuntLimitMs, quickHuntStartedAt } from './quickDeliverySettings.service.js';
 import { buildQuickOfferPayload, dispatchQuickOrder, emitQuickOrderUpdate } from './quickDispatch.service.js';
 
 export const QUICK_TERMINAL_STATUSES = [
@@ -1054,24 +1054,19 @@ export async function sweepQuickSellerAcknowledgements() {
 /** Orders that have been hunting a rider for too long are cancelled and refunded. */
 export async function sweepQuickNoRiderTimeouts() {
   const now = Date.now();
-  const noRiderMs = (await getQuickDeliverySettings()).noRiderCancelMinutes * 60 * 1000;
   const candidates = await QuickOrder.find({
     orderStatus: 'placed',
     'dispatch.acceptedAt': { $exists: false },
     'dispatch.status': { $in: ['unassigned', 'offered', 'assigned', 'rejected'] },
     ...getSellerVisibleQuickOrderPaymentFilter(),
   })
-    .select('_id createdAt activatedAt statusHistory')
+    .select('_id createdAt activatedAt statusHistory dispatch.queuedForDriver')
     .limit(100)
     .lean();
 
   for (const order of candidates) {
     // The hunt starts when the order became live, not at checkout (scheduled orders sit for hours).
-    const startedAt = Math.max(
-      new Date(order.createdAt).getTime(),
-      order.activatedAt ? new Date(order.activatedAt).getTime() : 0,
-    );
-    if (now - startedAt > noRiderMs) {
+    if (now - quickHuntStartedAt(order) > (await quickHuntLimitMs(order))) {
       await cancelQuickOrderNoDriverFound(order._id);
     }
   }
