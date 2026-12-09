@@ -965,6 +965,9 @@ export const createRideRecord = async ({
   if (!Number.isFinite(safeFare) || safeFare < 0) {
     throw new ApiError(400, 'fare must be a positive number or zero');
   }
+  // Whole rupees: the app shows the quote rounded (₹58), and the rider must
+  // collect that same amount, not ₹57.62.
+  safeFare = Math.round(safeFare);
 
   const dispatchVehicleTypeIds = normalizeVehicleTypeIds(vehicleTypeIds, vehicleTypeId);
 
@@ -1060,7 +1063,7 @@ export const createRideRecord = async ({
     : null;
   if (outstationQuote) {
     const appPlatformFee = Math.max(0, Number(platformFee) || 0);
-    safeFare = Math.round((outstationQuote.total + appPlatformFee) * 100) / 100;
+    safeFare = Math.round(outstationQuote.total + appPlatformFee);
   }
 
   const bidRideSettings = await getBidRideSettings();

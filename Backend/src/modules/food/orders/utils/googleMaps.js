@@ -1,5 +1,6 @@
 import { config } from '../../../../config/env.js';
 import { logger } from '../../../../utils/logger.js';
+import { resolveRouteCached } from '../../../taxi/services/routeService.js';
 
 /**
  * Fetches an encoded polyline from Google Directions API.
@@ -9,6 +10,18 @@ import { logger } from '../../../../utils/logger.js';
  * @returns {Promise<string>} - Encoded polyline points
  */
 export async function fetchPolyline(origin, destination) {
+    const polyline = await fetchGooglePolyline(origin, destination);
+    if (polyline) return polyline;
+    // Google failed (key, quota, billing): the taxi route service falls back to
+    // OSRM, so the apps get a road line instead of a straight one.
+    const route = await resolveRouteCached({
+        origin: [origin.lng, origin.lat],
+        destination: [destination.lng, destination.lat],
+    }).catch(() => null);
+    return route?.polyline || '';
+}
+
+async function fetchGooglePolyline(origin, destination) {
     const apiKey = config.googleMapsApiKey;
     if (!apiKey) {
         logger.warn('Google Maps API key missing. Polyline fetch skipped.');

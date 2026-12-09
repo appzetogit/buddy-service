@@ -233,7 +233,8 @@ const computeDeliveryFareBreakdown = ({ tariff = {}, distanceKm: tripKm = 0 }) =
   const serviceTaxAmount = (subtotal * serviceTaxPercentage) / 100;
 
   return {
-    total: roundCurrency(subtotal + serviceTaxAmount),
+    // Whole rupees, same as the booked fare (createRideRecord rounds it).
+    total: Math.round(subtotal + serviceTaxAmount),
     subtotal: roundCurrency(subtotal),
     serviceTaxPercentage: roundCurrency(serviceTaxPercentage),
     serviceTaxAmount: roundCurrency(serviceTaxAmount),
