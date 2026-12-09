@@ -5,7 +5,7 @@ Customer app only. The driver app needs **no change**.
 ## What changed
 
 1. At checkout, if no driver is free near the restaurant/store, the customer is told so and can **place the order anyway**. The order waits in a queue and the first driver who becomes free gets it.
-2. The "no driver found, order cancelled" time is now set by the admin (Food: new page *Driver Search Time*; Marketplace: Fee Settings > no rider cancel minutes). A queued order waits up to the admin's *queue minutes* (default 60).
+2. The "no driver found, order cancelled" time is now set by the admin (Food: Delivery & Platform Fee > Partner Settings tab; Marketplace: Fee Settings > Rider Search). This is admin web only, no Flutter change. A queued order waits up to the admin's *queue minutes* (default 60).
 3. If nobody takes it in time the order is cancelled and refunded, exactly like the existing "no driver found" cancel.
 
 ## 1. Check before placing the order

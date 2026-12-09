@@ -7,6 +7,9 @@ import {
 import { cn } from "@/lib/utils";
 import { useToast } from "@shared/components/ui/Toast";
 import { adminApi } from "../services/adminApi";
+import DispatchWaitSettings from "@/shared/components/DispatchWaitSettings";
+
+const dispatchWaitApi = { get: adminApi.getDispatchWait, save: adminApi.saveDispatchWait };
 import DistanceRulesSection from "./billing/DistanceRulesSection";
 import PeakHoursSection from "./billing/PeakHoursSection";
 
@@ -654,6 +657,8 @@ export default function FeeSettings() {
                 </Field>
               </div>
             </div>
+
+            <DispatchWaitSettings api={dispatchWaitApi} embedded />
 
             <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
               <h2 className="text-lg font-bold text-slate-900 mb-2">Split Large Orders</h2>

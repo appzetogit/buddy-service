@@ -14,6 +14,7 @@ import PartnerSettingsSection, {
   MAX_CONCURRENT_ORDERS_DEFAULT,
 } from "./PartnerSettingsSection"
 import DistanceRulesSection from "./DistanceRulesSection"
+import DispatchWaitSettings from "@/shared/components/DispatchWaitSettings"
 import PeakHoursSection from "./PeakHoursSection"
 
 const ADMIN_SPEED_ICONS = [
@@ -51,6 +52,8 @@ const DEFAULT_PARTNER_SETTINGS = {
 }
 
 const getSpeedIcon = (iconId) => ADMIN_SPEED_ICONS.find((i) => i.id === iconId)?.Icon || Bike
+
+const dispatchWaitApi = { get: adminAPI.getDispatchWait, save: adminAPI.saveDispatchWait }
 
 export default function FeeSettings() {
   const [searchParams] = useSearchParams()
@@ -796,12 +799,17 @@ export default function FeeSettings() {
             </div>
           </div>
         ) : pageTab === "partner" ? (
-          <PartnerSettingsSection
-            settings={partnerSettings}
-            onChange={setPartnerSettings}
-            onPersistPatch={persistPartnerPatch}
-            persisting={togglingPartner}
-          />
+          <>
+            <PartnerSettingsSection
+              settings={partnerSettings}
+              onChange={setPartnerSettings}
+              onPersistPatch={persistPartnerPatch}
+              persisting={togglingPartner}
+            />
+            <div className="mt-6">
+              <DispatchWaitSettings api={dispatchWaitApi} showFoodTime embedded />
+            </div>
+          </>
         ) : pageTab === "rules" ? (
           <DistanceRulesSection />
         ) : pageTab === "peak" ? (

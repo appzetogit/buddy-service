@@ -8,7 +8,7 @@ const errorText = (error) => error.response?.data?.message || error.message || "
  * Admin: how long a driver is searched for, and the "all drivers busy - queue my order" option.
  * `showFoodTime` is Food only; Marketplace keeps its own time in its Fee Settings (noRiderCancelMinutes).
  */
-export default function DispatchWaitSettings({ api, showFoodTime }) {
+export default function DispatchWaitSettings({ api, showFoodTime, embedded = false }) {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
 
@@ -35,8 +35,8 @@ export default function DispatchWaitSettings({ api, showFoodTime }) {
   const input = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
 
   return (
-    <form onSubmit={save} className="mx-auto max-w-xl space-y-5 p-6">
-      <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900"><Clock className="h-5 w-5" /> Driver search time</h1>
+    <form onSubmit={save} className={embedded ? "max-w-xl space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm" : "mx-auto max-w-xl space-y-5 p-6"}>
+      <h1 className="flex items-center gap-2 text-lg font-bold text-slate-900"><Clock className="h-5 w-5" /> Driver search time</h1>
 
       {showFoodTime ? (
         <label className="block text-sm font-medium text-slate-700">

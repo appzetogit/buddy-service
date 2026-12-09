@@ -51,12 +51,8 @@ export const adminSidebarMenu = [
         path: "/admin/food/top-riders",
         icon: "CheckCircle2",
       },
-      {
-        type: "link",
-        label: "Driver Search Time",
-        path: "/admin/food/driver-search-time",
-        icon: "CheckCircle2",
-      },
+      // Moved into Delivery & Platform Fee > Partner tab.
+      // { type: "link", label: "Driver Search Time", path: "/admin/food/driver-search-time", icon: "CheckCircle2" },
     ],
   },
   {
