@@ -396,7 +396,11 @@ const applyDriverWalletAdjustmentByReference = async ({
   return { status: 'applied', amount: normalizedAmount, walletResult };
 };
 
-const settleUserCancellationFee = async (ride, session) => {
+export const settleUserCancellationFee = async (ride, session) => {
+  // No driver had accepted yet, so nobody lost anything: no fee.
+  if (!ride?.driverId) {
+    return { feeAmount: 0, userDebitStatus: 'none', driverCreditStatus: 'none', driverWalletResult: null };
+  }
   const pricing = await resolveCancellationPricing(ride, session);
   const feeAmount = computeCancellationFeeAmount({
     ride,
