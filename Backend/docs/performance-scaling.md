@@ -40,3 +40,13 @@ nginx files live in `Backend/ops/nginx/` (copy to `/etc/nginx/conf.d/buddy-perf.
 * **Main process is still single**: login/OTP, orders, payments, wallet, rider/restaurant live APIs. To cluster it: (a) confirm Socket.IO uses the Redis adapter + sticky sessions, (b) move the `setInterval` jobs in `server.js` (offer expiry, FSSAI, scheduled alerts, stuck-order watchdog) behind a Redis lock or into a worker, (c) make nginx `ip_hash`/sticky for `/socket.io/`.
 * **Taxi dispatch** keeps `activeDispatches` and timers in process memory (`dispatchService.js`), the surge engine and scheduled-ride reminders are per-process loops. They must stay on ONE process until the dispatch state is moved to Redis/Mongo.
 * Food menu/restaurant data is cached by exact URL for 120-600 s; very personalised endpoints (`/food/user/*`, orders, cart) are intentionally not cached.
+
+## Update 2026-12-09 (scale pass 2)
+* **nginx**: HTTP/2 on (`listen 443 ssl http2`); rider-app poll GETs (`food/delivery/orders/(available|active)`, `taxi/delivery/rides/(available|current|scheduled)`, `quick-commerce/delivery/orders/(available|current)`) now go to the API pool (pure Mongo reads). They were the biggest traffic in the access log.
+* **Redis**: `maxmemory 1gb`, `volatile-lru` (only keys with a TTL are evicted, queue keys are safe).
+* **sysctl** (`/etc/sysctl.d/99-buddy-perf.conf`): `tcp_max_syn_backlog=8192`, `netdev_max_backlog=5000`, `swappiness=10`, `tcp_tw_reuse=1`.
+* **Mongo indexes** for the rider poll, watchdogs, restaurant list, COD sweeps (Food/QC/Taxi).
+* **Watchdog re-entrancy guard** (`server.js`), **duplicate-order guard** (`middleware/orderDedupe.js`, 5 s, Redis), rate limit public floor 10000 / 15 min / IP, rider presence writes throttled to 25 s.
+* **Frontend**: slower safety-net polls, gentler socket reconnects (2-30 s jittered), vendor chunks (react/firebase/maps/motion), 44 big PNGs recompressed in place (same names, same size in pixels).
+* Backups of the old server config: `/root/opt-backup-1796808914/` (nginx site, buddy-perf.conf, redis.conf).
+* Still single: the main process (writes, sockets, Taxi dispatch). Clustering it needs Redis locks on the `server.js` watchdogs and Taxi dispatch state moved off process memory.
