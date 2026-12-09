@@ -372,6 +372,23 @@ export const updateDeliveryAvailability = async (userId, payload) => {
     if (status === 'online' || status === true) validStatus = 'online';
     else if (status === 'offline' || status === false) validStatus = 'offline';
 
+    // Same rule as the driver-mode switch: a rider carrying a food order cannot go
+    // offline, or dispatch and the customer's tracking lose them mid-trip.
+    if (validStatus === 'offline') {
+        const { FoodOrder } = await import('../../orders/models/order.model.js');
+        const { IN_FLIGHT_FOOD_STATUSES } = await import('../../../../core/identity/driverMode.service.js');
+        const active = await FoodOrder.exists({
+            $or: [
+                { 'dispatch.deliveryPartnerId': partner._id },
+                { 'dispatch.sharedPartnerId': partner._id },
+            ],
+            orderStatus: { $in: IN_FLIGHT_FOOD_STATUSES },
+        });
+        if (active) {
+            throw new ConflictError('You have an active food order. Finish or cancel it before going offline.');
+        }
+    }
+
     // Keep unified identity activeService in sync with food availability.
     if (partner.identityId) {
         const { BuddyIdentity } = await import('../../../../core/identity/buddyIdentity.model.js');

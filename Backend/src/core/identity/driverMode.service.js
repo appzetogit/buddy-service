@@ -37,7 +37,7 @@ const normalizeMode = (raw) => {
 
 export const isOffMode = (value) => OFF_ALIASES.has(typeof value === 'string' ? value.toLowerCase() : value);
 
-const IN_FLIGHT_FOOD_STATUSES = [
+export const IN_FLIGHT_FOOD_STATUSES = [
   'created',
   'accepted',
   'confirmed',
