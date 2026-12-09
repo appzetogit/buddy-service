@@ -618,3 +618,12 @@ export async function reportOrderDelayController(req, res, next) {
         next(err);
     }
 }
+/** Rider position and road line for the customer's live tracking map. */
+export async function getOrderRouteUserController(req, res, next) {
+    try {
+        const result = await orderService.getRouteUser(req.params.orderId, req.user?.userId);
+        return sendResponse(res, 200, 'Route', result);
+    } catch (err) {
+        next(err);
+    }
+}

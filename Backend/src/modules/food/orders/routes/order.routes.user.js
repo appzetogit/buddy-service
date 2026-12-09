@@ -12,6 +12,7 @@ import {
     cancelOrderController,
     submitOrderRatingsController,
     getOrderDropOtpUserController,
+    getOrderRouteUserController,
     updateOrderInstructionsController,
     validateRestaurantChainController,
     restaurantEligibilityController,
@@ -30,6 +31,7 @@ router.get('/restaurant-eligibility', restaurantEligibilityController);
 router.get('/rider-availability', riderAvailabilityController);
 router.get('/:orderId/payments', getOrderPaymentsUserController);
 router.get('/:orderId/drop-otp', getOrderDropOtpUserController);
+router.get('/:orderId/route', getOrderRouteUserController);
 router.get('/:orderId/invoice', getOrderInvoiceUserController);
 router.get('/:orderId', getOrderByIdUserController);
 router.patch('/:orderId/cancel', cancelOrderController);

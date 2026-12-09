@@ -5007,3 +5007,67 @@ export async function processScheduledOrderAlerts() {
   }
 }
 
+
+// ----- Customer live route -----
+// ponytail: in-process cache, one Directions call per order per 30s; move to Redis if we run many API instances.
+const userRouteCache = new Map();
+
+/**
+ * Where the rider is and the road line to where they are heading next
+ * (restaurant before pickup, customer after). The customer app polls this.
+ */
+export async function getRouteUser(orderId, userId) {
+  const identity = buildOrderIdentityFilter(orderId);
+  if (!identity) throw new ValidationError("Order id required");
+  const order = await FoodOrder.findOne({
+    ...identity,
+    userId: new mongoose.Types.ObjectId(userId),
+  })
+    .select("restaurantId deliveryAddress dispatch deliveryState lastRiderLocation")
+    .lean();
+  if (!order) throw new NotFoundError("Order not found");
+
+  const partnerId = order.dispatch?.deliveryPartnerId;
+  if (!partnerId) return { origin: null, polyline: "", target: null };
+
+  // Newest fix: the socket's hot buffer, then the order, then the rider's last ping.
+  let origin = null;
+  try {
+    const { getRedisClient } = await import("../../../../config/redis.js");
+    const raw = await getRedisClient()?.hGet("order:locations:hot", String(order._id));
+    const hot = raw ? JSON.parse(raw) : null;
+    if (Number.isFinite(hot?.lat) && Number.isFinite(hot?.lng)) origin = { lat: hot.lat, lng: hot.lng };
+  } catch (_) { /* fall through */ }
+  const orderPt = order.lastRiderLocation?.coordinates;
+  if (!origin && Array.isArray(orderPt) && orderPt.length === 2) origin = { lat: orderPt[1], lng: orderPt[0] };
+  if (!origin) {
+    const p = await FoodDeliveryPartner.findById(partnerId).select("lastLat lastLng currentLocation").lean();
+    const c = p?.currentLocation?.coordinates;
+    if (Number.isFinite(p?.lastLat) && Number.isFinite(p?.lastLng)) origin = { lat: p.lastLat, lng: p.lastLng };
+    else if (Array.isArray(c) && c.length === 2) origin = { lat: c[1], lng: c[0] };
+  }
+  if (!origin) return { origin: null, polyline: "", target: null };
+
+  const phase = order.deliveryState?.currentPhase || "en_route_to_pickup";
+  const toCustomer = !["en_route_to_pickup", "at_pickup"].includes(phase);
+  let destCoords = null;
+  if (toCustomer) {
+    destCoords = order.deliveryAddress?.location?.coordinates;
+  } else {
+    const r = await FoodRestaurant.findById(order.restaurantId).select("location").lean();
+    destCoords = r?.location?.coordinates;
+  }
+  const target = toCustomer ? "customer" : "restaurant";
+  if (!Array.isArray(destCoords) || destCoords.length !== 2) return { origin, polyline: "", target };
+  const dest = { lat: destCoords[1], lng: destCoords[0] };
+
+  const key = `${order._id}:${target}`;
+  const cached = userRouteCache.get(key);
+  let polyline = cached && cached.at > Date.now() - 30000 ? cached.polyline : null;
+  if (polyline == null) {
+    polyline = await fetchPolyline(origin, dest);
+    if (userRouteCache.size > 2000) userRouteCache.clear();
+    userRouteCache.set(key, { polyline, at: Date.now() });
+  }
+  return { origin, polyline, target };
+}
