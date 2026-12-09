@@ -842,7 +842,6 @@ const SearchingDriver = () => {
     }
 
     cancellingRef.current = true;
-    clearTimeout(timerRef.current);
 
     const rideId = activeRideIdRef.current;
 
@@ -850,9 +849,17 @@ const SearchingDriver = () => {
       if (rideId) {
         await api.patch(`/rides/${rideId}/cancel`, { reason: 'Cancelled while searching for a driver' });
       }
-    } catch (_error) {
-      // Navigation still proceeds even if the cancel request races with another state update.
+    } catch (error) {
+      // A driver accepted first: the ride goes on, so stay here and let the accepted screen show.
+      if (error?.response?.status === 409) {
+        cancellingRef.current = false;
+        setShowCancelConfirm(false);
+        setSearchStatus(error.response?.data?.message || 'A driver has already accepted this ride.');
+        return;
+      }
+      // Any other failure: navigation still proceeds even if the cancel request races with another update.
     }
+    clearTimeout(timerRef.current);
 
     navigate(userHomeRoute, { replace: true });
   }, [navigate, userHomeRoute]);
@@ -950,7 +957,11 @@ const SearchingDriver = () => {
       if (rideId) {
         await api.patch(`/rides/${rideId}/cancel`, { reason: 'Cancelled while searching for a driver' });
       }
-    } catch {
+    } catch (error) {
+      if (error?.response?.status === 409) {
+        setSearchStatus(error.response?.data?.message || 'A driver has already accepted this ride.');
+        return;
+      }
       // Navigation should still proceed even if cancellation races with another update.
     }
 
@@ -1115,7 +1126,7 @@ const SearchingDriver = () => {
           )}
         </AnimatePresence>
 
-        {(isSearching || isAccepted) && (
+        {isSearching && (
           <motion.button whileTap={{ scale: 0.9 }} onClick={() => setShowCancelConfirm(true)}
             className="absolute top-8 right-4 z-20 w-10 h-10 bg-white/90 backdrop-blur-md rounded-[12px] shadow-[0_4px_14px_rgba(15,23,42,0.10)] border border-white/80 flex items-center justify-center lg:hidden">
             <X size={16} className="text-slate-900" strokeWidth={2.5} />
@@ -1132,7 +1143,7 @@ const SearchingDriver = () => {
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Status</p>
               <h1 className="text-[24px] font-bold text-slate-900 tracking-tight leading-none">Trip Overview</h1>
             </div>
-            {(isSearching || isAccepted) && (
+            {isSearching && (
               <button onClick={() => setShowCancelConfirm(true)} className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition-colors">
                 <X size={18} className="text-slate-900" />
               </button>

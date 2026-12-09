@@ -1210,13 +1210,8 @@ const ParcelTracking = () => {
                 <span className="px-2 py-0.5 rounded-md bg-gray-100 text-[10px] font-black text-gray-500 uppercase tracking-widest">{state.paymentMethod || 'Cash'}</span>
               </div>
             </div>
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setShowCancelConfirm(true)}
-              className="px-6 py-3 rounded-2xl border border-red-100 text-red-500 text-xs font-black uppercase tracking-widest hover:bg-red-50 transition-colors"
-            >
-              Cancel
-            </motion.button>
+            {/* The sender can no longer cancel once a driver has accepted. */}
+            <p className="max-w-[10rem] text-right text-[10px] font-bold leading-snug text-gray-400">Cancellation is not available once a driver has accepted.</p>
           </div>
         </div>
         )}

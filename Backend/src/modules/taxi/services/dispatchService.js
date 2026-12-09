@@ -14,11 +14,12 @@ import {
   RIDE_STATUS,
 } from '../constants/index.js';
 import { Delivery } from '../user/models/Delivery.js';
-import { getRideRoom, isReservation, resolveSetPriceForRide } from './rideService.js';
+import { getRideRoom, hasDriverAccepted, isReservation, resolveSetPriceForRide } from './rideService.js';
 import { hasCod, rideCashPortion } from './codAdvance.js';
 import { SOCKET_EVENTS } from '../socket/events.js';
 import { resolveTransportDispatchConfig } from './transportSettingsService.js';
 import { sendPushNotificationToEntities } from './pushNotificationService.js';
+import { ApiError } from '../../../utils/ApiError.js';
 
 export const OUTSTATION_AUTO_EXPIRE_HOURS = 3.5;
 export const OUTSTATION_AUTO_EXPIRE_MS = OUTSTATION_AUTO_EXPIRE_HOURS * 60 * 60 * 1000;
@@ -1398,6 +1399,8 @@ export const cancelRideByAdmin = async (rideId) => {
   return ride;
 };
 
+// Once a driver has accepted (ride or parcel, now or scheduled) the rider can no longer cancel; only searching can be.
+const DRIVER_ACCEPTED_MESSAGE = 'A driver has already accepted this ride, so it can no longer be cancelled.';
 export const cancelRideByUser = async ({ rideId, userId, reason = '' }) => {
   const dispatchState = getDispatchState(rideId);
   stopDispatchFlow(rideId, { releaseLease: false });
@@ -1429,6 +1432,10 @@ export const cancelRideByUser = async ({ rideId, userId, reason = '' }) => {
     return existing;
   }
 
+  if (hasDriverAccepted(existing)) {
+    throw new ApiError(409, DRIVER_ACCEPTED_MESSAGE, { code: 'DRIVER_ALREADY_ACCEPTED' });
+  }
+
   const cancelUpdate = {
     status: RIDE_STATUS.CANCELLED,
     liveStatus: RIDE_LIVE_STATUS.CANCELLED,
@@ -1445,7 +1452,9 @@ export const cancelRideByUser = async ({ rideId, userId, reason = '' }) => {
     {
       _id: rideId,
       userId,
-      status: { $nin: [RIDE_STATUS.CANCELLED, RIDE_STATUS.COMPLETED] },
+      // Same single-document check as the guard above, so a driver accepting at the same instant wins.
+      status: RIDE_STATUS.SEARCHING,
+      driverId: null,
       liveStatus: { $nin: [RIDE_LIVE_STATUS.CANCELLED, RIDE_LIVE_STATUS.COMPLETED] },
     },
     { $set: cancelUpdate },
@@ -1453,9 +1462,13 @@ export const cancelRideByUser = async ({ rideId, userId, reason = '' }) => {
   );
 
   if (!ride) {
-    // Cancelled or completed between the read above and this write.
+    // Cancelled, completed or accepted between the read above and this write.
+    const latest = await Ride.findOne({ _id: rideId, userId });
+    if (hasDriverAccepted(latest) && latest.status !== RIDE_STATUS.CANCELLED) {
+      throw new ApiError(409, DRIVER_ACCEPTED_MESSAGE, { code: 'DRIVER_ALREADY_ACCEPTED' });
+    }
     stopDispatchFlow(rideId);
-    return Ride.findOne({ _id: rideId, userId });
+    return latest;
   }
 
   // Settled after the flip rather than before it, so the fee can only follow a

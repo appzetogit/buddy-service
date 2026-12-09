@@ -1741,13 +1741,8 @@ const RideTracking = () => {
                 <span className="text-[9px] font-black bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg uppercase tracking-wider border border-slate-200/50 shadow-sm">{paymentMethod}</span>
               </div>
             </div>
-            <motion.button
-              whileTap={{ scale: 0.96 }}
-              onClick={() => setShowCancelConfirm(true)}
-              className="bg-white border-2 border-slate-50 text-red-500 font-black text-[11px] uppercase tracking-[0.16em] px-5 py-3 rounded-[18px] shadow-[0_8px_20px_rgba(239,68,68,0.08)] active:shadow-none hover:bg-red-50/10 transition-all"
-            >
-              Cancel
-            </motion.button>
+            {/* The rider can no longer cancel once a driver has accepted (handleCancelRide stays for reference). */}
+            <p className="max-w-[10rem] text-right text-[10px] font-bold leading-snug text-slate-400">Cancellation is not available once a driver has accepted.</p>
           </div>
         </div>
       </motion.div>

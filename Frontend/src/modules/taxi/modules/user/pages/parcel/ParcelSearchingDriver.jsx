@@ -829,19 +829,24 @@ const ParcelSearchingDriver = () => {
   }, [navigate, otp, preferredVehicleType, resolvedDropCoords, resolvedPickupCoords, routePrefix, routeState, searchNonce, userHomeRoute]);
 
   const handleCancel = async () => {
-    clearInterval(activeRidePollRef.current);
-    clearTimeout(searchTimeoutRef.current);
-    clearTimeout(acceptedTimerRef.current);
-
     const rideId = activeRideIdRef.current;
 
     try {
       if (rideId) {
         await api.patch(`/rides/${rideId}/cancel`, { reason: 'Cancelled while searching for a driver' });
       }
-    } catch (_error) {
-      // Navigation still proceeds even if the cancel request races with another state update.
+    } catch (error) {
+      // A driver accepted first: the parcel goes on, so stay here.
+      if (error?.response?.status === 409) {
+        setShowCancelConfirm(false);
+        setBookingError(error.response?.data?.message || 'A driver has already accepted this parcel.');
+        return;
+      }
+      // Any other failure: navigation still proceeds even if the cancel request races with another update.
     }
+    clearInterval(activeRidePollRef.current);
+    clearTimeout(searchTimeoutRef.current);
+    clearTimeout(acceptedTimerRef.current);
 
     navigate(userHomeRoute, { replace: true });
   };
@@ -995,7 +1000,7 @@ const ParcelSearchingDriver = () => {
         )}
       </AnimatePresence>
 
-      {(isSearching || isAccepted) && (
+      {isSearching && (
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={() => setShowCancelConfirm(true)}

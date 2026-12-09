@@ -29,6 +29,9 @@ import { computeOutstationFare } from './outstationFareService.js';
 import { driverRideFilter, driverTakesRide } from '../shared/driverRideFilters.js';
 import { hasCod, serializeCod, rideAmountDue } from './codAdvance.js';
 
+export const hasDriverAccepted = (ride) =>
+  Boolean(ride?.driverId) || [RIDE_STATUS.ACCEPTED, RIDE_STATUS.ONGOING].includes(ride?.status);
+
 const clearUserActiveRideIfPresent = async (user) => {
   if (!user?.currentRideId) {
     return;
@@ -48,6 +51,16 @@ const clearUserActiveRideIfPresent = async (user) => {
     user.currentRideId = null;
     await user.save();
     return;
+  }
+
+  // Booking another ride must not be a way round the no-cancel rule: with a driver on it, the rider finishes it first.
+  // shortcut: a ride older than 24h is treated as stuck and may be replaced; admin can cancel real ones from Trips.
+  const since = new Date(activeRide.scheduledAt || activeRide.createdAt || 0).getTime();
+  if (hasDriverAccepted(activeRide) && Date.now() - since < 24 * 60 * 60 * 1000) {
+    throw new ApiError(409, 'You already have a ride with a driver. Please complete it before booking another.', {
+      code: 'ACTIVE_RIDE_EXISTS',
+      rideId: String(activeRide._id),
+    });
   }
 
   activeRide.status = RIDE_STATUS.CANCELLED;
