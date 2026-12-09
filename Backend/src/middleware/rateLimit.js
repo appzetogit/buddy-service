@@ -3,6 +3,12 @@ import { config } from '../config/env.js';
 
 const windowMs = config.rateLimitWindowMinutes * 60 * 1000;
 
+// IPs exempt from the public API limit, for planned load tests only, e.g.
+// LOADTEST_IPS=1.2.3.4. Leave empty normally.
+const loadTestIps = new Set(
+    (process.env.LOADTEST_IPS || '').split(',').map((s) => s.trim()).filter(Boolean)
+);
+
 export const apiRateLimiter = rateLimit({
     windowMs,
     // Dev UX: local UI can generate lots of background API calls (location, polling, etc).
@@ -20,6 +26,7 @@ export const apiRateLimiter = rateLimit({
      * this endpoint.
      */
     skip: (req) => {
+        if (loadTestIps.has(req.ip)) return true;
         const url = req.originalUrl || req.url || '';
         if (url.includes('/payments/webhook/')) return true;
         // /admin/* routes use their own, separately-bucketed adminApiRateLimiter (see below),
