@@ -257,6 +257,9 @@ export async function refreshModuleAccessToken(module) {
   return null;
 }
 
+// Set by the 429 handler below; read by the request interceptor.
+let rateLimitedUntil = 0;
+
 apiClient.interceptors.request.use(
   (config) => {
     config.contextModule = getModuleFromConfig(config);
@@ -271,6 +274,11 @@ apiClient.interceptors.request.use(
     const token = getAccessToken(config);
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    // After a 429, GETs wait out the cool-down (jittered, max 15 s) instead of piling more requests onto a throttled API.
+    const coolDownMs = rateLimitedUntil - Date.now();
+    if (coolDownMs > 0 && String(config.method || "get").toLowerCase() === "get") {
+      return new Promise((resolve) => setTimeout(() => resolve(config), Math.min(coolDownMs, 15000) + Math.random() * 1000));
     }
     return config;
   },
@@ -298,6 +306,8 @@ apiClient.interceptors.response.use(
     }
 
     if (err?.response?.status === 429) {
+      const retryAfterSec = Number(err.response?.headers?.["retry-after"]);
+      rateLimitedUntil = Date.now() + Math.min(15, Number.isFinite(retryAfterSec) && retryAfterSec > 0 ? retryAfterSec : 5) * 1000;
       return Promise.reject(err);
     }
     if (err?.response?.status !== 401 || !original || original._retry) {
@@ -392,5 +402,19 @@ apiClient.interceptors.response.use(
     return Promise.reject(err);
   }
 );
+
+// Identical GETs that are in flight at the same moment (several components asking for the same settings,
+// zones, notifications...) share ONE network request. Not a cache: the entry is dropped as soon as it settles.
+const rawGet = apiClient.get.bind(apiClient);
+const inflightGets = new Map();
+apiClient.get = (url, config = {}) => {
+  if (config.signal || config.responseType === "blob" || config.noDedupe) return rawGet(url, config);
+  const key = [url, JSON.stringify(config.params || {}), config.contextModule || "", config.headers?.Authorization || "", config.headers?.["x-quick-session"] || ""].join("|");
+  const pending = inflightGets.get(key);
+  if (pending) return pending;
+  const request = rawGet(url, config).finally(() => inflightGets.delete(key));
+  inflightGets.set(key, request);
+  return request;
+};
 
 export default apiClient;

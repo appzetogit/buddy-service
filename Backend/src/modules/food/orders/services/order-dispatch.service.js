@@ -112,6 +112,28 @@ async function filterPartnersByCashLimit(partners = [], options = {}) {
   }
 }
 
+// An order burst used to read every online rider once PER ORDER. Orders placed within the same few
+// seconds now share one read (and concurrent callers share the same in-flight query).
+// shortcut: 3 s stale (a rider who just went offline can still get one offer), upgrade by moving to a geo query.
+const ONLINE_RIDERS_TTL_MS = 3000;
+const onlineRidersCache = new Map();
+function loadOnlineRiders(serviceFilter, onlyIds) {
+  const key = JSON.stringify([serviceFilter, onlyIds ? onlyIds.map(String) : null]);
+  const hit = onlineRidersCache.get(key);
+  if (hit && Date.now() - hit.at < ONLINE_RIDERS_TTL_MS) return hit.promise;
+  const promise = FoodDeliveryPartner.find({
+    availabilityStatus: "online",
+    ...serviceFilter,
+    ...(onlyIds ? { _id: { $in: onlyIds } } : {}),
+  })
+    .select("_id status isVerified lastLat lastLng lastLocationAt name presence")
+    .lean()
+    .catch((err) => { onlineRidersCache.delete(key); throw err; });
+  onlineRidersCache.set(key, { at: Date.now(), promise });
+  if (onlineRidersCache.size > 50) onlineRidersCache.clear();
+  return promise;
+}
+
 export async function listNearbyOnlineDeliveryPartners(
   restaurantId,
   {
@@ -184,13 +206,7 @@ export async function listNearbyOnlineDeliveryPartners(
   }
 
   const [rLng, rLat] = coordinates;
-  const allOnline = await FoodDeliveryPartner.find({
-    availabilityStatus: "online",
-    ...serviceFilter,
-    ...(onlyIds ? { _id: { $in: onlyIds } } : {}),
-  })
-    .select("_id status isVerified lastLat lastLng lastLocationAt name presence")
-    .lean();
+  const allOnline = await loadOnlineRiders(serviceFilter, onlyIds);
 
   const scored = [];
   const allowedStatuses = process.env.NODE_ENV === 'production' ? ['approved'] : ['approved', 'pending'];

@@ -1,3 +1,4 @@
+import { withLock } from './src/utils/redisLock.js';
 import http from 'http';
 import app from './src/app.js';
 import { config } from './src/config/env.js';
@@ -161,7 +162,7 @@ const startServer = async () => {
             }
         };
         runExpire();
-        expireOffersInterval = setInterval(runExpire, 5 * 60 * 1000);
+        expireOffersInterval = setInterval(() => withLock('expire-offers', 240000, runExpire), 5 * 60 * 1000);
 
         const runFssaiExpirySync = async () => {
             try {
@@ -171,7 +172,7 @@ const startServer = async () => {
             }
         };
         runFssaiExpirySync();
-        fssaiExpiryInterval = setInterval(runFssaiExpirySync, 60 * 60 * 1000);
+        fssaiExpiryInterval = setInterval(() => withLock('fssai-sync', 3300000, runFssaiExpirySync), 60 * 60 * 1000);
 
         // Scheduled Order Pre-Alerts (Every 1 minute)
         const runScheduledAlerts = async () => {
@@ -183,7 +184,7 @@ const startServer = async () => {
             }
         };
         runScheduledAlerts();
-        scheduledAlertInterval = setInterval(runScheduledAlerts, 60 * 1000);
+        scheduledAlertInterval = setInterval(() => withLock('scheduled-alerts', 55000, runScheduledAlerts), 60 * 1000);
 
         let stuckWatchdogRunning = false;
         const runStuckOrdersWatchdog = async () => {
@@ -216,7 +217,7 @@ const startServer = async () => {
             }
         };
         runStuckOrdersWatchdog();
-        stuckOrdersWatchdogInterval = setInterval(runStuckOrdersWatchdog, 30 * 1000);
+        stuckOrdersWatchdogInterval = setInterval(() => withLock('stuck-orders', 25000, runStuckOrdersWatchdog), 30 * 1000);
 
         process.on('SIGINT', () => gracefulShutdown('SIGINT'));
         process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));

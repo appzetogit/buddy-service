@@ -184,7 +184,12 @@ export const registerRideSocketHandlers = ({ io, socket, onAsync }) => {
         return;
       }
 
-      await authorizeRideRoomAccess({ socket, rideId });
+      // Location ticks come every few seconds: re-check the ride in Mongo at most every 15 s per socket+ride.
+      const authKey = `${rideId}:${socket.auth.sub}`;
+      if (socket.rideLocationAuth?.key !== authKey || socket.rideLocationAuth.until < Date.now()) {
+        await authorizeRideRoomAccess({ socket, rideId });
+        socket.rideLocationAuth = { key: authKey, until: Date.now() + 15000 };
+      }
       const normalizedCoordinates = normalizePoint(coordinates, 'coordinates');
       const persistKey = `${rideId}:${socket.auth.sub}`;
       const now = Date.now();

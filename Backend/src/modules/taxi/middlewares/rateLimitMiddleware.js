@@ -101,15 +101,11 @@ const applyFallbackRateLimit = ({ key, max, windowMs }) => {
 
 const applyRedisRateLimit = async ({ key, max, windowMs }) => {
   const result = await runRedisCommand(async (client) => {
-    const count = await client.incr(key);
-    if (count === 1) {
-      await client.pExpire(key, windowMs);
-    }
-
-    const ttlMs = await client.pTTL(key);
+    // One round trip instead of three (INCR + EXPIRE-if-new + PTTL); NX needs Redis >= 7.0.
+    const [count, , ttlMs] = await client.multi().incr(key).pExpire(key, windowMs, 'NX').pTTL(key).exec();
     return {
-      count,
-      ttlMs,
+      count: Number(count),
+      ttlMs: Number(ttlMs),
     };
   }, { label: `rate limit ${key}` });
 
