@@ -28,7 +28,10 @@ export function getOrderSocket(getToken) {
       auth: { token },
       transports: ["websocket", "polling"],
       reconnection: true,
-      reconnectionDelay: 1000,
+      // Spread reconnects after a backend restart so thousands of clients do not retry in lockstep.
+      reconnectionDelay: 2000,
+      reconnectionDelayMax: 30000,
+      randomizationFactor: 0.8,
     });
 
     socket.on('connect', () => {

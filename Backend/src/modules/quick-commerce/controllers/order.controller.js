@@ -800,7 +800,8 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
 
     const deliveryFee = Number(pricing.deliveryFee || 0);
     const total = Number(pricing.total || 0);
-    const orderNumber = `QC${Date.now().toString().slice(-8)}`;
+    // Random tail: two orders in the same millisecond used to collide on the unique orderId (HTTP 500).
+    const orderNumber = `QC${Date.now().toString().slice(-8)}${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`;
     let paymentModeRaw = String(req.body?.paymentMode || 'COD').toUpperCase();
     // Online + wallet split (online only, never cash, logged-in users only). A verified checkout
     // carries the wallet part it was priced with instead of re-reading the current balance.

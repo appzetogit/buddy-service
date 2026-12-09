@@ -112,8 +112,9 @@ class SocketService {
       rememberUpgrade: true,
       withCredentials: true,
       reconnection: true,
-      reconnectionDelay: 750,
-      reconnectionDelayMax: 2500,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 15000,
+      randomizationFactor: 0.8,
       timeout: 10000,
     });
     this.attachRegisteredListeners();

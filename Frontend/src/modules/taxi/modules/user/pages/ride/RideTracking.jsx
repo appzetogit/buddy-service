@@ -20,7 +20,8 @@ import CancelReasonPicker, { useCancelReason } from '../../components/CancelReas
 const MAP_CONTAINER_STYLE = { width: '100%', height: '100%' };
 const DEFAULT_CENTER = { lat: 22.7196, lng: 75.8577 };
 const TERMINAL_STATUSES = new Set(['completed', 'cancelled', 'delivered']);
-const ACTIVE_RIDE_VALIDATE_MS = 4000;
+// Socket events drive the screen; this is only the safety-net re-check (was 4000).
+const ACTIVE_RIDE_VALIDATE_MS = 10000;
 const COMPLETED_TRACKING_STATUSES = new Set(['completed', 'delivered']);
 const POST_RIDE_REDIRECT_STATUSES = new Set(['arrived', 'completed', 'delivered']);
 const ROUTE_REFRESH_MIN_DISTANCE_METERS = 30;

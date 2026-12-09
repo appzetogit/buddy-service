@@ -721,6 +721,8 @@ orderSchema.index({ 'dispatch.status': 1, orderStatus: 1 });
 orderSchema.index({ 'payment.status': 1, createdAt: -1 });
 orderSchema.index({ 'payment.method': 1, createdAt: -1 });
 orderSchema.index({ orderStatus: 1, scheduledAt: 1 });
+orderSchema.index({ 'payment.cod.advanceStatus': 1 });
+orderSchema.index({ 'dispatch.offeredTo.partnerId': 1, orderStatus: 1 });
 
 // Food's lifecycle helpers (pickup progress, legs) read `isMultiRestaurant`; for QC that is a multi-store order.
 orderSchema.virtual('isMultiRestaurant').get(function isMultiRestaurant() {

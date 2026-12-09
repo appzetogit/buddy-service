@@ -198,10 +198,10 @@ export default function OrdersPage() {
 
     fetchOrders()
 
-    // Set up interval to refresh orders every 10 seconds (fallback if Socket.IO fails)
+    // Fallback refresh if Socket.IO fails (was every 10 s; slower and skipped on hidden tabs)
     const refreshInterval = setInterval(() => {
-      fetchOrders()
-    }, 10000)
+      if (!document.hidden) fetchOrders()
+    }, 30000)
 
     return () => {
       clearInterval(refreshInterval)

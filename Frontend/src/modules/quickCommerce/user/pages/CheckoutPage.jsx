@@ -1757,7 +1757,8 @@ const CheckoutPage = () => {
     const tick = () => { customerApi.getOrderDetails(orderId).then((r) => { if (r.data?.result) applyCancelled(r.data.result); }).catch(() => { }); };
     const off = onOrderStatusUpdate(getToken, tick);
     tick();
-    pollId = setInterval(tick, 4000);
+    // Socket updates trigger tick() instantly; this is only the safety net, so slow and skip hidden tabs.
+    pollId = setInterval(() => { if (!document.hidden) tick(); }, 15000);
     return () => { off(); if (pollId != null) clearInterval(pollId); leaveOrderRoom(orderId, getToken); };
   }, [orderId, showSuccess, navigate, ordersPath, showToast]);
 

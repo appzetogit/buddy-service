@@ -35,7 +35,8 @@ import deliveryIcon from '../../../../assets/icons/Delivery.png';
 const MAP_CONTAINER_STYLE = { width: '100%', height: '100%' };
 const DEFAULT_CENTER = { lat: 22.7196, lng: 75.8577 };
 const TERMINAL_STATUSES = new Set(['completed', 'cancelled', 'delivered']);
-const ACTIVE_RIDE_VALIDATE_MS = 4000;
+// Socket events drive the screen; this is only the safety-net re-check (was 4000).
+const ACTIVE_RIDE_VALIDATE_MS = 10000;
 const COMPLETED_TRACKING_STATUSES = new Set(['completed', 'delivered']);
 const TIP_OPTIONS = [0, 20, 50, 100];
 const ROUTE_REFRESH_MIN_DISTANCE_METERS = 30;
@@ -431,7 +432,7 @@ const ParcelTracking = () => {
 
     hydrateRideStateRef.current = hydrateRideState;
     hydrateRideState();
-    const intervalId = window.setInterval(hydrateRideState, ACTIVE_RIDE_VALIDATE_MS);
+    const intervalId = window.setInterval(() => { if (!document.hidden) hydrateRideState(); }, ACTIVE_RIDE_VALIDATE_MS);
 
     return () => {
       active = false;

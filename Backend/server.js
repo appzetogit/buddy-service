@@ -185,7 +185,12 @@ const startServer = async () => {
         runScheduledAlerts();
         scheduledAlertInterval = setInterval(runScheduledAlerts, 60 * 1000);
 
+        let stuckWatchdogRunning = false;
         const runStuckOrdersWatchdog = async () => {
+            // A slow tick (outage, many stuck orders) must not overlap the next one and re-heal the same orders.
+            if (stuckWatchdogRunning) return;
+            stuckWatchdogRunning = true;
+            try {
             try {
                 const { recoverStuckOrders } = await import('./src/modules/food/orders/services/order.service.js');
                 await recoverStuckOrders();
@@ -205,6 +210,9 @@ const startServer = async () => {
                 await recoverStuckReturnPickups();
             } catch (err) {
                 logger.error(`Return pickup watchdog error: ${err.message}`);
+            }
+            } finally {
+                stuckWatchdogRunning = false;
             }
         };
         runStuckOrdersWatchdog();

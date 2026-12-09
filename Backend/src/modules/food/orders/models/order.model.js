@@ -649,6 +649,14 @@ orderSchema.index({ 'dispatch.status': 1, orderStatus: 1, updatedAt: -1 });
 orderSchema.index({ 'dispatch.deliveryPartnerId': 1, 'dispatch.status': 1, updatedAt: -1 });
 orderSchema.index({ 'payment.status': 1, createdAt: -1 });
 orderSchema.index({ 'payment.method': 1, createdAt: -1 });
+// Scale: these back the rider available-orders poll, the 30 s / 60 s watchdogs and the restaurant order list
+// (each one was a full collection scan that grows with every order ever placed).
+orderSchema.index({ 'dispatch.sharedPartnerId': 1, orderStatus: 1 });
+orderSchema.index({ 'dispatch.isShared': 1, 'dispatch.sharedPartnerId': 1, orderStatus: 1 });
+orderSchema.index({ 'dispatch.dispatchingAt': 1 }, { sparse: true });
+orderSchema.index({ 'payment.cod.advanceStatus': 1 });
+orderSchema.index({ orderStatus: 1, scheduledAt: 1 });
+orderSchema.index({ 'pickups.restaurantId': 1, orderStatus: 1, createdAt: -1 });
 
 orderSchema.pre('save', async function (next) {
     if (!this.order_id) {

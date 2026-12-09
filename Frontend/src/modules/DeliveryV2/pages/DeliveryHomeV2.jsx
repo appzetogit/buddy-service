@@ -1060,7 +1060,7 @@ export default function DeliveryHomeV2({ tab = 'feed' }) {
       if (!document.hidden) {
         void hydrateAvailableOrder();
       }
-    }, isSocketConnected ? 12000 : 8000);
+    }, isSocketConnected ? 30000 : 8000);
 
     if (socket) {
       socket.on('order_earnings_split', (data) => {
