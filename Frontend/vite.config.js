@@ -40,6 +40,21 @@ export default defineConfig({
       '@mui/x-date-pickers',
     ],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Stable vendor chunks: cached across deploys (app code changes, libraries do not) and loaded in parallel.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\/]node_modules[\/](react|react-dom|react-router|react-router-dom|scheduler)[\/]/.test(id)) return 'vendor-react';
+          if (/[\/]node_modules[\/](@firebase|firebase)[\/]/.test(id)) return 'vendor-firebase';
+          if (/[\/]node_modules[\/](framer-motion|motion-dom|motion-utils)[\/]/.test(id)) return 'vendor-motion';
+          if (/[\/]node_modules[\/](leaflet|@react-google-maps|react-leaflet)[\/]/.test(id)) return 'vendor-maps';
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     host: true,
     port: 5173,

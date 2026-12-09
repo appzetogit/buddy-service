@@ -1,3 +1,4 @@
+import { orderDedupe } from '../../../../middleware/orderDedupe.js';
 import express from 'express';
 import {
     calculateOrderController,
@@ -21,7 +22,7 @@ const router = express.Router();
 
 router.post('/validate-restaurant-chain', validateRestaurantChainController);
 router.post('/calculate', calculateOrderController);
-router.post('/', createOrderController);
+router.post('/', orderDedupe(5), createOrderController);
 router.post('/verify-payment', verifyPaymentController);
 router.post('/checkout/:checkoutId/cancel', cancelCheckoutController);
 router.get('/', listOrdersUserController);

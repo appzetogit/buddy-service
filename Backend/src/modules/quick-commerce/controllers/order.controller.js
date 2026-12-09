@@ -1950,7 +1950,8 @@ export const getMyOrders = async (req, res) => {
     totalPages = Math.ceil(total / parsedLimit);
     hasMore = parsedPage < totalPages;
   } else {
-    orders = await QuickOrder.find(baseQuery).sort({ createdAt: -1, _id: -1 }).lean();
+    // Safety cap: without `page` this used to return the user's whole history.
+    orders = await QuickOrder.find(baseQuery).sort({ createdAt: -1, _id: -1 }).limit(100).lean();
   }
 
   const sellerIds = [

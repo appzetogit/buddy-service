@@ -54,8 +54,14 @@ const isFoodDeliveryRole = (role) =>
  * @param {string} partnerId
  * @param {{ connected?: boolean }} [options] - set socketConnectedAt on a fresh connect
  */
+// Heartbeats/disconnects write at most once per 25 s per rider; a fresh connect always writes.
+const presenceLastWrite = new Map();
 const touchDeliveryPresence = async (partnerId, { connected = false } = {}) => {
     if (!partnerId) return;
+    const nowMs = Date.now();
+    if (!connected && nowMs - (presenceLastWrite.get(String(partnerId)) || 0) < 25000) return;
+    presenceLastWrite.set(String(partnerId), nowMs);
+    if (presenceLastWrite.size > 20000) presenceLastWrite.clear();
     try {
         const { FoodDeliveryPartner } = await import(
             '../modules/food/delivery/models/deliveryPartner.model.js'
@@ -111,7 +117,8 @@ export const initSocket = async (server) => {
             });
             const decoded = verifyAccessToken(token);
             const userId = decoded.userId || decoded.id || decoded._id;
-            console.log(`[SOCKET AUTH DEBUG] role: ${decoded.role}, resolvedUserId: ${userId}, tokenPayload: ${JSON.stringify(decoded)}`);
+            // (debug dump of the whole token payload on every connect removed: noisy and leaks claims)
+            // console.log(`[SOCKET AUTH DEBUG] role: ${decoded.role}, resolvedUserId: ${userId}, tokenPayload: ${JSON.stringify(decoded)}`);
             socket.user = { userId, role: decoded.role };
             logger.info(`Socket auth success: ${decoded.role}:${userId} for socket ${socket.id}`);
             return next();

@@ -1,3 +1,4 @@
+import { orderDedupe } from "../../../middleware/orderDedupe.js";
 import express from "express";
 import { cacheResponse } from "../../../middleware/cache.js";
 import {
@@ -240,7 +241,7 @@ router.delete("/cart/clear", optionalAuth, clearCart);
 router.get("/delivery-options", qcCache(60, "delivery_opts"), getPublicQuickDeliveryOptionsController);
 router.get("/peak-hour-rules/active", getActivePeakHourSurchargeController);
 router.get("/rider-availability", optionalAuth, getRiderAvailability);
-router.post("/orders", optionalAuth, placeOrder);
+router.post("/orders", optionalAuth, orderDedupe(5), placeOrder);
 router.post("/checkout/verify-payment", optionalAuth, verifyQuickCheckout);
 router.post("/checkout/cancel", optionalAuth, cancelQuickCheckout);
 router.get("/orders", optionalAuth, getMyOrders);

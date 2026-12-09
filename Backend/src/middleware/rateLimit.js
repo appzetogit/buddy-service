@@ -7,7 +7,7 @@ export const apiRateLimiter = rateLimit({
     windowMs,
     // Dev UX: local UI can generate lots of background API calls (location, polling, etc).
     // Keep production strict, but avoid blocking local development.
-    max: config.nodeEnv === 'development' ? Math.max(config.rateLimitMaxRequests, 5000) : Math.max(config.rateLimitMaxRequests, 2500),
+    max: config.nodeEnv === 'development' ? Math.max(config.rateLimitMaxRequests, 5000) : Math.max(config.rateLimitMaxRequests, 10000),
     standardHeaders: true,
     legacyHeaders: false,
     /**
