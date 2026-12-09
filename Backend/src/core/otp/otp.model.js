@@ -22,6 +22,11 @@ const otpSchema = new mongoose.Schema(
             type: Number,
             default: 1
         },
+        // Set when this code is the fixed one for a role (FIXED_OTP_ROLES); only that role may use it.
+        fixed: {
+            type: String,
+            default: null
+        },
         lastRequestAt: {
             type: Date,
             default: Date.now

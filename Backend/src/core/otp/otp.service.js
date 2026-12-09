@@ -26,7 +26,18 @@ const demoOtpFor = (phone) => {
     return null;
 };
 
-export const createOrUpdateOtp = async (phone) => {
+/**
+ * FIXED_OTP_ROLES=seller,restaurant -> those roles always get OTP 1234 and nothing is sent. Users and
+ * drivers keep the WhatsApp OTP. Empty (the default) = off.
+ */
+const FIXED_OTP = '1234';
+const fixedRoleFor = (role) => {
+    const r = String(role || '').trim().toLowerCase();
+    return r && String(process.env.FIXED_OTP_ROLES || '').toLowerCase().split(',').map((v) => v.trim()).includes(r) ? r : null;
+};
+
+export const createOrUpdateOtp = async (phone, { role } = {}) => {
+    const fixedRole = fixedRoleFor(role);
     const existing = await FoodOtp.findOne({ phone });
     const now = new Date();
 
@@ -54,9 +65,12 @@ export const createOrUpdateOtp = async (phone) => {
         existing &&
         existing.otp &&
         existing.expiresAt > new Date(now.getTime() + 60 * 1000) &&
-        existing.attempts < (config.otpMaxAttempts || 5);
+        existing.attempts < (config.otpMaxAttempts || 5) &&
+        (existing.fixed || null) === fixedRole; // never carry a fixed code over to another role
     let otp;
-    if (demoOtp) {
+    if (fixedRole) {
+        otp = FIXED_OTP;
+    } else if (demoOtp) {
         otp = demoOtp;
     } else if (reusable) {
         otp = existing.otp;
@@ -80,6 +94,7 @@ export const createOrUpdateOtp = async (phone) => {
 
     if (existing) {
         existing.otp = otp;
+        existing.fixed = fixedRole;
         existing.expiresAt = expiresAt;
         if (!reusable) existing.attempts = 0; // a re-sent code keeps its wrong-attempt count
         existing.lastRequestAt = now;
@@ -88,6 +103,7 @@ export const createOrUpdateOtp = async (phone) => {
         await FoodOtp.create({
             phone,
             otp,
+            fixed: fixedRole,
             expiresAt,
             requestCount: 1,
             lastRequestAt: now
@@ -97,15 +113,19 @@ export const createOrUpdateOtp = async (phone) => {
     // USE_DEFAULT_OTP=true -> fixed 1234, nothing sent. Otherwise the OTP goes out on WhatsApp.
     // Failure is logged, not thrown: the OTP is already stored and the user can resend.
     // Sent in the background: the provider can take 10-20 s, and the app should show "OTP sent" at once.
-    if (!config.useDefaultOtp && !demoOtp) {
+    if (!config.useDefaultOtp && !demoOtp && !fixedRole) {
         void sendWhatsappOtp(phone, otp).catch(() => {});
     }
 
     return otp;
 };
 
-export const verifyOtp = async (phone, otp, { consume = true } = {}) => {
+export const verifyOtp = async (phone, otp, { consume = true, role } = {}) => {
     const record = await FoodOtp.findOne({ phone });
+    // A fixed code opens only the role it was issued for, never another login on the same phone.
+    if (record?.fixed && record.fixed !== String(role || '').trim().toLowerCase()) {
+        return { valid: false, reason: 'Invalid OTP' };
+    }
     if (!record) {
         return { valid: false, reason: 'OTP not found' };
     }

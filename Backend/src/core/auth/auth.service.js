@@ -319,7 +319,7 @@ export const requestRestaurantOtp = async (phone) => {
   if (!phone) {
     throw new ValidationError("Phone is required");
   }
-  const otp = await createOrUpdateOtp(phone);
+  const otp = await createOrUpdateOtp(phone, { role: 'restaurant' });
   // Only expose OTP in response when in default/dev mode — never in production with real SMS
   const shouldExposeOtp =
     config.exposeOtpInResponse;
@@ -327,7 +327,7 @@ export const requestRestaurantOtp = async (phone) => {
 };
 
 export const verifyRestaurantOtpAndLogin = async (phone, otp, fcmToken, platform) => {
-  const result = await verifyOtp(phone, otp);
+  const result = await verifyOtp(phone, otp, { role: 'restaurant' });
   if (!result.valid) {
     throw new AuthError(result.reason || "OTP verification failed");
   }

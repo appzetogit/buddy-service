@@ -1364,7 +1364,7 @@ export const requestSellerOtpController = async (req, res) => {
 
     // Persist OTP against last-10 + E.164 forms so verify matches login phone formats.
     const otpPhone = `+91${phoneSuffix}`;
-    const otp = await createOrUpdateOtp(otpPhone);
+    const otp = await createOrUpdateOtp(otpPhone, { role: 'seller' });
     const hasSmsProvider = isWhatsappConfigured();
     const isLocalRequest = ["localhost", "127.0.0.1", "::1"].includes(
       String(req.hostname || "").toLowerCase(),
@@ -1392,7 +1392,7 @@ export const verifySellerOtpController = async (req, res) => {
       return sendError(res, 400, "Phone and OTP are required");
     }
 
-    const verification = await verifyOtp(`+91${normalizePhone(phone).slice(-10)}`, otp);
+    const verification = await verifyOtp(`+91${normalizePhone(phone).slice(-10)}`, otp, { role: 'seller' });
     if (!verification.valid) {
       return sendError(
         res,

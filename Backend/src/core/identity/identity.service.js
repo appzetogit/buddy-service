@@ -177,7 +177,7 @@ export const requestOtpUnified = async ({ phone, role }) => {
     }
   }
 
-  const otp = await createOrUpdateOtp(phoneLast10);
+  const otp = await createOrUpdateOtp(phoneLast10, { role: normalizedRole });
   logger.info(`[unified-auth] OTP requested for ${phoneLast10} (role=${normalizedRole})`);
 
   const shouldExposeOtp = config.exposeOtpInResponse;
@@ -214,7 +214,7 @@ export const verifyOtpUnified = async ({
     throw new ValidationError('Name is required for first-time signup');
   }
 
-  const otpResult = await verifyOtp(phoneLast10, otp, { consume: false });
+  const otpResult = await verifyOtp(phoneLast10, otp, { consume: false, role: normalizedRole });
   if (!otpResult.valid) {
     // A retried/duplicate verify call (client timeout, double-tap) arrives after the first call
     // already succeeded and consumed the OTP — this record is correctly gone, but the login did
