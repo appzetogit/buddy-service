@@ -16,16 +16,17 @@ const isEnabledFlag = (value) => {
 };
 
 const services = [
-  {
-    id: 'shared',
-    title: 'Shared Taxi',
-    sub: 'Split fare with co-passengers',
-    img: imgShared,
-    path: '/cab/shared',
-    accent: 'bg-[linear-gradient(135deg,#F0FDF4_0%,#BBF7D0_100%)]',
-    tag: '50% cheaper',
-    tagColor: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-  },
+  // Shared Taxi removed from the platform (it never had a page); entry kept here for reference.
+  // {
+  //   id: 'shared',
+  //   title: 'Shared Taxi',
+  //   sub: 'Split fare with co-passengers',
+  //   img: imgShared,
+  //   path: '/cab/shared',
+  //   accent: 'bg-[linear-gradient(135deg,#F0FDF4_0%,#BBF7D0_100%)]',
+  //   tag: '50% cheaper',
+  //   tagColor: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+  // },
   {
     id: 'airport',
     title: 'Airport Cab',

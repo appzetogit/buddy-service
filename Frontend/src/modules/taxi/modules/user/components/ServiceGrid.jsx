@@ -637,8 +637,10 @@ const ServiceGrid = ({
   };
 
   const activeModules = React.useMemo(() => {
+    // Bike rental is not part of the platform: never show it, even if a module for it exists.
     return (modules || []).filter(
-      (m) => m.active === 1 || m.active === true || String(m.active) === '1' || String(m.active) === 'true'
+      (m) => (m.active === 1 || m.active === true || String(m.active) === '1' || String(m.active) === 'true')
+        && String(m.service_type || '').toLowerCase() !== 'rental'
     );
   }, [modules]);
 

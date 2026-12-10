@@ -86,7 +86,8 @@ export default function TaxiUserRoutes() {
       <Route path="/user/cab/spiritual" element={<SpiritualTrip />} />
       <Route path="/user/cab/spiritual-vehicle" element={<SpiritualTripVehicle />} />
       <Route path="/user/cab/spiritual-confirm" element={<SpiritualTripConfirm />} />
-      <Route path="/user/tours" element={<ComingSoon />} />
+      {/* Spiritual Tours "coming soon" page removed from the platform */}
+      {/* <Route path="/user/tours" element={<ComingSoon />} /> */}
 
       <Route path="/user/wallet" element={<Wallet />} />
 
