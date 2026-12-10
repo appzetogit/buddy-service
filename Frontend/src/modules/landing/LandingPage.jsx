@@ -92,7 +92,11 @@ export default function LandingPage() {
   }, [data, slug]);
 
   if (!data) return <div className="min-h-screen bg-white" />;
-  const { brand, hero, services, steps, download, partner, reviews, contact, footer } = data;
+  const { brand, hero, steps, download, partner, reviews, contact, footer } = data;
+  // Customers use the store app, not the web app: service buttons point to the User App store link (dead until admin sets it).
+  const userApp = download.apps.find((a) => a.name === "User App");
+  const userStore = (/iphone|ipad|ipod/i.test(window.navigator.userAgent) ? userApp?.iosLink || userApp?.androidLink : userApp?.androidLink || userApp?.iosLink) || "";
+  const services = { ...data.services, cards: data.services.cards.map((c) => ({ ...c, button: "Get the App", link: userStore })) };
   const accent = brand.accentColor || "#6fb944";
   const people = reviews.items || [];
   const person = people[review % (people.length || 1)];
@@ -164,7 +168,7 @@ export default function LandingPage() {
                 </h1>,
                 <p className="mt-7 max-w-lg text-lg text-[#566350]">{hero.subtitle}</p>,
                 <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <Go to="/food/user" className={`${BTN} !px-8 !py-4 !text-base`}>Order on the web <ArrowRight className={ARROW} /></Go>
+                  {/* web ordering button hidden: customers use the store app */}
                   {hero.trustText && <p className="text-sm font-semibold text-[#566350]">{hero.trustText}</p>}
                 </div>,
                 <div className="mt-5 flex flex-wrap gap-3">
@@ -278,13 +282,13 @@ export default function LandingPage() {
                 const store = /iphone|ipad|ipod/i.test(window.navigator.userAgent) ? ios || android : android || ios;
                 return (
                   <motion.div key={i} {...rise(i * 0.12)} className="flex w-full max-w-[16rem] flex-col items-center text-center">
-                    <Go to={store || card.link} className="group block">
+                    <Go to={store || (/^(Restaurant|Seller) App$/.test(card.appName) ? card.link : undefined)} className="group block">
                       <span className="mx-auto flex h-48 w-48 items-center justify-center overflow-hidden rounded-full bg-[var(--tint)] ring-4 ring-transparent ring-offset-4 transition duration-300 group-hover:-translate-y-2 group-hover:ring-[var(--accent)]">
                         {card.image && <img src={card.image} alt="" loading="lazy" className="h-full w-full object-cover mix-blend-multiply transition duration-500 group-hover:scale-110" />}
                       </span>
                       <span className="mt-6 block text-xl font-black">{card.title}</span>
                       <span className="mt-1 block text-[#566350]">{card.text}</span>
-                      <span className="mt-3 inline-flex items-center gap-1 font-bold text-[var(--ink)]">Register Now <ArrowRight className={ARROW} /></span>
+                      <span className="mt-3 inline-flex items-center gap-1 font-bold text-[var(--ink)]">{/^(Restaurant|Seller) App$/.test(card.appName) ? "Register Now" : "Get the App"} <ArrowRight className={ARROW} /></span>
                     </Go>
                     <div className="mt-4 w-44 space-y-2">
                       <StoreButton href={android} store="Google Play" />
