@@ -4,7 +4,7 @@ import { sellerApi } from "@/modules/seller/services/sellerApi";
 import { initializeApp, getApp, getApps } from "firebase/app";
 const fallbackNotificationSound = "/alert.mp3";
 
-const pushNotificationSoundPath = "/zomato_sms.mp3";
+const pushNotificationSoundPath = "/food/new-order.mpeg"; // was /zomato_sms.mp3
 
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: "",

@@ -43,7 +43,7 @@ import {
   getAllOrdersTimestamp,
   transformOrderForList,
 } from "@food/utils/orderLiveConfig";
-const notificationSound = "/zomato_sms.mp3";
+const notificationSound = "/food/new-order.mpeg"; // was /zomato_sms.mp3
 import { restaurantAPI, diningAPI } from "@food/api";
 import { useRestaurantNotifications } from "@food/hooks/useRestaurantNotifications";
 import { jsPDF } from "jspdf";

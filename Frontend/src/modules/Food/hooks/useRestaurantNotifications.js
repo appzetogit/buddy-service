@@ -3,7 +3,7 @@ import { API_BASE_URL } from '@food/api/config';
 import { createRealtimeSocket } from '@/services/socket/createRealtimeSocket';
 import { createSyncEngine } from '@/services/socket/syncEngine';
 import { restaurantAPI } from '@food/api';
-const alertSound = '/zomato_sms.mp3';
+const alertSound = '/food/new-order.mpeg'; // was /zomato_sms.mp3
 import { dispatchNotificationInboxRefresh } from '@food/hooks/useNotificationInbox';
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
