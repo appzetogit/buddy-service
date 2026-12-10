@@ -146,6 +146,11 @@ const sellerSchema = new mongoose.Schema(
       enum: ["draft", "pending", "approved", "rejected"],
       default: "approved",
     },
+    // Admin-managed partner terms the seller accepted when submitting onboarding.
+    partnerPolicyAcceptance: {
+      version: { type: Number },
+      acceptedAt: { type: Date },
+    },
     onboardingSubmitted: {
       type: Boolean,
       default: false,

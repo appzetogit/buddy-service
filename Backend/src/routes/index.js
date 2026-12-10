@@ -14,6 +14,7 @@ import restaurantAdminRoutes from '../modules/food/admin/routes/admin.routes.js'
 import adminAccessRoutes from '../core/admin/adminAccess.routes.js';
 import { adminAccessGuard } from '../core/admin/adminAccess.middleware.js';
 import { gigAdminRouter, gigRiderRouter } from '../modules/common/gigs/gig.routes.js';
+import { partnerPolicyAdminRouter, partnerPolicyPublicRouter } from '../modules/common/partnerPolicy/partnerPolicy.routes.js';
 import { codAdminRouter, codPublicRouter } from '../modules/common/cod/cod.routes.js';
 import accountDeletionAdminRoutes from '../core/accountDeletion/accountDeletion.admin.routes.js';
 import itemReviewsAdminRoutes from '../core/ratings/orderItemReview.admin.routes.js';
@@ -91,6 +92,8 @@ router.get('/v1/food/offer-banners/public', getOfferBannersPublic);
 // Employee / role management (main admin only) and the page-based access guard on every admin API.
 router.get('/v1/auth/admin/login-roles', adminLoginRolesController);
 router.use('/v1/common/admin/access', authMiddleware, requireRoles('ADMIN'), adminAccessRoutes);
+router.use('/v1/partner-policy/admin', partnerPolicyAdminRouter);
+router.use('/v1/partner-policy', partnerPolicyPublicRouter);
 router.use('/v1/gigs/admin', gigAdminRouter);
 router.use('/v1/gigs/rider', gigRiderRouter);
 router.use('/v1/food/admin', authMiddleware, requireRoles('ADMIN'), adminAccessGuard, restaurantAdminRoutes);

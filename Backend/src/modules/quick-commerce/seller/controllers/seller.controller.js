@@ -19,6 +19,7 @@ import { uploadImageBuffer } from "../../../../services/localUpload.service.js";
 import { sendError, sendResponse } from "../../../../utils/response.js";
 import { isWhatsappConfigured } from "../../../../utils/whatsapp.js";
 import { Seller } from "../models/seller.model.js";
+import { assertPolicyAccepted } from "../../../common/partnerPolicy/partnerPolicy.service.js";
 import { SellerNotification } from "../models/sellerNotification.model.js";
 import { SellerOrder } from "../models/sellerOrder.model.js";
 import { SellerProduct } from "../models/sellerProduct.model.js";
@@ -2148,6 +2149,10 @@ export const updateSellerProfileController = async (req, res) => {
       req.body?.submitForApproval,
       false,
     );
+    // Partner terms (admin-managed) must be accepted before a store is submitted for approval.
+    const policyAcceptance = submitForApproval
+      ? await assertPolicyAccepted("seller", req.body || {})
+      : null;
 
     const effectiveZoneId =
       req.body?.zoneId !== undefined || shopInfoBody.zoneId !== undefined
@@ -2645,6 +2650,7 @@ export const updateSellerProfileController = async (req, res) => {
         });
       }
 
+      if (policyAcceptance) seller.partnerPolicyAcceptance = policyAcceptance;
       seller.onboardingSubmitted = true;
       seller.approved = false;
       seller.approvalStatus = "pending";

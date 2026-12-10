@@ -278,6 +278,11 @@ const restaurantSchema = new mongoose.Schema(
       type: [Number],
       default: [],
     },
+    // Admin-managed partner terms the restaurant accepted when submitting onboarding.
+    partnerPolicyAcceptance: {
+      version: { type: Number },
+      acceptedAt: { type: Date },
+    },
     submittedAt: {
       type: Date,
     },

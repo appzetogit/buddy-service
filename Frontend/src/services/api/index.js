@@ -927,6 +927,9 @@ export const adminAPI = {
   /** One rider's cash: summary + byService + recent cash orders + deposits */
   getRiderCashDetails: (partnerId, params = {}) => apiClient.get(`/food/admin/delivery/wallets/${String(partnerId)}/cash`, { params, contextModule: "admin" }),
   updateCodSettings: (body) => apiClient.put("/common/admin/cod-settings", body ?? {}, { contextModule: "admin" }),
+  /** Partner onboarding terms (audience: restaurant | seller) */
+  getPartnerPolicy: (audience) => apiClient.get(`/partner-policy/admin/${audience}`, { contextModule: "admin" }),
+  savePartnerPolicy: (audience, body) => apiClient.put(`/partner-policy/admin/${audience}`, body ?? {}, { contextModule: "admin" }),
   getGigScheduled: (params = {}) => apiClient.get("/gigs/admin/scheduled", { params, contextModule: "admin" }),
   getGigAssignableDrivers: (params = {}) => apiClient.get("/gigs/admin/scheduled/assignable-drivers", { params, contextModule: "admin" }),
   assignGigScheduled: (body) => apiClient.post("/gigs/admin/scheduled/assign", body ?? {}, { contextModule: "admin" }),

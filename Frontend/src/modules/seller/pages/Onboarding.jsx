@@ -24,6 +24,7 @@ import { Calendar } from "@food/components/ui/calendar";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { sellerApi } from "../services/sellerApi";
+import PartnerPolicyGate from "@/shared/components/PartnerPolicyGate";
 import BusinessCategoriesCard from "../components/BusinessCategoriesCard";
 import { formatTimeAMPM } from "../../../shared/utils/timeFormat";
 import {
@@ -975,8 +976,12 @@ export default function SellerOnboarding() {
     };
   }, []);
 
+  // Admin-managed partner terms: accepted on a last screen before the store is submitted.
+  const [policyOpen, setPolicyOpen] = useState(false);
+  const acceptedPolicyRef = useRef(null);
+
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    e?.preventDefault?.();
     if (currentStep !== 4) {
       await handleNextStep();
       return;
@@ -999,6 +1004,11 @@ export default function SellerOnboarding() {
       return;
     }
 
+    if (!acceptedPolicyRef.current) {
+      setPolicyOpen(true);
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const payload = new FormData();
@@ -1017,6 +1027,10 @@ export default function SellerOnboarding() {
         );
       });
       payload.append("submitForApproval", "true");
+      if (acceptedPolicyRef.current?.version) {
+        payload.append("policyAccepted", "true");
+        payload.append("policyVersion", String(acceptedPolicyRef.current.version));
+      }
       if (qrFile) payload.append("upiQrImage", qrFile);
       if (licenseFile) payload.append("shopLicenseImage", licenseFile);
       if (fssaiFile) payload.append("fssaiImage", fssaiFile);
@@ -1100,6 +1114,7 @@ export default function SellerOnboarding() {
         navigate("/seller/pending", { replace: true });
       }
     } catch (error) {
+      if (/partner terms/i.test(error?.response?.data?.message || "")) acceptedPolicyRef.current = null; // terms changed: ask again
       toast.error(
         error?.response?.data?.message || "Failed to submit onboarding",
       );
@@ -1118,6 +1133,17 @@ export default function SellerOnboarding() {
 
   return (
     <>
+      <PartnerPolicyGate
+        audience="seller"
+        contextModule="seller"
+        open={policyOpen}
+        onClose={() => setPolicyOpen(false)}
+        onAccept={(acceptance) => {
+          acceptedPolicyRef.current = acceptance || { version: 0 };
+          setPolicyOpen(false);
+          handleSubmit();
+        }}
+      />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;800&family=Inter:wght@400;500;600;700&display=swap');
         .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }

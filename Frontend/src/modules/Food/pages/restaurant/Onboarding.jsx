@@ -34,6 +34,7 @@ import { useCompanyName } from "@food/hooks/useCompanyName"
 import { clearModuleAuth, clearAuthData } from "@food/utils/auth"
 import { invalidateRestaurantAccessGuardCache } from "@food/components/restaurant/RestaurantAccessGuard"
 import { ImageSourcePicker } from "@food/components/ImageSourcePicker"
+import PartnerPolicyGate from "@/shared/components/PartnerPolicyGate"
 import { isFlutterBridgeAvailable } from "@food/utils/imageUploadUtils"
 import { EMAIL_REGEX } from "@/shared/utils/emailValidation"
 import { DAY_NAMES, getDefaultDays } from "@food/utils/outletTimingsUtils"
@@ -1659,6 +1660,10 @@ export default function RestaurantOnboarding() {
     }
   }
 
+  // Admin-managed partner terms: accepted on a last screen before the registration is submitted.
+  const [policyOpen, setPolicyOpen] = useState(false)
+  const acceptedPolicyRef = useRef(null)
+
   const appendStep3ToFormData = (formData) => {
     formData.append("panNumber", step3.panNumber || "")
     formData.append("nameOnPan", step3.nameOnPan || "")
@@ -1821,8 +1826,16 @@ export default function RestaurantOnboarding() {
           return
         }
 
+        if (!acceptedPolicyRef.current) {
+          setPolicyOpen(true)
+          return
+        }
         const formData = new FormData()
         appendStep3ToFormData(formData)
+        if (acceptedPolicyRef.current.version) {
+          formData.append("policyAccepted", "true")
+          formData.append("policyVersion", String(acceptedPolicyRef.current.version))
+        }
         await restaurantAPI.submitOnboarding(formData)
         try {
           await restaurantAPI.saveOutletTimings(step2.outletTimings)
@@ -1858,6 +1871,7 @@ export default function RestaurantOnboarding() {
         err?.response?.data?.error ||
         err?.message ||
         "Failed to save onboarding data"
+      if (/partner terms/i.test(msg)) acceptedPolicyRef.current = null // terms changed: ask again
       setError(msg)
     } finally {
       setSaving(false)
@@ -2804,6 +2818,18 @@ export default function RestaurantOnboarding() {
         ) : null}
         {renderStep()}
       </OnboardingShell>
+
+      <PartnerPolicyGate
+        audience="restaurant"
+        contextModule="restaurant"
+        open={policyOpen}
+        onClose={() => setPolicyOpen(false)}
+        onAccept={(acceptance) => {
+          acceptedPolicyRef.current = acceptance || { version: 0 }
+          setPolicyOpen(false)
+          handleNext()
+        }}
+      />
 
       <ImageSourcePicker
         isOpen={sourcePicker.isOpen}

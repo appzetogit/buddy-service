@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { assertPolicyAccepted } from '../../../common/partnerPolicy/partnerPolicy.service.js';
 import { FoodRestaurant } from "../models/restaurant.model.js";
 import {
   replaceCloudinaryImage,
@@ -503,6 +504,8 @@ export const saveOnboardingStep = async (restaurantId, stepNumber, payload, file
 };
 
 export const submitOnboarding = async (restaurantId, payload, files) => {
+  // Partner terms (admin-managed) must be accepted before anything is saved or submitted.
+  const policyAcceptance = await assertPolicyAccepted('restaurant', payload || {});
   await saveOnboardingStep(restaurantId, 3, payload, files);
 
   const restaurant = await FoodRestaurant.findById(restaurantId);
@@ -518,6 +521,7 @@ export const submitOnboarding = async (restaurantId, payload, files) => {
     throw new ValidationError("Compliance documents are required");
   }
 
+  if (policyAcceptance) restaurant.partnerPolicyAcceptance = policyAcceptance;
   restaurant.onboardingStatus = "SUBMITTED";
   restaurant.currentStep = null;
   restaurant.completedSteps = [1, 2, 3];
