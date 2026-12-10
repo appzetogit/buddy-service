@@ -796,6 +796,18 @@ export const updateRideLocationController = async (req, res) => {
         lat: update.coordinates[1],
         lng: update.coordinates[0],
       });
+    void (async () => {
+      const { checkTaxiArrivingSoon } = await import('../../../core/notifications/arrivingSoon.service.js');
+      await checkTaxiArrivingSoon({
+        rideId: req.params.rideId,
+        lat: update.coordinates[1],
+        lng: update.coordinates[0],
+        speed: update.speed,
+        emitInApp: (eventPayload) => {
+          getSocketServer()?.to(getRideRoom(req.params.rideId)).emit('driver:arriving_soon', eventPayload);
+        },
+      });
+    })().catch(() => {});
     mirrorRideDriverLocation({
       rideId: req.params.rideId,
       coordinates: update.coordinates,

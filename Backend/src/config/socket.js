@@ -275,6 +275,7 @@ export const initSocket = async (server) => {
             }
 
             const { FoodOrder } = await import('../modules/food/orders/models/order.model.js');
+            const { QuickOrder } = await import('../modules/quick-commerce/models/order.model.js');
 
             // Authorization: only the delivery partner actually assigned to this
             // order may broadcast/persist a location for it - previously any
@@ -284,15 +285,19 @@ export const initSocket = async (server) => {
                 // seconds per rider). Positive results are remembered for 60 s.
                 const authKey = `${userId}:${rawOrderId}`;
                 const authHit = locationAuthCache.get(authKey);
+                const partnerFilter = {
+                    ...orderIdentityFilter,
+                    $or: [
+                        { 'dispatch.deliveryPartnerId': userId },
+                        { 'dispatch.sharedPartnerId': userId },
+                    ],
+                };
                 const assignedOrder = authHit && authHit > now
                     ? { _id: true }
-                    : await FoodOrder.findOne({
-                        ...orderIdentityFilter,
-                        $or: [
-                            { 'dispatch.deliveryPartnerId': userId },
-                            { 'dispatch.sharedPartnerId': userId },
-                        ],
-                    }).select('_id').lean();
+                    : (
+                        (await FoodOrder.findOne(partnerFilter).select('_id').lean()) ||
+                        (await QuickOrder.findOne(partnerFilter).select('_id').lean())
+                    );
                 if (assignedOrder && !(authHit && authHit > now)) {
                     if (locationAuthCache.size > 5000) locationAuthCache.clear();
                     locationAuthCache.set(authKey, now + 60000);
@@ -345,6 +350,24 @@ export const initSocket = async (server) => {
             if (data.restaurantId) {
                 socket.to(roomNames.restaurant(data.restaurantId)).emit('location-update', payload);
             }
+
+            // 5-min Arriving Soon push + in-app notification for Food & Quick Commerce
+            void (async () => {
+                const { checkFoodOrQuickArrivingSoon } = await import('../core/notifications/arrivingSoon.service.js');
+                await checkFoodOrQuickArrivingSoon({
+                    orderId: data.orderId,
+                    lat,
+                    lng,
+                    speed,
+                    clientEtaMinutes: data.eta,
+                    emitInApp: (eventPayload) => {
+                        io.to(trackingRoom).emit('driver:arriving_soon', eventPayload);
+                        if (data.userId) {
+                            io.to(roomNames.user(data.userId)).emit('driver:arriving_soon', eventPayload);
+                        }
+                    },
+                });
+            })().catch(() => {});
 
             // ─── Scalable Persistence (BullMQ + Redis "Hot" Buffering) ───
             try {

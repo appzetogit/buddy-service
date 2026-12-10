@@ -236,6 +236,18 @@ export const useUserNotifications = () => {
       dispatchNotificationInboxRefresh();
     });
 
+    socketRef.current.on('driver:arriving_soon', (payload) => {
+      const title = payload?.title || 'Partner Arriving Soon!';
+      const body = payload?.body || 'Your Buddy delivery partner is arriving shortly. Please be ready and attend their call.';
+      toast.success(title, {
+        id: `arriving-soon-${payload?.orderId || 'active'}`,
+        description: body,
+        duration: 12000,
+      });
+      window.dispatchEvent(new CustomEvent('driverArrivingSoon', { detail: payload }));
+      dispatchNotificationInboxRefresh();
+    });
+
     socketRef.current.on('connect_error', (error) => {
       if (import.meta.env.DEV) {
         // debugLog('❌ Socket connection error:', error.message);

@@ -242,6 +242,7 @@ const ParcelTracking = () => {
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const cancelReason = useCancelReason();
   const [shareToast, setShareToast] = useState(false);
+  const [arrivingBanner, setArrivingBanner] = useState(null);
   const [map, setMap] = useState(null);
   const [socketRealtimeHealthy, setSocketRealtimeHealthy] = useState(() => socketService.isConnected());
   const [rating, setRating] = useState(() => Number(state.feedback?.rating || 0));
@@ -628,9 +629,16 @@ const ParcelTracking = () => {
       }
     };
 
+    const onArrivingSoon = (payload) => {
+      if (!payload?.title) return;
+      setArrivingBanner({ title: payload.title, body: payload.body });
+      setTimeout(() => setArrivingBanner(null), 12000);
+    };
+
     socketService.on('ride:state', onRideState);
     socketService.on('ride:driver-location:updated', onLocationUpdated);
     socketService.on('ride:status:updated', onStatusUpdated);
+    socketService.on('driver:arriving_soon', onArrivingSoon);
     socketService.emit('ride:join', { rideId });
     setSocketRealtimeHealthy(socket.connected);
     const onSocketConnect = () => setSocketRealtimeHealthy(true);
@@ -644,6 +652,7 @@ const ParcelTracking = () => {
       socketService.off('ride:state', onRideState);
       socketService.off('ride:driver-location:updated', onLocationUpdated);
       socketService.off('ride:status:updated', onStatusUpdated);
+      socketService.off('driver:arriving_soon', onArrivingSoon);
       socket.off('connect', onSocketConnect);
       socket.off('disconnect', onSocketDisconnect);
       socket.off('connect_error', onSocketConnectError);
@@ -965,6 +974,17 @@ const ParcelTracking = () => {
 
       {/* Toast Notification */}
       <AnimatePresence>
+        {arrivingBanner && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed top-4 left-4 right-4 max-w-md mx-auto z-50 bg-emerald-600 text-white px-4 py-3 rounded-2xl shadow-2xl border border-emerald-400/40"
+          >
+            <p className="text-xs font-black tracking-wide">{arrivingBanner.title}</p>
+            <p className="text-[11px] font-medium text-emerald-50 mt-0.5 leading-snug">{arrivingBanner.body}</p>
+          </motion.div>
+        )}
         {shareToast && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="fixed bottom-32 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white px-4 py-2 rounded-full text-xs font-black shadow-2xl">
             Tracking link copied!

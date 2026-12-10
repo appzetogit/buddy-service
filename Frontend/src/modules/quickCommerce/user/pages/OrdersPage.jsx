@@ -10,7 +10,8 @@ import {
 import { customerApi } from "../services/customerApi";
 import { getOrderStatusLabel, getLegacyStatusFromOrder } from "@/shared/utils/orderStatus";
 import { getQuickCategoriesPath } from "../utils/routes";
-import { joinOrderRoom, leaveOrderRoom, onOrderStatusUpdate } from "@/core/services/orderSocket";
+import { joinOrderRoom, leaveOrderRoom, onOrderStatusUpdate, onDriverArrivingSoon } from "@/core/services/orderSocket";
+import { toast } from "sonner";
 
 // ─── Helpers (module-level, no re-creation per render) ───────────────────────
 
@@ -218,7 +219,28 @@ const OrdersPage = () => {
       );
     });
 
-    return () => off?.();
+    const offArriving = onDriverArrivingSoon(getToken, (payload) => {
+      if (!payload) return;
+      toast.success(
+        payload.title || "Delivery partner arriving soon",
+        {
+          description:
+            payload.body ||
+            "Your delivery partner is nearby. Please be ready to receive your order and attend the call.",
+          duration: 8000,
+        },
+      );
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("driverArrivingSoon", { detail: payload }),
+        );
+      }
+    });
+
+    return () => {
+      off?.();
+      offArriving?.();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

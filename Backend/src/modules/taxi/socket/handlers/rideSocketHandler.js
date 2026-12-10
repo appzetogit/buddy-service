@@ -255,6 +255,19 @@ export const registerRideSocketHandlers = ({ io, socket, onAsync }) => {
       };
 
       io.to(getRideRoom(rideId)).emit(SOCKET_EVENTS.RIDE_DRIVER_LOCATION_UPDATED, broadcastPayload);
+      void (async () => {
+        const { checkTaxiArrivingSoon } = await import('../../../../core/notifications/arrivingSoon.service.js');
+        const [dLng, dLat] = normalizedCoordinates;
+        await checkTaxiArrivingSoon({
+          rideId,
+          lat: dLat,
+          lng: dLng,
+          speed: locationUpdate.speed,
+          emitInApp: (eventPayload) => {
+            io.to(getRideRoom(rideId)).emit('driver:arriving_soon', eventPayload);
+          },
+        });
+      })().catch(() => {});
       // Fast-read cache, written every tick regardless of the persist
       // throttle above — a REST read should see the true latest fix.
       cacheDriverLocation(socket.auth.sub, {

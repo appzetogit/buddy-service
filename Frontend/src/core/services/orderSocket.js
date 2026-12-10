@@ -183,3 +183,12 @@ export function onOrderCancelled(getToken, handler) {
     s.off("order:cancelled", handler);
   };
 }
+
+export function onDriverArrivingSoon(getToken, handler) {
+  const s = getOrderSocket(getToken);
+  if (!s || typeof handler !== "function") return () => {};
+  s.on("driver:arriving_soon", handler);
+  return () => {
+    s.off("driver:arriving_soon", handler);
+  };
+}

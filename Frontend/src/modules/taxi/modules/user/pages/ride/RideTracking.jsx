@@ -417,6 +417,7 @@ const RideTracking = () => {
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const cancelReason = useCancelReason();
   const [shareToast, setShareToast] = useState(false);
+  const [arrivingBanner, setArrivingBanner] = useState(null);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [rideRealtime, setRideRealtime] = useState(null);
   const [routePath, setRoutePath] = useState([]);
@@ -1065,9 +1066,16 @@ const RideTracking = () => {
       }));
     };
 
+    const onArrivingSoon = (payload) => {
+      if (!payload?.title) return;
+      setArrivingBanner({ title: payload.title, body: payload.body });
+      setTimeout(() => setArrivingBanner(null), 12000);
+    };
+
     socketService.on('ride:state', onRideState);
     socketService.on('ride:driver-location:updated', onLocationUpdated);
     socketService.on('ride:status:updated', onStatusUpdated);
+    socketService.on('driver:arriving_soon', onArrivingSoon);
     socketService.emit('ride:join', { rideId });
     const onSocketConnect = () => {
       setSocketRealtimeHealthy(true);
@@ -1083,6 +1091,7 @@ const RideTracking = () => {
       socketService.off('ride:state', onRideState);
       socketService.off('ride:driver-location:updated', onLocationUpdated);
       socketService.off('ride:status:updated', onStatusUpdated);
+      socketService.off('driver:arriving_soon', onArrivingSoon);
       socket.off('connect', onSocketConnect);
       socket.off('disconnect', onSocketDisconnect);
       socket.off('connect_error', onSocketConnectError);
@@ -1343,6 +1352,17 @@ const RideTracking = () => {
   return (
     <div className="min-h-screen bg-slate-50 font-sans overflow-hidden lg:grid lg:grid-cols-12 lg:h-screen lg:max-w-none relative">
       <AnimatePresence>
+        {arrivingBanner && (
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            className="fixed top-4 left-4 right-4 max-w-md mx-auto z-[205] bg-emerald-600 text-white px-4 py-3 rounded-2xl shadow-2xl border border-emerald-400/40"
+          >
+            <p className="text-[12px] font-black">{arrivingBanner.title}</p>
+            <p className="text-[11px] font-medium text-emerald-50 mt-0.5 leading-snug">{arrivingBanner.body}</p>
+          </motion.div>
+        )}
         {shareToast && (
           <motion.div
             initial={{ opacity: 0, y: -16 }}
