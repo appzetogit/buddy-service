@@ -59,9 +59,20 @@ export const transformOrderForList = (order) => ({
     ? new Date(order.tracking.preparing.timestamp)
     : new Date(order.createdAt || Date.now()),
   initialETA: order.estimatedDeliveryTime || 30,
+  prepDueAt: order.prepDueAt || null,
+  prepMinutes: order.prepMinutes ?? null,
   sortTimestamp: new Date(getAllOrdersTimestamp(order)).getTime(),
   scheduledAt: order.scheduledAt || null,
   restaurantNote: order.restaurantNote || null,
   pickupOtp: order.pickupOtp || "",
   pickupOtpVerified: Boolean(order.pickupOtpVerified),
 })
+
+/** Kitchen prep countdown from the server's due time: "12 min left" or, once past it, "Late by 4 min". */
+export const prepEta = (order, nowMs = Date.now()) => {
+  if (!order?.prepDueAt) return null
+  const diff = new Date(order.prepDueAt).getTime() - new Date(nowMs).getTime()
+  if (Number.isNaN(diff)) return null
+  if (diff > 0) return { text: `${Math.ceil(diff / 60000)} min left`, late: false }
+  return { text: `Late by ${Math.max(1, Math.ceil(-diff / 60000))} min`, late: true }
+}

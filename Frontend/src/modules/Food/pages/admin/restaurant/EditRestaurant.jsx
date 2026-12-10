@@ -500,7 +500,7 @@ export default function EditRestaurant() {
                   <Input value={detailsForm.cuisinesText} onChange={(e) => setDetailsForm((p) => ({ ...p, cuisinesText: e.target.value }))} />
                 </div>
                 <div>
-                  <Label>Estimated Delivery Time (minutes)</Label>
+                  <Label>Preparation Time (minutes, applies to all items)</Label>
                   <Input
                     type="number"
                     value={detailsForm.estimatedDeliveryTimeMinutes}

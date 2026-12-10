@@ -98,6 +98,9 @@ import {
   pushSettlementSnapshot,
   applyCancellationSettlement,
   computeRestaurantPrepMinutes,
+  restaurantPrepForOrder,
+  startPrepTimer,
+  computeCombinedPrepMinutes,
   computeOrderEtaMinutes,
   assignPickupSequence,
   getPickupProgress,
@@ -220,7 +223,7 @@ export async function createOrder(userId, dto, options = {}) {
   const scheduledAtDate = assertValidScheduledAt(dto.scheduledAt, now);
 
   const restaurants = await FoodRestaurant.find({ _id: { $in: restaurantIds } })
-    .select("status restaurantName zoneId location isAcceptingOrders name profileReviewStatus")
+    .select("status restaurantName zoneId location isAcceptingOrders name profileReviewStatus estimatedDeliveryTimeMinutes")
     .lean();
 
   if (restaurants.length === 0) throw new ValidationError("Restaurants not found");
@@ -496,7 +499,8 @@ export async function createOrder(userId, dto, options = {}) {
       location: r.location,
       items: restaurantItems.map((it) => it.name),
       // Kitchen prep for this stop = its slowest item (menu preparationTime).
-      prepMinutes: computeRestaurantPrepMinutes(restaurantItems),
+      // The restaurant's own prep time (onboarding) covers all its items; else the slowest dish.
+      prepMinutes: restaurantPrepForOrder(r, restaurantItems),
     };
   });
   // Visit order: farthest-from-customer first so the final leg to the customer is shortest.
@@ -797,6 +801,7 @@ export async function createOrder(userId, dto, options = {}) {
     settlementBreakdown,
     payment,
     orderStatus: isScheduledOrder || isWaitingOrder ? "scheduled" : "created",
+    prepMinutes: computeCombinedPrepMinutes({ pickups }),
     awaitingRestaurantOnline: isWaitingOrder,
     awaitingRestaurantIds: isWaitingOrder ? waitForRestaurantIds : [],
     restaurantNote: dto.restaurantNote || "",
@@ -2922,6 +2927,17 @@ export async function updateOrderStatusRestaurant(
     }
   }
 
+  // Prep clock: starts when the restaurant accepts, stops when everything is ready.
+  {
+    const acceptedNow = ['confirmed', 'preparing', 'ready', 'ready_for_pickup'].includes(finalStatus) || pickup?.status === 'accepted' || pickup?.status === 'preparing' || pickup?.status === 'ready';
+    if (!isReject && acceptedNow) startPrepTimer(order, pickup, packingMinutes);
+    const active = (order.pickups || []).filter((p) => p.status !== 'cancelled');
+    const allReady = active.length > 0
+      ? active.every((p) => p.readyAt || ['ready', 'picked_up'].includes(p.status))
+      : ['ready', 'ready_for_pickup'].includes(finalStatus);
+    if (!isReject && allReady && !order.prepReadyAt) order.prepReadyAt = new Date();
+  }
+
   const historyNote = isMulti
     ? `${note ? `${note} - ` : ''}restaurant_status:${orderStatus}`
     : (note || '');
@@ -3590,6 +3606,13 @@ export async function listOrdersAdmin(query) {
     } else if (cancelledBy === "user" || cancelledBy === "customer") {
       filter.orderStatus = "cancelled_by_user";
     }
+  }
+
+  // Kitchen running late: accepted, not ready, and past its prep due time.
+  if (String(query.delayed || '') === 'true') {
+    filter.orderStatus = { $in: ['confirmed', 'preparing'] };
+    filter.prepDueAt = { $lt: new Date() };
+    filter.prepReadyAt = null;
   }
 
   if (restaurantIdRaw && mongoose.Types.ObjectId.isValid(restaurantIdRaw)) {

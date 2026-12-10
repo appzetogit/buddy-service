@@ -1,3 +1,4 @@
+import { prepDelayMinutes } from './order-lifecycle.policy.js';
 import mongoose from 'mongoose';
 import { randomUUID } from 'crypto';
 import { logger } from '../../../../utils/logger.js';
@@ -1140,6 +1141,8 @@ export function normalizeOrderForClient(orderDoc) {
       ) return 'restaurant_rejected';
       return null;
     })(),
+    // How late the kitchen is (admin views); prepDueAt / prepReadyAt come through the spread above.
+    prepDelayMinutes: prepDelayMinutes(order),
     riderToRestaurantDistanceKm: showRiderToRestaurantDistance
       ? computeRiderToRestaurantDistanceKm(order)
       : null,
@@ -1835,6 +1838,7 @@ export function toRestaurantOrderResponse(orderDoc) {
   const rid = String(
     order?.restaurantId?._id || order?.restaurantId || '',
   ).trim();
+  const myPrep = (order.pickups || []).find((p) => String(p?.restaurantId?._id || p?.restaurantId || '') === rid) || {};
   const earnings =
     order.restaurantEarnings ||
     (rid ? resolveRestaurantEarnings(order, rid) : null) || {
@@ -1891,6 +1895,12 @@ export function toRestaurantOrderResponse(orderDoc) {
     scheduledAt: order.scheduledAt || undefined,
     deliveryFleet: order.deliveryFleet || undefined,
     estimatedDeliveryTime: order.estimatedDeliveryTime || undefined,
+    // This restaurant's prep clock (its pickup row; falls back to the order for single-restaurant orders).
+    prepMinutes: myPrep.prepMinutes ?? order.prepMinutes ?? null,
+    prepStartedAt: myPrep.prepStartedAt || order.prepStartedAt || null,
+    prepDueAt: myPrep.prepDueAt || order.prepDueAt || null,
+    prepReadyAt: myPrep.readyAt || order.prepReadyAt || null,
+    prepDelayMinutes: prepDelayMinutes({ prepDueAt: myPrep.prepDueAt || order.prepDueAt, prepReadyAt: myPrep.readyAt || order.prepReadyAt }),
     restaurantNotifiedAt: order.restaurantNotifiedAt || order.dispatch?.acceptedAt || undefined,
     restaurantId: rid,
     restaurantName:

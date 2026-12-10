@@ -30,6 +30,7 @@ const statusConfig = {
   "pending": { title: "Pending Orders", color: "amber", icon: Package },
   "accepted": { title: "Accepted Orders", color: "green", icon: Package },
   "processing": { title: "Processing Orders", color: "orange", icon: Package },
+  "delayed": { title: "Delayed (kitchen late)", color: "red", icon: Package },
   "food-on-the-way": { title: "Food On The Way Orders", color: "amber", icon: Package },
   "delivered": { title: "Delivered Orders", color: "emerald", icon: Package },
   "canceled": { title: "Canceled Orders", color: "rose", icon: Package },
@@ -349,8 +350,10 @@ export default function OrdersPage({ statusKey = "all" }) {
       const params = {
         page: safePage,
         limit: ORDERS_PAGE_LIMIT,
+        // "delayed" is a server-side filter (accepted, not ready, past the restaurant's prep time), not a status.
+        ...(statusKey === "delayed" ? { delayed: "true" } : {}),
         status:
-          statusKey === "all"
+          statusKey === "all" || statusKey === "delayed"
             ? undefined
             : statusKey === "restaurant-cancelled"
               ? "cancelled"
@@ -587,6 +590,9 @@ export default function OrdersPage({ statusKey = "all" }) {
         paymentStatus,
         paymentMethodDetail,
         orderStatus: displayStatus,
+        prepDueAt: order.prepDueAt || null,
+        prepReadyAt: order.prepReadyAt || null,
+        prepMinutes: order.prepMinutes ?? null,
         deliveryPartnerName,
         deliveryPartnerPhone,
         deliveryPartnerId: dp?._id || dp || order.dispatch?.deliveryPartnerId,

@@ -78,7 +78,8 @@ export default function NewOrderAcceptCard({
   onReject,
   onExpired,
 }) {
-  const [prepTime, setPrepTime] = useState(11)
+  // The restaurant's own prep time (set in its profile) applies to every item; the delay check uses it.
+  const [prepTime, setPrepTime] = useState(Number(order?.prepMinutes) > 0 ? Number(order.prepMinutes) : 11)
   const [countdown, setCountdown] = useState(() => getCountdownSeconds(order))
   const [acceptSwipeProgress, setAcceptSwipeProgress] = useState(0)
   const [isAcceptingOrder, setIsAcceptingOrder] = useState(false)
@@ -382,13 +383,13 @@ export default function NewOrderAcceptCard({
               className="text-[10px] font-black uppercase tracking-widest"
               style={{ color: BRAND }}
             >
-              Prep Time
+              Prep Time{Number(order?.prepMinutes) > 0 ? " (from your profile)" : ""}
             </span>
             <div className="flex items-center gap-4">
               <button
                 type="button"
                 onClick={() => setPrepTime(Math.max(1, prepTime - 1))}
-                disabled={isAcceptingOrder || isExpired}
+                disabled={isAcceptingOrder || isExpired || Number(order?.prepMinutes) > 0}
                 className="w-8 h-8 flex items-center justify-center bg-white shadow-sm border rounded-full transition-all active:scale-90 disabled:opacity-50"
                 style={{ borderColor: `rgba(${BRAND_RGB}, 0.25)`, color: BRAND }}
               >
@@ -403,7 +404,7 @@ export default function NewOrderAcceptCard({
               <button
                 type="button"
                 onClick={() => setPrepTime(prepTime + 1)}
-                disabled={isAcceptingOrder || isExpired}
+                disabled={isAcceptingOrder || isExpired || Number(order?.prepMinutes) > 0}
                 className="w-8 h-8 flex items-center justify-center bg-white shadow-sm border rounded-full transition-all active:scale-90 disabled:opacity-50"
                 style={{ borderColor: `rgba(${BRAND_RGB}, 0.25)`, color: BRAND }}
               >

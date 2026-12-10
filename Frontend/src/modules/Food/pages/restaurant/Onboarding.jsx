@@ -1501,7 +1501,9 @@ export default function RestaurantOnboarding() {
       }
     }
     if (!step2.estimatedDeliveryTime?.trim()) {
-      errors.push("Estimated delivery time is required")
+      errors.push("Preparation time is required")
+    } else if (!/\d/.test(step2.estimatedDeliveryTime)) {
+      errors.push("Enter the preparation time in minutes, like 15-20 mins")
     }
 
     return errors
@@ -2421,15 +2423,18 @@ export default function RestaurantOnboarding() {
             })}
           </div>
           <div>
-            <Label className="text-xs text-gray-700">Estimated delivery time*</Label>
+            <Label className="text-xs text-gray-700">Preparation time*</Label>
             <Input
               value={step2.estimatedDeliveryTime || ""}
               onChange={(e) =>
                 setStep2((prev) => ({ ...prev, estimatedDeliveryTime: e.target.value }))
               }
               className={onboardingInputClass}
-              placeholder="e.g., 25-30 mins"
+              placeholder="e.g., 15-20 mins"
             />
+            <p className="mt-1 text-[11px] text-gray-500">
+              How long your kitchen takes to prepare an order. It applies to all your items, and an order not ready by this time shows as delayed.
+            </p>
           </div>
         </div>
       </OnboardingSection>

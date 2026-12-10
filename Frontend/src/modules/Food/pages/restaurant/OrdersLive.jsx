@@ -42,6 +42,7 @@ import {
   ALL_ORDERS_STATUS_PRIORITY,
   getAllOrdersTimestamp,
   transformOrderForList,
+  prepEta,
 } from "@food/utils/orderLiveConfig";
 const notificationSound = "/food/new-order.mpeg"; // was /zomato_sms.mp3
 import { restaurantAPI, diningAPI } from "@food/api";
@@ -919,7 +920,10 @@ function AllOrders({ onSelectOrder, onCancel }) {
             const normalizedStatus = String(order.status || "").toLowerCase();
             let etaDisplay = order.eta;
 
-            if (normalizedStatus === "preparing" && order.preparingTimestamp) {
+            const prep = normalizedStatus === "preparing" ? prepEta(order, currentTime) : null;
+            if (prep) {
+              etaDisplay = prep.text;
+            } else if (normalizedStatus === "preparing" && order.preparingTimestamp) {
               const elapsedMs = currentTime - order.preparingTimestamp;
               const elapsedMinutes = Math.floor(elapsedMs / 60000);
               const remainingMinutes = Math.max(
@@ -944,6 +948,7 @@ function AllOrders({ onSelectOrder, onCancel }) {
                 key={order.orderId || order.mongoId}
                 {...order}
                 eta={etaDisplay}
+                etaLate={Boolean(prepEta(order, currentTime)?.late)}
                 onSelect={onSelectOrder}
                 onCancel={
                   normalizedStatus === "preparing" ? onCancel : undefined
@@ -1739,6 +1744,7 @@ export default function OrdersLive({ initialFilter = "new" }) {
     dispatch: orderToPopup.dispatch,
     scheduledAt: orderToPopup.scheduledAt,
     estimatedDeliveryTime: orderToPopup.estimatedDeliveryTime || 30,
+    prepMinutes: orderToPopup.prepMinutes ?? null,
     note: orderToPopup.note || "",
     restaurantNote: orderToPopup.restaurantNote,
     sendCutlery: orderToPopup.sendCutlery,
@@ -2924,6 +2930,7 @@ function OrderCard({
   tableOrToken,
   timePlaced,
   eta,
+  etaLate,
   itemsSummary,
   paymentMethod,
   photoUrl,
@@ -3077,8 +3084,8 @@ function OrderCard({
               <div className="flex flex-col gap-0.5">
                 {!isReady && eta && (
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[8px] font-bold text-slate-500 uppercase tracking-wider">ETA</span>
-                    <span className="text-[12px] font-bold text-slate-800">{eta}</span>
+                    <span className="text-[8px] font-bold text-slate-500 uppercase tracking-wider">{etaLate ? "Prep" : "ETA"}</span>
+                    <span className={`text-[12px] font-bold ${etaLate ? "text-red-600" : "text-slate-800"}`}>{eta}</span>
                   </div>
                 )}
                 <span className="text-[8px] text-slate-400 font-semibold uppercase">{timePlaced}</span>
@@ -3193,6 +3200,8 @@ function PreparingOrders({
                 { hour: "2-digit", minute: "2-digit" },
               ),
               initialETA, // Store initial ETA in minutes
+              prepDueAt: order.prepDueAt || null, // Kitchen prep due time (restaurant's prep minutes after accept)
+              prepMinutes: order.prepMinutes ?? null,
               preparingTimestamp, // Store when order started preparing
               itemsSummary:
                 order.items
@@ -3420,7 +3429,10 @@ function PreparingOrders({
 
             // Format ETA display
             let etaDisplay = "";
-            if (remainingMinutes <= 0) {
+            const prep = prepEta(order, currentTime);
+            if (prep) {
+              etaDisplay = prep.text;
+            } else if (remainingMinutes <= 0) {
               const remainingSeconds = Math.max(
                 0,
                 Math.floor(order.initialETA * 60 - elapsedMs / 1000),
@@ -3445,6 +3457,7 @@ function PreparingOrders({
                 tableOrToken={order.tableOrToken}
                 timePlaced={order.timePlaced}
                 eta={etaDisplay}
+                etaLate={Boolean(prepEta(order, currentTime)?.late)}
                 itemsSummary={order.itemsSummary}
                 photoUrl={order.photoUrl}
                 photoAlt={order.photoAlt}

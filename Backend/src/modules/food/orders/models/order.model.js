@@ -344,6 +344,9 @@ const pickupSchema = new mongoose.Schema(
         packingMinutes: { type: Number, default: null, min: 0 },
         /** Set when this restaurant marks its items ready — drives waiting-state + ready-time ordering. */
         readyAt: { type: Date, default: null },
+        /** Prep clock for this restaurant: starts when it accepts, due = start + its prep minutes. */
+        prepStartedAt: { type: Date, default: null },
+        prepDueAt: { type: Date, default: null },
         /** Legacy strike counter (unused since Phase 3 immediate-drop policy); kept for back-compat. */
         rejectionAttempts: { type: Number, default: 0, min: 0 },
         /** Set on rejection — restaurant is dropped immediately; order continues without it (or cancels if none remain). */
@@ -566,6 +569,11 @@ const orderSchema = new mongoose.Schema(
         estimatedTime: { type: Number, default: 30 },
         /** Restaurant-entered packing/prep time (minutes) for single-restaurant orders, set on confirm. */
         packingMinutes: { type: Number, default: null, min: 0 },
+        /** Prep clock (combined over restaurants): minutes planned at order time, start/due set when accepted, ready when all are ready. */
+        prepMinutes: { type: Number, default: null, min: 0 },
+        prepStartedAt: { type: Date, default: null },
+        prepDueAt: { type: Date, default: null },
+        prepReadyAt: { type: Date, default: null },
         riderEarning: { type: Number, default: 0, min: 0 },
         sharedRiderEarning: { type: Number, default: 0, min: 0 },
         platformProfit: { type: Number, default: 0, min: 0 },

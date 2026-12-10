@@ -496,7 +496,7 @@ export default function AddRestaurant() {
     if (!step2.menuImages || step2.menuImages.length === 0) errors.push("At least one menu image is required")
     if (!step2.profileImage) errors.push("Restaurant profile image is required")
     if (!step2.cuisines || step2.cuisines.length === 0) errors.push("Please select at least one cuisine")
-    if (!step2.estimatedDeliveryTime?.trim()) errors.push("Estimated delivery time is required")
+    if (!step2.estimatedDeliveryTime?.trim()) errors.push("Preparation time is required")
     const openDayCount = DAY_NAMES.filter((day) => step2.outletTimings?.[day]?.isOpen !== false).length
     if (openDayCount === 0) errors.push("Please keep at least one day open")
     for (const day of DAY_NAMES) {
@@ -1098,13 +1098,13 @@ export default function AddRestaurant() {
         />
 
         <div>
-          <Label className="text-xs text-gray-700">Estimated delivery time*</Label>
+          <Label className="text-xs text-gray-700">Preparation time* (applies to all items; late orders are flagged)</Label>
           <Select
             value={step2.estimatedDeliveryTime || ""}
             onValueChange={(value) => setStep2({ ...step2, estimatedDeliveryTime: value })}
           >
             <SelectTrigger className="mt-1 bg-white text-sm">
-              <SelectValue placeholder="Select delivery time" />
+              <SelectValue placeholder="Select preparation time" />
             </SelectTrigger>
             <SelectContent>
               {ESTIMATED_DELIVERY_TIME_OPTIONS.map((option) => (

@@ -457,6 +457,18 @@ export default function OrdersTable({
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(order.orderStatus)}`}>
                       {order.orderStatus}
                     </span>
+                    {(() => {
+                      // Kitchen late: accepted, not ready, past the restaurant's prep time (or late when it finally got ready).
+                      if (!order.prepDueAt) return null
+                      const end = order.prepReadyAt ? new Date(order.prepReadyAt).getTime() : Date.now()
+                      const late = Math.ceil((end - new Date(order.prepDueAt).getTime()) / 60000)
+                      if (late <= 0) return null
+                      return (
+                        <span className="ml-2 inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700">
+                          {order.prepReadyAt ? `Was late ${late} min` : `Late ${late} min`}
+                        </span>
+                      )
+                    })()}
                   </td>
                 )}
                 {visibleColumns.actions && (

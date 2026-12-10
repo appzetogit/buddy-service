@@ -896,3 +896,39 @@ export function applyCancellationSettlement(order, { cancelledBy = 'system', not
 
   return order.settlementBreakdown;
 }
+
+
+/**
+ * Prep time of one restaurant's part of an order. The restaurant's own prep time (set at onboarding)
+ * applies to every item it sells; with none set, the slowest dish's preparationTime (or the default) is used.
+ */
+export function restaurantPrepForOrder(restaurant, items = []) {
+  const own = Number(restaurant?.estimatedDeliveryTimeMinutes);
+  return Number.isFinite(own) && own > 0 ? Math.round(own) : computeRestaurantPrepMinutes(items);
+}
+
+/**
+ * Starts the prep clock when a restaurant accepts its order (idempotent). The due time is
+ * accept time + the restaurant's prep minutes (or the minutes it typed when confirming).
+ * Per restaurant on a pickup; the order keeps the first start and the latest due time.
+ */
+export function startPrepTimer(order, pickup, packingMinutes, now = new Date()) {
+  const positive = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? Math.round(Number(n)) : 0);
+  const minutes = positive(packingMinutes) || positive(pickup?.prepMinutes) || positive(order.prepMinutes) || DEFAULT_PREP_MINUTES;
+  if (pickup && !pickup.prepStartedAt) {
+    pickup.prepStartedAt = now;
+    pickup.prepDueAt = new Date(now.getTime() + minutes * 60000);
+  }
+  if (!order.prepStartedAt) order.prepStartedAt = now;
+  const dues = (order.pickups || []).map((p) => p.prepDueAt).filter(Boolean).map((d) => new Date(d).getTime());
+  if (dues.length) order.prepDueAt = new Date(Math.max(...dues));
+  else if (!order.prepDueAt) order.prepDueAt = new Date(now.getTime() + minutes * 60000);
+}
+
+/** Minutes the kitchen is (or was) late: until `now` while not ready, until readyAt once ready. 0 = on time. */
+export function prepDelayMinutes(order, now = new Date()) {
+  if (!order?.prepDueAt) return 0;
+  const end = order.prepReadyAt ? new Date(order.prepReadyAt) : now;
+  const late = end.getTime() - new Date(order.prepDueAt).getTime();
+  return late > 0 ? Math.ceil(late / 60000) : 0;
+}
