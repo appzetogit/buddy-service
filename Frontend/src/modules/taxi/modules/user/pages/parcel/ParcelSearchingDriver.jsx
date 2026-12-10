@@ -694,6 +694,10 @@ const ParcelSearchingDriver = () => {
           receiverMobile: routeState.parcel?.receiverMobile || routeState.receiverMobile || '',
           goodsTypeFor: preferredVehicleType || routeState.parcel?.goodsTypeFor || 'both',
           deliveryCategory: routeState.parcel?.deliveryCategory || routeState.deliveryCategory || '',
+          cashPayer: routeState.parcel?.cashPayer || 'sender',
+          ...(Array.isArray(routeState.parcel?.pickupStops) && routeState.parcel.pickupStops.length > 0
+            ? { pickupStops: routeState.parcel.pickupStops }
+            : {}),
         };
 
         const socket = socketService.connect({ role: 'user', token: userToken });
@@ -710,6 +714,9 @@ const ParcelSearchingDriver = () => {
           paymentMethod: routeState.paymentMethod || 'Cash',
           type: 'parcel',
           parcel: parcelPayload,
+          ...(Array.isArray(parcelPayload.pickupStops) && parcelPayload.pickupStops.length > 0
+            ? { pickupStops: parcelPayload.pickupStops }
+            : {}),
           scheduledAt: routeState.scheduledAt || null,
         }, rideRequestConfig);
 

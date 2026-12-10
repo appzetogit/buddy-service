@@ -187,9 +187,43 @@ const assertIntracityDelivery = async (pickupCoords, dropCoords) => {
 ///
 /// Falls back rather than refusing: a routing outage should cost accuracy,
 /// never the ability to send a parcel.
-const resolveDeliveryDistance = async (pickupCoords, dropCoords) => {
-  const route = await resolveRouteCached({ origin: pickupCoords, destination: dropCoords })
-    .catch(() => null);
+const MAX_PARCEL_PICKUP_STOPS = 3;
+
+const normalizeParcelPickupStopsInput = (rawStops, fallbackPickupCoords, fallbackPickupAddress) => {
+  const list = Array.isArray(rawStops) ? rawStops.filter(Boolean) : [];
+  if (list.length > MAX_PARCEL_PICKUP_STOPS) {
+    throw new ApiError(400, `A parcel booking can have at most ${MAX_PARCEL_PICKUP_STOPS} pickup stops.`);
+  }
+  if (!list.length) return [];
+
+  return list.map((stop, index) => {
+    const point = stop?.location?.coordinates || stop?.location || stop;
+    const coords = normalizePoint(point, `pickupStops[${index}]`);
+    return {
+      stopIndex: index,
+      address: String(stop?.address || stop?.pickupAddress || (index === 0 ? fallbackPickupAddress : '') || '').trim(),
+      location: { type: 'Point', coordinates: coords },
+      contactName: String(stop?.contactName || stop?.senderName || '').trim(),
+      contactMobile: String(stop?.contactMobile || stop?.senderMobile || '').trim(),
+      instructions: String(stop?.instructions || '').trim().slice(0, 500),
+    };
+  });
+};
+
+const haversineMultiLegKm = (points = []) => {
+  let total = 0;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    total += calculateDistanceKm(points[i], points[i + 1]);
+  }
+  return total;
+};
+
+const resolveDeliveryDistance = async (pickupCoords, dropCoords, waypointCoords = []) => {
+  const route = await resolveRouteCached({
+    origin: pickupCoords,
+    destination: dropCoords,
+    stops: waypointCoords,
+  }).catch(() => null);
 
   if (route?.distanceMeters > 0) {
     return {
@@ -199,8 +233,9 @@ const resolveDeliveryDistance = async (pickupCoords, dropCoords) => {
     };
   }
 
+  const allPoints = [pickupCoords, ...waypointCoords, dropCoords];
   return {
-    distanceKm: calculateDistanceKm(pickupCoords, dropCoords),
+    distanceKm: haversineMultiLegKm(allPoints),
     durationMinutes: 0,
     source: 'straight_line',
   };
@@ -268,11 +303,23 @@ export const createDeliveryRecord = async ({
   vehicleIconUrl,
   paymentMethod,
   parcel,
+  pickupStops: rawPickupStops,
   cod = null,
   scheduledAt = null,
 }) => {
   await ensureDeliveryVehicleAllowed({ vehicleTypeId, parcel });
-  const pickupCoords = normalizePoint(pickup, 'pickup');
+  const normalizedStops = normalizeParcelPickupStopsInput(
+    rawPickupStops ?? parcel?.pickupStops,
+    null,
+    pickupAddress,
+  );
+  const pickupCoords = normalizedStops.length
+    ? normalizedStops[0].location.coordinates
+    : normalizePoint(pickup, 'pickup');
+  const resolvedPickupAddress = normalizedStops.length
+    ? (normalizedStops[0].address || pickupAddress || '')
+    : pickupAddress;
+  const waypointCoords = normalizedStops.slice(1).map((s) => s.location.coordinates);
   const dropCoords = normalizePoint(drop, 'drop');
   const pricingZone = await assertIntracityDelivery(pickupCoords, dropCoords);
   const vehicle = vehicleTypeId
@@ -286,7 +333,7 @@ export const createDeliveryRecord = async ({
   }
   const [tariff, distance] = await Promise.all([
     resolveDeliveryTariff({ vehicle, zone: pricingZone }),
-    resolveDeliveryDistance(pickupCoords, dropCoords),
+    resolveDeliveryDistance(pickupCoords, dropCoords, waypointCoords),
   ]);
   const fareBreakdown = computeDeliveryFareBreakdown({ tariff, distanceKm: distance.distanceKm });
 
@@ -301,7 +348,7 @@ export const createDeliveryRecord = async ({
     userId,
     pickupCoords,
     dropCoords,
-    pickupAddress,
+    pickupAddress: resolvedPickupAddress,
     dropAddress,
     fare: fareBreakdown.total,
     // A fallback only: createRideRecord routes the trip itself and prefers its
@@ -320,7 +367,7 @@ export const createDeliveryRecord = async ({
     paymentMethod,
     transport_type: 'delivery',
     serviceType: 'parcel',
-    parcel,
+    parcel: normalizedStops.length ? { ...(parcel || {}), pickupStops: normalizedStops } : parcel,
     cod,
     // createRideRecord validates it (15 min - 30 days ahead) and treats the parcel as a reservation.
     scheduledAt,
@@ -369,14 +416,18 @@ export const createDeliveryRecord = async ({
 /// uses to set the charged fare, so what the rider is quoted here is always
 /// what the booking actually charges — nothing here is recomputed differently
 /// between the two call sites.
-export const getDeliveryQuote = async ({ vehicleTypeId, pickup, drop, parcel }) => {
+export const getDeliveryQuote = async ({ vehicleTypeId, pickup, drop, parcel, pickupStops: rawPickupStops }) => {
   if (!vehicleTypeId) {
     throw new ApiError(400, 'vehicleTypeId is required');
   }
 
   await ensureDeliveryVehicleAllowed({ vehicleTypeId, parcel });
 
-  const pickupCoords = normalizePoint(pickup, 'pickup');
+  const normalizedStops = normalizeParcelPickupStopsInput(rawPickupStops ?? parcel?.pickupStops);
+  const pickupCoords = normalizedStops.length
+    ? normalizedStops[0].location.coordinates
+    : normalizePoint(pickup, 'pickup');
+  const waypointCoords = normalizedStops.slice(1).map((s) => s.location.coordinates);
   const dropCoords = normalizePoint(drop, 'drop');
   // Checked here as well as at booking: a quote that a booking then refuses is
   // worse than refusing up front. It also names the zone the tariff comes from.
@@ -391,7 +442,7 @@ export const getDeliveryQuote = async ({ vehicleTypeId, pickup, drop, parcel }) 
 
   const [tariff, distance] = await Promise.all([
     resolveDeliveryTariff({ vehicle, zone: pricingZone }),
-    resolveDeliveryDistance(pickupCoords, dropCoords),
+    resolveDeliveryDistance(pickupCoords, dropCoords, waypointCoords),
   ]);
   const fareBreakdown = computeDeliveryFareBreakdown({ tariff, distanceKm: distance.distanceKm });
 

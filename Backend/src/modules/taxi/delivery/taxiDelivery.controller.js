@@ -41,6 +41,12 @@ import { mirrorRideDriverLocation, mirrorRideRealtimeState } from '../services/r
 import { resolveTransportDispatchConfig } from '../services/transportSettingsService.js';
 import { SOCKET_EVENTS } from '../socket/events.js';
 import { buildRideJob } from './rideJob.js';
+import { rideAmountDue } from '../services/codAdvance.js';
+import {
+  createPaymentLink,
+  fetchRazorpayPaymentLink,
+  isRazorpayConfigured,
+} from '../../food/orders/helpers/razorpay.helper.js';
 
 /** Statuses a rider still has work to do on. */
 const ACTIVE_RIDE_STATUSES = [RIDE_STATUS.ACCEPTED, RIDE_STATUS.ONGOING];
@@ -385,7 +391,7 @@ export const reachedDropController = transition(RIDE_LIVE_STATUS.ARRIVED, 'Reach
 /** Fare collected (or already paid online); the ride is settled. */
 export const completeRideController = transition(RIDE_LIVE_STATUS.COMPLETED, 'Ride completed');
 
-/** Cash trips: the driver marks the fare as received (sender at pickup, or at drop). Idempotent. */
+/** Cash/Personal-UPI trips: the driver marks the fare as received (sender at pickup, or receiver at drop). Idempotent. */
 export const cashCollectedController = async (req, res) => {
   try {
     const partnerId = await resolveRider(req);
@@ -393,16 +399,237 @@ export const cashCollectedController = async (req, res) => {
     const ride = await loadOwnedRide(req.params.rideId, partnerId);
     if (ride.paymentMethod !== 'cash') throw new ApiError(400, 'This trip is paid online - no cash to collect');
     if ([RIDE_STATUS.CANCELLED].includes(ride.status)) throw new ApiError(400, 'This trip was cancelled');
+    const tender = String(req.body?.collectedVia || '').trim().toLowerCase() === 'upi' ? 'upi' : 'cash';
+    const update = { collectedVia: tender };
     if (!ride.cashCollectedAt) {
-      await Ride.updateOne({ _id: ride._id, cashCollectedAt: null }, { $set: { cashCollectedAt: new Date() } });
+      update.cashCollectedAt = new Date();
     }
+    await Ride.updateOne({ _id: ride._id }, { $set: update });
     await broadcastRideProgress(req.params.rideId);
     const fresh = await loadOwnedRide(req.params.rideId, partnerId);
-    return sendResponse(res, 200, 'Cash marked as collected', {
+    return sendResponse(res, 200, tender === 'upi' ? 'UPI payment marked as collected' : 'Cash marked as collected', {
       order: await buildRideJob(fresh, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
     });
   } catch (error) {
-    return fail(res, error, 'Failed to mark cash as collected');
+    return fail(res, error, 'Failed to mark payment as collected');
+  }
+};
+
+const PAID_LINK_STATUSES = new Set(['paid', 'captured', 'completed']);
+
+const finalizePaidPaymentLinkOnRide = async (ride, paymentLinkObj, amountDue) => {
+  const linkId = String(paymentLinkObj?.id || ride?.driverPaymentCollection?.providerId || '').trim();
+  const firstPayment = Array.isArray(paymentLinkObj?.payments) ? paymentLinkObj.payments[0] : null;
+  const paymentId = String(firstPayment?.payment_id || paymentLinkObj?.payment_id || linkId).trim();
+  const now = new Date();
+
+  const updated = await Ride.findOneAndUpdate(
+    {
+      _id: ride._id,
+      'driverPaymentCollection.status': { $nin: [...PAID_LINK_STATUSES] },
+    },
+    {
+      $set: {
+        paymentMethod: 'online',
+        collectedVia: 'online',
+        'driverPaymentCollection.provider': 'razorpay',
+        'driverPaymentCollection.providerId': linkId,
+        'driverPaymentCollection.providerOrderId': linkId,
+        'driverPaymentCollection.providerPaymentId': paymentId,
+        'driverPaymentCollection.source': 'driver_payment_link',
+        'driverPaymentCollection.status': 'paid',
+        'driverPaymentCollection.amount': amountDue,
+        'driverPaymentCollection.currency': 'INR',
+        'driverPaymentCollection.onlineAmount': amountDue,
+        'driverPaymentCollection.paidAt': now,
+        'driverPaymentCollection.updatedAt': now,
+      },
+    },
+    { new: true },
+  );
+
+  if (updated) {
+    await broadcastRideProgress(ride._id);
+  }
+  return updated;
+};
+
+/**
+ * Option 2 (Company Razorpay): Driver generates a Razorpay Payment Link / QR for a COD/cash
+ * ride or parcel so either the Sender (at pickup) or Receiver (at drop) can pay online
+ * without needing app login.
+ */
+export const createRidePaymentLinkController = async (req, res) => {
+  try {
+    const partnerId = await resolveRider(req);
+    if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
+    if (!isRazorpayConfigured()) throw new ApiError(503, 'Online payment is not configured');
+
+    const ride = await loadOwnedRide(req.params.rideId, partnerId);
+    if ([RIDE_STATUS.CANCELLED, RIDE_STATUS.COMPLETED].includes(ride.status)) {
+      throw new ApiError(409, 'Cannot create payment link for a closed trip');
+    }
+    if (PAID_LINK_STATUSES.has(String(ride.driverPaymentCollection?.status || '').toLowerCase())) {
+      return sendResponse(res, 200, 'Fare is already paid online', {
+        paid: true,
+        status: 'paid',
+        paymentLinkId: ride.driverPaymentCollection?.providerId || '',
+        shortUrl: ride.driverPaymentCollection?.linkUrl || '',
+        amount: Number(ride.driverPaymentCollection?.amount || 0),
+        currency: 'INR',
+        order: await buildRideJob(ride, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
+      });
+    }
+
+    const amountDue = rideAmountDue(ride);
+    if (!Number.isFinite(amountDue) || amountDue <= 0) {
+      throw new ApiError(400, 'No remaining amount to collect for this trip');
+    }
+
+    const isParcel = String(ride.serviceType || '').toLowerCase() === 'parcel';
+    const requestedPayer = String(req.body?.payerRole || '').trim().toLowerCase();
+    const payerRole = ['sender', 'receiver'].includes(requestedPayer)
+      ? requestedPayer
+      : (isParcel ? (ride.parcel?.cashPayer || 'sender') : 'sender');
+
+    // Reuse an active unpaid link for the same amount so repeated taps do not spam Razorpay.
+    const existingLinkId = String(ride.driverPaymentCollection?.providerId || '').trim();
+    const existingUrl = String(ride.driverPaymentCollection?.linkUrl || '').trim();
+    if (
+      existingLinkId
+      && existingUrl
+      && Number(ride.driverPaymentCollection?.amount || 0) === amountDue
+      && ['issued', 'created', 'active'].includes(String(ride.driverPaymentCollection?.status || '').toLowerCase())
+    ) {
+      const existingPl = await fetchRazorpayPaymentLink(existingLinkId).catch(() => null);
+      if (existingPl?.status === 'paid') {
+        await finalizePaidPaymentLinkOnRide(ride, existingPl, amountDue);
+        const fresh = await loadOwnedRide(ride._id, partnerId);
+        return sendResponse(res, 200, 'Payment already completed online', {
+          paid: true,
+          status: 'paid',
+          paymentLinkId: existingLinkId,
+          shortUrl: existingUrl,
+          amount: amountDue,
+          currency: 'INR',
+          payerRole,
+          order: await buildRideJob(fresh, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
+        });
+      }
+      if (existingPl && ['created', 'issued'].includes(String(existingPl.status || '').toLowerCase())) {
+        return sendResponse(res, 200, 'Payment link ready', {
+          paid: false,
+          status: existingPl.status,
+          paymentLinkId: existingLinkId,
+          shortUrl: existingPl.short_url || existingUrl,
+          amount: amountDue,
+          currency: 'INR',
+          payerRole,
+          order: await buildRideJob(ride, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
+        });
+      }
+    }
+
+    const customerName = isParcel
+      ? (payerRole === 'receiver' ? (ride.parcel?.receiverName || 'Receiver') : (ride.parcel?.senderName || ride.userId?.name || 'Sender'))
+      : (ride.userId?.name || 'Passenger');
+    const customerPhone = isParcel
+      ? (payerRole === 'receiver' ? (ride.parcel?.receiverMobile || ride.userId?.phone) : (ride.parcel?.senderMobile || ride.userId?.phone))
+      : ride.userId?.phone;
+    const customerEmail = ride.userId?.email || 'customer@sooperbuddy.in';
+
+    const link = await createPaymentLink({
+      amountPaise: Math.round(amountDue * 100),
+      currency: 'INR',
+      description: `${isParcel ? 'Parcel Delivery' : 'Ride'} #${String(ride._id).slice(-6)}`,
+      orderId: String(ride._id),
+      customerName,
+      customerEmail,
+      customerPhone,
+    });
+
+    await Ride.updateOne(
+      { _id: ride._id },
+      {
+        $set: {
+          'driverPaymentCollection.provider': 'razorpay',
+          'driverPaymentCollection.providerId': String(link.id),
+          'driverPaymentCollection.providerOrderId': String(link.id),
+          'driverPaymentCollection.linkUrl': String(link.short_url || ''),
+          'driverPaymentCollection.source': 'driver_payment_link',
+          'driverPaymentCollection.status': 'issued',
+          'driverPaymentCollection.amount': amountDue,
+          'driverPaymentCollection.currency': link.currency || 'INR',
+          'driverPaymentCollection.updatedAt': new Date(),
+        },
+      },
+    );
+
+    await broadcastRideProgress(ride._id);
+    const fresh = await loadOwnedRide(ride._id, partnerId);
+
+    return sendResponse(res, 201, 'Payment link created', {
+      paid: false,
+      status: link.status || 'created',
+      paymentLinkId: String(link.id),
+      shortUrl: String(link.short_url || ''),
+      amount: amountDue,
+      currency: link.currency || 'INR',
+      payerRole,
+      order: await buildRideJob(fresh, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
+    });
+  } catch (error) {
+    return fail(res, error, 'Failed to create payment link');
+  }
+};
+
+/**
+ * Verify Razorpay Payment Link status directly with Razorpay API.
+ * Only marks the ride paid when Razorpay confirms `status === 'paid'`.
+ */
+export const verifyRidePaymentLinkController = async (req, res) => {
+  try {
+    const partnerId = await resolveRider(req);
+    if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
+
+    const ride = await loadOwnedRide(req.params.rideId, partnerId);
+    if (PAID_LINK_STATUSES.has(String(ride.driverPaymentCollection?.status || '').toLowerCase())) {
+      return sendResponse(res, 200, 'Payment verified', {
+        paid: true,
+        status: 'paid',
+        paymentLinkId: ride.driverPaymentCollection?.providerId || '',
+        shortUrl: ride.driverPaymentCollection?.linkUrl || '',
+        amount: Number(ride.driverPaymentCollection?.amount || 0),
+        currency: 'INR',
+        order: await buildRideJob(ride, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
+      });
+    }
+
+    const linkId = String(ride.driverPaymentCollection?.providerId || '').trim();
+    if (!linkId) {
+      throw new ApiError(400, 'No payment link has been generated for this trip');
+    }
+
+    const pl = await fetchRazorpayPaymentLink(linkId);
+    const amountDue = Number(ride.driverPaymentCollection?.amount || rideAmountDue(ride) || 0);
+    const isPaid = String(pl?.status || '').toLowerCase() === 'paid';
+
+    if (isPaid) {
+      await finalizePaidPaymentLinkOnRide(ride, pl, amountDue);
+    }
+
+    const fresh = await loadOwnedRide(ride._id, partnerId);
+    return sendResponse(res, 200, isPaid ? 'Payment verified' : 'Payment is still pending', {
+      paid: isPaid,
+      status: String(pl?.status || ride.driverPaymentCollection?.status || 'issued'),
+      paymentLinkId: linkId,
+      shortUrl: String(pl?.short_url || ride.driverPaymentCollection?.linkUrl || ''),
+      amount: amountDue,
+      currency: 'INR',
+      order: await buildRideJob(fresh, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
+    });
+  } catch (error) {
+    return fail(res, error, 'Failed to check payment link status');
   }
 };
 
@@ -416,6 +643,7 @@ export const parcelProofController = async (req, res) => {
       driverId: partnerId,
       stage: req.body?.stage,
       imageUrl: req.body?.imageUrl || req.body?.url,
+      stopIndex: req.body?.stopIndex,
     });
     await broadcastRideProgress(req.params.rideId);
     const ride = await loadOwnedRide(req.params.rideId, partnerId);
@@ -424,6 +652,127 @@ export const parcelProofController = async (req, res) => {
     });
   } catch (error) {
     return fail(res, error, 'Failed to save parcel photo');
+  }
+};
+
+/** Multi-pickup parcels: driver arrived at any pending pickup stop (flexible order). */
+export const arrivePickupStopController = async (req, res) => {
+  try {
+    const partnerId = await resolveRider(req);
+    if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
+
+    const stopIndex = Number(req.params.stopIndex);
+    if (!Number.isInteger(stopIndex) || stopIndex < 0 || stopIndex > 2) {
+      throw new ApiError(400, 'Invalid pickup stop index');
+    }
+
+    const ride = await loadOwnedRide(req.params.rideId, partnerId);
+    if (String(ride.serviceType || '') !== 'parcel') {
+      throw new ApiError(400, 'Multi-pickup stops apply only to parcel deliveries');
+    }
+    const stops = Array.isArray(ride.parcel?.pickupStops) ? ride.parcel.pickupStops : [];
+    const targetIdx = stops.findIndex((s) => Number(s.stopIndex) === stopIndex);
+    if (targetIdx === -1) {
+      throw new ApiError(404, 'Pickup stop not found');
+    }
+
+    const target = stops[targetIdx];
+    if (target.status === 'picked_up') {
+      return sendResponse(res, 200, 'Pickup stop already completed', {
+        order: await buildRideJob(ride, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
+      });
+    }
+
+    const now = new Date();
+    const update = {
+      [`parcel.pickupStops.${targetIdx}.status`]: 'arrived',
+      [`parcel.pickupStops.${targetIdx}.arrivedAt`]: target.arrivedAt || now,
+    };
+    if (ride.liveStatus === RIDE_LIVE_STATUS.ACCEPTED) {
+      update.liveStatus = RIDE_LIVE_STATUS.ARRIVING;
+      update.arrivedAt = ride.arrivedAt || now;
+    }
+
+    await Ride.updateOne({ _id: ride._id, driverId: partnerId }, { $set: update });
+    await broadcastRideProgress(ride._id);
+    const fresh = await loadOwnedRide(ride._id, partnerId);
+    return sendResponse(res, 200, `Arrived at Pickup #${stopIndex + 1}`, {
+      order: await buildRideJob(fresh, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
+    });
+  } catch (error) {
+    return fail(res, error, 'Failed to mark arrival at pickup stop');
+  }
+};
+
+/** Multi-pickup parcels: verify per-stop OTP + require per-stop photo; starts drop leg once all pickups complete. */
+export const verifyPickupStopController = async (req, res) => {
+  try {
+    const partnerId = await resolveRider(req);
+    if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
+
+    const stopIndex = Number(req.params.stopIndex);
+    if (!Number.isInteger(stopIndex) || stopIndex < 0 || stopIndex > 2) {
+      throw new ApiError(400, 'Invalid pickup stop index');
+    }
+
+    const ride = await loadOwnedRide(req.params.rideId, partnerId);
+    if (String(ride.serviceType || '') !== 'parcel') {
+      throw new ApiError(400, 'Multi-pickup stops apply only to parcel deliveries');
+    }
+    const stops = Array.isArray(ride.parcel?.pickupStops) ? ride.parcel.pickupStops : [];
+    const targetIdx = stops.findIndex((s) => Number(s.stopIndex) === stopIndex);
+    if (targetIdx === -1) {
+      throw new ApiError(404, 'Pickup stop not found');
+    }
+
+    const target = stops[targetIdx];
+    if (target.status === 'picked_up') {
+      return sendResponse(res, 200, 'Pickup stop already verified', {
+        order: await buildRideJob(ride, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
+      });
+    }
+
+    if (!String(target?.pickupProof?.url || '').trim()) {
+      throw new ApiError(400, `Upload a parcel photo for Pickup #${stopIndex + 1} first`);
+    }
+
+    const givenOtp = String(req.body?.otp || '').trim();
+    if (!givenOtp || givenOtp !== String(target.otp || '')) {
+      throw new ApiError(400, `OTP for Pickup #${stopIndex + 1} is not correct`);
+    }
+
+    const now = new Date();
+    const allOthersDone = stops.every((s, idx) => idx === targetIdx || s.status === 'picked_up');
+    const update = {
+      [`parcel.pickupStops.${targetIdx}.status`]: 'picked_up',
+      [`parcel.pickupStops.${targetIdx}.otpVerifiedAt`]: now,
+      [`parcel.pickupStops.${targetIdx}.pickedUpAt`]: now,
+    };
+
+    if (allOthersDone) {
+      update.liveStatus = RIDE_LIVE_STATUS.STARTED;
+      update.status = RIDE_STATUS.ONGOING;
+      update.startedAt = ride.startedAt || now;
+    } else if (ride.liveStatus === RIDE_LIVE_STATUS.ACCEPTED) {
+      update.liveStatus = RIDE_LIVE_STATUS.ARRIVING;
+      update.arrivedAt = ride.arrivedAt || now;
+    }
+
+    await Ride.updateOne({ _id: ride._id, driverId: partnerId }, { $set: update });
+    await broadcastRideProgress(ride._id);
+    const fresh = await loadOwnedRide(ride._id, partnerId);
+
+    return sendResponse(
+      res,
+      200,
+      allOthersDone ? 'All pickups verified — heading to drop' : `Pickup #${stopIndex + 1} verified`,
+      {
+        allPickupsCompleted: allOthersDone,
+        order: await buildRideJob(fresh, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
+      },
+    );
+  } catch (error) {
+    return fail(res, error, 'Failed to verify pickup stop');
   }
 };
 

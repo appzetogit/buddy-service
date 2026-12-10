@@ -222,6 +222,38 @@ const rideSchema = new mongoose.Schema(
         url: { type: String, default: '' },
         at: { type: Date, default: null },
       },
+      /// Optional multi-pickup stops (max 3: A, B, C -> 1 final drop).
+      /// Each pickup stop has its own 4-digit OTP and pickup photo proof.
+      pickupStops: {
+        type: [
+          {
+            stopIndex: { type: Number, required: true, min: 0, max: 2 },
+            address: { type: String, default: '', trim: true },
+            location: {
+              type: { type: String, enum: ['Point'], default: 'Point' },
+              coordinates: { type: [Number], required: true },
+            },
+            contactName: { type: String, default: '', trim: true },
+            contactMobile: { type: String, default: '', trim: true },
+            instructions: { type: String, default: '', trim: true },
+            otp: { type: String, default: '', trim: true },
+            otpVerifiedAt: { type: Date, default: null },
+            arrivedAt: { type: Date, default: null },
+            pickedUpAt: { type: Date, default: null },
+            pickupProof: {
+              url: { type: String, default: '' },
+              at: { type: Date, default: null },
+            },
+            status: {
+              type: String,
+              enum: ['pending', 'arrived', 'picked_up'],
+              default: 'pending',
+            },
+            _id: false,
+          },
+        ],
+        default: [],
+      },
     },
     scheduledAt: {
       type: Date,

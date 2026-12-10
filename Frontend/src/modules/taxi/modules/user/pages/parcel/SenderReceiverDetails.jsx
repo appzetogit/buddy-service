@@ -1254,7 +1254,13 @@ const SenderReceiverDetails = () => {
 
   useEffect(() => {
     let active = true;
-    const routeCacheKey = getParcelRouteCacheKey(pickupCoords, dropCoords);
+    const validExtraWaypoints = extraPickups
+      .map((s) => (Array.isArray(s?.coords) && s.coords.length === 2 ? coordPairToLatLng(s.coords) : null))
+      .filter(Boolean);
+    const routeCacheKey = [
+      getParcelRouteCacheKey(pickupCoords, dropCoords),
+      ...extraPickups.map((s) => getCoordPairCacheKey(s?.coords)),
+    ].join('|');
 
     if (!Array.isArray(pickupCoords) || pickupCoords.length !== 2 || !Array.isArray(dropCoords) || dropCoords.length !== 2) {
       setRouteEstimate({ distanceKm: 0, durationMinutes: 0, source: 'air' });
@@ -1276,6 +1282,7 @@ const SenderReceiverDetails = () => {
       const result = await computeDrivingRoute({
         origin: coordPairToLatLng(pickupCoords),
         destination: coordPairToLatLng(dropCoords),
+        intermediates: validExtraWaypoints,
       });
 
       if (!active) {
@@ -1302,9 +1309,13 @@ const SenderReceiverDetails = () => {
     return () => {
       active = false;
     };
-  }, [dropCoords, estimatedDistanceKm, isGoogleMapsLoaded, pickupCoords]);
+  }, [dropCoords, estimatedDistanceKm, extraPickups, isGoogleMapsLoaded, pickupCoords]);
 
   const [parcelPayment, setParcelPayment] = useState('Cash');
+  const [cashPayer, setCashPayer] = useState('sender');
+  const [extraPickups, setExtraPickups] = useState(() =>
+    Array.isArray(parcelState.extraPickups) ? parcelState.extraPickups.slice(0, 2) : [],
+  );
   // "Send now" or schedule the pickup for later (same window as scheduled rides: 1 hour to 7 days ahead).
   const [parcelRideMode, setParcelRideMode] = useState('now');
   const toLocalInput = (d) => {
@@ -1776,6 +1787,30 @@ const SenderReceiverDetails = () => {
           senderMobile,
           receiverName,
           receiverMobile,
+          cashPayer,
+          ...(extraPickups.filter((s) => Array.isArray(s?.coords) && s.coords.length === 2).length > 0
+            ? {
+                pickupStops: [
+                  {
+                    stopIndex: 0,
+                    address: pickup,
+                    location: { type: 'Point', coordinates: resolvedPickupCoords },
+                    contactName: senderName,
+                    contactMobile: senderMobile,
+                  },
+                  ...extraPickups
+                    .filter((s) => Array.isArray(s?.coords) && s.coords.length === 2)
+                    .slice(0, 2)
+                    .map((s, idx) => ({
+                      stopIndex: idx + 1,
+                      address: s.address || '',
+                      location: { type: 'Point', coordinates: s.coords },
+                      contactName: senderName,
+                      contactMobile: senderMobile,
+                    })),
+                ],
+              }
+            : {}),
         },
         isParcel: true,
         rideMode: parcelRideMode,
@@ -1940,6 +1975,51 @@ const SenderReceiverDetails = () => {
             </div>
           </div>
         </motion.div>
+
+        {/* Multi-Pickup Stops (Optional, max 3 total) */}
+        <div className="relative z-10 mt-3 space-y-2">
+          {extraPickups.map((stop, idx) => (
+            <div key={idx} className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm">
+              <div className="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black flex items-center justify-center shrink-0">
+                P{idx + 2}
+              </div>
+              <input
+                type="text"
+                value={stop.address || ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setExtraPickups((prev) => prev.map((item, i) => (i === idx ? { ...item, address: val } : item)));
+                }}
+                onBlur={async (e) => {
+                  const val = e.target.value.trim();
+                  if (!val) return;
+                  const resolved = LOCATION_COORDS[val] || (await resolveCoordsFromAddress(val));
+                  if (resolved) {
+                    setExtraPickups((prev) => prev.map((item, i) => (i === idx ? { ...item, coords: resolved } : item)));
+                  }
+                }}
+                placeholder={`Pickup #${idx + 2} address...`}
+                className="flex-1 bg-transparent text-[13px] font-bold text-slate-800 outline-none placeholder:text-slate-400"
+              />
+              <button
+                type="button"
+                onClick={() => setExtraPickups((prev) => prev.filter((_, i) => i !== idx))}
+                className="p-1 text-slate-400 hover:text-rose-500"
+              >
+                <X size={15} />
+              </button>
+            </div>
+          ))}
+          {extraPickups.length < 2 && (
+            <button
+              type="button"
+              onClick={() => setExtraPickups((prev) => [...prev, { address: '', coords: null }])}
+              className="w-full py-2.5 rounded-2xl border border-dashed border-slate-300 bg-white/80 text-[12px] font-bold text-slate-700 hover:border-slate-900 transition-colors"
+            >
+              + Add Extra Pickup Stop ({extraPickups.length + 1}/3)
+            </button>
+          )}
+        </div>
 
         {/* Action Pills */}
         <div className="relative z-10 flex gap-3 my-5">
@@ -2153,6 +2233,22 @@ const SenderReceiverDetails = () => {
               ))}
             </div>
           ) : null}
+          <div className="relative mb-3 grid grid-cols-2 gap-2 rounded-[20px] border border-slate-200 bg-white p-1.5 shadow-sm">
+            {[
+              { id: 'sender', label: 'Sender Pays', sub: parcelPayment === 'COD' && parcelCod.enabled ? `Remaining Rs ${parcelCod.remainingAmount} at pickup` : 'Pay at pickup' },
+              { id: 'receiver', label: 'Receiver Pays', sub: parcelPayment === 'COD' && parcelCod.enabled ? `Remaining Rs ${parcelCod.remainingAmount} at drop` : 'Pay at drop' },
+            ].map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setCashPayer(option.id)}
+                className={`rounded-[16px] px-3 py-2 text-left transition ${cashPayer === option.id ? 'bg-slate-900 text-white' : 'text-slate-700'}`}
+              >
+                <p className="text-[12px] font-black">{option.label}</p>
+                <p className={`text-[10px] font-semibold ${cashPayer === option.id ? 'text-slate-300' : 'text-slate-500'}`}>{option.sub}</p>
+              </button>
+            ))}
+          </div>
           <div className="absolute inset-x-0 bottom-0 -mb-6 h-32 bg-gradient-to-t from-white via-white/80 to-transparent pointer-events-none" />
           <motion.button
             whileHover={{ scale: 1.02 }}

@@ -47,9 +47,33 @@ export const taxiDeliveryAPI = {
     return apiClient.patch(`${base(rideId)}/complete`, { collectedVia }, opts);
   },
 
-  /** Parcel trips: the photo of the parcel at "pickup" or "delivery". */
-  uploadParcelProof: (rideId, stage, imageUrl) =>
-    apiClient.post(`${base(rideId)}/parcel-proof`, { stage, imageUrl }, opts),
+  /** Cash/Personal-UPI trips: mark fare collected at pickup (sender) or drop (receiver). */
+  collectCashOrUpi: (rideId, collectedVia = "cash") =>
+    apiClient.patch(`${base(rideId)}/cash-collected`, { collectedVia }, opts),
+
+  /** Option 2 (Company Razorpay): generate a Payment Link / QR for sender or receiver. */
+  createPaymentLink: (rideId, payerRole) =>
+    apiClient.post(`${base(rideId)}/payment-link`, payerRole ? { payerRole } : {}, opts),
+
+  /** Check Razorpay Payment Link status (marks ride paid online once captured). */
+  getPaymentLinkStatus: (rideId) =>
+    apiClient.get(`${base(rideId)}/payment-link/status`, opts),
+
+  /** Parcel trips: the photo of the parcel at "pickup" or "delivery" (supports optional stopIndex for multi-pickup). */
+  uploadParcelProof: (rideId, stage, imageUrl, stopIndex) =>
+    apiClient.post(
+      `${base(rideId)}/parcel-proof`,
+      { stage, imageUrl, ...(stopIndex !== undefined && stopIndex !== null ? { stopIndex } : {}) },
+      opts,
+    ),
+
+  /** Multi-pickup parcels: mark driver arrived at a specific pickup stop (flexible order). */
+  arrivePickupStop: (rideId, stopIndex) =>
+    apiClient.patch(`${base(rideId)}/pickup-stops/${Number(stopIndex)}/arrived`, {}, opts),
+
+  /** Multi-pickup parcels: verify per-stop OTP (requires per-stop photo) and start drop leg once all complete. */
+  verifyPickupStop: (rideId, stopIndex, otp) =>
+    apiClient.post(`${base(rideId)}/pickup-stops/${Number(stopIndex)}/verify`, { otp }, opts),
 
   updateRideLocation: (rideId, { lat, lng, heading, speed } = {}) =>
     apiClient.post(`${base(rideId)}/location`, { lat, lng, heading, speed }, opts),

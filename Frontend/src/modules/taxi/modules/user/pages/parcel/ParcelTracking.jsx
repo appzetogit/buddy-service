@@ -1186,13 +1186,27 @@ const ParcelTracking = () => {
               </div>
             </div>
 
-            {/* OTP Display */}
-            {otp && (
+            {/* OTP Display (single or per-pickup stops) */}
+            {Array.isArray(rideRealtime?.parcel?.pickupStops) && rideRealtime.parcel.pickupStops.length > 1 ? (
+              <div className="bg-slate-100 border border-slate-200 rounded-2xl px-3 py-2.5 flex flex-col gap-1.5">
+                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Pickup OTPs</span>
+                {rideRealtime.parcel.pickupStops.map((stop, idx) => (
+                  <div key={idx} className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-slate-600">Stop #{Number(stop.stopIndex ?? idx) + 1}</span>
+                    {stop.status === 'picked_up' ? (
+                      <span className="text-[10px] font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">Picked ✓</span>
+                    ) : (
+                      <span className="text-sm font-black text-slate-900 tracking-wider">{stop.otp || otp}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : otp ? (
               <div className="bg-slate-100 border border-slate-200 rounded-2xl px-4 py-3 flex flex-col items-center">
                 <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-0.5">OTP</span>
                 <span className="text-xl font-black text-slate-900 leading-none">{otp}</span>
               </div>
-            )}
+            ) : null}
           </div>
 
           {/* Action Grid */}

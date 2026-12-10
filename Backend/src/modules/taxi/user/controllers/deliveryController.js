@@ -12,7 +12,7 @@ export const createDelivery = async (req, res) => {
     const { createCodDelivery } = await import('./rideController.js');
     return createCodDelivery(req, res);
   }
-  const { pickup, drop, pickupAddress, dropAddress, fare, vehicleTypeId, vehicleTypeIds, vehicleIconType, vehicleIconUrl, paymentMethod, parcel, scheduledAt } = req.body;
+  const { pickup, drop, pickupAddress, dropAddress, fare, vehicleTypeId, vehicleTypeIds, vehicleIconType, vehicleIconUrl, paymentMethod, parcel, pickupStops, scheduledAt } = req.body;
 
   const delivery = await createDeliveryRecord({
     userId: req.auth.sub,
@@ -27,6 +27,7 @@ export const createDelivery = async (req, res) => {
     vehicleIconUrl,
     paymentMethod,
     parcel,
+    pickupStops,
     scheduledAt,
   });
 
@@ -37,9 +38,9 @@ export const createDelivery = async (req, res) => {
 };
 
 export const getDeliveryQuote = async (req, res) => {
-  const { vehicleTypeId, pickup, drop, parcel } = req.body;
+  const { vehicleTypeId, pickup, drop, parcel, pickupStops } = req.body;
 
-  const quote = await getDeliveryQuoteBreakdown({ vehicleTypeId, pickup, drop, parcel });
+  const quote = await getDeliveryQuoteBreakdown({ vehicleTypeId, pickup, drop, parcel, pickupStops });
 
   res.json({
     success: true,

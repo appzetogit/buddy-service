@@ -186,6 +186,34 @@ const normalizeParcelProof = (proof = {}) => ({
   at: proof?.at || null,
 });
 
+const normalizeParcelPickupStops = (stops = []) => {
+  const list = Array.isArray(stops) ? stops.filter(Boolean).slice(0, 3) : [];
+  return list.map((stop, index) => ({
+    stopIndex: Number.isFinite(Number(stop?.stopIndex)) ? Number(stop.stopIndex) : index,
+    address: String(stop?.address || '').trim(),
+    location: {
+      type: 'Point',
+      coordinates: Array.isArray(stop?.location?.coordinates)
+        ? stop.location.coordinates.map(Number)
+        : [Number(stop?.lng || 0), Number(stop?.lat || 0)],
+    },
+    contactName: String(stop?.contactName || '').trim(),
+    contactMobile: String(stop?.contactMobile || '').trim(),
+    instructions: String(stop?.instructions || '').trim().slice(0, 500),
+    otp: /^\d{4}$/.test(String(stop?.otp || '')) ? String(stop.otp) : generateRideOtp(),
+    otpVerifiedAt: stop?.otpVerifiedAt || null,
+    arrivedAt: stop?.arrivedAt || null,
+    pickedUpAt: stop?.pickedUpAt || null,
+    pickupProof: {
+      url: String(stop?.pickupProof?.url || '').trim(),
+      at: stop?.pickupProof?.at || null,
+    },
+    status: ['pending', 'arrived', 'picked_up'].includes(String(stop?.status || ''))
+      ? String(stop.status)
+      : 'pending',
+  }));
+};
+
 const normalizeParcelPayload = (parcel = {}) => ({
   category: String(parcel.category || '').trim(),
   weight: String(parcel.weight || '').trim(),
@@ -204,6 +232,9 @@ const normalizeParcelPayload = (parcel = {}) => ({
   voiceNote: normalizeParcelVoiceNote(parcel.voiceNote),
   cashPayer: String(parcel.cashPayer || '').trim().toLowerCase() === 'receiver' ? 'receiver' : 'sender',
   instructions: String(parcel.instructions || parcel.specialInstructions || '').trim().slice(0, 500),
+  ...(Array.isArray(parcel.pickupStops) && parcel.pickupStops.length > 0
+    ? { pickupStops: normalizeParcelPickupStops(parcel.pickupStops) }
+    : {}),
 });
 
 const normalizeIntercityPayload = (intercity = {}) => ({
@@ -1024,9 +1055,13 @@ export const createRideRecord = async ({
   const requestedBookingMode = String(bookingMode || '').trim().toLowerCase();
   const normalizedServiceType = normalizeServiceType(serviceType);
 
+  const multiPickupWaypoints = Array.isArray(parcel?.pickupStops) && parcel.pickupStops.length > 1
+    ? parcel.pickupStops.slice(1).map((s) => s?.location?.coordinates).filter(Boolean)
+    : [];
+
   // Never fatal: `resolveRideRoute` swallows its own failures and returns null,
   // so a routing outage costs a polyline rather than the booking.
-  const resolvedRoute = await resolveRideRoute({ pickupCoords, dropCoords });
+  const resolvedRoute = await resolveRideRoute({ pickupCoords, dropCoords, stops: multiPickupWaypoints });
 
   // Deliveries send neither figure, and a rider's estimate is only ever a
   // guess, so the routed values win where we have them.
@@ -1938,8 +1973,20 @@ const rideStatusConfig = {
 const assertParcelProof = (ride, nextStatus) => {
   if (String(ride?.serviceType || '') !== 'parcel') return;
 
-  if (nextStatus === RIDE_LIVE_STATUS.STARTED && !String(ride?.parcel?.pickupProof?.url || '').trim()) {
-    throw new ApiError(400, 'Upload a photo of the parcel before starting the delivery');
+  const stops = Array.isArray(ride?.parcel?.pickupStops) ? ride.parcel.pickupStops : [];
+  if (nextStatus === RIDE_LIVE_STATUS.STARTED) {
+    if (stops.length > 1) {
+      const pendingPhoto = stops.find((s) => !String(s?.pickupProof?.url || '').trim());
+      if (pendingPhoto) {
+        throw new ApiError(400, `Upload a parcel photo for Pickup #${Number(pendingPhoto.stopIndex) + 1} before starting`);
+      }
+      const pendingOtp = stops.find((s) => !s?.otpVerifiedAt);
+      if (pendingOtp) {
+        throw new ApiError(400, `Verify OTP for Pickup #${Number(pendingOtp.stopIndex) + 1} before starting`);
+      }
+    } else if (!String(ride?.parcel?.pickupProof?.url || '').trim()) {
+      throw new ApiError(400, 'Upload a photo of the parcel before starting the delivery');
+    }
   }
 
   if (nextStatus === RIDE_LIVE_STATUS.COMPLETED && !String(ride?.parcel?.deliveryProof?.url || '').trim()) {
@@ -1949,10 +1996,9 @@ const assertParcelProof = (ride, nextStatus) => {
 
 /// Records a parcel proof photo against the ride.
 ///
-/// `stage` is 'pickup' or 'delivery'. The updated ride comes back so the driver
-/// app can go straight on to the status change it was held up on. The Delivery
-/// mirror is refreshed too, since ride details read the parcel from there.
-export const saveParcelProof = async ({ rideId, driverId, stage, imageUrl }) => {
+/// `stage` is 'pickup' or 'delivery'. For multi-pickup parcels, `stopIndex` (0..2)
+/// records the photo on that specific pickup stop as well as mirroring to `parcel.pickupProof`.
+export const saveParcelProof = async ({ rideId, driverId, stage, imageUrl, stopIndex }) => {
   const normalizedStage = String(stage || '').trim().toLowerCase();
 
   if (!['pickup', 'delivery'].includes(normalizedStage)) {
@@ -1965,13 +2011,44 @@ export const saveParcelProof = async ({ rideId, driverId, stage, imageUrl }) => 
     throw new ApiError(400, 'A parcel photo is required');
   }
 
-  const field = normalizedStage === 'pickup' ? 'parcel.pickupProof' : 'parcel.deliveryProof';
+  const now = new Date();
+  let ride = null;
 
-  const ride = await Ride.findOneAndUpdate(
-    { _id: rideId, driverId, serviceType: 'parcel' },
-    { $set: { [field + '.url']: url, [field + '.at']: new Date() } },
-    { returnDocument: 'after' },
-  );
+  if (normalizedStage === 'pickup' && stopIndex !== undefined && stopIndex !== null && stopIndex !== '') {
+    const idx = Number(stopIndex);
+    if (!Number.isInteger(idx) || idx < 0 || idx > 2) {
+      throw new ApiError(400, 'Invalid pickup stop index');
+    }
+    const existing = await Ride.findOne({ _id: rideId, driverId, serviceType: 'parcel' }).lean();
+    if (!existing) {
+      throw new ApiError(404, 'Parcel delivery not found for this driver');
+    }
+    const stops = Array.isArray(existing?.parcel?.pickupStops) ? existing.parcel.pickupStops : [];
+    const targetIdx = stops.findIndex((s) => Number(s.stopIndex) === idx);
+    if (stops.length > 0 && targetIdx === -1) {
+      throw new ApiError(404, 'Pickup stop not found');
+    }
+    const setPayload = {
+      'parcel.pickupProof.url': url,
+      'parcel.pickupProof.at': now,
+    };
+    if (targetIdx >= 0) {
+      setPayload[`parcel.pickupStops.${targetIdx}.pickupProof.url`] = url;
+      setPayload[`parcel.pickupStops.${targetIdx}.pickupProof.at`] = now;
+    }
+    ride = await Ride.findOneAndUpdate(
+      { _id: rideId, driverId, serviceType: 'parcel' },
+      { $set: setPayload },
+      { returnDocument: 'after' },
+    );
+  } else {
+    const field = normalizedStage === 'pickup' ? 'parcel.pickupProof' : 'parcel.deliveryProof';
+    ride = await Ride.findOneAndUpdate(
+      { _id: rideId, driverId, serviceType: 'parcel' },
+      { $set: { [field + '.url']: url, [field + '.at']: now } },
+      { returnDocument: 'after' },
+    );
+  }
 
   if (!ride) {
     throw new ApiError(404, 'Parcel delivery not found for this driver');

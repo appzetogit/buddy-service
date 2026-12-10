@@ -183,6 +183,11 @@ const deliverySchema = new mongoose.Schema(
         url: { type: String, default: '' },
         at: { type: Date, default: null },
       },
+      /// Optional multi-pickup stops (max 3: A, B, C -> 1 final drop).
+      pickupStops: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: [],
+      },
     },
     waitingMinutes: {
       type: Number,

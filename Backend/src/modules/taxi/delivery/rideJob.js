@@ -129,7 +129,19 @@ export const buildRideJob = async (ride, { riderPosition = null, partnerId = nul
     // 'paid' once the rider has paid online (during or after the trip).
     paymentStatus: ['paid', 'captured', 'completed'].includes(String(raw.driverPaymentCollection?.status || '')) ? 'paid' : 'pending',
     // COD with an advance: the advance was paid up front, the driver collects only the rest in cash.
-    payment: { method: isCash ? 'cash' : 'online', amountDue: isCash ? amountToCollect : 0, ...(cod ? { cod } : {}) },
+    payment: {
+      method: isCash ? 'cash' : 'online',
+      amountDue: isCash ? amountToCollect : 0,
+      ...(cod ? { cod } : {}),
+      ...(raw.driverPaymentCollection?.linkUrl ? {
+        paymentLink: {
+          id: raw.driverPaymentCollection.providerId || '',
+          shortUrl: raw.driverPaymentCollection.linkUrl || '',
+          status: raw.driverPaymentCollection.status || 'issued',
+          amount: Number(raw.driverPaymentCollection.amount || amountToCollect || 0),
+        },
+      } : {}),
+    },
     amountToCollect: isCash ? amountToCollect : 0,
     cod,
 
@@ -157,7 +169,34 @@ export const buildRideJob = async (ride, { riderPosition = null, partnerId = nul
       /** Outstation: tripType, returnDate, travelDate, fromCity, toCity, distance, vehicleName and the server's fare breakdown (pricing). */
       intercity: raw.intercity || null,
       bookingMode: raw.bookingMode || 'normal',
-      parcel: raw.parcel || null,
+      parcel: raw.parcel
+        ? {
+            ...raw.parcel,
+            pickupStops: Array.isArray(raw.parcel.pickupStops)
+              ? raw.parcel.pickupStops.map((s) => ({
+                  stopIndex: s.stopIndex,
+                  address: s.address || '',
+                  location: s.location || null,
+                  contactName: s.contactName || '',
+                  contactMobile: s.contactMobile || '',
+                  instructions: s.instructions || '',
+                  otpVerified: Boolean(s.otpVerifiedAt),
+                  otpVerifiedAt: s.otpVerifiedAt || null,
+                  arrivedAt: s.arrivedAt || null,
+                  pickedUpAt: s.pickedUpAt || null,
+                  pickupProof: s.pickupProof || null,
+                  status: s.status || 'pending',
+                }))
+              : [],
+          }
+        : null,
+      isMultiPickup: Array.isArray(raw.parcel?.pickupStops) && raw.parcel.pickupStops.length > 1,
+      pickupCount: Array.isArray(raw.parcel?.pickupStops) && raw.parcel.pickupStops.length > 0
+        ? raw.parcel.pickupStops.length
+        : 1,
+      pickedUpCount: Array.isArray(raw.parcel?.pickupStops) && raw.parcel.pickupStops.length > 0
+        ? raw.parcel.pickupStops.filter((s) => s.status === 'picked_up').length
+        : (raw.startedAt ? 1 : 0),
       stops: raw.stops || [],
       vehicleIconType: raw.vehicleIconType || '',
       vehicleIconUrl: raw.vehicleIconUrl || '',

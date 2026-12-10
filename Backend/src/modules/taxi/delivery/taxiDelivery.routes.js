@@ -4,8 +4,10 @@ import { requireRoles } from '../../../core/roles/role.middleware.js';
 import { RIDER_PLATFORM_ROLES } from '../shared/partner.js';
 import {
   acceptRideController,
+  arrivePickupStopController,
   cashCollectedController,
   completeRideController,
+  createRidePaymentLinkController,
   getRideJob,
   giveBackRideController,
   listAvailableRides,
@@ -18,6 +20,8 @@ import {
   startRideController,
   submitBidController,
   updateRideLocationController,
+  verifyPickupStopController,
+  verifyRidePaymentLinkController,
 } from './taxiDelivery.controller.js';
 
 /**
@@ -42,6 +46,10 @@ taxiDeliveryRouter.patch('/rides/:rideId/reached-pickup', ...riderOnly, reachedP
 taxiDeliveryRouter.post('/rides/:rideId/start', ...riderOnly, startRideController);
 taxiDeliveryRouter.patch('/rides/:rideId/reached-drop', ...riderOnly, reachedDropController);
 taxiDeliveryRouter.patch('/rides/:rideId/cash-collected', ...riderOnly, cashCollectedController);
+taxiDeliveryRouter.post('/rides/:rideId/payment-link', ...riderOnly, createRidePaymentLinkController);
+taxiDeliveryRouter.get('/rides/:rideId/payment-link/status', ...riderOnly, verifyRidePaymentLinkController);
 taxiDeliveryRouter.patch('/rides/:rideId/complete', ...riderOnly, completeRideController);
 taxiDeliveryRouter.post('/rides/:rideId/parcel-proof', ...riderOnly, parcelProofController);
+taxiDeliveryRouter.patch('/rides/:rideId/pickup-stops/:stopIndex/arrived', ...riderOnly, arrivePickupStopController);
+taxiDeliveryRouter.post('/rides/:rideId/pickup-stops/:stopIndex/verify', ...riderOnly, verifyPickupStopController);
 taxiDeliveryRouter.post('/rides/:rideId/location', ...riderOnly, updateRideLocationController);
