@@ -816,7 +816,7 @@ export default function RestaurantsList() {
     }
 
     const estimatedDeliveryTimeValue =
-      restaurant.estimatedDeliveryTime ||
+      restaurant.prepTime ||
       restaurant.onboarding?.step4?.estimatedDeliveryTime ||
       ""
 

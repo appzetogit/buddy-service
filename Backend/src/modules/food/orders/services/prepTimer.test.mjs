@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { restaurantPrepForOrder, startPrepTimer, prepDelayMinutes } from './order-lifecycle.policy.js';
 
 // restaurant's own prep time wins over dishes; dishes / default only when it has none
-assert.equal(restaurantPrepForOrder({ estimatedDeliveryTimeMinutes: 20 }, [{ preparationTime: '40 mins' }]), 20);
+assert.equal(restaurantPrepForOrder({ prepTimeMinutes: 20 }, [{ preparationTime: '40 mins' }]), 20);
 assert.equal(restaurantPrepForOrder({}, [{ preparationTime: '40 mins' }, { preparationTime: '10' }]), 40);
-assert.equal(restaurantPrepForOrder({ estimatedDeliveryTimeMinutes: 0 }, []), 15);
+assert.equal(restaurantPrepForOrder({ prepTimeMinutes: 0 }, []), 15);
 
 const t0 = new Date('2026-12-10T10:00:00Z');
 const min = (n) => new Date(t0.getTime() + n * 60000);

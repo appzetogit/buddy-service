@@ -223,7 +223,7 @@ export async function createOrder(userId, dto, options = {}) {
   const scheduledAtDate = assertValidScheduledAt(dto.scheduledAt, now);
 
   const restaurants = await FoodRestaurant.find({ _id: { $in: restaurantIds } })
-    .select("status restaurantName zoneId location isAcceptingOrders name profileReviewStatus estimatedDeliveryTimeMinutes")
+    .select("status restaurantName zoneId location isAcceptingOrders name profileReviewStatus prepTimeMinutes")
     .lean();
 
   if (restaurants.length === 0) throw new ValidationError("Restaurants not found");

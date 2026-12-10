@@ -190,6 +190,9 @@ const restaurantSchema = new mongoose.Schema(
     },
     /** Per-restaurant packaging fee charged to customer (falls back to global fee settings). */
     packagingFee: { type: Number, min: 0 },
+    // What the restaurant entered: kitchen preparation time. Customers see estimatedDeliveryTime (= prep + travel).
+    prepTime: { type: String },
+    prepTimeMinutes: { type: Number },
     estimatedDeliveryTime: { type: String },
     /** Numeric delivery time in minutes for filtering/sorting. */
     estimatedDeliveryTimeMinutes: { type: Number, index: true },

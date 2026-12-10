@@ -1131,10 +1131,10 @@ export default function JoiningRequest() {
                               </div>
                             </div>
                           )}
-                          {r?.estimatedDeliveryTime && (
+                          {(r?.prepTime || r?.estimatedDeliveryTime) && (
                             <div className="p-2.5 rounded-xl bg-slate-50/50 border border-slate-100 shadow-none">
                               <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">Preparation Time</p>
-                              <p className="text-sm font-semibold text-slate-800">{r.estimatedDeliveryTime} min</p>
+                              <p className="text-sm font-semibold text-slate-800">{r.prepTime || r.estimatedDeliveryTime} min</p>
                             </div>
                           )}
                           <div className="p-2.5 rounded-xl bg-slate-50/50 border border-slate-100 shadow-none">

@@ -83,8 +83,8 @@ const normalizeDetailsFormFromRestaurant = (restaurant) => {
     email: restaurant?.email || "",
     cuisinesText: Array.isArray(restaurant?.cuisines) ? restaurant.cuisines.join(", ") : "",
     estimatedDeliveryTimeMinutes:
-      restaurant?.estimatedDeliveryTimeMinutes ??
-      restaurant?.estimatedDeliveryTime ??
+      // Preparation time (customers see this + travel as the delivery time); blank for restaurants that never set it.
+      restaurant?.prepTimeMinutes ??
       "",
     offer: restaurant?.offer || "",
     outletTimings: restaurant?.outletTimings && typeof restaurant.outletTimings === "object"

@@ -50,4 +50,15 @@ String? prepLabel(DateTime? due, DateTime now) {
 
 ## Notes
 - Item-level `preparationTime` is only a fallback now (used when a restaurant has no prep time saved).
-- The restaurant web panel still auto-marks an order ready when its **delivery ETA** (not the prep time) runs out; the Flutter app can keep its own rule.
+
+## Update: customer delivery time, auto-ready, old orders
+1. **Customer-facing delivery time = prep time + 15 min.** The server now stores both. A restaurant that enters `15-20 mins`
+   gets `prepTime: "15-20 mins"` / `prepTimeMinutes: 20` and customers see `estimatedDeliveryTime: "30-35 mins"`
+   (`estimatedDeliveryTimeMinutes: 35`, used by the delivery-time sort/filter). **No change in customer pages**: keep reading `estimatedDeliveryTime`.
+2. **Restaurant / admin forms must read `prepTime`, not `estimatedDeliveryTime`.**
+   - Restaurant profile API now also returns `prepTime` and `prepTimeMinutes`; show `prepTime` in the "Preparation time" field.
+   - Onboarding progress API: `step2.estimatedDeliveryTime` already returns the prep time the restaurant entered (no app change).
+   - You still **send** the prep time in the existing `estimatedDeliveryTime` request field (admin edit may send `estimatedDeliveryTimeMinutes` as a number = prep minutes). The server derives the customer delivery time.
+   - Restaurants registered before this release have no `prepTime` (blank); their customer delivery time is unchanged and their orders use the dishes' prep times until a prep time is saved.
+3. **Auto-ready is off on web.** The web panel no longer marks an order ready by itself when the delivery ETA runs out; the restaurant marks it ready. Do not add such a timer in Flutter.
+4. **Orders accepted before this release** were backfilled with a prep clock (start = accept time, due = start + the order's prep minutes), so they also show the countdown / late flag.

@@ -1,4 +1,5 @@
 import { timeSlotFilter } from '../../shared/timeSlot.js';
+import { prepTimeFields } from '../../shared/prepTime.js';
 import { getRestaurantOrderableStatus } from '../../shared/utils/restaurantAvailability.js';
 import { zoneRestaurantIds } from '../../shared/zoneRestaurants.js';
 import { FoodRestaurant } from '../models/restaurant.model.js';
@@ -248,6 +249,9 @@ const toRestaurantProfile = (doc) => {
         profileImage: doc.profileImage ? { url: doc.profileImage } : null,
         menuImages,
         coverImages,
+        // Restaurant forms edit the preparation time; customer pages use estimatedDeliveryTime (prep + travel).
+        prepTime: doc.prepTime || '',
+        prepTimeMinutes: Number.isFinite(Number(doc.prepTimeMinutes)) ? Number(doc.prepTimeMinutes) : null,
         estimatedDeliveryTime: doc.estimatedDeliveryTime || '',
         estimatedDeliveryTimeMinutes:
             Number.isFinite(Number(doc.estimatedDeliveryTimeMinutes))
@@ -450,8 +454,8 @@ export const registerRestaurant = async (payload, files) => {
                 landmark: landmark || ''
             },
             cuisines: cuisines || [],
-            estimatedDeliveryTime: estimatedDeliveryTimeText || undefined,
-            estimatedDeliveryTimeMinutes: estimatedDeliveryTimeMinutes ?? undefined,
+            ...(prepTimeFields(estimatedDeliveryTimeText)
+                ?? { estimatedDeliveryTime: estimatedDeliveryTimeText || undefined, estimatedDeliveryTimeMinutes: estimatedDeliveryTimeMinutes ?? undefined }),
             panNumber,
             nameOnPan,
             gstRegistered,
@@ -527,6 +531,8 @@ export const getCurrentRestaurantProfile = async (restaurantId) => {
                 'menuImages',
                 'estimatedDeliveryTime',
                 'estimatedDeliveryTimeMinutes',
+                'prepTime',
+                'prepTimeMinutes',
                 'diningSettings',
                 'isAcceptingOrders',
                 'status',
@@ -752,6 +758,8 @@ export const updateCurrentRestaurantDiningSettings = async (restaurantId, body =
                 'openDays',
                 'estimatedDeliveryTime',
                 'estimatedDeliveryTimeMinutes',
+                'prepTime',
+                'prepTimeMinutes',
                 'diningSettings',
                 'isAcceptingOrders',
                 'status',
@@ -982,8 +990,14 @@ export const updateRestaurantProfile = async (restaurantId, body = {}) => {
 
     if (body.estimatedDeliveryTime !== undefined) {
         const estimatedDeliveryTimeText = String(body.estimatedDeliveryTime || '').trim();
-        update.estimatedDeliveryTime = estimatedDeliveryTimeText;
-        update.estimatedDeliveryTimeMinutes = parseEstimatedDeliveryMinutes(estimatedDeliveryTimeText) ?? undefined;
+        // The restaurant edits its preparation time; the customer-facing delivery time follows it.
+        const prepFields = prepTimeFields(estimatedDeliveryTimeText);
+        if (prepFields) {
+            Object.assign(update, prepFields);
+        } else {
+            update.estimatedDeliveryTime = estimatedDeliveryTimeText;
+            update.estimatedDeliveryTimeMinutes = parseEstimatedDeliveryMinutes(estimatedDeliveryTimeText) ?? undefined;
+        }
     }
 
     if (body.menuImages !== undefined) {
@@ -1220,6 +1234,8 @@ export const updateRestaurantProfile = async (restaurantId, body = {}) => {
                     'upiQrImage',
                     'estimatedDeliveryTime',
                     'estimatedDeliveryTimeMinutes',
+                    'prepTime',
+                    'prepTimeMinutes',
                     'zoneId'
                 ].join(' ')
             }
@@ -1304,6 +1320,8 @@ export const updateRestaurantProfile = async (restaurantId, body = {}) => {
                     'upiQrImage',
                     'estimatedDeliveryTime',
                     'estimatedDeliveryTimeMinutes',
+                    'prepTime',
+                    'prepTimeMinutes',
                     'zoneId'
                 ].join(' ')
             }

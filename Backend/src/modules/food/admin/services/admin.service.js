@@ -1,4 +1,5 @@
 import { timeSlotFromBody } from '../../shared/timeSlot.js';
+import { prepTimeFields } from '../../shared/prepTime.js';
 import mongoose from 'mongoose';
 
 import { idsFor } from '../../../../core/admin/zoneScope.js';
@@ -2849,17 +2850,18 @@ export async function updateRestaurantById(id, body = {}) {
 
     if (body.offer !== undefined) doc.offer = toStr(body.offer);
 
+    // Admin edits the restaurant's preparation time; the customer-facing delivery time follows it.
+    // A blank value leaves the saved times alone.
     if (body.estimatedDeliveryTime !== undefined) {
-        doc.estimatedDeliveryTime = toStr(body.estimatedDeliveryTime);
+        const prepFields = prepTimeFields(toStr(body.estimatedDeliveryTime));
+        if (prepFields) Object.assign(doc, prepFields);
     }
     if (body.estimatedDeliveryTimeMinutes !== undefined) {
         const minutes = toFiniteNumber(body.estimatedDeliveryTimeMinutes);
-        if (minutes === null) {
-            doc.estimatedDeliveryTimeMinutes = undefined;
-        } else if (minutes < 0) {
+        if (minutes !== null && minutes < 0) {
             throw new ValidationError('estimatedDeliveryTimeMinutes must be >= 0');
-        } else {
-            doc.estimatedDeliveryTimeMinutes = Math.round(minutes);
+        } else if (minutes !== null) {
+            Object.assign(doc, prepTimeFields(`${Math.round(minutes)} mins`));
         }
     }
 
@@ -3831,7 +3833,7 @@ export async function createRestaurantByAdmin(body) {
         panImage: toUrl(body.panImage),
         gstImage: toUrl(body.gstImage),
         fssaiImage: toUrl(body.fssaiImage),
-        estimatedDeliveryTime: toStr(body.estimatedDeliveryTime),
+        ...(prepTimeFields(toStr(body.estimatedDeliveryTime)) ?? { estimatedDeliveryTime: toStr(body.estimatedDeliveryTime) }),
         featuredDish: toStr(body.featuredDish),
         featuredPrice: typeof body.featuredPrice === 'number' ? body.featuredPrice : (parseFloat(body.featuredPrice) || undefined),
         offer: toStr(body.offer),

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { prepTimeFields } from '../../shared/prepTime.js';
 import { assertPolicyAccepted } from '../../../common/partnerPolicy/partnerPolicy.service.js';
 import { FoodRestaurant } from "../models/restaurant.model.js";
 import {
@@ -150,7 +151,8 @@ const buildOnboardingPayload = (doc, outletTimings = null) => {
         outletTimings: outletTimings || onboarding.step2?.outletTimings || null,
         menuImageUrls: doc?.menuImages,
         profileImageUrl: doc?.profileImage,
-        estimatedDeliveryTime: doc?.estimatedDeliveryTime,
+        // The form shows the preparation time the restaurant entered (old records: its saved time).
+        estimatedDeliveryTime: doc?.prepTime || doc?.estimatedDeliveryTime,
       },
       step3: onboarding.step3 || {
         pan: {
@@ -383,7 +385,10 @@ export const saveOnboardingStep = async (restaurantId, stepNumber, payload, file
   if (step === 2) {
     const cuisines = parseCsvOrArray(payload.cuisines);
     restaurant.cuisines = cuisines;
-    restaurant.estimatedDeliveryTime = String(payload.estimatedDeliveryTime || "").trim() || undefined;
+    // The restaurant enters its preparation time; customers see prep + travel as the delivery time.
+    const prepFields = prepTimeFields(payload.estimatedDeliveryTime);
+    if (prepFields) Object.assign(restaurant, prepFields);
+    else restaurant.estimatedDeliveryTime = String(payload.estimatedDeliveryTime || "").trim() || undefined;
 
     let outletTimings = parseOutletTimingsInput(payload.outletTimings);
     if (!outletTimings) {
@@ -420,7 +425,7 @@ export const saveOnboardingStep = async (restaurantId, stepNumber, payload, file
       outletTimings: savedTimings,
       menuImageUrls: restaurant.menuImages,
       profileImageUrl: restaurant.profileImage,
-      estimatedDeliveryTime: restaurant.estimatedDeliveryTime,
+      estimatedDeliveryTime: restaurant.prepTime || restaurant.estimatedDeliveryTime,
     };
   }
 

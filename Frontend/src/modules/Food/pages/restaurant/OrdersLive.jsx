@@ -3271,8 +3271,13 @@ function PreparingOrders({
   // Track which orders have been marked as ready to avoid duplicate API calls
   const markedReadyOrdersRef = useRef(new Set());
 
+  // Auto-marking an order "ready" when the delivery ETA runs out is OFF: it hid real kitchen delays.
+  // The restaurant marks ready itself; late orders are flagged from the prep clock instead.
+  const AUTO_MARK_READY_WHEN_ETA_ENDS = false;
+
   // Auto-mark orders as ready when ETA reaches 0
   useEffect(() => {
+    if (!AUTO_MARK_READY_WHEN_ETA_ENDS) return;
     if (!currentTime || orders.length === 0) return;
 
     const checkAndMarkReady = async () => {

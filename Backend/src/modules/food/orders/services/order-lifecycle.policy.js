@@ -903,7 +903,7 @@ export function applyCancellationSettlement(order, { cancelledBy = 'system', not
  * applies to every item it sells; with none set, the slowest dish's preparationTime (or the default) is used.
  */
 export function restaurantPrepForOrder(restaurant, items = []) {
-  const own = Number(restaurant?.estimatedDeliveryTimeMinutes);
+  const own = Number(restaurant?.prepTimeMinutes);
   return Number.isFinite(own) && own > 0 ? Math.round(own) : computeRestaurantPrepMinutes(items);
 }
 
