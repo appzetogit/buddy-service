@@ -27,6 +27,7 @@ import { initRazorpayPayment } from "@food/utils/razorpay"
 import { toast } from "sonner"
 import { getCompanyNameAsync } from "@food/utils/businessSettings"
 import { calculateDistance, resolveEntityId } from "@food/utils/common"
+import { hasTimeSlot, isInTimeSlot, slotText } from "@food/utils/timeSlot"
 import { useCompanyName } from "@food/hooks/useCompanyName"
 import { getRestaurantAvailabilityStatus, parseTimeToMinutes } from "@food/utils/restaurantAvailability"
 import useAppBackNavigation from "@food/hooks/useAppBackNavigation"
@@ -470,6 +471,12 @@ function Cart() {
   const subtotal = pricing?.subtotal || cart.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0)
 
 
+  // Dishes with an ordering window (days / months / daily time) can be ordered instantly only inside it;
+  // otherwise the order has to be scheduled for a time inside the window.
+  const slotBlockedItems = cart.filter((i) => !isInTimeSlot(i))
+  const slotBlockedNow = slotBlockedItems.length > 0
+  const hasSlotItems = cart.some(hasTimeSlot)
+
   const availableTimeSlots = useMemo(() => {
     if (!isScheduled || !scheduledDate || !restaurantData) return []
 
@@ -508,6 +515,9 @@ function Cart() {
         const timeString = `${String(actualHour).padStart(2, '0')}:00`
         const displayString = `${display12}:00 ${period}`
 
+        // Every dish in the cart must be orderable at that moment (its own days / months / time window).
+        if (!cart.every((i) => isInTimeSlot(i, new Date(`${targetStr}T${timeString}:00`)))) continue
+
         slots.push({ value: timeString, label: displayString })
       }
 
@@ -515,7 +525,15 @@ function Cart() {
     } catch {
       return []
     }
-  }, [isScheduled, scheduledDate, restaurantData])
+  }, [isScheduled, scheduledDate, restaurantData, cart])
+
+  // A dish outside its window cannot be ordered instantly: switch to scheduled mode.
+  useEffect(() => {
+    if (!slotBlockedNow || isScheduled) return
+    const now = new Date()
+    setIsScheduled(true)
+    setScheduledDate(new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().split('T')[0])
+  }, [slotBlockedNow, isScheduled])
 
   // Reset scheduledTime if it's no longer valid in the new slots
   useEffect(() => {
@@ -1829,6 +1847,11 @@ function Cart() {
         toast.error("Scheduled time must be in the future")
         return
       }
+      const outside = cart.find((i) => !isInTimeSlot(i, scheduleDateObj))
+      if (outside) {
+        toast.error(`${outside.name} can be ordered only ${slotText(outside)}. Pick a time inside that window.`)
+        return
+      }
     }
 
     const finalRestaurantId =
@@ -2650,11 +2673,19 @@ function Cart() {
                         const todayStr = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().split('T')[0]
                         setScheduledDate(todayStr)
                       }
-                    }} className="border-b border-dashed border-gray-500 font-bold outline-none">
+                    }} disabled={isScheduled && slotBlockedNow} className="border-b border-dashed border-gray-500 font-bold outline-none disabled:opacity-40">
                       {isScheduled ? "Cancel schedule" : "Schedule it"}
                     </button>
                   </p>
                 </div>
+
+                {slotBlockedNow && (
+                  <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-800">
+                    {slotBlockedItems.map((i) => (
+                      <p key={i.id}><b>{i.name}</b> can be ordered only {slotText(i)}. Schedule it for a time inside that window.</p>
+                    ))}
+                  </div>
+                )}
 
                 {isScheduled && (
                   <div className="mt-3 flex flex-col sm:flex-row gap-2.5 pt-2.5 border-t border-gray-100 dark:border-gray-800">
@@ -2663,7 +2694,7 @@ function Cart() {
                       <input
                         type="date"
                         min={new Date().toLocaleDateString('en-CA')}
-                        max={new Date(Date.now() + 86400000).toLocaleDateString('en-CA')}
+                        max={new Date(Date.now() + (hasSlotItems ? 7 : 1) * 86400000).toLocaleDateString('en-CA')}
                         value={scheduledDate}
                         onChange={(e) => setScheduledDate(e.target.value)}
                         className="w-full text-xs p-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-[#0a0a0a] text-gray-800 dark:text-gray-200 focus:outline-none focus:border-[#16A34A]"

@@ -3554,6 +3554,8 @@ export async function getFoods(query) {
         preparationTime: f.preparationTime || '',
         availableFrom: f.availableFrom || '',
         availableTo: f.availableTo || '',
+        availableDays: f.availableDays || [],
+        availableMonths: f.availableMonths || [],
         approvalStatus: f.approvalStatus || 'approved',
         createdAt: f.createdAt,
         updatedAt: f.updatedAt

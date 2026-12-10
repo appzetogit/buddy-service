@@ -47,3 +47,73 @@ Future<TimeOfDay?> pick(BuildContext context, TimeOfDay initial) => showTimePick
 
 `GET /api/v1/food/restaurant/menu` returns only 20 items per page. To load one item for editing, call
 `GET /api/v1/food/restaurant/menu?itemId=<foodId>` instead of searching the first page.
+
+
+---
+
+# UPDATE (supersedes the section above where they differ): days + months, always listed, schedule-only outside the window
+
+
+## What changed
+A dish can now have an **instant-order window**: daily time (`availableFrom`–`availableTo`), weekdays and months.
+- The dish is **always listed** to customers (24 h) — it is no longer hidden outside its window.
+- Inside the window the customer can order it **instantly**.
+- Outside the window the customer can **only schedule** it, for a time that falls inside the window.
+- All times are **IST (Asia/Kolkata)**.
+
+## New / changed fields on a food item (menu, admin list, search)
+| Field | Type | Meaning |
+|---|---|---|
+| `availableFrom` / `availableTo` | `"HH:mm"` 24h, or `""` | Daily window. `from > to` runs past midnight. `""` = all day |
+| `availableDays` | `int[]` 0=Sun … 6=Sat | `[]` = every day |
+| `availableMonths` | `int[]` 1=Jan … 12=Dec | `[]` = every month |
+| `timeSlotLabel` | string | e.g. `8:00 AM - 10:00 AM` (menu API) |
+| `orderableNow` | bool | Server's view at response time (menu API). Prefer recomputing locally, see below |
+
+Overnight window with days: the part after midnight belongs to the **previous** day's window
+(Sunday 22:00–02:00 includes Monday 01:00).
+
+## Restaurant / Admin apps (add or edit food)
+Send in create/update body (same endpoints as before):
+```json
+{ "availableFrom": "08:00", "availableTo": "10:00", "availableDays": [0,6], "availableMonths": [1,2,3] }
+```
+- Send `""` for both times and `[]` for days/months to clear the restriction.
+- Empty array or all 7 days / all 12 months = no restriction.
+- Time changes do **not** need re-approval.
+- UI: time pickers + 7 day chips + 12 month chips (none selected = every day/month).
+- Invalid values (day outside 0–6, month outside 1–12, from == to) return 422.
+
+## Customer app
+1. Show every dish. If it has a window, show a note: `Available now · 8:00 AM - 10:00 AM · Sun · Jan, Feb`
+   or `Schedule only · …` (amber).
+2. Store the 4 fields on the cart line.
+3. Cart: if **any** cart item is outside its window **now** → force "Scheduled" mode, no "Order now".
+4. Schedule picker: allow only date/time where **every** cart item is inside its window
+   (check with the function below). Allow dates up to **7 days** ahead when the cart has windowed items
+   (server limit: min 30 min, max 7 days ahead).
+5. Place order with `scheduledAt` (ISO with offset). Scheduled orders already activate automatically near that time.
+
+```dart
+bool inSlot(Map f, DateTime at) {
+  final ist = at.toUtc().add(const Duration(hours: 5, minutes: 30));
+  final from = f['availableFrom'] ?? '', to = f['availableTo'] ?? '';
+  final days = List<int>.from(f['availableDays'] ?? []);
+  final months = List<int>.from(f['availableMonths'] ?? []);
+  final clock = '${ist.hour.toString().padLeft(2, '0')}:${ist.minute.toString().padLeft(2, '0')}';
+  if (months.isNotEmpty && !months.contains(ist.month)) return false;
+  final hasWindow = from != '' && to != '';
+  final day = ist.weekday % 7; // Dart: Mon=1..Sun=7 -> Sun=0
+  final slotDay = hasWindow && from.compareTo(to) > 0 && clock.compareTo(to) < 0 ? (day + 6) % 7 : day;
+  if (days.isNotEmpty && !days.contains(slotDay)) return false;
+  if (!hasWindow) return true;
+  return from.compareTo(to) < 0
+      ? clock.compareTo(from) >= 0 && clock.compareTo(to) < 0
+      : clock.compareTo(from) >= 0 || clock.compareTo(to) < 0;
+}
+```
+
+## Server enforcement (already live)
+Order create checks each item at the order time (`scheduledAt` or now). Outside the window the API returns 422:
+`"<dish>" can be ordered only 8:00 AM to 10:00 AM | Sun. Schedule it for a time inside that window.`
+Show that message and open the schedule picker.

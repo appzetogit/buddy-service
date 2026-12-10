@@ -1,6 +1,18 @@
 import { Clock, Minus, Plus, Utensils } from "lucide-react"
 import { hasFoodVariants } from "@food/utils/foodVariants"
 import VegIndicator from "./VegIndicator"
+import { hasTimeSlot, isInTimeSlot, slotText } from "@food/utils/timeSlot"
+
+// Shown when a dish has a time window: green = orderable now, amber = schedule only.
+function SlotNote({ item }) {
+  if (!hasTimeSlot(item)) return null
+  const now = isInTimeSlot(item)
+  return (
+    <p className={`text-[10px] font-medium leading-tight ${now ? "text-green-700" : "text-amber-700"}`}>
+      {now ? "Available now" : "Schedule only"} · {slotText(item)}
+    </p>
+  )
+}
 import { FOOD_IMAGE_FALLBACK } from "./restaurantDetailsTheme"
 
 function QuantityControl({ quantity, disabled, onDecrement, onIncrement, addLabel = "Add" }) {
@@ -109,6 +121,7 @@ export function MenuDishCarouselCard({
       </div>
       <div className="flex-1 p-2 flex flex-col gap-1">
         <h3 className="font-semibold text-gray-900 dark:text-white text-xs line-clamp-2 leading-tight">{item.name}</h3>
+        <SlotNote item={item} />
         <ItemMetaBadges item={item} priceLabel={priceLabel} className="mt-0.5" />
         <div className="mt-auto pt-1 flex justify-end" onClick={(e) => e.stopPropagation()}>
           <QuantityControl
@@ -182,6 +195,7 @@ export function MenuDishListCard({
         <h3 className="font-semibold text-gray-900 dark:text-white text-[13px] sm:text-sm leading-tight line-clamp-2">
           {item.name}
         </h3>
+        <SlotNote item={item} />
 
         <div className="flex items-center justify-between gap-2 mt-0.5">
           <ItemMetaBadges item={item} priceLabel={priceLabel} className="mt-0" />

@@ -1486,6 +1486,10 @@ function RestaurantDetailsContent() {
       isVeg: item.isVeg === true, // Use strict check
       foodType: item.foodType, // Include foodType for robustness
       preparationTime: item.preparationTime, // Add preparationTime property
+      availableFrom: item.availableFrom || '',
+      availableTo: item.availableTo || '',
+      availableDays: item.availableDays || [],
+      availableMonths: item.availableMonths || [],
       priceOnOtherPlatforms: item.priceOnOtherPlatforms || null, // Include platform pricing for savings display
       otherPlatformGst: item.otherPlatformGst ?? null,
       latitude: restaurantLat,

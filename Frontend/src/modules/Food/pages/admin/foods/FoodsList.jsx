@@ -28,6 +28,8 @@ const createFoodForm = () => ({
   preparationTime: "",
   availableFrom: "",
   availableTo: "",
+  availableDays: [],
+  availableMonths: [],
 })
 
 const createVariantDraft = (variant = {}) => ({
@@ -149,6 +151,8 @@ export default function FoodsList() {
               preparationTime: f.preparationTime || "",
               availableFrom: f.availableFrom || "",
               availableTo: f.availableTo || "",
+              availableDays: f.availableDays || [],
+              availableMonths: f.availableMonths || [],
               isAvailable: f.isAvailable !== false,
               createdAt: f.createdAt,
               updatedAt: f.updatedAt,
@@ -302,6 +306,8 @@ export default function FoodsList() {
       preparationTime: String(food.preparationTime || ""),
       availableFrom: food.availableFrom || "",
       availableTo: food.availableTo || "",
+      availableDays: food.availableDays || [],
+      availableMonths: food.availableMonths || [],
     })
     setSelectedImageFile(null)
     setImagePreviewUrl(String(food.image || ""))
@@ -439,6 +445,8 @@ export default function FoodsList() {
         preparationTime: String(foodForm.preparationTime || "").trim(),
         availableFrom: foodForm.availableFrom,
         availableTo: foodForm.availableTo,
+        availableDays: foodForm.availableDays || [],
+        availableMonths: foodForm.availableMonths || [],
       }
 
       if (foodFormMode === "edit") {

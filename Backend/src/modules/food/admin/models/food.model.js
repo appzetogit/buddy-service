@@ -28,6 +28,9 @@ const foodSchema = new mongoose.Schema(
         // Daily window (IST, 24h "HH:mm") in which the dish is shown and can be ordered; empty = all day.
         availableFrom: { type: String, default: '' },
         availableTo: { type: String, default: '' },
+        // Weekdays (0=Sunday..6) and months (1..12) the dish can be ordered on; empty = every day / month.
+        availableDays: { type: [Number], default: [] },
+        availableMonths: { type: [Number], default: [] },
         // Customer ratings of this dish (from delivered orders). `rating` is the average, rounded to 1 decimal.
         rating: { type: Number, default: 0, min: 0, max: 5 },
         totalRatings: { type: Number, default: 0, min: 0 },

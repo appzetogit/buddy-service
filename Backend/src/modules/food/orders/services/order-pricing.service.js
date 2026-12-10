@@ -1,4 +1,4 @@
-import { isInTimeSlot, timeSlotLabel } from '../../shared/timeSlot.js';
+import { isInTimeSlot, slotDescription } from '../../shared/timeSlot.js';
 import mongoose from 'mongoose';
 import { FoodRestaurant } from '../../restaurant/models/restaurant.model.js';
 import { FoodFeeSettings } from '../../admin/models/feeSettings.model.js';
@@ -56,7 +56,7 @@ export async function validateAndHydrateCartItems(items = [], at = new Date()) {
 
   const catalogItems = await FoodItem.find({ _id: { $in: ids } })
     .select(
-      'name price variants image description foodType isAvailable preparationTime restaurantId approvalStatus availableFrom availableTo',
+      'name price variants image description foodType isAvailable preparationTime restaurantId approvalStatus availableFrom availableTo availableDays availableMonths',
     )
     .lean();
 
@@ -142,7 +142,7 @@ export async function validateAndHydrateCartItems(items = [], at = new Date()) {
     }
 
     if (!isInTimeSlot(doc, at)) {
-      throw new ValidationError(`"${doc.name}" is available only from ${timeSlotLabel(doc).replace(' - ', ' to ')}`);
+      throw new ValidationError(`"${doc.name}" can be ordered only ${slotDescription(doc)}. Schedule it for a time inside that window.`);
     }
 
     const lineRestaurantId = String(line.restaurantId || '');

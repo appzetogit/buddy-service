@@ -1,4 +1,4 @@
-import { timeSlotFilter, timeSlotLabel } from '../../shared/timeSlot.js';
+import { timeSlotFilter, timeSlotLabel, isInTimeSlot } from '../../shared/timeSlot.js';
 import { byRank } from '../../../../core/displayOrder/displayOrder.js';
 import mongoose from 'mongoose';
 import { ValidationError } from '../../../../core/auth/errors.js';
@@ -85,7 +85,10 @@ const buildMenuFromFoods = async (foods = [], options = {}) => {
             preparationTime: food.preparationTime || '',
             availableFrom: food.availableFrom || '',
             availableTo: food.availableTo || '',
+            availableDays: food.availableDays || [],
+            availableMonths: food.availableMonths || [],
             timeSlotLabel: timeSlotLabel(food),
+            orderableNow: isInTimeSlot(food),
             createdAt: food.createdAt,
             updatedAt: food.updatedAt
         });

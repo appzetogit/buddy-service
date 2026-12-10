@@ -149,7 +149,7 @@ export default function ItemDetailsPage() {
     setVariants(itemVariants.map(createVariantDraft))
     setBasePrice(itemVariants.length === 0 ? item.price?.toString() || "" : "")
     setPreparationTime(item.preparationTime || "")
-    setTimeSlot({ availableFrom: item.availableFrom || "", availableTo: item.availableTo || "" })
+    setTimeSlot({ availableFrom: item.availableFrom || "", availableTo: item.availableTo || "", availableDays: item.availableDays || [], availableMonths: item.availableMonths || [] })
     setGst(item.gst?.toString() || "5.0")
     setIsRecommended(item.isRecommended || false)
     setIsInStock(item.isAvailable !== false)
