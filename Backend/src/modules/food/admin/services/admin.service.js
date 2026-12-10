@@ -4382,6 +4382,16 @@ export async function expireExpiredOffers() {
 export async function getDeliveryJoinRequests(query) {
     const { getJoinRequests, ONBOARDING_SERVICES } = await import('../../../../core/identity/driverOnboardingAdmin.service.js');
     const { service: svcParam, ...rest } = query || {};
+    if (String(svcParam) === 'all') {
+        // One row per driver: everyone who is in this state (pending / denied) for at least one service.
+        const merged = new Map();
+        for (const s of ONBOARDING_SERVICES) {
+            for (const row of (await getJoinRequests(s, rest)).requests) {
+                if (!merged.has(String(row.identityId))) merged.set(String(row.identityId), row);
+            }
+        }
+        return { requests: [...merged.values()].map((row, i) => ({ ...row, sl: i + 1, service: 'all' })) };
+    }
     const svc = svcParam && ONBOARDING_SERVICES.includes(String(svcParam)) ? String(svcParam) : 'food';
     return getJoinRequests(svc, rest);
 }
@@ -4488,8 +4498,12 @@ export async function updateDeliverySupportTicket(id, body = {}) {
 
 // ----- Delivery partners (approved list) -----
 export async function getDeliveryPartners(query) {
-    const { page = 1, limit = 30, search } = query;
+    const { page = 1, limit = 30, search, service } = query;
     const filter = { status: 'approved' };
+    // Only riders who applied for this service (food / quickCommerce / taxi).
+    if (['food', 'quickCommerce', 'taxi'].includes(String(service))) {
+        filter.identityId = { $in: await BuddyIdentity.find({ onboardingServices: String(service) }).distinct('_id') };
+    }
     if (search && typeof search === 'string' && search.trim()) {
         const term = search.trim();
         filter.$or = [
@@ -4534,8 +4548,22 @@ export async function getDeliveryPartners(query) {
         (orderCounts || []).map((c) => [String(c._id), c.count])
     );
 
+    // Which services each rider has, and whether each is approved / pending / rejected.
+    const { getEffectiveServiceStatus, ONBOARDING_SERVICES } = await import('../../../../core/identity/driverOnboardingAdmin.service.js');
+    const identities = await BuddyIdentity.find({ _id: { $in: list.map((p) => p.identityId).filter(Boolean) } })
+        .select('onboardingServices serviceStatuses').lean();
+    const identityById = new Map(identities.map((i) => [String(i._id), i]));
+    const servicesOf = (doc) => {
+        const identity = identityById.get(String(doc.identityId));
+        if (!identity) return [];
+        return ONBOARDING_SERVICES
+            .map((s) => ({ service: s, status: getEffectiveServiceStatus(identity, s, doc).status }))
+            .filter((x) => x.status !== 'not_enabled');
+    };
+
     const deliveryPartners = list.map((doc, index) => ({
         _id: doc._id,
+        services: servicesOf(doc),
         sl: skip + index + 1,
         name: doc.name || '',
         email: doc.email || '',

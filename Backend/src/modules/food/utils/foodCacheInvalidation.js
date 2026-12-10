@@ -79,12 +79,15 @@ export async function invalidateAfterAdminRestaurantMutation() {
 }
 
 export async function invalidateAfterAdminCategoryMutation() {
+    // The public foods list is cached too: a deactivated category's items must vanish at once.
+    await invalidateCache('public_foods:*');
     await invalidateFoodRestaurantMenuCaches();
     await invalidateFoodRestaurantListCaches();
     await invalidateFoodSearchCaches();
 }
 
 export async function invalidateAfterAdminFoodMutation() {
+    await invalidateCache('public_foods:*');
     await invalidateFoodRestaurantMenuCaches();
     await invalidateFoodSearchCaches();
     await invalidateFoodRestaurantListCaches();

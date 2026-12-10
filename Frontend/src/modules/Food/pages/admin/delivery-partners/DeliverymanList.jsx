@@ -57,11 +57,13 @@ export default function DeliverymanList() {
   const [deletingDeliveryId, setDeletingDeliveryId] = useState(null)
   const [statusFilter, setStatusFilter] = useState("all")
   const [zoneFilter, setZoneFilter] = useState("all")
+  const [serviceFilter, setServiceFilter] = useState("all")
   const [visibleColumns, setVisibleColumns] = useState({
     si: true,
     name: true,
     contact: true,
     zone: true,
+    services: true,
     totalOrders: true,
     pocketBalance: true,
     availabilityStatus: true,
@@ -90,6 +92,7 @@ export default function DeliverymanList() {
         page: currentPage,
         limit: PAGE_SIZE,
         ...(debouncedSearch ? { search: debouncedSearch } : {}),
+        ...(serviceFilter !== "all" ? { service: serviceFilter } : {}),
       }
 
       const [partnersResponse, walletsResponse] = await Promise.allSettled([
@@ -143,7 +146,7 @@ export default function DeliverymanList() {
     } finally {
       setLoading(false)
     }
-  }, [currentPage, debouncedSearch])
+  }, [currentPage, debouncedSearch, serviceFilter])
 
   useEffect(() => {
     fetchDeliverymen()
@@ -434,6 +437,16 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
                  <option value="offline">Offline</option>
                </select>
                <select
+                 value={serviceFilter}
+                 onChange={(e) => { setServiceFilter(e.target.value); setCurrentPage(1) }}
+                 className="px-3 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-slate-400 min-w-[140px]"
+               >
+                 <option value="all">All Services</option>
+                 <option value="food">Food</option>
+                 <option value="quickCommerce">Marketplace</option>
+                 <option value="taxi">Taxi</option>
+               </select>
+               <select
                  value={zoneFilter}
                  onChange={(e) => setZoneFilter(e.target.value)}
                  className="px-3 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-slate-400 min-w-[160px]"
@@ -537,6 +550,9 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
                         </div>
                       </th>
                     )}
+                    {visibleColumns.services && (
+                      <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">Services</th>
+                    )}
                     {visibleColumns.totalOrders && (
                       <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
                         <div className="flex items-center gap-2">
@@ -628,6 +644,25 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
                         {visibleColumns.zone && (
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span className="text-sm text-slate-700">{dm.zone}</span>
+                          </td>
+                        )}
+                        {visibleColumns.services && (
+                          <td className="px-6 py-4">
+                            <div className="flex flex-wrap gap-1">
+                              {(dm.services || []).length === 0 ? <span className="text-xs text-slate-400">-</span> : dm.services.map((s) => (
+                                <span
+                                  key={s.service}
+                                  title={s.status}
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                    s.status === "approved" ? "bg-green-50 text-green-700 border-green-200"
+                                      : s.status === "rejected" ? "bg-red-50 text-red-700 border-red-200"
+                                      : "bg-amber-50 text-amber-700 border-amber-200"
+                                  }`}
+                                >
+                                  {s.service === "quickCommerce" ? "Marketplace" : s.service === "taxi" ? "Taxi" : "Food"}
+                                </span>
+                              ))}
+                            </div>
                           </td>
                         )}
                         {visibleColumns.totalOrders && (

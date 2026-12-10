@@ -11,6 +11,7 @@ const debugError = (...args) => {}
 
 
 const SERVICE_TABS = [
+  { value: "all", label: "All" },
   { value: "food", label: "Food" },
   { value: "quickCommerce", label: "Marketplace" },
   { value: "taxi", label: "Taxi" },
@@ -18,7 +19,7 @@ const SERVICE_TABS = [
 
 export default function JoinRequest() {
   const [activeTab, setActiveTab] = useState("pending")
-  const [activeService, setActiveService] = useState("food")
+  const [activeService, setActiveService] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
