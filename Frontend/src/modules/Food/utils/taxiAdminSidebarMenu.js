@@ -22,7 +22,7 @@ const flattenSubItems = (subItems = [], prefix = "") =>
   subItems.flatMap((sub) =>
     sub.subItems?.length
       ? flattenSubItems(sub.subItems, `${prefix}${sub.label} - `)
-      : [{ label: `${prefix}${sub.label}`, path: toPath(sub.path) }]
+      : [{ label: `${prefix}${sub.label}`, path: toPath(sub.path), ...(sub.hidden ? { hidden: true } : {}) }]
   )
 
 const toItem = (item) => {

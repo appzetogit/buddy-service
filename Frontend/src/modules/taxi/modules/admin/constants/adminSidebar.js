@@ -103,7 +103,7 @@ export const ADMIN_SIDEBAR_SECTIONS = [
             ],
           },
           { label: 'Delete Request Drivers', path: '/admin/drivers/delete-requests', permission: 'drivers.view' },
-          { label: 'Driver Needed Documents', path: '/admin/drivers/documents', permission: 'drivers.view' },
+          { label: 'Driver Needed Documents', path: '/admin/drivers/documents', permission: 'drivers.view', hidden: true },
           //  { label: 'Driver Bulk Upload', path: '/admin/drivers/bulk-upload', permission: 'drivers.view' },
           // Hidden from the menu (route and API still exist): nothing in the driver / rider apps or the wallet and withdrawal flow reads this list.
           // { label: 'Payment Methods', path: '/admin/drivers/payment-methods', permission: 'wallet.view' },
