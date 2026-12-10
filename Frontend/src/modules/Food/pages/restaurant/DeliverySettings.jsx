@@ -228,7 +228,7 @@ export default function DeliverySettings() {
                   <motion.div 
                     className="flex items-center gap-2"
                     initial={false}
-                    animate={{ scale: deliveryStatus ? 1.05 : 1 }}
+                    animate={{ scale: 1 }}
                     transition={{ duration: 0.2 }}
                   >
                     <div className={`w-2 h-2 rounded-full ${deliveryStatus ? "bg-green-500 animate-pulse" : "bg-gray-600"}`}></div>

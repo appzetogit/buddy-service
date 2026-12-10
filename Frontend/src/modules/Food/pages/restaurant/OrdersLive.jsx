@@ -1126,7 +1126,7 @@ const getInitialCountdown = (order) => {
   return Math.max(0, Math.min(windowSeconds, remaining));
 }
 
-export default function OrdersLive() {
+export default function OrdersLive({ initialFilter = "new" }) {
   const navigate = useNavigate();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const {
@@ -1135,7 +1135,7 @@ export default function OrdersLive() {
     setActiveFilter,
     isTransitioning,
     setIsTransitioning,
-  } = useOrderFilters("new");
+  } = useOrderFilters(initialFilter);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const contentRef = useRef(null);

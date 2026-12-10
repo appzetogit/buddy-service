@@ -74,6 +74,7 @@ const SIDEBAR_SECTIONS_ALL = [
       { id: "orders", label: "Live orders", icon: FileText, route: `${RESTAURANT_BASE}/orders/live` },
       { id: "reservations", label: "Reservations", icon: Calendar, route: `${RESTAURANT_BASE}/reservations` },
       { id: "order-history", label: "Order history", icon: FileText, route: `${RESTAURANT_BASE}/orders/all` },
+      { id: "order-schedule", label: "Schedule", icon: Calendar, route: `${RESTAURANT_BASE}/orders/scheduled` },
     ],
   },
   {

@@ -92,6 +92,7 @@ export default function RestaurantRouter() {
             <Route index element={<Dashboard />} />
             <Route path="orders" element={<Navigate to="orders/live" replace />} />
             <Route path="orders/live" element={<OrdersLive />} />
+            <Route path="orders/scheduled" element={<OrdersLive initialFilter="scheduled" />} />
             <Route path="orders/all" element={<AllOrdersPage />} />
             <Route path="orders/:id" element={<OrderDetails />} />
             <Route path="notifications" element={<RestaurantNotifications />} />

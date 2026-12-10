@@ -4,9 +4,8 @@ export const ORDER_FILTER_TABS = [
   { id: "preparing", label: "Preparing" },
   { id: "ready", label: "Ready" },
   { id: "out-for-delivery", label: "Out for delivery" },
-  { id: "scheduled", label: "Scheduled" },
-  { id: "table-booking", label: "Table Booking" },
   { id: "completed", label: "Completed" },
+  { id: "scheduled", label: "Scheduled" },
   { id: "cancelled", label: "Cancelled" },
 ]
 
