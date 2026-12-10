@@ -35,7 +35,7 @@ import {
 
 const SubCategories = () => {
   const { user: authUser } = useAuth();
-  const currentUser = useMemo(() => authUser || getCurrentUser("admin"), [authUser]);
+  const currentUser = useMemo(() => getCurrentUser("admin") || authUser, [authUser]);
   const [resolvedPermissions, setResolvedPermissions] = useState({});
 
   useEffect(() => {
@@ -107,6 +107,27 @@ const SubCategories = () => {
   useEffect(() => {
     fetchCategories();
   }, []);
+
+  // Switch a category on/off straight from the list. Off hides it AND everything under it (sub-categories,
+  // products) from the app; on brings back what this switch hid (see categoryCascade.service.js).
+  const toggleStatus = async (cat) => {
+    const next = cat.status === "active" ? "inactive" : "active";
+    if (
+      next === "inactive" &&
+      !window.confirm(`Deactivate "${cat.name}"? It and everything under it will be hidden from the app until you activate it again.`)
+    ) {
+      return;
+    }
+    try {
+      const body = new FormData();
+      body.append("status", next);
+      const res = await adminApi.updateCategory(cat._id || cat.id, body);
+      toast.success(describeCategoryCascade(res?.data?.cascade, next === "active" ? "Category activated" : "Category deactivated"));
+      fetchCategories(typeof page !== "undefined" ? page : undefined);
+    } catch (error) {
+      toast.error(extractCategoryApiError(error, "Could not change the status"));
+    }
+  };
 
   const fetchCategories = async () => {
     setIsLoading(true);
@@ -467,6 +488,14 @@ const SubCategories = () => {
                           }>
                           {cat.status}
                         </Badge>
+                      {canEdit && (
+                        <button
+                          type="button"
+                          onClick={() => toggleStatus(cat)}
+                          className="ml-2 text-xs font-medium text-blue-600 hover:underline">
+                          {cat.status === "active" ? "Deactivate" : "Activate"}
+                        </button>
+                      )}
                       </td>
                       <td className="py-3 px-4 text-right space-x-2">
                         {canEdit && (

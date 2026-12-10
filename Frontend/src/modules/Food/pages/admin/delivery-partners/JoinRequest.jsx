@@ -499,7 +499,7 @@ export default function JoinRequest() {
                     <tr>
                       <td colSpan={9} className="px-6 py-20 text-center">
                         <p className="text-sm text-slate-500">
-                          {error ? "Error loading requests" : "No requests found"}
+                          {error ? "Error loading requests" : activeService === "all" ? "No requests found" : `No ${activeTab === "pending" ? "pending" : "denied"} ${SERVICE_TABS.find((t) => t.value === activeService)?.label} requests (see the All tab for every driver)`}
                         </p>
                       </td>
                     </tr>
@@ -558,10 +558,31 @@ export default function JoinRequest() {
                           <span className="text-sm text-slate-700">{request.vehicleType}</span>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="text-sm text-slate-700">
-                            {request.servicesLabel ||
-                              (Array.isArray(request.services) ? request.services.join(", ") : "—")}
-                          </span>
+                          {request.serviceStatuses ? (
+                            <div className="flex flex-wrap gap-1">
+                              {SERVICE_TABS.filter((t) => t.value !== "all" && request.serviceStatuses[t.value]?.status && request.serviceStatuses[t.value].status !== "not_enabled").map((t) => {
+                                const st = request.serviceStatuses[t.value].status
+                                return (
+                                  <span
+                                    key={t.value}
+                                    title={st}
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                      st === "approved" ? "bg-green-50 text-green-700 border-green-200"
+                                        : st === "rejected" ? "bg-red-50 text-red-700 border-red-200"
+                                        : "bg-amber-50 text-amber-700 border-amber-200"
+                                    }`}
+                                  >
+                                    {t.label}: {st}
+                                  </span>
+                                )
+                              })}
+                            </div>
+                          ) : (
+                            <span className="text-sm text-slate-700">
+                              {request.servicesLabel ||
+                                (Array.isArray(request.services) ? request.services.join(", ") : "—")}
+                            </span>
+                          )}
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex flex-col gap-1">
