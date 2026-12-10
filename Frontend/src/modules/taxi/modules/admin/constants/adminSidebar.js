@@ -54,6 +54,10 @@ export const ADMIN_SIDEBAR_SECTIONS = [
           { label: 'Zone', path: '/admin/pricing/zone', permission: 'zones.view' },
           { label: 'Airport', path: '/admin/pricing/airport', permission: 'airports.view' },
           { label: 'Set Price', path: '/admin/pricing/set-price', permission: 'set_prices.view' },
+          { label: 'App Modules', path: '/admin/pricing/app-modules', permission: 'settings.view' },
+          { label: 'Vehicle Type', path: '/admin/pricing/vehicle-type', permission: 'vehicle_types.view' },
+          { label: 'Transport Ride Settings', path: '/admin/settings/business/transport-ride', permission: 'settings.view' },
+          { label: 'Wallet Settings', path: '/admin/settings/app/wallet', permission: 'settings.view' },
           //{ label: 'Goods Types', path: '/admin/pricing/goods-types', permission: 'goods_types.view' },
         ],
       },
@@ -127,41 +131,42 @@ export const ADMIN_SIDEBAR_SECTIONS = [
       },
     ],
   },
-  {
-    title: 'Settings',
-    items: [
-      {
-        icon: Settings,
-        label: 'Business Settings',
-        permission: 'settings.view',
-        subItems: [
-          { label: 'Transport Ride Settings', path: '/admin/settings/business/transport-ride', permission: 'settings.view' },
-        ],
-      },
-      {
-        icon: Smartphone,
-        label: 'App Settings',
-        permission: 'settings.view',
-        subItems: [
-          { label: 'Wallet Settings', path: '/admin/settings/app/wallet', permission: 'settings.view' },
-          // { label: 'Mobile App Landing/Onboard Screens Settings', path: '/admin/settings/app/onboard', permission: 'settings.view' },
-        ],
-      },
-      {
-        icon: Layers,
-        label: 'User App Management',
-        permission: 'settings.view',
-        subItems: [
-          { label: 'App Modules', path: '/admin/pricing/app-modules', permission: 'settings.view' },
-          { label: 'Vehicle Type', path: '/admin/pricing/vehicle-type', permission: 'vehicle_types.view' },
-          { label: 'Home Sections', path: '/admin/settings/user-app/home-sections', permission: 'settings.view' },
-          { label: 'Everything In Minutes', path: '/admin/settings/user-app/everything-in-minutes', permission: 'settings.view' },
-          { label: 'Explore Cards', path: '/admin/settings/user-app/explore-cards', permission: 'settings.view' },
-          { label: 'Promo Banners', path: '/admin/settings/user-app/promo-banners', permission: 'settings.view' },
-          { label: 'Go Places', path: '/admin/settings/user-app/go-places', permission: 'settings.view' },
-          { label: 'Footer Content', path: '/admin/settings/user-app/footer-content', permission: 'settings.view' },
-        ],
-      },
-    ],
-  },
+  // Hidden: Business Settings / App Settings / User App Management moved into Price Management (App Modules, Vehicle Type, Transport Ride, Wallet); the rest hidden. Routes untouched.
+  //   {
+  //     title: 'Settings',
+  //     items: [
+  //       {
+  //         icon: Settings,
+  //         label: 'Business Settings',
+  //         permission: 'settings.view',
+  //         subItems: [
+  //           { label: 'Transport Ride Settings', path: '/admin/settings/business/transport-ride', permission: 'settings.view' },
+  //         ],
+  //       },
+  //       {
+  //         icon: Smartphone,
+  //         label: 'App Settings',
+  //         permission: 'settings.view',
+  //         subItems: [
+  //           { label: 'Wallet Settings', path: '/admin/settings/app/wallet', permission: 'settings.view' },
+  //           // { label: 'Mobile App Landing/Onboard Screens Settings', path: '/admin/settings/app/onboard', permission: 'settings.view' },
+  //         ],
+  //       },
+  //       {
+  //         icon: Layers,
+  //         label: 'User App Management',
+  //         permission: 'settings.view',
+  //         subItems: [
+  //           { label: 'App Modules', path: '/admin/pricing/app-modules', permission: 'settings.view' },
+  //           { label: 'Vehicle Type', path: '/admin/pricing/vehicle-type', permission: 'vehicle_types.view' },
+  //           { label: 'Home Sections', path: '/admin/settings/user-app/home-sections', permission: 'settings.view' },
+  //           { label: 'Everything In Minutes', path: '/admin/settings/user-app/everything-in-minutes', permission: 'settings.view' },
+  //           { label: 'Explore Cards', path: '/admin/settings/user-app/explore-cards', permission: 'settings.view' },
+  //           { label: 'Promo Banners', path: '/admin/settings/user-app/promo-banners', permission: 'settings.view' },
+  //           { label: 'Go Places', path: '/admin/settings/user-app/go-places', permission: 'settings.view' },
+  //           { label: 'Footer Content', path: '/admin/settings/user-app/footer-content', permission: 'settings.view' },
+  //         ],
+  //       },
+  //     ],
+  //   },
 ];
