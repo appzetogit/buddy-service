@@ -5,6 +5,8 @@ import { getRoadDistanceKm, getRoadDistancesFromOrigin } from '../../../services
 const MAPS_TIMEOUT_MS = 8000;
 
 const getMapsApiKey = () =>
+  process.env.GOOGLE_MAPS_BACKEND_API_KEY ||
+  process.env.GOOGLE_MAPS_SERVER_API_KEY ||
   config.googleMapsApiKey ||
   process.env.GOOGLE_MAPS_API_KEY ||
   process.env.GOOGLE_MAP_API_KEY ||

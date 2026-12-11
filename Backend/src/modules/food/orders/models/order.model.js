@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { whatsappOrderStatusPlugin } from '../../../../core/notifications/whatsappOrderStatus.plugin.js';
 import { buildLocationSchema } from '../../../../core/location/location.schema.js';
@@ -668,8 +669,8 @@ orderSchema.index({ 'pickups.restaurantId': 1, orderStatus: 1, createdAt: -1 });
 
 orderSchema.pre('save', async function (next) {
     if (!this.order_id) {
-        const timestamp = Date.now().toString().slice(-4);
-        const random = Math.floor(100 + Math.random() * 900);
+        const timestamp = Date.now().toString().slice(-5);
+        const random = crypto.randomInt(10000, 100000);
         this.order_id = `FOD-${timestamp}${random}`;
     }
     // Synchronize camelCase alias to satisfy unique index 'orderId_1'
