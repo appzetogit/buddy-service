@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { DriverSelfieCheck } from './driverSelfieCheck.model.js';
 import { FoodDeliveryPartner } from '../../modules/food/delivery/models/deliveryPartner.model.js';
 import { ForbiddenError, ValidationError, NotFoundError } from '../auth/errors.js';
-import { uploadFoodImage, deleteFoodImage } from '../../modules/food/shared/services/imageUpload.service.js';
+import { uploadFoodImage, deleteFoodImage } from '../../modules/food/services/foodImage.service.js';
 import { logger } from '../../utils/logger.js';
 
 export const SELFIE_TRIGGER_EVERY = 3;
