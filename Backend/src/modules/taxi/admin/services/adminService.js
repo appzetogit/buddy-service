@@ -55,6 +55,7 @@ import { Driver } from '../../driver/models/Driver.js';
 import { Zone } from '../../driver/models/Zone.js';
 import { getScope, idsFor, runWithScope } from '../../../../core/admin/zoneScope.js';
 import { Ride } from '../../user/models/Ride.js';
+import { BuddyIdentity } from '../../../../core/identity/buddyIdentity.model.js';
 import { AppLanguage } from '../models/AppLanguage.js';
 import { RideModule } from '../models/RideModule.js';
 import { TaxiAppModule } from '../models/TaxiAppModule.js';
@@ -1873,6 +1874,8 @@ const DRIVER_LIST_SELECT = [
   'wallet',
   'deletionRequest',
   'approve',
+  'taxiApproved',
+  'identityId',
   'status',
   'createdAt',
   'updatedAt',
@@ -3122,9 +3125,38 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
   const start = (safePage - 1) * safeLimit;
 
   const query = { deletedAt: null };
+  const andConditions = [];
   if (currentAdmin) {
     assertAdminPermission(currentAdmin, 'drivers.view', 'drivers');
     Object.assign(query, buildServiceLocationScopeQuery(currentAdmin));
+  }
+
+  // Only show drivers who opted into Taxi in BuddyIdentity (exclude Food/Marketplace-only drivers),
+  // and align Taxi approval filtering with BuddyIdentity.serviceStatuses.taxi.status.
+  const taxiFilterIdentities = await BuddyIdentity.find({
+    roles: 'DRIVER',
+    $or: [
+      { onboardingServices: { $ne: 'taxi' } },
+      { 'serviceStatuses.taxi.status': { $ne: 'approved' } },
+    ],
+  })
+    .select('_id onboardingServices serviceStatuses.taxi.status')
+    .lean();
+
+  const notOptedTaxiIds = [];
+  const taxiNotApprovedIds = [];
+  for (const ident of taxiFilterIdentities) {
+    const services = Array.isArray(ident.onboardingServices) ? ident.onboardingServices : [];
+    const taxiStatus = String(ident.serviceStatuses?.taxi?.status || 'not_enabled');
+    if (!services.includes('taxi') && taxiStatus === 'not_enabled') {
+      notOptedTaxiIds.push(ident._id);
+    } else if (taxiStatus !== 'approved') {
+      taxiNotApprovedIds.push(ident._id);
+    }
+  }
+
+  if (notOptedTaxiIds.length > 0) {
+    andConditions.push({ identityId: { $nin: notOptedTaxiIds } });
   }
 
   if (status) {
@@ -3132,7 +3164,19 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
   }
 
   if (approve !== undefined) {
-    query.approve = approve === 'true' || approve === true || approve === 1;
+    const wantApproved = approve === 'true' || approve === true || approve === 1;
+    if (wantApproved) {
+      query.approve = true;
+      if (taxiNotApprovedIds.length > 0) {
+        andConditions.push({ identityId: { $nin: taxiNotApprovedIds } });
+      }
+    } else if (taxiNotApprovedIds.length > 0) {
+      andConditions.push({
+        $or: [{ approve: false }, { identityId: { $in: taxiNotApprovedIds } }],
+      });
+    } else {
+      query.approve = false;
+    }
   }
 
   if (isOnline !== undefined) {
@@ -3141,12 +3185,18 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
 
   if (search) {
     const regex = new RegExp(String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    query.$or = [
-      { name: regex },
-      { phone: regex },
-      { email: regex },
-      { vehicleNumber: regex }
-    ];
+    andConditions.push({
+      $or: [
+        { name: regex },
+        { phone: regex },
+        { email: regex },
+        { vehicleNumber: regex },
+      ],
+    });
+  }
+
+  if (andConditions.length > 0) {
+    query.$and = andConditions;
   }
 
   const total = await Driver.countDocuments(query);
@@ -3166,10 +3216,23 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
     ),
   ];
 
-  const [serviceLocations] = await Promise.all([
+  const identityIds = [
+    ...new Set(
+      drivers
+        .map((driver) => String(driver.identityId || ''))
+        .filter(Boolean),
+    ),
+  ];
+
+  const [serviceLocations, driverIdentities] = await Promise.all([
     serviceLocationIds.length
       ? ServiceLocation.find({ _id: { $in: serviceLocationIds } })
         .select('_id service_location_name name country')
+        .lean()
+      : [],
+    identityIds.length
+      ? BuddyIdentity.find({ _id: { $in: identityIds } })
+        .select('_id onboardingServices serviceStatuses.taxi')
         .lean()
       : [],
   ]);
@@ -3177,13 +3240,28 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
   const serviceLocationMap = new Map(
     serviceLocations.map((location) => [String(location._id), location]),
   );
+  const identityMap = new Map(
+    driverIdentities.map((ident) => [String(ident._id), ident]),
+  );
 
-  const hydratedDrivers = drivers.map((driver) => ({
-    ...driver,
-    service_location_id: driver.service_location_id
-      ? serviceLocationMap.get(String(driver.service_location_id)) || driver.service_location_id
-      : null,
-  }));
+  const hydratedDrivers = drivers.map((driver) => {
+    const ident = driver.identityId ? identityMap.get(String(driver.identityId)) : null;
+    const taxiSvcStatus = ident?.serviceStatuses?.taxi?.status;
+    const effectiveApproved = taxiSvcStatus
+      ? taxiSvcStatus === 'approved'
+      : Boolean(driver.approve);
+    const effectiveStatus = taxiSvcStatus && taxiSvcStatus !== 'not_enabled'
+      ? taxiSvcStatus
+      : (driver.status || (driver.approve ? 'approved' : 'pending'));
+    return {
+      ...driver,
+      approve: effectiveApproved,
+      status: effectiveStatus,
+      service_location_id: driver.service_location_id
+        ? serviceLocationMap.get(String(driver.service_location_id)) || driver.service_location_id
+        : null,
+    };
+  });
 
   return {
     results: hydratedDrivers.map(serializeDriverListItem),

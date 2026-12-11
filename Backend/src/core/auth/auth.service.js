@@ -560,12 +560,21 @@ export const verifyDeliveryOtpAndLogin = async (phone, otp, fcmToken, platform) 
     await deliveryPartner.save();
   }
 
+  const serviceStatuses = identity.serviceStatuses || {};
+  const capabilities = {
+    food: serviceStatuses?.food?.status && serviceStatuses.food.status !== "not_enabled"
+      ? serviceStatuses.food.status
+      : (deliveryPartner.status || "approved"),
+    quickCommerce: serviceStatuses?.quickCommerce?.status || "not_enabled",
+    taxi: serviceStatuses?.taxi?.status || (deliveryPartner.taxiApproved ? "approved" : "not_enabled"),
+  };
+
   const payload = {
     userId: deliveryPartner._id.toString(),
     role: ROLES.DELIVERY_PARTNER,
     identityId: String(identity._id),
     sub: String(identity._id),
-    capabilities: { food: deliveryPartner.status || "approved" },
+    capabilities,
   };
   const accessToken = signAccessToken(payload);
   const refreshToken = signRefreshToken(payload);
@@ -585,6 +594,14 @@ export const verifyDeliveryOtpAndLogin = async (phone, otp, fcmToken, platform) 
     user: sanitizeDeliveryForAuthResponse(
       deliveryPartner?.toObject?.() || deliveryPartner,
     ),
+    capabilities,
+    services: Array.isArray(identity.onboardingServices) && identity.onboardingServices.length > 0
+      ? identity.onboardingServices
+      : ["food"],
+    onboardingComplete: Boolean(identity.onboardingComplete),
+    onboardingServices: Array.isArray(identity.onboardingServices) ? identity.onboardingServices : [],
+    serviceStatuses,
+    needsOnboarding: false,
     needsRegistration: false,
   };
 };

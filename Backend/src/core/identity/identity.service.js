@@ -125,13 +125,27 @@ const sanitizeIdentityForResponse = (identity) => ({
   isActive: identity.isActive !== false,
   onboardingComplete: Boolean(identity.onboardingComplete),
   onboardingStep: normalizeOnboardingStepForClient(identity.onboardingStep || 'services', identity),
+  onboardingServices: Array.isArray(identity.onboardingServices) ? identity.onboardingServices : [],
+  serviceStatuses: identity.serviceStatuses || {},
   activeService:
     !identity.activeService || identity.activeService === 'none' ? 'off' : identity.activeService,
 });
 
-const summariseCapabilities = (partner) => ({
-  food: partner ? partner.status || 'approved' : 'not_enabled',
-});
+const summariseCapabilities = (partner, identity = null) => {
+  const resolveSvc = (svc, fallback) => {
+    const status = identity?.serviceStatuses?.[svc]?.status;
+    if (status && status !== 'not_enabled') return status;
+    const opted = Array.isArray(identity?.onboardingServices) && identity.onboardingServices.includes(svc);
+    if (opted) return fallback || 'pending';
+    return 'not_enabled';
+  };
+  const foodFallback = partner ? partner.status || 'approved' : 'not_enabled';
+  return {
+    food: identity ? resolveSvc('food', foodFallback) : foodFallback,
+    quickCommerce: identity ? resolveSvc('quickCommerce', foodFallback) : 'not_enabled',
+    taxi: identity ? resolveSvc('taxi', partner?.taxiApproved ? 'approved' : 'pending') : 'not_enabled',
+  };
+};
 
 const upsertIdentity = async (phoneLast10, role, name) => {
   const identity = await BuddyIdentity.findOneAndUpdate(
@@ -324,7 +338,7 @@ export const verifyOtpUnified = async ({
     const tokenPayload = buildTokenPayload(identity, ROLE_DRIVER, {
       userId: partner?._id || identity._id,
       sub: partner?._id || identity._id,
-      capabilities: summariseCapabilities(partner),
+      capabilities: summariseCapabilities(partner, identity),
     });
     const { accessToken, refreshToken } = await issueTokens(tokenPayload);
 
@@ -337,7 +351,9 @@ export const verifyOtpUnified = async ({
       },
     );
 
-    const services = partner ? ['food'] : [];
+    const optedServices = Array.isArray(identity.onboardingServices) && identity.onboardingServices.length > 0
+      ? identity.onboardingServices
+      : (partner ? ['food'] : []);
 
     await consumeOtp(phoneLast10);
     return {
@@ -346,8 +362,8 @@ export const verifyOtpUnified = async ({
       token: accessToken,
       role: ROLE_DRIVER,
       identity: sanitizeIdentityForResponse(identity),
-      capabilities: summariseCapabilities(partner),
-      services,
+      capabilities: summariseCapabilities(partner, identity),
+      services: optedServices,
       isNewUser: isNewIdentity,
       needsOnboarding: false,
       activeService:
