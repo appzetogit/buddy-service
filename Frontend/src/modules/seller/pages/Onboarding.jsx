@@ -811,11 +811,7 @@ export default function SellerOnboarding() {
     } else if (currentStep === 3) {
       const today = new Date().toISOString().split("T")[0];
 
-      if (!form.panNumber?.trim()) {
-        toast.error("PAN number is required");
-        return;
-      }
-      if (!PAN_NUMBER_REGEX.test(form.panNumber)) {
+      if (form.panNumber?.trim() && !PAN_NUMBER_REGEX.test(form.panNumber.trim())) {
         toast.error("Invalid PAN format");
         return;
       }
@@ -1644,9 +1640,8 @@ export default function SellerOnboarding() {
               </h2>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">PAN number <span className="text-green-600">*</span></label>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">PAN number (Optional)</label>
                   <input
-                    required
                     className={`${ONBOARDING_INPUT} uppercase ${form.panNumber && !PAN_NUMBER_REGEX.test(form.panNumber) ? "border-red-400 bg-red-50" : ""}`}
                     placeholder="PAN number (e.g. ABCDE1234F)"
                     value={form.panNumber}

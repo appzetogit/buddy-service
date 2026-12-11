@@ -519,13 +519,10 @@ export default function AddRestaurant() {
 
   const validateStep3 = () => {
     const errors = []
-    if (!step3.panNumber?.trim()) errors.push("PAN number is required")
     if (step3.panNumber?.trim() && !PAN_REGEX.test(step3.panNumber.trim())) errors.push("PAN number must be in valid format")
-    if (!step3.nameOnPan?.trim()) errors.push("Name on PAN is required")
     if (step3.nameOnPan?.trim() && (!NAME_REGEX.test(step3.nameOnPan.trim()) || !hasLetters(step3.nameOnPan))) {
       errors.push("Name on PAN must contain characters only")
     }
-    if (!step3.panImage) errors.push("PAN image is required")
     if (!step3.fssaiNumber?.trim()) errors.push("FSSAI number is required")
     if (step3.fssaiNumber?.trim() && !FSSAI_REGEX.test(step3.fssaiNumber.trim())) errors.push("FSSAI number must be 14 digits")
     if (!step3.fssaiExpiry?.trim()) errors.push("FSSAI expiry date is required")
@@ -1122,10 +1119,10 @@ export default function AddRestaurant() {
   const renderStep3 = () => (
     <div className="space-y-6">
       <section className="bg-white p-4 sm:p-6 rounded-md space-y-4">
-        <h2 className="text-lg font-semibold text-black">PAN details</h2>
+        <h2 className="text-lg font-semibold text-black">PAN details (Optional)</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label className="text-xs text-gray-700">PAN number*</Label>
+            <Label className="text-xs text-gray-700">PAN number (Optional)</Label>
             <Input
               value={step3.panNumber || ""}
               onChange={(e) => setStep3({ ...step3, panNumber: sanitizePan(e.target.value) })}
@@ -1135,7 +1132,7 @@ export default function AddRestaurant() {
             />
           </div>
           <div>
-            <Label className="text-xs text-gray-700">Name on PAN*</Label>
+            <Label className="text-xs text-gray-700">Name on PAN (Optional)</Label>
             <Input
               value={step3.nameOnPan || ""}
               onChange={(e) => setStep3({ ...step3, nameOnPan: normalizeName(e.target.value) })}
@@ -1144,7 +1141,7 @@ export default function AddRestaurant() {
           </div>
         </div>
         <div>
-          <Label className="text-xs text-gray-700">PAN image*</Label>
+          <Label className="text-xs text-gray-700">PAN image (Optional)</Label>
           <Input
             type="file"
             accept="image/*"

@@ -1512,18 +1512,11 @@ export default function RestaurantOnboarding() {
   const validateStep3 = () => {
     const errors = []
 
-    if (!step3.panNumber?.trim()) {
-      errors.push("PAN number is required")
-    } else if (!PAN_NUMBER_REGEX.test(step3.panNumber.trim().toUpperCase())) {
+    if (step3.panNumber?.trim() && !PAN_NUMBER_REGEX.test(step3.panNumber.trim().toUpperCase())) {
       errors.push("PAN number must be valid (e.g., ABCDE1234F)")
     }
-    if (!step3.nameOnPan?.trim()) {
-      errors.push("Name on PAN is required")
-    }
-    // Validate PAN image - must be a File or existing URL
-    if (!step3.panImage) {
-      errors.push("PAN image is required")
-    } else {
+    // PAN image is optional; validate format only when provided
+    if (step3.panImage) {
       const isValidPanImage =
         isUploadableFile(step3.panImage) ||
         (step3.panImage?.url && typeof step3.panImage.url === 'string') ||
@@ -2443,10 +2436,10 @@ export default function RestaurantOnboarding() {
 
   const renderStep3 = () => (
     <div className="rounded-2xl border border-gray-100 bg-white p-3 sm:p-5 space-y-3 sm:space-y-5">
-      <OnboardingSection title="PAN details">
+      <OnboardingSection title="PAN details (Optional)">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
           <div>
-            <Label className="text-xs text-gray-700">PAN number</Label>
+            <Label className="text-xs text-gray-700">PAN number (Optional)</Label>
             <Input
               value={step3.panNumber || ""}
               onChange={(e) => setStep3({ ...step3, panNumber: normalizePAN(e.target.value) })}
@@ -2455,7 +2448,7 @@ export default function RestaurantOnboarding() {
             />
           </div>
           <div>
-            <Label className="text-xs text-gray-700">PAN Card Holder Name</Label>
+            <Label className="text-xs text-gray-700">PAN Card Holder Name (Optional)</Label>
             <Input
               value={step3.nameOnPan || ""}
               onChange={(e) =>
@@ -2469,7 +2462,7 @@ export default function RestaurantOnboarding() {
           </div>
         </div>
         <div>
-          <Label className="text-xs text-gray-700">PAN image</Label>
+          <Label className="text-xs text-gray-700">PAN image (Optional)</Label>
           <Button
             type="button"
             variant="outline"

@@ -70,15 +70,11 @@ const isStepComplete = (stepData, stepNumber) => {
   }
 
   if (stepNumber === 3) {
-    const hasPanImage = isPresentImage(stepData.pan?.image)
     const hasFssaiImage = isPresentImage(stepData.fssai?.image)
     const hasGstImage =
       !stepData.gst?.isRegistered || isPresentImage(stepData.gst?.image)
 
     return (
-      stepData.pan?.panNumber &&
-      stepData.pan?.nameOnPan &&
-      hasPanImage &&
       stepData.fssai?.registrationNumber &&
       hasFssaiImage &&
       hasGstImage &&

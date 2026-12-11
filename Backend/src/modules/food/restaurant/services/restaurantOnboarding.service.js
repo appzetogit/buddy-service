@@ -80,7 +80,7 @@ const hasSubmittedProfile = (doc) => {
   if (!doc) return false;
   if (doc.submittedAt) return true;
   if (doc.pendingUpdateReason === "New Registration" && !isDraftRestaurant(doc)) {
-    return Boolean(doc.profileImage && doc.panNumber && doc.fssaiNumber);
+    return Boolean(doc.profileImage && doc.fssaiNumber);
   }
   return false;
 };
@@ -522,7 +522,7 @@ export const submitOnboarding = async (restaurantId, payload, files) => {
   if (!Array.isArray(restaurant.menuImages) || !restaurant.menuImages.length) {
     throw new ValidationError("At least one menu image is required");
   }
-  if (!restaurant.panImage || !restaurant.fssaiImage) {
+  if (!restaurant.fssaiImage) {
     throw new ValidationError("Compliance documents are required");
   }
 
