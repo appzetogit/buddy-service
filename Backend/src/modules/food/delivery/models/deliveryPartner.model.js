@@ -240,6 +240,14 @@ const deliveryPartnerSchema = new mongoose.Schema(
             ],
             default: [],
         },
+        selfieCheck: {
+            completedSinceLastSelfie: { type: Number, default: 0 },
+            required: { type: Boolean, default: false },
+            requiredAt: { type: Date, default: null },
+            lastSelfieUrl: { type: String, default: '' },
+            lastSelfieAt: { type: Date, default: null },
+            lastService: { type: String, default: '' },
+        },
     },
     {
         collection: 'buddy_deliveries',

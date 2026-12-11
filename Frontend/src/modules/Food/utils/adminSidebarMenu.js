@@ -178,6 +178,7 @@ export const adminSidebarMenu = [
         subItems: [
           { label: "New Join Request", path: "/admin/food/delivery-partners/join-request" },
           { label: "Deliveryman List", path: "/admin/food/delivery-partners" },
+          { label: "Live Selfies (24h)", path: "/admin/food/delivery-partners/selfie-checks" },
           { label: "Live Drivers Map", path: "/admin/food/zone-setup/delivery-boy-view" },
           { label: "Deliveryman Reviews", path: "/admin/food/delivery-partners/reviews" },
           { label: "Bonus", path: "/admin/food/delivery-partners/bonus" },

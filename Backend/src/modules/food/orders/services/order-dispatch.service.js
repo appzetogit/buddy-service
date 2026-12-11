@@ -123,6 +123,7 @@ function loadOnlineRiders(serviceFilter, onlyIds) {
   if (hit && Date.now() - hit.at < ONLINE_RIDERS_TTL_MS) return hit.promise;
   const promise = FoodDeliveryPartner.find({
     availabilityStatus: "online",
+    'selfieCheck.required': { $ne: true },
     ...serviceFilter,
     ...(onlyIds ? { _id: { $in: onlyIds } } : {}),
   })

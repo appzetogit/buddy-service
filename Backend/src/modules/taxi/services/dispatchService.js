@@ -2063,7 +2063,7 @@ export const notifyLateAvailableDriver = async (driverId) => {
     lateDriverNotificationTimestamps.set(driverKey, Date.now());
 
     const driver = await Driver.findById(driverId)
-      .select('_id status availabilityStatus deliveryServices isOnRide lastLocation currentLocation lastLat lastLng vehicleType');
+      .select('_id status availabilityStatus deliveryServices isOnRide selfieCheck lastLocation currentLocation lastLat lastLng vehicleType');
 
     const hasPosition =
       driver?.lastLocation?.coordinates?.length === 2 || driver?.currentLocation?.coordinates?.length === 2;
@@ -2072,6 +2072,7 @@ export const notifyLateAvailableDriver = async (driverId) => {
       driver?.availabilityStatus !== 'online' ||
       !(driver?.deliveryServices || []).includes('taxi') ||
       driver?.isOnRide ||
+      driver?.selfieCheck?.required ||
       !hasPosition
     ) {
       return;

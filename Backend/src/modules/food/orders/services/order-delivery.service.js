@@ -15,6 +15,11 @@ import {
 } from '../../../../core/auth/errors.js';
 import { buildPaginatedResult, buildPaginationOptions } from '../../../../utils/helpers.js';
 import { logger } from '../../../../utils/logger.js';
+import {
+  getDriverSelfieCheckStatus,
+  assertDriverSelfieNotRequired,
+  recordDriverOrderCompletion,
+} from '../../../../core/identity/driverSelfieCheck.service.js';
 import { getIO, rooms } from '../../../../config/socket.js';
 import { getFirebaseDB } from '../../../../config/firebase.js';
 import {
@@ -435,9 +440,10 @@ export async function listActiveTripsDelivery(deliveryPartnerId) {
 
 export async function listOrdersAvailableDelivery(deliveryPartnerId, query) {
   const { page, limit, skip } = buildPaginationOptions(query);
-  const [partnerCapacity, orderCapacity] = await Promise.all([
+  const [partnerCapacity, orderCapacity, selfieCheck] = await Promise.all([
     getPartnerCashCapacity(deliveryPartnerId),
     getRiderCapacity(deliveryPartnerId),
+    getDriverSelfieCheckStatus(deliveryPartnerId),
   ]);
   const cashLimit = {
     blocked: !partnerCapacity.hasCapacity,
@@ -476,7 +482,7 @@ export async function listOrdersAvailableDelivery(deliveryPartnerId, query) {
   //   - the rider already holds the maximum number of stacked orders.
   // The rider must always still see the orders they are carrying, which is why the fallback is
   // activeOwnOrderFilter rather than an empty result.
-  const canTakeNewWork = partnerCapacity.hasCapacity && orderCapacity.canAcceptMore;
+  const canTakeNewWork = partnerCapacity.hasCapacity && orderCapacity.canAcceptMore && !selfieCheck.required;
 
   // Gigs: scheduled orders are listed only to riders who booked a gig covering their time; everyone
   // else never sees them. A rider with a gig today is also shown nothing new outside the booked hours.
@@ -567,6 +573,8 @@ export async function listOrdersAvailableDelivery(deliveryPartnerId, query) {
     ...buildPaginatedResult({ docs: enriched, total, page, limit }),
     cashLimit,
     orderCapacity,
+    selfieRequired: Boolean(selfieCheck.required),
+    selfieCheck,
   };
 }
 
@@ -640,6 +648,7 @@ async function reconcileStackingLimitAfterClaim(orderMongoId, partnerId, previou
 }
 
 export async function acceptOrderDelivery(orderId, deliveryPartnerId) {
+  await assertDriverSelfieNotRequired(deliveryPartnerId);
   const identity = buildOrderIdentityFilter(orderId);
   if (!identity) throw new ValidationError('Order id required');
 
@@ -2146,6 +2155,7 @@ export async function completeDelivery(orderId, deliveryPartnerId, body = {}) {
 
   // Gig extra for this order when the rider has a gig booked for this hour (never throws).
   void recordGigEarning({ partnerId: deliveryPartnerId, service: 'food', orderRef: String(order.orderId || order._id), at: order.scheduledAt || new Date() });
+  void recordDriverOrderCompletion({ partnerId: deliveryPartnerId, service: 'food' });
 
   // 5. Update Financial Ledger (FoodTransaction)
   // This triggers the sync back to FoodOrder.payment.method which updates the Rider's Cash Limit (if cash) or Pocket (always).

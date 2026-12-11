@@ -6,6 +6,11 @@ import * as orderController from '../../orders/controllers/order.controller.js';
 import { registerDeliveryPartnerController, updateDeliveryPartnerProfileController, updateDeliveryPartnerBankDetailsController, listSupportTicketsController, createSupportTicketController, getSupportTicketByIdController, updateDeliveryPartnerDetailsController, updateDeliveryPartnerProfilePhotoBase64Controller, updateAvailabilityController, getWalletController, createWithdrawalRequestController, createCashDepositOrderController, verifyCashDepositPaymentController, getEarningsController, getTripHistoryController, getPocketDetailsController, getEmergencyHelpController, getCashLimitController, getDeliveryReferralStatsController, getActiveEarningAddonsController } from '../controllers/delivery.controller.js';
 import { getCashSummaryController, getCashDepositsController } from '../controllers/delivery.controller.js';
 import { deleteDeliveryAccountController } from '../controllers/deleteAccount.controller.js';
+import {
+  getDriverSelfieCheckStatus,
+  submitDriverSelfieCheck,
+} from '../../../../core/identity/driverSelfieCheck.service.js';
+import { sendResponse } from '../../../../utils/response.js';
 import { fetchPolyline } from '../../orders/utils/googleMaps.js';
 
 const router = express.Router();
@@ -31,6 +36,44 @@ router.post('/profile/photo-base64', authMiddleware, requireRoles('DELIVERY_PART
 router.patch('/profile/bank-details', authMiddleware, requireRoles('DELIVERY_PARTNER', 'DRIVER'), uploadFields, updateDeliveryPartnerBankDetailsController);
 
 router.patch('/availability', authMiddleware, requireRoles('DELIVERY_PARTNER', 'DRIVER'), updateAvailabilityController);
+
+router.get('/selfie-check/status', authMiddleware, requireRoles('DELIVERY_PARTNER', 'DRIVER'), async (req, res, next) => {
+    try {
+        const driverId = req.user?.userId || req.user?.identityId;
+        const status = await getDriverSelfieCheckStatus(driverId);
+        return sendResponse(res, 200, 'Selfie verification status', status);
+    } catch (err) {
+        next(err);
+    }
+});
+
+router.post(
+    '/selfie-check',
+    authMiddleware,
+    requireRoles('DELIVERY_PARTNER', 'DRIVER'),
+    upload.fields([
+        { name: 'selfie', maxCount: 1 },
+        { name: 'image', maxCount: 1 },
+        { name: 'photo', maxCount: 1 },
+    ]),
+    async (req, res, next) => {
+        try {
+            const driverId = req.user?.userId || req.user?.identityId;
+            const file = req.files?.selfie?.[0] || req.files?.image?.[0] || req.files?.photo?.[0] || req.file || null;
+            const imageBase64 = req.body?.imageBase64 || req.body?.selfieBase64 || req.body?.image || '';
+            const service = req.body?.service || '';
+            const result = await submitDriverSelfieCheck({
+                driverOrIdentityId: driverId,
+                file,
+                imageBase64,
+                service,
+            });
+            return sendResponse(res, 200, 'Live selfie uploaded and verified', result);
+        } catch (err) {
+            next(err);
+        }
+    }
+);
 
 router.get('/support-tickets', authMiddleware, requireRoles('DELIVERY_PARTNER', 'DRIVER'), listSupportTicketsController);
 router.post('/support-tickets', authMiddleware, requireRoles('DELIVERY_PARTNER', 'DRIVER'), createSupportTicketController);

@@ -40,6 +40,7 @@ import { emitQuickOrderUpdate } from './quickDispatch.service.js';
 import { validateProofUrl, assertAtDrop, assertDropProof, applyDropProof } from '../../food/orders/services/dropProof.util.js';
 import { emitQuickLegOtpsToCustomer } from './quickOrderFlows.service.js';
 import { syncSellerOrderFromDelivery } from './quickOrder.service.js';
+import { recordDriverOrderCompletion } from '../../../core/identity/driverSelfieCheck.service.js';
 
 const toId = (value) => {
   const raw = value?._id || value;
@@ -364,6 +365,7 @@ export async function completeDelivery(orderId, partnerId, { otp = '' } = {}) {
       pushHistory(order, partnerId, order.orderStatus, order.orderStatus, `Leg ${leg.legIndex} delivered. Waiting for the other partner to finish.`);
       await order.save();
       void recordGigEarning({ partnerId, service: 'quickCommerce', orderRef: `${order.orderId || order._id}:${partnerId}`, at: order.scheduledAt || new Date() });
+      void recordDriverOrderCompletion({ partnerId, service: 'quickCommerce' });
       await emitQuickOrderUpdate(order, 'order_update');
       return { order, finished: false, waitingForPartner: true };
     }
@@ -458,6 +460,7 @@ export async function completeDelivery(orderId, partnerId, { otp = '' } = {}) {
   if (tip > 0) {
     order.riderEarning = Number(order.riderEarning || 0) + tip;
   }
+  void recordDriverOrderCompletion({ partnerId, service: 'quickCommerce' });
   await order.save();
   // Ledger: COD records the cash actually collected; legacy cash orders are captured now (both never throw).
   if (String(order.payment?.method || '').toLowerCase() === 'cash') {

@@ -204,6 +204,15 @@ router.get('/delivery/withdrawals', adminController.getDeliveryWithdrawals);
 router.patch('/delivery/withdrawals/:id', adminController.updateDeliveryWithdrawalStatus);
 
 // ----- Delivery partners & general -----
+router.get('/delivery/selfie-checks', async (req, res, next) => {
+  try {
+    const { listAdminSelfieChecks } = await import('../../../../core/identity/driverSelfieCheck.service.js');
+    const data = await listAdminSelfieChecks(req.query || {});
+    return res.status(200).json({ success: true, message: 'Driver selfie checks fetched', data });
+  } catch (err) {
+    next(err);
+  }
+});
 router.get('/delivery/join-requests', adminController.getDeliveryJoinRequests);
 router.get('/delivery/join-requests/:identityId', adminController.getDeliveryJoinRequestDetail);
 router.get('/delivery/wallets', adminController.getDeliveryWallets);

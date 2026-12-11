@@ -43,6 +43,11 @@ import { SOCKET_EVENTS } from '../socket/events.js';
 import { buildRideJob } from './rideJob.js';
 import { rideAmountDue } from '../services/codAdvance.js';
 import {
+  getDriverSelfieCheckStatus,
+  assertDriverSelfieNotRequired,
+  recordDriverOrderCompletion,
+} from '../../../core/identity/driverSelfieCheck.service.js';
+import {
   createPaymentLink,
   fetchRazorpayPaymentLink,
   isRazorpayConfigured,
@@ -114,6 +119,15 @@ export const listAvailableRides = async (req, res) => {
     const partner = await Driver.findById(partnerId).select('deliveryServices isOnRide availabilityStatus').lean();
     if (!partner || partner.isOnRide || !(partner.deliveryServices || []).includes('taxi')) {
       return sendResponse(res, 200, 'Available rides', { orders: [] });
+    }
+
+    const selfieCheck = await getDriverSelfieCheckStatus(partnerId);
+    if (selfieCheck.required) {
+      return sendResponse(res, 200, 'Available rides', {
+        orders: [],
+        selfieRequired: true,
+        selfieCheck,
+      });
     }
 
     const [regular, bidding] = await Promise.all([
@@ -282,6 +296,7 @@ export const acceptRideController = async (req, res) => {
   try {
     const partnerId = await resolveRider(req);
     if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
+    await assertDriverSelfieNotRequired(partnerId);
 
     // Gig riders only work inside their booked hours (fails open on error).
     // A scheduled ride is judged at its pickup time (only riders who booked that gig slot).
@@ -327,6 +342,7 @@ export const submitBidController = async (req, res) => {
   try {
     const partnerId = await resolveRider(req);
     if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
+    await assertDriverSelfieNotRequired(partnerId);
 
     const rideId = req.params.rideId || req.body.rideId;
     const bidAmount = req.body.bidAmount ?? req.body.bidFare ?? req.body.amount;
@@ -371,6 +387,7 @@ const transition = (nextStatus, message, { requireOtp = false } = {}) => async (
     await broadcastRideProgress(current._id);
     if (nextStatus === RIDE_LIVE_STATUS.COMPLETED) {
       void recordGigEarning({ partnerId, service: 'taxi', orderRef: String(current._id), at: current.scheduledAt || new Date() }); // gig extra, if booked
+      void recordDriverOrderCompletion({ partnerId, service: 'taxi' });
     }
 
     const ride = await loadOwnedRide(current._id, partnerId);

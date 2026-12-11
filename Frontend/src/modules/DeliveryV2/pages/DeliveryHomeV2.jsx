@@ -19,6 +19,8 @@ import { PickupActionModal } from '@/modules/DeliveryV2/components/modals/Pickup
 import { PickupSequenceModal } from '@/modules/DeliveryV2/components/modals/PickupSequenceModal';
 import { DeliveryVerificationModal } from '@/modules/DeliveryV2/components/modals/DeliveryVerificationModal';
 import { OrderSummaryModal } from '@/modules/DeliveryV2/components/modals/OrderSummaryModal';
+import { SelfieCheckModal } from '@/modules/DeliveryV2/components/modals/SelfieCheckModal';
+import apiClient from '@/services/api/axios';
 import {
   getCurrentRiderId,
   getPartnerWaitMessage,
@@ -74,6 +76,11 @@ function BottomPopup({ isOpen, onClose, title, children }) {
         </div>
         {children}
       </motion.div>
+      <SelfieCheckModal
+        open={Boolean(selfieCheckState.required)}
+        completedCount={selfieCheckState.completedSinceLastSelfie || 3}
+        onVerified={() => setSelfieCheckState({ required: false, completedSinceLastSelfie: 0 })}
+      />
     </div>
   );
 }
@@ -169,6 +176,37 @@ export default function DeliveryHomeV2({ tab = 'feed' }) {
   const mapRef = useRef(null);
   const simInitializedRef = useRef(false);
   const [riderAddress, setRiderAddress] = useState("Determining location...");
+  const [selfieCheckState, setSelfieCheckState] = useState({ required: false, completedSinceLastSelfie: 0 });
+
+  useEffect(() => {
+    let active = true;
+    apiClient.get('/food/delivery/selfie-check/status')
+      .then((res) => {
+        const st = res?.data?.data;
+        if (active && st) setSelfieCheckState({ required: Boolean(st.required), completedSinceLastSelfie: Number(st.completedSinceLastSelfie || 0) });
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!socket) return;
+    const onReq = (payload) => {
+      setSelfieCheckState({
+        required: true,
+        completedSinceLastSelfie: Number(payload?.completedSinceLastSelfie || 3),
+      });
+    };
+    const onVer = () => {
+      setSelfieCheckState({ required: false, completedSinceLastSelfie: 0 });
+    };
+    socket.on('driver:selfie_required', onReq);
+    socket.on('driver:selfie_verified', onVer);
+    return () => {
+      socket.off('driver:selfie_required', onReq);
+      socket.off('driver:selfie_verified', onVer);
+    };
+  }, [socket]);
 
   useEffect(() => {
     activeOrderIdRef.current = activeOrder
@@ -2102,6 +2140,11 @@ export default function DeliveryHomeV2({ tab = 'feed' }) {
         </div>
       </div>
       )}
+      <SelfieCheckModal
+        open={Boolean(selfieCheckState.required)}
+        completedCount={selfieCheckState.completedSinceLastSelfie || 3}
+        onVerified={() => setSelfieCheckState({ required: false, completedSinceLastSelfie: 0 })}
+      />
     </div>
   );
 }

@@ -174,6 +174,16 @@ const startServer = async () => {
         runFssaiExpirySync();
         fssaiExpiryInterval = setInterval(() => withLock('fssai-sync', 3300000, runFssaiExpirySync), 60 * 60 * 1000);
 
+        const runSelfieCleanup = async () => {
+            try {
+                const { cleanupExpiredSelfieChecks } = await import('./src/core/identity/driverSelfieCheck.service.js');
+                await cleanupExpiredSelfieChecks();
+            } catch (err) {
+                logger.error(`Selfie check cleanup error: ${err.message}`);
+            }
+        };
+        setInterval(() => withLock('selfie-check-cleanup', 3300000, runSelfieCleanup), 60 * 60 * 1000);
+
         // Scheduled Order Pre-Alerts (Every 1 minute)
         const runScheduledAlerts = async () => {
             try {
