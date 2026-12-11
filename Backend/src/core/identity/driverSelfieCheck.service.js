@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { DriverSelfieCheck } from './driverSelfieCheck.model.js';
 import { FoodDeliveryPartner } from '../../modules/food/delivery/models/deliveryPartner.model.js';
 import { ForbiddenError, ValidationError, NotFoundError } from '../auth/errors.js';
-import { uploadFoodImage, deleteFoodImage } from '../../modules/food/services/foodImage.service.js';
+import { uploadFoodImage, deleteFoodImageAsset } from '../../modules/food/services/foodImage.service.js';
 import { logger } from '../../utils/logger.js';
 
 export const SELFIE_TRIGGER_EVERY = 3;
@@ -293,7 +293,7 @@ export const cleanupExpiredSelfieChecks = async () => {
   if (!expired.length) return { deleted: 0 };
 
   await Promise.allSettled(
-    expired.map((doc) => deleteFoodImage(doc.publicId || doc.imageUrl).catch(() => null)),
+    expired.map((doc) => deleteFoodImageAsset({ publicId: doc.publicId, url: doc.imageUrl }).catch(() => null)),
   );
   const res = await DriverSelfieCheck.deleteMany({ _id: { $in: expired.map((d) => d._id) } });
   return { deleted: Number(res.deletedCount || 0) };
