@@ -6809,10 +6809,25 @@ const getLiveDashboardStats = async () => {
     return riders.size;
   };
 
+  // Exclude Food/Marketplace-only drivers (who never opted into Taxi) from Taxi telemetry.
+  const nonTaxiIdentities = await BuddyIdentity.find({
+    roles: 'DRIVER',
+    onboardingServices: { $ne: 'taxi' },
+    'serviceStatuses.taxi.status': { $in: [null, 'not_enabled'] },
+  })
+    .select('_id')
+    .lean();
+  const nonTaxiIds = nonTaxiIdentities.map((i) => i._id);
+  const taxiDriverScope = nonTaxiIds.length > 0
+    ? { deletedAt: null, identityId: { $nin: nonTaxiIds } }
+    : { deletedAt: null };
+  const onlineOrFilter = [{ isOnline: true }, { availabilityStatus: 'online' }];
+
   const [
     onlineCustomers,
     onlineDrivers,
-    driversOnTrip,
+    driversOnTripFlag,
+    activeAssignedRides,
     ongoingTrips,
     ongoingCityRides,
     ongoingParcels,
@@ -6824,22 +6839,43 @@ const getLiveDashboardStats = async () => {
     driverPositions,
   ] = await Promise.all([
     countConnectedRiders().catch(() => 0),
-    Driver.countDocuments({ isOnline: true }),
-    Driver.countDocuments({ isOnRide: true }),
+    Driver.countDocuments({ ...taxiDriverScope, $or: onlineOrFilter }),
+    Driver.countDocuments({ ...taxiDriverScope, isOnRide: true }),
+    Ride.countDocuments({
+      status: { $in: [RIDE_STATUS.ACCEPTED, RIDE_STATUS.ONGOING] },
+      driverId: { $ne: null },
+    }),
     // Live ongoing trips across all services
     Ride.countDocuments({ status: { $in: [RIDE_STATUS.SEARCHING, RIDE_STATUS.ACCEPTED, RIDE_STATUS.ONGOING] } }),
     Ride.countDocuments({ serviceType: 'ride', status: { $in: [RIDE_STATUS.SEARCHING, RIDE_STATUS.ACCEPTED, RIDE_STATUS.ONGOING] } }),
     Ride.countDocuments({ serviceType: 'parcel', status: { $in: [RIDE_STATUS.SEARCHING, RIDE_STATUS.ACCEPTED, RIDE_STATUS.ONGOING] } }),
     Ride.countDocuments({ serviceType: { $in: ['outstation', 'intercity'] }, status: { $in: [RIDE_STATUS.SEARCHING, RIDE_STATUS.ACCEPTED, RIDE_STATUS.ONGOING] } }),
-    Driver.countDocuments({ approve: false }),
+    BuddyIdentity.countDocuments({
+      roles: 'DRIVER',
+      onboardingServices: 'taxi',
+      'serviceStatuses.taxi.status': 'pending',
+    }),
     checkSystemHealth().catch(() => ({})),
     SafetyAlert.countDocuments({ status: 'active' }),
     SafetyAlert.countDocuments({ status: 'resolved' }),
     Driver.find(
-      { isOnline: true, 'location.coordinates.0': { $exists: true } },
-      { name: 1, isOnRide: 1, vehicleType: 1, location: 1 },
+      {
+        ...taxiDriverScope,
+        $and: [
+          { $or: onlineOrFilter },
+          {
+            $or: [
+              { 'location.coordinates.0': { $exists: true } },
+              { lastLat: { $ne: null }, lastLng: { $ne: null } },
+            ],
+          },
+        ],
+      },
+      { name: 1, isOnRide: 1, vehicleType: 1, location: 1, lastLat: 1, lastLng: 1 },
     ).limit(500).lean(),
   ]);
+
+  const driversOnTrip = Math.max(Number(driversOnTripFlag || 0), Number(activeAssignedRides || 0));
 
   return {
     onlineCustomers,
@@ -6852,14 +6888,25 @@ const getLiveDashboardStats = async () => {
     pendingApprovals,
     systemHealth,
     sos: { active: sosActive, resolved: sosResolved },
-    driverPositions: driverPositions.map((driver) => ({
-      id: String(driver._id),
-      name: driver.name || 'Driver',
-      onTrip: Boolean(driver.isOnRide),
-      vehicleType: driver.vehicleType || '',
-      lng: driver.location?.coordinates?.[0],
-      lat: driver.location?.coordinates?.[1],
-    })),
+    driverPositions: driverPositions
+      .map((driver) => {
+        const lng = Number.isFinite(driver.location?.coordinates?.[0])
+          ? driver.location.coordinates[0]
+          : driver.lastLng;
+        const lat = Number.isFinite(driver.location?.coordinates?.[1])
+          ? driver.location.coordinates[1]
+          : driver.lastLat;
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+        return {
+          id: String(driver._id),
+          name: driver.name || 'Driver',
+          onTrip: Boolean(driver.isOnRide),
+          vehicleType: driver.vehicleType || '',
+          lng,
+          lat,
+        };
+      })
+      .filter(Boolean),
   };
 };
 
