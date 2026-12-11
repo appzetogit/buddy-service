@@ -615,8 +615,22 @@ export const previewCheckout = async (req, res) => {
 
     const result = await buildQuickCheckoutPreview({
       idQuery,
-      latitude: req.body?.latitude ?? req.body?.lat ?? req.query?.latitude ?? req.query?.lat,
-      longitude: req.body?.longitude ?? req.body?.lng ?? req.query?.longitude ?? req.query?.lng,
+      latitude:
+        req.body?.latitude ??
+        req.body?.lat ??
+        req.body?.address?.latitude ??
+        req.body?.address?.lat ??
+        req.body?.address?.location?.coordinates?.[1] ??
+        req.query?.latitude ??
+        req.query?.lat,
+      longitude:
+        req.body?.longitude ??
+        req.body?.lng ??
+        req.body?.address?.longitude ??
+        req.body?.address?.lng ??
+        req.body?.address?.location?.coordinates?.[0] ??
+        req.query?.longitude ??
+        req.query?.lng,
       couponCode: req.body?.couponCode || req.query?.couponCode || null,
       couponSource: req.body?.couponSource || req.body?.source || null,
       deliverySpeedOptionId: req.body?.deliverySpeedOptionId || req.query?.deliverySpeedOptionId || '',

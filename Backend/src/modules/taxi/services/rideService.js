@@ -1099,6 +1099,21 @@ export const createRideRecord = async ({
   if (outstationQuote) {
     const appPlatformFee = Math.max(0, Number(platformFee) || 0);
     safeFare = Math.round(outstationQuote.total + appPlatformFee);
+  } else if (pricingRule) {
+    const baseDistKm = Math.max(0, Number(pricingRule.base_distance || 0));
+    const basePrice = Math.max(0, Number(pricingRule.base_price || 0));
+    const perKm = Math.max(0, Number(pricingRule.price_per_distance || 0));
+    const perMin = Math.max(0, Number(pricingRule.price_per_time || 0));
+    const distKm = routedDistanceMeters / 1000;
+    const extraKm = Math.max(0, distKm - baseDistKm);
+    const surge = Math.max(1, Number(surgeMultiplier) || 1);
+    const tariffFare = Math.round((basePrice + extraKm * perKm + routedDurationMinutes * perMin) * surge);
+    if (tariffFare > 0 && (safeFare <= 0 || (!promo_code && safeFare < Math.max(10, Math.round(tariffFare * 0.4))))) {
+      safeFare = tariffFare;
+    }
+  }
+  if (safeFare <= 0 && requestedBookingMode !== 'bidding') {
+    throw new ApiError(400, 'fare must be greater than zero');
   }
 
   const bidRideSettings = await getBidRideSettings();

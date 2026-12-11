@@ -255,10 +255,17 @@ export async function buildQuickCheckoutPreview({
 
   let distanceKm = 0;
   let distanceEstimated = false;
-  const lat = Number(latitude);
-  const lng = Number(longitude);
+  const hasRawCoords =
+    latitude !== null &&
+    latitude !== undefined &&
+    latitude !== '' &&
+    longitude !== null &&
+    longitude !== undefined &&
+    longitude !== '';
+  const lat = hasRawCoords ? Number(latitude) : NaN;
+  const lng = hasRawCoords ? Number(longitude) : NaN;
 
-  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+  if (Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0)) {
     const sellerId = items.find((item) => item.sellerId)?.sellerId;
     if (sellerId) {
       const seller = await Seller.findById(sellerId).select('location').lean();
