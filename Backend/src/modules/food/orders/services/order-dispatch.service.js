@@ -245,8 +245,8 @@ export async function listNearbyOnlineDeliveryPartners(
   let picked = scored.slice(0, Math.max(1, limit));
 
   // Refine the already stale-filtered, straight-line-sorted shortlist with real
-  // road distance. Bounded to `picked.length` (<= limit, default 25) so this
-  // never balloons into a Distance Matrix call per online partner.
+  // road distance (cached via Redis/memory). Bounded to `picked.length` (<= limit, default 25)
+  // so this never balloons into a Distance Matrix call per online partner.
   const withCoords = picked.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
   if (withCoords.length > 0) {
     const roadResults = await getRoadDistanceBatch(
@@ -254,38 +254,12 @@ export async function listNearbyOnlineDeliveryPartners(
       withCoords.map((p) => ({ lat: p.lat, lng: p.lng })),
     );
     withCoords.forEach((p, i) => {
-      if (roadResults[i]) p.distanceKm = roadResults[i].meters / 1000;
+      if (roadResults[i]) {
+        p.distanceKm = roadResults[i].meters / 1000;
+        p.distanceSource = roadResults[i].source || 'road';
+      }
     });
     picked = picked.slice().sort(byPresenceThenDistance);
-  }
-
-  // Re-rank top candidates by road distance when Google Maps is configured.
-  if (picked.length > 0 && Number.isFinite(rLat) && Number.isFinite(rLng)) {
-    const partnerById = new Map(allOnline.map((p) => [String(p._id), p]));
-    const roadCandidates = picked
-      .map((entry) => {
-        const p = partnerById.get(String(entry.partnerId));
-        if (!p || p.lastLat == null || p.lastLng == null) return null;
-        return { entry, lat: p.lastLat, lng: p.lastLng };
-      })
-      .filter(Boolean);
-
-    if (roadCandidates.length > 0) {
-      const roadKmList = await fetchRoadDistancesKm(
-        { lat: rLat, lng: rLng },
-        roadCandidates.map((c) => ({ lat: c.lat, lng: c.lng })),
-      );
-      if (Array.isArray(roadKmList)) {
-        roadCandidates.forEach((c, idx) => {
-          const roadKm = roadKmList[idx];
-          if (Number.isFinite(roadKm)) {
-            c.entry.distanceKm = roadKm;
-            c.entry.distanceSource = 'road';
-          }
-        });
-        picked.sort(byPresenceThenDistance);
-      }
-    }
   }
 
   if (picked.length === 0 && onlyIds) return { partners: [] };

@@ -19,7 +19,9 @@ export { formatDistanceLabel };
 const mapsClient = new Client({});
 
 const getGoogleMapsApiKey = () => (
-    process.env.GOOGLE_MAPS_API_KEY?.trim()
+    process.env.GOOGLE_MAPS_BACKEND_API_KEY?.trim()
+    || process.env.GOOGLE_MAPS_SERVER_API_KEY?.trim()
+    || process.env.GOOGLE_MAPS_API_KEY?.trim()
     || process.env.GOOGLE_MAPS_SERVER_KEY?.trim()
     || process.env.VITE_GOOGLE_MAPS_API_KEY?.trim()
     || ''
@@ -178,7 +180,8 @@ const fetchDrivingDistancesBatch = async (origin, destinations, apiKey) => {
  * @returns {Promise<{ meters: number, source: 'road'|'straight' }>}
  */
 export async function getRoadDistanceMeters(origin, destination) {
-    const apiKey = getGoogleMapsApiKey();
+    const useRoadOnList = process.env.RESTAURANT_LIST_ROAD_DISTANCE === 'true';
+    const apiKey = useRoadOnList ? getGoogleMapsApiKey() : '';
     let meters = null;
 
     if (apiKey) {
@@ -207,7 +210,8 @@ export async function getRoadDistanceMeters(origin, destination) {
 export async function getRoadDistanceBatch(origin, destinations) {
     if (!destinations?.length) return [];
 
-    const apiKey = getGoogleMapsApiKey();
+    const useRoadOnList = process.env.RESTAURANT_LIST_ROAD_DISTANCE === 'true';
+    const apiKey = useRoadOnList ? getGoogleMapsApiKey() : '';
     const rawMeters = apiKey
         ? await fetchDrivingDistancesBatch(origin, destinations, apiKey)
         : destinations.map(() => null);
@@ -243,7 +247,8 @@ export const enrichRestaurantsWithDistance = async (restaurants = [], origin = {
         return restaurants;
     }
 
-    const apiKey = getGoogleMapsApiKey();
+    const useRoadOnList = process.env.RESTAURANT_LIST_ROAD_DISTANCE === 'true';
+    const apiKey = useRoadOnList ? getGoogleMapsApiKey() : '';
     const indexed = restaurants.map((restaurant, index) => {
         const coords = resolveRestaurantCoords(restaurant);
         return { restaurant, index, coords };

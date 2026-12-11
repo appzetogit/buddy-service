@@ -659,7 +659,7 @@ export async function resolveOrderDistanceKmAsync(restaurants = [], userLoc) {
   if (!Array.isArray(userLoc) || userLoc.length < 2) return 0;
 
   try {
-    const { fetchRoadDistancesKm } = await import('../utils/googleMaps.js');
+    const { getRoadDistanceMeters } = await import('../../../../core/location/distance.service.js');
     const user = { lat: userLoc[1], lng: userLoc[0] };
 
     const points = [user];
@@ -669,15 +669,15 @@ export async function resolveOrderDistanceKmAsync(restaurants = [], userLoc) {
     }
     if (points.length < 2) return 0;
 
-    let total = 0;
+    let totalMeters = 0;
     for (let i = 0; i < points.length - 1; i += 1) {
-      const [leg] = (await fetchRoadDistancesKm(points[i], [points[i + 1]])) || [];
-      if (!Number.isFinite(leg)) {
+      const res = await getRoadDistanceMeters(points[i], points[i + 1]);
+      if (!res || !Number.isFinite(res.meters)) {
         return Number.isFinite(straight) ? Number(straight.toFixed(2)) : 0;
       }
-      total += leg;
+      totalMeters += res.meters;
     }
-    return Number(total.toFixed(2));
+    return Number((totalMeters / 1000).toFixed(2));
   } catch {
     // fall through to straight-line
   }
