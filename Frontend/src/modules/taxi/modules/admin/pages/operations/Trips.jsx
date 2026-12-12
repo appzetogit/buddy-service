@@ -37,6 +37,7 @@ import { adminService } from '../../services/adminService';
 import { useNavigate } from '@taxi/shared/router';
 import toast from 'react-hot-toast';
 import FloatingMenu from '@/shared/components/admin/FloatingMenu';
+import ParcelPickupStops, { escapeStrings, isMultiPickup, pickupStopRows } from '../../components/ParcelPickupStops';
 
 const STATUS_STYLES = {
   CANCELLED: 'bg-red-100 text-red-700 border-red-200',
@@ -265,6 +266,8 @@ const TripDetailsModal = ({ trip, onClose, onTrack }) => {
                 </div>
               )}
 
+              {isParcel && <ParcelPickupStops parcel={parcel} />}
+
               {/* Route Snapshot */}
               <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Pickup & Drop Route</p>
@@ -272,7 +275,7 @@ const TripDetailsModal = ({ trip, onClose, onTrack }) => {
                   <div className="flex items-start gap-3">
                     <div className="w-3 h-3 rounded-full bg-green-500 mt-1 shrink-0 ring-4 ring-green-100" />
                     <div className="flex-1">
-                      <p className="text-[10px] font-bold text-green-700 uppercase tracking-wider">Pickup Location</p>
+                      <p className="text-[10px] font-bold text-green-700 uppercase tracking-wider">Pickup Location{isMultiPickup(parcel) ? ` (1st of ${parcel.pickupStops.length}, all listed above)` : ''}</p>
                       <p className="text-xs font-bold text-slate-900 mt-0.5">{trip.pickupAddress || '--'}</p>
                     </div>
                   </div>
@@ -572,7 +575,8 @@ const TripDetailsModal = ({ trip, onClose, onTrack }) => {
   );
 };
 
-const handlePrintInvoice = (trip) => {
+const handlePrintInvoice = (row) => {
+  const trip = escapeStrings(row);
   const printWindow = window.open('', '_blank');
   if (!printWindow) {
     alert("Please allow popups to print invoices.");
@@ -610,7 +614,7 @@ const handlePrintInvoice = (trip) => {
           <tr><th>Category</th><td>${trip.serviceLabel}</td></tr>
           <tr><th>Customer</th><td>${trip.userName} (${trip.userPhone || 'N/A'})</td></tr>
           <tr><th>Driver</th><td>${trip.driverName} (${trip.driverPhone || 'N/A'})</td></tr>
-          <tr><th>Pickup Address</th><td>${trip.pickupAddress || '--'}</td></tr>
+          ${isMultiPickup(trip.parcel) ? pickupStopRows(trip.parcel) : `<tr><th>Pickup Address</th><td>${trip.pickupAddress || '--'}</td></tr>`}
           <tr><th>Drop Address</th><td>${trip.dropAddress || '--'}</td></tr>
           <tr><th>Vehicle / Transport</th><td style="text-transform: capitalize;">${String(trip.transportType).toLowerCase()} ${trip.vehicleNumber ? `(${trip.vehicleNumber})` : ''}</td></tr>
           <tr><th>Fare</th><td style="font-weight: 800; font-size: 18px;">₹${trip.fare}</td></tr>

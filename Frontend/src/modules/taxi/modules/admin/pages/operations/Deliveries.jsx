@@ -5,6 +5,7 @@ import { useNavigate } from '@taxi/shared/router';
 import toast from 'react-hot-toast';
 import { TAXI_API_BASE, BACKEND_ORIGIN, getAdminToken } from '@taxi/shared/api/session';
 import FloatingMenu from '@/shared/components/admin/FloatingMenu';
+import ParcelPickupStops, { escapeStrings, isMultiPickup, pickupStopRows } from '../../components/ParcelPickupStops';
 
 const STATUS_STYLES = {
   COMPLETED: 'bg-green-100 text-green-700 border border-green-200',
@@ -36,7 +37,9 @@ const formatDate = (dateStr) => {
   return `${dPart} • ${tPart}`;
 };
 
-const handlePrintInvoice = (delivery) => {
+const handlePrintInvoice = (row) => {
+  const delivery = escapeStrings(row);
+  const parcel = delivery.parcel || {};
   const printWindow = window.open('', '_blank');
   if (!printWindow) {
     alert("Please allow popups to print invoices.");
@@ -73,6 +76,11 @@ const handlePrintInvoice = (delivery) => {
           <tr><th>Date</th><td>${formattedDate}</td></tr>
           <tr><th>Customer</th><td>${delivery.userName || 'N/A'}</td></tr>
           <tr><th>Driver</th><td>${delivery.driverName || 'N/A'}</td></tr>
+          <tr><th>Sender</th><td>${parcel.senderName || 'N/A'} ${parcel.senderMobile || ''}</td></tr>
+          <tr><th>Receiver</th><td>${parcel.receiverName || 'N/A'} ${parcel.receiverMobile || ''}</td></tr>
+          ${isMultiPickup(parcel) ? pickupStopRows(parcel) : `<tr><th>Pickup</th><td>${delivery.pickupAddress || '--'}</td></tr>`}
+          <tr><th>Drop</th><td>${delivery.dropAddress || '--'}</td></tr>
+          <tr><th>Fare</th><td>₹${delivery.fare || 0}</td></tr>
           <tr><th>Transport Type</th><td style="text-transform: capitalize;">${String(delivery.transportType || '').toLowerCase()}</td></tr>
           <tr><th>Payment Method</th><td style="text-transform: capitalize;">${String(delivery.paymentOption || '').toLowerCase()}</td></tr>
           <tr><th>Delivery Status</th><td style="text-transform: capitalize;">${String(delivery.tripStatus || '').toLowerCase()}</td></tr>
@@ -118,7 +126,7 @@ const DeliveryDetailsDrawer = ({ delivery, onClose }) => {
               <div className="flex items-start gap-3">
                 <div className="w-2.5 h-2.5 rounded-full bg-green-500 mt-1 shrink-0 ring-4 ring-green-100" />
                 <div className="flex-1">
-                  <p className="text-[10px] font-bold text-green-700 uppercase">Pickup Location</p>
+                  <p className="text-[10px] font-bold text-green-700 uppercase">Pickup Location{isMultiPickup(parcel) ? ` (1st of ${parcel.pickupStops.length}, all listed below)` : ''}</p>
                   <p className="text-xs font-bold text-slate-900 mt-0.5">{delivery.pickupAddress || delivery.pickupLabel || '--'}</p>
                 </div>
               </div>
@@ -132,6 +140,8 @@ const DeliveryDetailsDrawer = ({ delivery, onClose }) => {
               </div>
             </div>
           </div>
+
+          <ParcelPickupStops parcel={parcel} />
 
           {/* Core Info */}
           <div className="grid grid-cols-2 gap-y-4 gap-x-4 p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs">
@@ -167,16 +177,29 @@ const DeliveryDetailsDrawer = ({ delivery, onClose }) => {
                 {String(delivery.paymentOption || '').toLowerCase()}
               </span>
               <p className="font-bold text-slate-900 mt-1">₹{delivery.fare || 0}</p>
+              {delivery.waitingCharge ? <p className="text-slate-500">Waiting: ₹{delivery.waitingCharge} ({delivery.waitingMinutes} min)</p> : null}
+              {parcel.cashPayer && delivery.paymentOption === 'CASH' ? <p className="text-slate-500 capitalize">Cash from {parcel.cashPayer}</p> : null}
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-0.5">Distance</p>
+              <p className="font-bold text-slate-900">{delivery.distance || '-'}</p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-0.5">Earnings</p>
+              <p className="text-slate-700">Driver: ₹{delivery.driverEarnings || 0}</p>
+              <p className="text-slate-700">Commission: ₹{delivery.commissionAmount || 0}</p>
             </div>
           </div>
 
           {/* Parcel Description & Details */}
-          {(parcel.category || parcel.description || parcel.instructions) ? (
+          {(parcel.category || parcel.weight || parcel.description || parcel.instructions || parcel.voiceNote) ? (
             <div className="bg-amber-50/60 rounded-xl p-3.5 border border-amber-100 text-xs space-y-1.5">
               <p className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">Package Info</p>
               {parcel.category ? <p className="text-slate-700"><span className="font-bold">Category:</span> {parcel.category}</p> : null}
+              {parcel.weight ? <p className="text-slate-700"><span className="font-bold">Weight:</span> {parcel.weight}</p> : null}
               {parcel.description ? <p className="text-slate-700"><span className="font-bold">Contents:</span> {parcel.description}</p> : null}
               {parcel.instructions ? <p className="text-slate-700"><span className="font-bold">Instructions:</span> {parcel.instructions}</p> : null}
+              {parcel.voiceNote ? <audio controls src={resolveMediaUrl(parcel.voiceNote)} className="w-full h-8" /> : null}
             </div>
           ) : null}
 
@@ -214,59 +237,6 @@ const DeliveryDetailsDrawer = ({ delivery, onClose }) => {
               ) : null}
             </div>
           </div>
-
-          {/* Multi-Pickup Stops (if any) */}
-          {Array.isArray(parcel.pickupStops) && parcel.pickupStops.length > 1 && (
-            <div className="bg-indigo-50/60 rounded-xl p-4 border border-indigo-100 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-bold text-indigo-800 uppercase tracking-wider">
-                  Multi-Pickup Stops ({parcel.pickupStops.length} Pickups → 1 Drop)
-                </p>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
-                  {parcel.pickupStops.filter((s) => s.status === 'picked_up').length}/{parcel.pickupStops.length} Picked Up
-                </span>
-              </div>
-              <div className="space-y-2">
-                {parcel.pickupStops.map((stop, idx) => (
-                  <div key={idx} className="bg-white rounded-lg p-2.5 border border-indigo-100 flex items-start justify-between gap-3 text-xs">
-                    <div className="space-y-0.5 flex-1">
-                      <p className="font-bold text-slate-900">
-                        Pickup #{Number(stop.stopIndex ?? idx) + 1}
-                        <span className={`ml-2 text-[10px] px-1.5 py-0.5 rounded uppercase ${
-                          stop.status === 'picked_up'
-                            ? 'bg-emerald-100 text-emerald-700'
-                            : stop.status === 'arrived'
-                              ? 'bg-amber-100 text-amber-700'
-                              : 'bg-slate-100 text-slate-600'
-                        }`}>
-                          {stop.status || 'pending'}
-                        </span>
-                      </p>
-                      <p className="text-slate-600">{stop.address || 'Address unavailable'}</p>
-                      {stop.otpVerifiedAt && (
-                        <p className="text-[10px] text-emerald-700 font-semibold">
-                          OTP Verified ({formatDate(stop.otpVerifiedAt)})
-                        </p>
-                      )}
-                    </div>
-                    {stop.pickupProof?.url ? (
-                      <a
-                        href={String(stop.pickupProof.url).startsWith('http') ? stop.pickupProof.url : `${BACKEND_ORIGIN}${stop.pickupProof.url}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <img
-                          src={String(stop.pickupProof.url).startsWith('http') ? stop.pickupProof.url : `${BACKEND_ORIGIN}${stop.pickupProof.url}`}
-                          alt={`Pickup ${idx + 1}`}
-                          className="h-12 w-12 rounded-md border border-slate-200 object-cover"
-                        />
-                      </a>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Parcel photos: sender photos + handover proofs */}
           {(() => {
@@ -388,7 +358,7 @@ const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onProofPhotos, onPayme
   const isCancelled = row.tripStatus === 'CANCELLED';
   const isOngoing = row.tripStatus === 'ON_TRIP' || row.tripStatus === 'ONGOING';
   const hasDriver = Boolean(row.driverId);
-  const hasProof = Boolean(row.parcel?.pickupProof || row.parcel?.deliveryProof || row.parcel?.photos?.length);
+  const hasProof = Boolean(row.parcel?.pickupProof || row.parcel?.deliveryProof || row.parcel?.photos?.length || row.parcel?.pickupStops?.some((s) => s.pickupProof?.url));
 
   return (
     <div className="relative" ref={menuRef}>
@@ -434,7 +404,9 @@ const ProofPhotosDrawer = ({ delivery, onClose }) => {
   if (!delivery) return null;
   const parcel = delivery.parcel || {};
   const shots = [
-    { label: 'Pickup Photo', url: parcel.pickupProof, at: parcel.pickupProofAt },
+    ...(isMultiPickup(parcel)
+      ? parcel.pickupStops.map((s, i) => ({ label: `Pickup #${i + 1} Photo`, url: s.pickupProof?.url, at: s.pickupProof?.at }))
+      : [{ label: 'Pickup Photo', url: parcel.pickupProof, at: parcel.pickupProofAt }]),
     { label: 'Delivery Confirmation Photo', url: parcel.deliveryProof, at: parcel.deliveryProofAt },
   ];
   const senderPhotos = Array.isArray(parcel.photos) ? parcel.photos.filter(Boolean) : [];

@@ -4651,6 +4651,26 @@ const tripPaymentFields = (ride) => {
   };
 };
 
+/** Booking details beyond the single pickup: every pickup stop, who pays, and the voice note. */
+const adminParcelExtras = (parcel) => ({
+  cashPayer: parcel.cashPayer || 'sender',
+  voiceNote: parcel.voiceNote?.url || '',
+  pickupStops: (parcel.pickupStops || []).map((stop) => ({
+    stopIndex: stop.stopIndex,
+    address: stop.address || '',
+    location: stop.location || null,
+    contactName: stop.contactName || '',
+    contactMobile: stop.contactMobile || '',
+    instructions: stop.instructions || '',
+    otp: stop.otp || '',
+    status: stop.status || 'pending',
+    arrivedAt: stop.arrivedAt || null,
+    otpVerifiedAt: stop.otpVerifiedAt || null,
+    pickedUpAt: stop.pickedUpAt || null,
+    pickupProof: { url: stop.pickupProof?.url || '', at: stop.pickupProof?.at || null },
+  })),
+});
+
 const toAdminRideRow = (ride) => {
   const isIntercity = ride.serviceType === 'intercity' || ride.serviceType === 'outstation' || ride.trip_category?.category === 'outstation';
   const isParcel = ride.serviceType === 'parcel';
@@ -4765,6 +4785,7 @@ const toAdminRideRow = (ride) => {
       deliveryProof: parcel.deliveryProof?.url || '',
       pickupProofAt: parcel.pickupProof?.at || null,
       deliveryProofAt: parcel.deliveryProof?.at || null,
+      ...adminParcelExtras(parcel),
     } : null,
     promo: ride.promo && ride.promo.code ? {
       code: ride.promo.code,
@@ -4876,6 +4897,7 @@ const toAdminDeliveryRow = (ride) => {
       deliveryProof: ride.parcel?.deliveryProof?.url || parcel.deliveryProof?.url || '',
       pickupProofAt: ride.parcel?.pickupProof?.at || parcel.pickupProof?.at || null,
       deliveryProofAt: ride.parcel?.deliveryProof?.at || parcel.deliveryProof?.at || null,
+      ...adminParcelExtras(parcel),
     },
     userId: ride.userId?._id ? String(ride.userId._id) : (ride.userId ? String(ride.userId) : ''),
     driverId: ride.driverId?._id ? String(ride.driverId._id) : (ride.driverId ? String(ride.driverId) : ''),
