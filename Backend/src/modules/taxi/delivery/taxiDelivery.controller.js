@@ -27,6 +27,7 @@ import {
   saveParcelProof,
   serializeRideRealtime,
   submitRideBid,
+  syncDeliveryWithRide,
   updateRideDriverLocation,
   updateRideLifecycle,
 } from '../services/rideService.js';
@@ -692,6 +693,9 @@ export const arrivePickupStopController = async (req, res) => {
     if (String(ride.serviceType || '') !== 'parcel') {
       throw new ApiError(400, 'Multi-pickup stops apply only to parcel deliveries');
     }
+    if ([RIDE_STATUS.CANCELLED, RIDE_STATUS.COMPLETED].includes(ride.status)) {
+      throw new ApiError(400, 'This delivery is no longer active');
+    }
     const stops = Array.isArray(ride.parcel?.pickupStops) ? ride.parcel.pickupStops : [];
     const targetIdx = stops.findIndex((s) => Number(s.stopIndex) === stopIndex);
     if (targetIdx === -1) {
@@ -716,8 +720,9 @@ export const arrivePickupStopController = async (req, res) => {
     }
 
     await Ride.updateOne({ _id: ride._id, driverId: partnerId }, { $set: update });
-    await broadcastRideProgress(ride._id);
     const fresh = await loadOwnedRide(ride._id, partnerId);
+    await syncDeliveryWithRide(fresh);
+    await broadcastRideProgress(ride._id);
     return sendResponse(res, 200, `Arrived at Pickup #${stopIndex + 1}`, {
       order: await buildRideJob(fresh, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
     });
@@ -740,6 +745,9 @@ export const verifyPickupStopController = async (req, res) => {
     const ride = await loadOwnedRide(req.params.rideId, partnerId);
     if (String(ride.serviceType || '') !== 'parcel') {
       throw new ApiError(400, 'Multi-pickup stops apply only to parcel deliveries');
+    }
+    if ([RIDE_STATUS.CANCELLED, RIDE_STATUS.COMPLETED].includes(ride.status)) {
+      throw new ApiError(400, 'This delivery is no longer active');
     }
     const stops = Array.isArray(ride.parcel?.pickupStops) ? ride.parcel.pickupStops : [];
     const targetIdx = stops.findIndex((s) => Number(s.stopIndex) === stopIndex);
@@ -764,25 +772,34 @@ export const verifyPickupStopController = async (req, res) => {
     }
 
     const now = new Date();
-    const allOthersDone = stops.every((s, idx) => idx === targetIdx || s.status === 'picked_up');
     const update = {
       [`parcel.pickupStops.${targetIdx}.status`]: 'picked_up',
       [`parcel.pickupStops.${targetIdx}.otpVerifiedAt`]: now,
       [`parcel.pickupStops.${targetIdx}.pickedUpAt`]: now,
     };
-
-    if (allOthersDone) {
-      update.liveStatus = RIDE_LIVE_STATUS.STARTED;
-      update.status = RIDE_STATUS.ONGOING;
-      update.startedAt = ride.startedAt || now;
-    } else if (ride.liveStatus === RIDE_LIVE_STATUS.ACCEPTED) {
+    if (ride.liveStatus === RIDE_LIVE_STATUS.ACCEPTED) {
       update.liveStatus = RIDE_LIVE_STATUS.ARRIVING;
       update.arrivedAt = ride.arrivedAt || now;
     }
-
     await Ride.updateOne({ _id: ride._id, driverId: partnerId }, { $set: update });
-    await broadcastRideProgress(ride._id);
+
+    // Start the drop leg once no stop is left un-picked. Checked in the database in one step,
+    // so two stops verified at the same moment cannot both miss it.
+    const started = await Ride.updateOne(
+      {
+        _id: ride._id,
+        driverId: partnerId,
+        status: { $nin: [RIDE_STATUS.CANCELLED, RIDE_STATUS.COMPLETED] },
+        liveStatus: { $ne: RIDE_LIVE_STATUS.STARTED },
+        'parcel.pickupStops': { $not: { $elemMatch: { status: { $ne: 'picked_up' } } } },
+      },
+      { $set: { liveStatus: RIDE_LIVE_STATUS.STARTED, status: RIDE_STATUS.ONGOING, startedAt: ride.startedAt || now } },
+    );
     const fresh = await loadOwnedRide(ride._id, partnerId);
+    const allOthersDone = started.modifiedCount > 0
+      || (fresh.parcel?.pickupStops || []).every((s) => s.status === 'picked_up');
+    await syncDeliveryWithRide(fresh);
+    await broadcastRideProgress(ride._id);
 
     return sendResponse(
       res,

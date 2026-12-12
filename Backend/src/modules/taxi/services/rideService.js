@@ -807,7 +807,14 @@ const applyParcelWaitingCharge = async (ride) => {
   if (!ride.arrivedAt || !ride.startedAt) return;
   if (Number(ride.waitingCharge) > 0) return; // already applied
 
-  const elapsedMs = new Date(ride.startedAt).getTime() - new Date(ride.arrivedAt).getTime();
+  // Multi-pickup: only the time spent at each stop counts, never the drive between stops.
+  const stops = Array.isArray(ride.parcel?.pickupStops) ? ride.parcel.pickupStops : [];
+  const elapsedMs = stops.length > 1
+    ? stops.reduce(
+      (total, s) => total + (Math.max(0, new Date(s.pickedUpAt).getTime() - new Date(s.arrivedAt).getTime()) || 0),
+      0,
+    )
+    : new Date(ride.startedAt).getTime() - new Date(ride.arrivedAt).getTime();
   if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) return;
 
   let perMinute;
@@ -844,7 +851,7 @@ const applyParcelWaitingCharge = async (ride) => {
   ride.fare = Math.round((Number(ride.fare || 0) + charge) * 100) / 100;
 };
 
-const syncDeliveryWithRide = async (ride) => {
+export const syncDeliveryWithRide = async (ride) => {
   if (!ride || (ride.serviceType || 'ride') !== 'parcel') {
     return null;
   }
