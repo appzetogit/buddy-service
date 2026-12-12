@@ -3,6 +3,7 @@ import { RentalQuoteRequest, RentalBookingRequest, RentalPackageType, listActive
 import { randomBytes } from 'node:crypto';
 import { ApiError } from '../../../../utils/ApiError.js';
 import { uploadDataUrl } from '../../shared/fileUpload.js';
+import { inlineVehicleImagesToUrls } from '../../shared/vehicleImage.js';
 import { env } from '../../shared/env.js';
 import { createDefaultAdminState } from '../data/defaultAdminState.js';
 import { Admin } from '../models/Admin.js';
@@ -5653,6 +5654,7 @@ export const createVehicleType = async (payload) => {
     throw new ApiError(400, 'Transport type is required');
   }
 
+  payload = await inlineVehicleImagesToUrls(payload);
   const mapIcon = payload.map_icon ?? payload.mapIcon ?? payload.icon ?? payload.image ?? '';
   const transportType = normalizeVehicleTransportType(payload.transport_type);
 
@@ -5703,6 +5705,7 @@ export const updateVehicleType = async (id, payload) => {
   if (!vehicle) {
     throw new ApiError(404, 'Vehicle type not found');
   }
+  payload = await inlineVehicleImagesToUrls(payload);
 
   if (payload.name !== undefined) {
     vehicle.name = String(payload.name).trim();
