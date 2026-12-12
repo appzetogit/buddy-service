@@ -1,4 +1,6 @@
 import { FoodOrder } from '../models/order.model.js';
+import { FoodZone } from '../../admin/models/zone.model.js';
+import { isPointInPolygon } from '../../../../utils/geo.js';
 import { FoodDeliveryPartner, takesDeliveryService } from '../../delivery/models/deliveryPartner.model.js';
 import { notifyOwnersSafely } from '../../../../core/notifications/firebase.service.js';
 import { logger } from '../../../../utils/logger.js';
@@ -27,7 +29,7 @@ const MAX_TARGETS = 50;
  * `isShared: 'true'`) so the rider app's native alert shows it, and accepting it
  * goes through `accept-share`.
  *
- * Targets: approved riders who are online, in the order's zone (or zone-less), and
+ * Targets: approved riders who are online, standing inside the order's zone, and
  * not already on an active trip — never the rider who opened the request.
  */
 export async function pushShareableOrder(order, sharedFromId) {
@@ -47,11 +49,13 @@ export async function pushShareableOrder(order, sharedFromId) {
 
   const zoneId = order.zoneId?._id || order.zoneId;
   const online = await FoodDeliveryPartner.find({ status: 'approved', availabilityStatus: 'online', ...takesDeliveryService('food') })
-    .select('_id zone')
+    .select('_id lastLat lastLng')
     .lean();
-  const inZone = zoneId
-    ? online.filter((p) => !p.zone || String(p.zone) === String(zoneId))
-    : online;
+  // Riders standing inside the order's zone only; no zone or no position = nobody.
+  const zone = zoneId ? await FoodZone.findById(zoneId).select('coordinates').lean() : null;
+  const inZone = zone
+    ? online.filter((p) => p.lastLat != null && p.lastLng != null && isPointInPolygon(p.lastLat, p.lastLng, zone.coordinates))
+    : [];
   const targets = inZone
     .map((p) => String(p._id))
     .filter((id) => !excluded.has(id))

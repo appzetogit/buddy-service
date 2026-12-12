@@ -14,6 +14,9 @@ import { config } from '../../../../config/env.js';
 import { getIO, rooms } from '../../../../config/socket.js';
 import { addOrderJob } from '../../../../queues/producers/order.producer.js';
 import { haversineKm } from '../../../../core/location/haversine.util.js';
+import { isPointInPolygon } from '../../../../utils/geo.js';
+import { FoodZone } from '../../admin/models/zone.model.js';
+import { QuickZone } from '../../../quick-commerce/models/quick_zone.model.js';
 import { getRoadDistanceBatch } from '../../../../core/location/distance.service.js';
 import {
   buildDeliverySocketPayload,
@@ -40,6 +43,20 @@ import { getRiderCashSummaries, riderCanTakeWork } from '../../delivery/services
  * Must exceed the worst-case runtime of tryAutoAssign (geo query + Distance Matrix + writes).
  */
 const DISPATCH_LOCK_TTL_MS = 2 * 60 * 1000;
+
+/**
+ * The active service zone (Food, or Quick Commerce for QC jobs) containing a point, or null.
+ * Dispatch and the rider's open-orders list use it so a job only reaches riders inside the
+ * zone it was placed in - an Indore order must never ring a rider in Kashipur.
+ */
+export async function zoneAtPoint(lat, lng, { quick = false } = {}) {
+  if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) return null;
+  const zones = await (quick ? QuickZone : FoodZone)
+    .find({ isActive: { $ne: false } })
+    .select('_id coordinates')
+    .lean();
+  return zones.find((z) => isPointInPolygon(Number(lat), Number(lng), z.coordinates || [])) || null;
+}
 
 const byPresenceThenDistance = (a, b) => {
   const aStale = Boolean(a?.stalePresence);
@@ -184,30 +201,13 @@ export async function listNearbyOnlineDeliveryPartners(
     }
   }
 
-  if (!coordinates) {
-    const partners = await FoodDeliveryPartner.find({
-      availabilityStatus: "online",
-      $and: [serviceFilter, approvedQuery(["approved"])],
-    })
-      .select("_id status name")
-      .limit(Math.max(1, limit))
-      .lean();
-
-    const cashEligiblePartners = await filterPartnersByCashLimit(
-      partners.map((p) => ({ partnerId: p._id, ...p })),
-      { requiredAmount, allowOverLimitFallback, excludeOrderId },
-    );
-    const modeEligible = await excludeTaxiModePartners(cashEligiblePartners);
-    const slotEligible = await withFreeSlot(modeEligible);
-
-    return {
-      restaurant: null,
-      partners: slotEligible.map((p) => ({ partnerId: p.partnerId || p._id, distanceKm: null })),
-    };
-  }
+  // No pickup location means no way to tell which zone the job is in: leave it to the admin
+  // rather than ringing every online rider in the country.
+  if (!coordinates) return { restaurant: null, partners: [] };
 
   const [rLng, rLat] = coordinates;
   const allOnline = await loadOnlineRiders(serviceFilter, onlyIds);
+  const zone = await zoneAtPoint(rLat, rLng, { quick: qcJob });
 
   const scored = [];
   const allowedStatuses = process.env.NODE_ENV === 'production' ? ['approved'] : ['approved', 'pending'];
@@ -228,14 +228,19 @@ export async function listNearbyOnlineDeliveryPartners(
   for (const p of allOnline) {
     if (!allowedStatuses.includes(p.status) && !approvedFor(p)) continue;
 
+    // Unknown position = unknown zone: never offered.
+    if (p.lastLat == null || p.lastLng == null) continue;
+    const d = haversineKm(rLat, rLng, p.lastLat, p.lastLng);
+    // Only riders inside the pickup's zone (or within maxKm when the pickup is in no zone).
+    if (zone ? !isPointInPolygon(p.lastLat, p.lastLng, zone.coordinates) : !(d <= maxKm)) continue;
+
     const stalePresence = hasStalePresence(p);
     const isStale = !p.lastLocationAt || (Date.now() - new Date(p.lastLocationAt).getTime()) > STALE_GPS_MS;
-    if (p.lastLat == null || p.lastLng == null || isStale) {
+    if (isStale) {
       scored.push({ partnerId: p._id, distanceKm: 999, status: p.status, approved: approvedFor(p), stalePresence });
       continue;
     }
 
-    const d = haversineKm(rLat, rLng, p.lastLat, p.lastLng);
     if (Number.isFinite(d) && d <= maxKm) {
       scored.push({ partnerId: p._id, distanceKm: d, status: p.status, approved: approvedFor(p), lat: p.lastLat, lng: p.lastLng, stalePresence });
     }
@@ -265,30 +270,9 @@ export async function listNearbyOnlineDeliveryPartners(
 
   if (picked.length === 0 && onlyIds) return { partners: [] };
 
-  if (picked.length === 0) {
-    const anyOnline = await FoodDeliveryPartner.find({
-      availabilityStatus: "online",
-      $and: [serviceFilter, approvedQuery(allowedStatuses)],
-    })
-      .select("_id status name identityId")
-      .limit(Math.max(1, limit))
-      .lean();
-
-    const cashOk = await filterPartnersByCashLimit(
-      anyOnline.map((p) => ({ partnerId: p._id, ...p })),
-      { requiredAmount, allowOverLimitFallback, excludeOrderId },
-    );
-    const eligible = await excludeTaxiModePartners(cashOk);
-    const slotEligible = await withFreeSlot(eligible);
-
-    return {
-      partners: slotEligible.map((p) => ({
-        partnerId: p.partnerId || p._id,
-        distanceKm: null,
-        status: p.status,
-      })),
-    };
-  }
+  // Nobody in range inside the zone: the hunt widens the radius and retries; it never falls
+  // back to riders outside the zone.
+  if (picked.length === 0) return { partners: [] };
 
   const final = (config.env === 'production')
     ? picked.filter(p => p.approved)

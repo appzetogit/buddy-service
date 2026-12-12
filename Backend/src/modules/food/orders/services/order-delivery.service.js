@@ -494,7 +494,15 @@ export async function listOrdersAvailableDelivery(deliveryPartnerId, query) {
     ...(gigOpenNow ? [{ scheduledAt: null }, { scheduledAt: { $exists: false } }] : []),
     ...gigWindows.map((w) => ({ scheduledAt: { $gte: w.startAt, $lt: w.endAt } })),
   ];
+  // Only jobs in the zone the rider is standing in. No known position = no new jobs listed.
+  const me = canTakeNewWork
+    ? await FoodDeliveryPartner.findById(deliveryPartnerId).select('lastLat lastLng').lean()
+    : null;
+  const myZone = me ? await dispatchService.zoneAtPoint(me.lastLat, me.lastLng) : null;
+  const inMyZone = myZone ? { zoneId: myZone._id } : { _id: null };
+  Object.assign(shareableFilter, inMyZone);
   const unassignedVisible = {
+    ...inMyZone,
     'dispatch.status': 'unassigned',
     orderStatus: { $in: ['confirmed', 'preparing', 'ready_for_pickup'] },
     $or: unassignedOr.length ? unassignedOr : [{ _id: null }],
