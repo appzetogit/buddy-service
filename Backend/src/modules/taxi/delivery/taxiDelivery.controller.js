@@ -107,14 +107,14 @@ const broadcastRideProgress = async (rideId) => {
 };
 
 /** Phone push to the customer that the rider reached a pickup (fire and forget). */
-const notifyCustomerArrived = (ride, where) => {
+const notifyCustomerArrived = (ride, where, address = '') => {
   const userId = ride?.userId?._id || ride?.userId;
   if (!userId) return;
   void notifyOwnerSafely(
     { ownerType: 'USER', ownerId: String(userId) },
     {
       title: `Rider reached ${where}`,
-      body: `Your rider has reached ${where}. Please keep the parcel ready.`,
+      body: `Your rider has reached ${address || where}. Please keep the parcel ready.`,
       data: { type: 'ride_pickup_arrived', rideId: String(ride._id) },
     },
   ).catch(() => {});
@@ -742,7 +742,7 @@ export const arrivePickupStopController = async (req, res) => {
     await syncDeliveryWithRide(fresh);
     await broadcastRideProgress(ride._id);
     if (target.status === 'pending') {
-      notifyCustomerArrived(ride, `Pickup ${stopIndex + 1}${target.address ? ` (${target.address})` : ''}`);
+      notifyCustomerArrived(ride, `Pickup ${stopIndex + 1}`, target.address);
     }
     return sendResponse(res, 200, `Arrived at Pickup #${stopIndex + 1}`, {
       order: await buildRideJob(fresh, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
