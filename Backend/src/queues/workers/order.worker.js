@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { Worker } from 'bullmq';
 import { config } from '../../config/env.js';
 import { logger } from '../../utils/logger.js';
+import { initializeFirebaseRealtime } from '../../config/firebase.js';
 import { getBullMQConnection } from '../connection.js';
 import { ORDER_QUEUE } from '../queue.constants.js';
 import { processOrderJob } from '../processors/order.processor.js';
@@ -40,6 +41,8 @@ const startOrderWorker = () => {
 // DISPATCH_TIMEOUT_CHECK reads and writes orders; without a connection every
 // query buffers and times out.
 if (config.bullmqEnabled) await connectDB();
+// Separate process from server.js: push sends need their own Firebase init.
+if (config.bullmqEnabled) initializeFirebaseRealtime();
 const worker = startOrderWorker();
 if (worker) {
     const shutdown = async () => {
