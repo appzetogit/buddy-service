@@ -236,6 +236,8 @@ const rideSchema = new mongoose.Schema(
             contactName: { type: String, default: '', trim: true },
             contactMobile: { type: String, default: '', trim: true },
             instructions: { type: String, default: '', trim: true },
+            // Customer's photos of what is picked up at this stop.
+            photos: { type: [String], default: [] },
             otp: { type: String, default: '', trim: true },
             otpVerifiedAt: { type: Date, default: null },
             arrivedAt: { type: Date, default: null },

@@ -4662,6 +4662,7 @@ const adminParcelExtras = (parcel) => ({
     contactName: stop.contactName || '',
     contactMobile: stop.contactMobile || '',
     instructions: stop.instructions || '',
+    photos: Array.isArray(stop.photos) ? stop.photos : [],
     otp: stop.otp || '',
     status: stop.status || 'pending',
     arrivedAt: stop.arrivedAt || null,

@@ -189,6 +189,10 @@ const assertIntracityDelivery = async (pickupCoords, dropCoords) => {
 /// never the ability to send a parcel.
 const MAX_PARCEL_PICKUP_STOPS = 3;
 
+// Up to 3 photo URLs per pickup stop.
+const stopPhotos = (list) =>
+  (Array.isArray(list) ? list : []).map((u) => String(u || '').trim()).filter(Boolean).slice(0, 3);
+
 const normalizeParcelPickupStopsInput = (rawStops, fallbackPickupCoords, fallbackPickupAddress) => {
   const list = Array.isArray(rawStops) ? rawStops.filter(Boolean) : [];
   if (list.length > MAX_PARCEL_PICKUP_STOPS) {
@@ -206,6 +210,7 @@ const normalizeParcelPickupStopsInput = (rawStops, fallbackPickupCoords, fallbac
       contactName: String(stop?.contactName || stop?.senderName || '').trim(),
       contactMobile: String(stop?.contactMobile || stop?.senderMobile || '').trim(),
       instructions: String(stop?.instructions || '').trim().slice(0, 500),
+      photos: stopPhotos(stop?.photos),
     };
   });
 };

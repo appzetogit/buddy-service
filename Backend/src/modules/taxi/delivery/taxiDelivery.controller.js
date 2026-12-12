@@ -42,6 +42,7 @@ import { mirrorRideDriverLocation, mirrorRideRealtimeState } from '../services/r
 import { resolveTransportDispatchConfig } from '../services/transportSettingsService.js';
 import { SOCKET_EVENTS } from '../socket/events.js';
 import { buildRideJob } from './rideJob.js';
+import { notifyOwnerSafely } from '../../../core/notifications/firebase.service.js';
 import { rideAmountDue } from '../services/codAdvance.js';
 import {
   getDriverSelfieCheckStatus,
@@ -103,6 +104,20 @@ const broadcastRideProgress = async (rideId) => {
   } catch (error) {
     logger.warn(`[TaxiDelivery] progress broadcast failed for ${rideId}: ${error.message}`);
   }
+};
+
+/** Phone push to the customer that the rider reached a pickup (fire and forget). */
+const notifyCustomerArrived = (ride, where) => {
+  const userId = ride?.userId?._id || ride?.userId;
+  if (!userId) return;
+  void notifyOwnerSafely(
+    { ownerType: 'USER', ownerId: String(userId) },
+    {
+      title: `Rider reached ${where}`,
+      body: `Your rider has reached ${where}. Please keep the parcel ready.`,
+      data: { type: 'ride_pickup_arrived', rideId: String(ride._id) },
+    },
+  ).catch(() => {});
 };
 
 const fail = (res, error, fallback) => {
@@ -388,6 +403,9 @@ const transition = (nextStatus, message, { requireOtp = false } = {}) => async (
       await Ride.updateOne({ _id: current._id, cashCollectedAt: null }, { $set: { cashCollectedAt: new Date() } });
     }
     await broadcastRideProgress(current._id);
+    if (nextStatus === RIDE_LIVE_STATUS.ARRIVING && current.liveStatus !== RIDE_LIVE_STATUS.ARRIVING) {
+      notifyCustomerArrived(current, 'the pickup point');
+    }
     if (nextStatus === RIDE_LIVE_STATUS.COMPLETED) {
       void recordGigEarning({ partnerId, service: 'taxi', orderRef: String(current._id), at: current.scheduledAt || new Date() }); // gig extra, if booked
       void recordDriverOrderCompletion({ partnerId, service: 'taxi' });
@@ -723,6 +741,9 @@ export const arrivePickupStopController = async (req, res) => {
     const fresh = await loadOwnedRide(ride._id, partnerId);
     await syncDeliveryWithRide(fresh);
     await broadcastRideProgress(ride._id);
+    if (target.status === 'pending') {
+      notifyCustomerArrived(ride, `Pickup ${stopIndex + 1}${target.address ? ` (${target.address})` : ''}`);
+    }
     return sendResponse(res, 200, `Arrived at Pickup #${stopIndex + 1}`, {
       order: await buildRideJob(fresh, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
     });

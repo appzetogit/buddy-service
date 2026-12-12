@@ -180,6 +180,7 @@ export const buildRideJob = async (ride, { riderPosition = null, partnerId = nul
                   contactName: s.contactName || '',
                   contactMobile: s.contactMobile || '',
                   instructions: s.instructions || '',
+                  photos: Array.isArray(s.photos) ? s.photos : [],
                   otpVerified: Boolean(s.otpVerifiedAt),
                   otpVerifiedAt: s.otpVerifiedAt || null,
                   arrivedAt: s.arrivedAt || null,

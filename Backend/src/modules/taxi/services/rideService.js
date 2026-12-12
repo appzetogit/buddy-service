@@ -200,6 +200,10 @@ const normalizeParcelPickupStops = (stops = []) => {
     contactName: String(stop?.contactName || '').trim(),
     contactMobile: String(stop?.contactMobile || '').trim(),
     instructions: String(stop?.instructions || '').trim().slice(0, 500),
+    photos: (Array.isArray(stop?.photos) ? stop.photos : [])
+      .map((u) => String(u || '').trim())
+      .filter(Boolean)
+      .slice(0, 3),
     otp: /^\d{4}$/.test(String(stop?.otp || '')) ? String(stop.otp) : generateRideOtp(),
     otpVerifiedAt: stop?.otpVerifiedAt || null,
     arrivedAt: stop?.arrivedAt || null,
