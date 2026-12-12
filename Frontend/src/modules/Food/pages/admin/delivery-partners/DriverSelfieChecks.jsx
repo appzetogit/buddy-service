@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
-import { Camera, Clock, Search, RefreshCw, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Camera, Clock, Search, RefreshCw, X, User } from "lucide-react";
 import { toast } from "sonner";
 import apiClient from "@/services/api/axios";
 
@@ -17,7 +18,34 @@ const formatRemaining = (seconds) => {
   return `${m}m left`;
 };
 
+function DriverDetails({ item }) {
+  const d = item.driver;
+  if (!d) return <p className="text-xs text-rose-600">Driver account not found (may be deleted).</p>;
+  const rows = [
+    ["Driver ID", `DP-${String(item.driverId).slice(-8).toUpperCase()}`],
+    ["Account", d.status],
+    ["Now", d.availabilityStatus],
+    ["City", [d.city, d.state].filter(Boolean).join(", ")],
+    ["Email", d.email],
+    ["Vehicle", [d.vehicleName, d.vehicleNumber].filter(Boolean).join(" • ")],
+    ["Taxi vehicle", [d.taxiVehicleName, d.taxiVehicleNumber].filter(Boolean).join(" • ")],
+    ["Rating", d.totalRatings ? `${d.rating} (${d.totalRatings})` : ""],
+    ["Joined", d.createdAt ? new Date(d.createdAt).toLocaleDateString("en-GB") : ""],
+  ];
+  return (
+    <dl className="text-xs space-y-0.5 pt-1">
+      {rows.filter(([, value]) => value).map(([label, value]) => (
+        <div key={label} className="flex justify-between gap-3">
+          <dt className="text-slate-400 shrink-0">{label}</dt>
+          <dd className="text-slate-700 text-right break-all">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export default function DriverSelfieChecks() {
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -46,6 +74,11 @@ export default function DriverSelfieChecks() {
       setLoading(false);
     }
   }, [page, search, service]);
+
+  const openProfile = (item) => {
+    const params = new URLSearchParams({ view: item.driverId, phone: item.driver?.phone || item.driverPhone || "" });
+    navigate(`/admin/food/delivery-partners?${params}`);
+  };
 
   useEffect(() => {
     const t = setTimeout(fetchSelfies, 250);
@@ -160,6 +193,17 @@ export default function DriverSelfieChecks() {
                   <p className="text-[11px] text-slate-400">
                     Uploaded: {item.createdAt ? new Date(item.createdAt).toLocaleString() : "-"}
                   </p>
+                  <DriverDetails item={item} />
+                  {item.driver && (
+                    <button
+                      type="button"
+                      onClick={() => openProfile(item)}
+                      className="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
+                    >
+                      <User className="w-3.5 h-3.5" />
+                      View Profile
+                    </button>
+                  )}
                 </div>
               </div>
             );

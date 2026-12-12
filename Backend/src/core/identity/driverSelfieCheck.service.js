@@ -269,9 +269,16 @@ export const listAdminSelfieChecks = async ({
     DriverSelfieCheck.countDocuments(query),
   ]);
 
+  // Current details of each driver for the admin card (the selfie record keeps only name and phone).
+  const partners = await FoodDeliveryPartner.find({ _id: { $in: items.map((d) => d.driverId) } })
+    .select('name phone email city state status availabilityStatus vehicleName vehicleNumber taxiVehicleName taxiVehicleNumber rating totalRatings createdAt')
+    .lean();
+  const partnerById = new Map(partners.map((p) => [String(p._id), p]));
+
   return {
     items: items.map((doc) => ({
       ...doc,
+      driver: partnerById.get(String(doc.driverId)) || null,
       expiresInSeconds: Math.max(0, Math.round((new Date(doc.expiresAt).getTime() - now.getTime()) / 1000)),
     })),
     pagination: {

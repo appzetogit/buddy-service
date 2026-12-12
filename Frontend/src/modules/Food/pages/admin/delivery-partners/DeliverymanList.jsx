@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { Search, ChevronLeft, ChevronRight, Eye, User, Star, ArrowUpDown, Settings, FileText, FileSpreadsheet, Loader2, Check, Columns, ExternalLink, Calendar, MapPin, CreditCard, Mail, Phone, Bike, FileCheck, Save, Trash2, MoreVertical, History, DollarSign } from "lucide-react"
 import { adminAPI } from "@food/api"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@food/components/ui/dropdown-menu"
@@ -216,6 +216,19 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
       setLoading(false)
     }
   }
+
+  // Opened from another admin page (e.g. Live Selfies) with ?view=<driverId>&phone=<phone>.
+  const [linkParams] = useSearchParams()
+  const linkedId = linkParams.get("view")
+  const linkedPhone = linkParams.get("phone")
+  useEffect(() => {
+    if (!linkedId) return
+    adminAPI
+      .getDeliveryBoyWallets(linkedPhone ? { search: linkedPhone } : {})
+      .then((res) => res?.data?.data?.wallets || [])
+      .catch(() => [])
+      .then((wallets) => handleView(mergePartnersWithWallets([{ _id: linkedId }], wallets)[0]))
+  }, [linkedId, linkedPhone])
 
   const [employmentUpdating, setEmploymentUpdating] = useState(false)
   const [employmentForm, setEmploymentForm] = useState({
