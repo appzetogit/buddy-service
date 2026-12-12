@@ -34,7 +34,8 @@ import {
 } from '../../food/orders/services/rider-capacity.service.js';
 import { sendResponse, sendError } from '../../../utils/response.js';
 import { logger } from '../../../utils/logger.js';
-import { getDriverSelfieCheckStatus, SELFIE_TRIGGER_EVERY } from '../../../core/identity/driverSelfieCheck.service.js';
+import { getDriverSelfieCheckStatus, assertDriverSelfieNotRequired, SELFIE_TRIGGER_EVERY } from '../../../core/identity/driverSelfieCheck.service.js';
+import { buildPaginatedResult } from '../../../utils/helpers.js';
 
 /** Same gate as Food/Taxi: after every few deliveries a live selfie is due before new work. */
 const selfieBlocked = async (res, partnerId) => {
@@ -334,12 +335,19 @@ const forRider = (fn, okMessage) => async (req, res) => {
   } catch (error) {
     const status = Number(error?.statusCode) || 500;
     if (status >= 500) logger.error(`[ReturnPickup] ${req.method} ${req.originalUrl}: ${error?.message || error}`);
-    return sendError(res, status, status >= 500 ? 'Could not update the return pickup' : error.message);
+    return sendError(res, status, status >= 500 ? 'Could not update the return pickup' : error.message, status < 500 && typeof error?.code === 'string' ? error.code : undefined);
   }
 };
 
 export const listAvailableReturnPickupsController = forRider(
-  (id, req) => returnPickups.listAvailableReturnPickups(id, req.query),
+  async (id, req) => {
+    // Same selfie gate as orders: no new return pickups until the live selfie is in.
+    const selfieCheck = await getDriverSelfieCheckStatus(id);
+    if (selfieCheck.required) {
+      return { ...buildPaginatedResult({ docs: [], total: 0, page: 1, limit: 20 }), selfieRequired: true, selfieCheck };
+    }
+    return returnPickups.listAvailableReturnPickups(id, req.query);
+  },
   'Available return pickups',
 );
 export const getCurrentReturnPickupController = forRider(
@@ -347,7 +355,10 @@ export const getCurrentReturnPickupController = forRider(
   'Current return pickup',
 );
 export const acceptReturnPickupController = forRider(
-  (id, req) => returnPickups.acceptReturnPickupDelivery(req.params.returnId, id, req.body),
+  async (id, req) => {
+    await assertDriverSelfieNotRequired(id);
+    return returnPickups.acceptReturnPickupDelivery(req.params.returnId, id, req.body);
+  },
   'Return pickup accepted',
 );
 export const rejectReturnPickupController = forRider(
