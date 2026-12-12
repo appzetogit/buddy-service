@@ -10,6 +10,7 @@ import {
   updateFoodVehicle,
   updateTaxiVehicle,
   updateTaxiServiceCategories,
+  listTaxiVehicleTypes,
   updateSelfie,
   completeOnboarding,
   enableCapability,
@@ -93,6 +94,14 @@ router.patch('/vehicle-taxi', driverOnly, async (req, res, next) => {
     return sendResponse(res, 200, 'Taxi vehicle saved', {
       onboardingStep: updated.onboardingStep,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/taxi-vehicle-types', driverOnly, async (req, res, next) => {
+  try {
+    return sendResponse(res, 200, 'Vehicle types', { vehicleTypes: await listTaxiVehicleTypes() });
   } catch (err) {
     next(err);
   }

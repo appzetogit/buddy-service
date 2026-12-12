@@ -2,6 +2,7 @@ import { ValidationError, NotFoundError, ConflictError } from '../auth/errors.js
 import { BuddyIdentity } from './buddyIdentity.model.js';
 import { FoodDeliveryPartner } from '../../modules/food/delivery/models/deliveryPartner.model.js';
 import { normalizeTaxiCategories, syncTaxiProfileToPartner } from './taxiPartnerSync.js';
+import { Vehicle } from '../../modules/taxi/admin/models/Vehicle.js';
 
 import {
   initServiceStatusesForOnboarding,
@@ -278,7 +279,15 @@ export const updateFoodVehicle = async (identity, body) => {
 
 export const updateTaxiVehicle = async (identity, body) => {
   const { type, vehicleTypeId, number, make, model, color, photoUrl, rcUrl, insuranceUrl, commercialPermitUrl, pucUrl, serviceCategories } = body || {};
-  const vehicleType = normalizeTaxiVehicleType(type);
+  let vehicleType = normalizeTaxiVehicleType(type);
+  // Picked from the admin's vehicle list (truck, tempo...): ride matching compares the driver's type
+  // with the vehicle's icon type / name, so store that key.
+  const pickedVehicle = /^[a-f0-9]{24}$/i.test(String(vehicleTypeId || ''))
+    ? await Vehicle.findOne({ _id: vehicleTypeId, active: { $ne: false } }).select('name icon_types').lean()
+    : null;
+  if (pickedVehicle) {
+    vehicleType = String(pickedVehicle.icon_types || pickedVehicle.name || '').trim().toLowerCase().replace(/\s+/g, '_') || vehicleType;
+  }
   const categories = normalizeTaxiCategories(serviceCategories);
   if (!vehicleType) {
     throw new ValidationError('Select a valid taxi vehicle type');
@@ -322,6 +331,24 @@ export const updateTaxiVehicle = async (identity, body) => {
  * Changes the kinds of taxi work after onboarding (Taxi settings in the driver app). Takes effect on
  * the next ride offer.
  */
+/** Active admin vehicle types a taxi/parcel driver can register (bike, auto, car, truck...). */
+export const listTaxiVehicleTypes = async () => {
+  const vehicles = await Vehicle.find({ active: { $ne: false } })
+    .select('name short_description transport_type icon_types capacity image icon')
+    .sort({ transport_type: 1, name: 1 })
+    .lean();
+  const httpUrl = (v) => (/^https?:\/\//i.test(String(v || '')) ? String(v) : '');
+  return vehicles.map((v) => ({
+    id: String(v._id),
+    name: v.name || '',
+    description: v.short_description || '',
+    transportType: v.transport_type || '',
+    iconType: String(v.icon_types || '').toLowerCase(),
+    capacity: Number(v.capacity || 0),
+    image: httpUrl(v.icon) || httpUrl(v.image),
+  }));
+};
+
 export const updateTaxiServiceCategories = async (identity, body) => {
   const categories = normalizeTaxiCategories(body?.serviceCategories);
   if (!categories) throw new ValidationError('serviceCategories is required');
