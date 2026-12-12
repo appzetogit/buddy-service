@@ -818,6 +818,10 @@ export const enableCapability = async (identity, service) => {
   if (!svc) {
     throw new ValidationError(`service must be one of: ${VALID_SERVICES.join(', ')}`);
   }
+  // Taxi offers are matched on the taxi vehicle; applying without one would be approved blind.
+  if (svc === 'taxi' && !identity.taxiVehicle?.number) {
+    throw new ValidationError('Add your taxi vehicle details');
+  }
   await assertCreatableProfiles(identity, [svc]);
   const partner = await ensureFoodPartner(identity);
   setServiceStatusOnIdentity(identity, svc, {
