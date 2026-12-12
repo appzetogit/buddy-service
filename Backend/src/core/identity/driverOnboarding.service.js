@@ -950,6 +950,8 @@ export const getOnboardingState = async (identity) => {
     bank: identity.bank || {},
     vehicle: identity.vehicle || {},
     foodVehicle: identity.foodVehicle || {},
+    // The saved taxi vehicle, so the app can resume / pre-fill the taxi vehicle screen.
+    taxiVehicle: identity.taxiVehicle || {},
     selfieUrl: identity.onboardingSelfieUrl || '',
   };
 };
