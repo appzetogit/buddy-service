@@ -1,4 +1,5 @@
 import { verifyAccessToken, verifySellerRegistrationToken } from './token.util.js';
+import { healDriverClaims } from './driverClaims.js';
 import { sendError } from '../../utils/response.js';
 import { FoodUser } from '../users/user.model.js';
 import { FoodRestaurant } from '../../modules/food/restaurant/models/restaurant.model.js';
@@ -119,6 +120,13 @@ export const authMiddleware = (req, res, next) => {
                 activeCacheSet(`R:${decoded.userId}`, true);
                 next();
             }).catch(() => sendError(res, 503, 'Service temporarily unavailable. Please retry.')); // not 401: a DB hiccup must not log the person out
+            return;
+        }
+        if (decoded.role === 'DRIVER') {
+            healDriverClaims(decoded).then((claims) => {
+                req.user.userId = claims.userId;
+                next();
+            }).catch(() => sendError(res, 503, 'Service temporarily unavailable. Please retry.'));
             return;
         }
         return next();

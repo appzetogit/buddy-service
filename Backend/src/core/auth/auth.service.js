@@ -17,6 +17,7 @@ import { normalizePhone } from "../identity/identity.helpers.js";
 import { FoodReferralSettings } from "../../modules/food/admin/models/referralSettings.model.js";
 import { createOrUpdateOtp, verifyOtp } from "../otp/otp.service.js";
 import { signAccessToken, signRefreshToken } from "./token.util.js";
+import { healDriverClaims } from "./driverClaims.js";
 import { FoodRefreshToken } from "../refreshTokens/refreshToken.model.js";
 import { ValidationError, AuthError } from "./errors.js";
 import { config } from "../../config/env.js";
@@ -1037,6 +1038,9 @@ export const refreshAccessToken = async (token) => {
     }
   }
 
+  // Replace a registration-time driver id with the delivery-partner id in the new tokens.
+  payload = await healDriverClaims(payload);
+
   const tokenPayload = {
     userId: String(payload.userId || payload.sub || payload.identityId),
     role: payload.role,
@@ -1062,7 +1066,7 @@ export const refreshAccessToken = async (token) => {
   if (newRefreshToken !== token) {
     try {
       await FoodRefreshToken.create({
-        userId: stored.userId,
+        userId: payload.role === "DRIVER" ? tokenPayload.userId : stored.userId,
         token: newRefreshToken,
         expiresAt,
         device: stored.device || null,

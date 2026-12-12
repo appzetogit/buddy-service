@@ -3,6 +3,7 @@ import { Server } from 'socket.io';
 import { config } from './env.js';
 import { logger } from '../utils/logger.js';
 import { verifyAccessToken } from '../core/auth/token.util.js';
+import { healDriverClaims } from '../core/auth/driverClaims.js';
 
 
 let io = null;
@@ -90,7 +91,7 @@ export const initSocket = async (server) => {
     });
 
     // Socket auth middleware (Bearer token).
-    io.use((socket, next) => {
+    io.use(async (socket, next) => {
         try {
             const token = getTokenFromHandshake(socket);
             if (!token) {
@@ -115,7 +116,8 @@ export const initSocket = async (server) => {
                 transport: socket?.handshake?.query?.transport || null,
                 tokenPreview: maskToken(token),
             });
-            const decoded = verifyAccessToken(token);
+            // A registration-time driver token must join the delivery partner's room, or offers never arrive.
+            const decoded = await healDriverClaims(verifyAccessToken(token));
             const userId = decoded.userId || decoded.id || decoded._id;
             // (debug dump of the whole token payload on every connect removed: noisy and leaks claims)
             // console.log(`[SOCKET AUTH DEBUG] role: ${decoded.role}, resolvedUserId: ${userId}, tokenPayload: ${JSON.stringify(decoded)}`);
