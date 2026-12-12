@@ -4,6 +4,7 @@
  */
 import { uploadDataUrlToCloudinary } from '../../../utils/cloudinaryUpload.js';
 import { env } from './env.js';
+import { appArtworkWidth, optimizedImageUrl } from './imageUrl.js';
 
 const safeSegment = (value, fallback = '') =>
   String(value ?? '')
@@ -34,13 +35,16 @@ export const uploadDataUrl = async ({
   folder = env.uploads.folder,
   publicIdPrefix = 'taxi-image',
   publicIdSuffix = '',
-}) =>
-  uploadDataUrlToCloudinary({
+}) => {
+  const uploaded = await uploadDataUrlToCloudinary({
     dataUrl,
     folder: resolveFolder(folder),
     publicIdPrefix: safeSegment(publicIdPrefix, 'taxi-image'),
     publicIdSuffix: safeSegment(publicIdSuffix),
   });
+  const width = appArtworkWidth(`${folder} ${publicIdPrefix}`);
+  return width ? { ...uploaded, secureUrl: optimizedImageUrl(uploaded.secureUrl, width) } : uploaded;
+};
 
 /** Same uploader; documents other than images are not stored by the platform uploader. */
 export const uploadRawFile = uploadDataUrl;

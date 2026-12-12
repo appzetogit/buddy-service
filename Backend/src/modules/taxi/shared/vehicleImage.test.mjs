@@ -11,11 +11,11 @@ const png = await sharp({ create: { width: 2000, height: 1000, channels: 4, back
 const data = `data:image/png;base64,${png.toString('base64')}`;
 const out = await inlineVehicleImagesToUrls({ image: data, icon: data, map_icon: 'https://x/y.png', name: 'Car' });
 
-assert.match(out.image, /\/uploads\/taxi\/vehicles\/.+\.png$/);
+assert.match(out.image, /\/uploads\/taxi\/vehicles\/.+\.webp$/);
 assert.equal(out.icon, out.image);
 assert.equal(out.map_icon, 'https://x/y.png');
 assert.equal(out.name, 'Car');
 const files = readdirSync(path.join(process.env.UPLOAD_ROOT, 'taxi/vehicles'));
 assert.equal(files.length, 1);
-assert.equal((await sharp(path.join(process.env.UPLOAD_ROOT, 'taxi/vehicles', files[0])).metadata()).width, 800);
+assert.equal((await sharp(path.join(process.env.UPLOAD_ROOT, 'taxi/vehicles', files[0])).metadata()).width, 600);
 console.log('vehicleImage ok');
