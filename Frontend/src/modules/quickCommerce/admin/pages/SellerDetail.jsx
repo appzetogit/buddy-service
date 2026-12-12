@@ -20,6 +20,7 @@ import Badge from '@shared/components/ui/Badge';
 import { adminApi } from '../services/adminApi';
 import BusinessCategoriesEditor from '../components/BusinessCategoriesEditor';
 import { formatOpeningHoursAMPM } from '@shared/utils/timeFormat';
+import PartnerAgreement from "@food/components/admin/PartnerAgreement"
 
 const formatDate = (value) => {
   if (!value) return 'N/A';
@@ -420,6 +421,8 @@ const SellerDetail = () => {
                     </div>
                   </div>
                 </div>
+
+                <PartnerAgreement key={seller._id} audience="seller" acceptance={seller.partnerPolicyAcceptance} />
 
                 <div className="rounded-xl bg-slate-50 p-4 border border-slate-100">
                   <p className="ds-label">Admin notes</p>

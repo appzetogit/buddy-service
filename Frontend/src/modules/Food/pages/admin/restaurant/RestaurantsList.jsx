@@ -21,6 +21,7 @@ import OutletTimingsEditor from "@food/components/admin/OutletTimingsEditor"
 import { DAY_NAMES, getDefaultDays } from "@food/utils/outletTimingsUtils"
 import { fetchOutletTimingsCached, clearOutletTimingsCache } from "@food/utils/outletTimingsCache"
 import { clearRestaurantListCache } from "@food/utils/restaurantListCache"
+import PartnerAgreement from "@food/components/admin/PartnerAgreement"
 
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
@@ -2312,6 +2313,8 @@ export default function RestaurantsList() {
                       </div>
                     </div>
                   )}
+
+                  {restaurantDetails && <PartnerAgreement key={restaurantDetails._id} audience="restaurant" acceptance={restaurantDetails.partnerPolicyAcceptance} />}
 
                   {/* Registration Information */}
                   {(r?.createdAt || r?.updatedAt) && (

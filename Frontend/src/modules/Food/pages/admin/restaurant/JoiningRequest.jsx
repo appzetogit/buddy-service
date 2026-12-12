@@ -15,6 +15,7 @@ import {
 import { fetchPendingRestaurantsCached, invalidateApprovedRestaurantsCache, invalidatePendingRequestsCache } from "@food/utils/adminRestaurantCache"
 import ProfileChangeReviewPanel from "@food/components/admin/restaurant/ProfileChangeReviewPanel"
 import { DAY_NAMES, formatTime12Hour as formatOutletTime12Hour } from "@food/utils/outletTimingsUtils"
+import PartnerAgreement from "@food/components/admin/PartnerAgreement"
 
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
@@ -1439,6 +1440,8 @@ export default function JoiningRequest() {
                         </div>
                       </div>
                     )}
+
+                    <PartnerAgreement key={r._id} audience="restaurant" acceptance={r.partnerPolicyAcceptance} />
 
                     {/* Registration & Onboarding Steps info */}
                     {(r?.createdAt || r?.restaurantId || r?.businessModel || r?.approvedAt != null) && (

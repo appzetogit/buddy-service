@@ -74,5 +74,7 @@ export const assertPolicyAccepted = async (audienceRaw, body = {}) => {
   if (!accepted || Number(body.policyVersion) !== policy.version) {
     throw new ValidationError('Please read and accept the partner terms before submitting');
   }
-  return { version: policy.version, acceptedAt: new Date() };
+  // Keep a copy of the wording: the admin can edit the policy later.
+  const { version, title, content, checkboxText } = policy;
+  return { version, title, content, checkboxText, acceptedAt: new Date() };
 };

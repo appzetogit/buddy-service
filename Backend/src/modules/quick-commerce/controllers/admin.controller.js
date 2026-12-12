@@ -1070,6 +1070,7 @@ const toSellerRequest = (seller, extras = {}) => ({
   email: seller.email || '',
   phone: seller.phoneLast10 || seller.phone || '',
   location: seller.location?.formattedAddress || seller.location?.address || '',
+  partnerPolicyAcceptance: seller.partnerPolicyAcceptance?.acceptedAt ? seller.partnerPolicyAcceptance : null,
   // The admin lists show the business categories the seller picked (Fast Fav & More cards); the older free-text
   // business type is only the fallback for sellers who have not picked any yet.
   category: Array.isArray(extras.businessCategories) && extras.businessCategories.length

@@ -25,6 +25,7 @@ import { useAuth } from "@core/context/AuthContext";
 import { getCurrentUser } from "@food/utils/auth";
 import { canPerformAdminPermissionAction, extractAdminPermissions, extractAdminRoleId, fetchAdminRolePermissions } from "@food/utils/adminPermissions";
 import { refreshAdminAlerts } from "@food/hooks/useAdminNotifications";
+import PartnerAgreement from "@food/components/admin/PartnerAgreement"
 
 const buildDocs = (seller) => {
   const docs = [];
@@ -698,6 +699,8 @@ const PendingSellers = () => {
                           No verification documents were uploaded with this application.
                         </div>
                       )}
+
+                      <PartnerAgreement key={viewingSeller._id} audience="seller" acceptance={viewingSeller.partnerPolicyAcceptance} />
 
                       {canEdit && viewingSeller.approvalStatus !== 'rejected' && (
                         <div className="flex flex-col gap-3 pt-4 md:flex-row">
