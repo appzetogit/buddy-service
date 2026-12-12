@@ -38,6 +38,7 @@ export const addAddress = async (userId, dto) => {
         city: dto.city,
         state: dto.state,
         zipCode: dto.zipCode || '',
+        contactName: dto.contactName || '',
         phone: dto.phone || '',
         location: toGeoPoint(dto),
         isDefault: false
@@ -77,6 +78,7 @@ export const updateAddress = async (userId, addressId, dto) => {
     if (dto.city !== undefined) address.city = dto.city;
     if (dto.state !== undefined) address.state = dto.state;
     if (dto.zipCode !== undefined) address.zipCode = dto.zipCode || '';
+    if (dto.contactName !== undefined) address.contactName = dto.contactName || '';
     if (dto.phone !== undefined) address.phone = dto.phone || '';
     const location = toGeoPoint(dto);
     if (location) address.location = location;

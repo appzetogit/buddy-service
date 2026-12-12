@@ -16,6 +16,7 @@ const createAddressSchema = z.object({
     city: z.string().min(1, 'City is required').max(100).transform((s) => s.trim()),
     state: z.string().min(1, 'State is required').max(100).transform((s) => s.trim()),
     zipCode: z.string().max(20).optional().or(z.literal('')).transform((s) => String(s || '').trim()),
+    contactName: z.string().max(60).optional().or(z.literal('')).transform((s) => String(s || '').trim()),
     phone: z.string().max(20).optional().or(z.literal('')).transform((s) => String(s || '').trim()),
     latitude: z.number().finite().min(-90).max(90),
     longitude: coordSchema

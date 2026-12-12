@@ -43,6 +43,13 @@ const userAddressSchema = new mongoose.Schema(
             default: '',
             trim: true
         },
+        /** Who receives orders here (may be someone else); `phone` is their number. */
+        contactName: {
+            type: String,
+            default: '',
+            trim: true,
+            maxlength: 60
+        },
         phone: {
             type: String,
             default: '',
