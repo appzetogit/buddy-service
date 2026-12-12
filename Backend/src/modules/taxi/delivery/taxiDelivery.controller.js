@@ -416,6 +416,9 @@ export const cashCollectedController = async (req, res) => {
     const ride = await loadOwnedRide(req.params.rideId, partnerId);
     if (ride.paymentMethod !== 'cash') throw new ApiError(400, 'This trip is paid online - no cash to collect');
     if ([RIDE_STATUS.CANCELLED].includes(ride.status)) throw new ApiError(400, 'This trip was cancelled');
+    if (ride.driverPaymentCollection?.paidAt || PAID_LINK_STATUSES.has(String(ride.driverPaymentCollection?.status || ''))) {
+      throw new ApiError(409, 'This trip is already paid online - no cash to collect');
+    }
     const tender = String(req.body?.collectedVia || '').trim().toLowerCase() === 'upi' ? 'upi' : 'cash';
     const update = { collectedVia: tender };
     if (!ride.cashCollectedAt) {

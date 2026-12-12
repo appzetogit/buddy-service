@@ -1268,6 +1268,10 @@ export const createRazorpayRideFareOrder = async (req, res) => {
   if (isDriverCollectionPaid(ride)) {
     throw new ApiError(409, 'This fare is already paid');
   }
+  // The driver already took cash / their own UPI for it (e.g. the sender at pickup).
+  if (ride.cashCollectedAt) {
+    throw new ApiError(409, 'The driver has already collected this fare');
+  }
 
   // COD with an advance: the rider pays only what is left after the advance.
   const fare = hasCod(ride) ? rideAmountDue(ride) : roundMoney(ride.fare || 0);

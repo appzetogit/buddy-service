@@ -1502,6 +1502,7 @@ export const serializeRideRealtime = (ride) => ({
   // COD with an advance: what was paid up front, what is still owed in cash, refund status after a cancel.
   cod: serializeCod(ride),
   amountDue: rideAmountDue(ride),
+  cashCollected: Boolean(ride.cashCollectedAt),
   collectedVia: ride.collectedVia || 'cash',
   // Driver's own static UPI handle + QR, exposed to the rider ONLY once admin
   // has verified it. The rider app uses this at ride-end to render a scannable
@@ -1764,6 +1765,7 @@ export const listRideHistoryForIdentity = async ({ role, entityId, limit = 50, p
     // COD with an advance (null for every other ride).
     cod: serializeCod(ride),
     amountDue: rideAmountDue(ride),
+    cashCollected: Boolean(ride.cashCollectedAt),
     otp: ride.otp || '',
     parcel: ride.deliveryId?.parcel || ride.parcel || null,
     intercity: ride.intercity || null,
