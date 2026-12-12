@@ -48,6 +48,8 @@ const errorHandler = (err, req, res, next) => {
         success: false,
         error: message,
         message,
+        // Machine-readable reason (e.g. SELFIE_REQUIRED) so apps don't parse the message.
+        ...(typeof err.code === 'string' && statusCode < 500 ? { code: err.code } : {}),
     });
 };
 

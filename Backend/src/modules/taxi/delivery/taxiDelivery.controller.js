@@ -105,9 +105,11 @@ const broadcastRideProgress = async (rideId) => {
 };
 
 const fail = (res, error, fallback) => {
-  const status = error instanceof ApiError ? error.statusCode || error.status || 400 : 500;
-  if (!(error instanceof ApiError)) logger.error(`[TaxiDelivery] ${fallback}: ${error.message}`);
-  return sendError(res, status, error instanceof ApiError ? error.message : fallback);
+  // ApiError, or a typed auth error (e.g. ForbiddenError SELFIE_REQUIRED) carrying its own status.
+  const known = error instanceof ApiError || Number.isInteger(error?.statusCode);
+  const status = error instanceof ApiError ? error.statusCode || error.status || 400 : known ? error.statusCode : 500;
+  if (!known) logger.error(`[TaxiDelivery] ${fallback}: ${error.message}`);
+  return sendError(res, status, known ? error.message : fallback, typeof error?.code === 'string' ? error.code : undefined);
 };
 
 /** Offers currently on this rider's screen. */

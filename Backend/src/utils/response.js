@@ -6,9 +6,10 @@ export const sendResponse = (res, statusCode, message, data = null) => {
     });
 };
 
-export const sendError = (res, statusCode, message) => {
+export const sendError = (res, statusCode, message, code) => {
     return res.status(statusCode).json({
         success: false,
-        message
+        message,
+        ...(code ? { code } : {}),
     });
 };

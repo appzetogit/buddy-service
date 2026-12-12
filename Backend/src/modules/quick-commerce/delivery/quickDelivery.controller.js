@@ -34,6 +34,20 @@ import {
 } from '../../food/orders/services/rider-capacity.service.js';
 import { sendResponse, sendError } from '../../../utils/response.js';
 import { logger } from '../../../utils/logger.js';
+import { getDriverSelfieCheckStatus, SELFIE_TRIGGER_EVERY } from '../../../core/identity/driverSelfieCheck.service.js';
+
+/** Same gate as Food/Taxi: after every few deliveries a live selfie is due before new work. */
+const selfieBlocked = async (res, partnerId) => {
+  const status = await getDriverSelfieCheckStatus(partnerId);
+  if (!status.required) return false;
+  sendError(
+    res,
+    403,
+    `Selfie verification required after ${SELFIE_TRIGGER_EVERY} completed orders. Please capture and upload a live camera selfie to accept new orders.`,
+    'SELFIE_REQUIRED',
+  );
+  return true;
+};
 
 /** Statuses a rider still has work to do on. */
 const ACTIVE_STATUSES = ['confirmed', 'preparing', 'ready_for_pickup', 'picked_up'];
@@ -62,6 +76,11 @@ export const listAvailableQuickOrders = async (req, res) => {
   try {
     const partnerId = await resolvePartnerId(req);
     if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
+
+    const selfieCheck = await getDriverSelfieCheckStatus(partnerId);
+    if (selfieCheck.required) {
+      return sendResponse(res, 200, 'Available quick commerce orders', { orders: [], selfieRequired: true, selfieCheck });
+    }
 
     // A rider at their stacking limit gets no offer cards - matches the Food available list,
     // and keeps the app from showing an offer that accept would reject anyway.
@@ -166,6 +185,7 @@ export const acceptQuickOrderController = async (req, res) => {
   try {
     const partnerId = await resolvePartnerId(req);
     if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
+    if (await selfieBlocked(res, partnerId)) return;
 
     const result = await acceptQuickOrder(req.params.orderId, partnerId);
     if (!result.ok) {
@@ -271,6 +291,7 @@ export const acceptSharedQuickOrderController = async (req, res) => {
   try {
     const partnerId = await resolvePartnerId(req);
     if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
+    if (await selfieBlocked(res, partnerId)) return;
     const order = await acceptSharedQuickOrder(req.params.orderId, partnerId);
     return sendResponse(res, 200, 'Joined the delivery', { order: buildQuickOfferPayload(order) });
   } catch (error) {
