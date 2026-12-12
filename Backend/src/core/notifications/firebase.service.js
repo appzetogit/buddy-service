@@ -492,6 +492,13 @@ export const sendNotificationToOwner = async ({ ownerType, ownerId, payload, pla
 const FANOUT_CONCURRENCY = 20;
 
 export const sendNotificationToOwners = async (targets = [], payload = {}, options = {}) => {
+    // { ownerType: 'ADMIN', ownerId: 'GLOBAL' } means every active admin; 'GLOBAL' is not an ObjectId.
+    if (Array.isArray(targets) && targets.some(t => normalizeFcmOwnerType(t?.ownerType) === 'ADMIN' && t?.ownerId === 'GLOBAL')) {
+        const admins = await Admin.find({ isActive: true }).select('_id').lean();
+        targets = targets
+            .filter(t => !(normalizeFcmOwnerType(t?.ownerType) === 'ADMIN' && t?.ownerId === 'GLOBAL'))
+            .concat(admins.map(a => ({ ownerType: 'ADMIN', ownerId: String(a._id) })));
+    }
     // 🔍 Tip #6: Deduplicate targets by ownerType:ownerId before sending
     // This prevents duplicate notifications if the same person is listed twice (e.g. as USER and partner)
     const uniqueTargets = Array.isArray(targets)
