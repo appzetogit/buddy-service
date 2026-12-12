@@ -629,6 +629,7 @@ export const resolveSetPriceForRide = async ({ zoneId = null, serviceLocationId 
             vehicle_type: vehicleTypeId,
             active: 1,
             status: 'active',
+            zone_id: null,
             service_location_id: serviceLocationId,
             transport_type: normalizedTransportType,
           },
@@ -636,11 +637,22 @@ export const resolveSetPriceForRide = async ({ zoneId = null, serviceLocationId 
             vehicle_type: vehicleTypeId,
             active: 1,
             status: 'active',
+            zone_id: null,
             service_location_id: serviceLocationId,
             transport_type: 'both',
           },
         ]
       : []),
+    // "All Zones" price (no zone, no service location): before any other zone's row.
+    ...[normalizedTransportType, 'both'].map((type) => ({
+      vehicle_type: vehicleTypeId,
+      active: 1,
+      status: 'active',
+      zone_id: null,
+      service_location_id: null,
+      transport_type: type,
+    })),
+    // Last resort when there is no "All Zones" price either: any price of this vehicle.
     {
       vehicle_type: vehicleTypeId,
       active: 1,

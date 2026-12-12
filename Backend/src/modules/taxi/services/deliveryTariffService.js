@@ -81,11 +81,12 @@ export const resolveDeliveryTariff = async ({ vehicle, zone = null } = {}) => {
   const zoneId = toId(zone?._id);
   const serviceLocationId = toId(zone?.service_location_id);
 
-  if (!vehicle?._id || (!zoneId && !serviceLocationId)) {
+  if (!vehicle?._id) {
     return fallback;
   }
 
-  const scopes = [];
+  // The "All Zones" price (no zone, no service location) also covers trips outside every polygon.
+  const scopes = [{ zone_id: null, service_location_id: null }];
   if (zoneId) scopes.push({ zone_id: zoneId });
   if (serviceLocationId) scopes.push({ zone_id: null, service_location_id: serviceLocationId });
 
@@ -101,15 +102,19 @@ export const resolveDeliveryTariff = async ({ vehicle, zone = null } = {}) => {
     .sort({ updatedAt: -1, createdAt: -1 })
     .lean();
 
-  // This zone before its service location; a delivery-only row before one
+  // This zone, then its service location, then "All Zones"; a delivery-only row before one
   // shared with rides. Sorting is stable, so ties go to the newest.
-  const rank = (row) =>
-    (zoneId && toId(row.zone_id) === zoneId ? 0 : 2) + (row.transport_type === 'delivery' ? 0 : 1);
+  const sourceOf = (row) => {
+    if (zoneId && toId(row.zone_id) === zoneId) return 'zone';
+    return toId(row.service_location_id) ? 'service_location' : 'all_zones';
+  };
+  const order = { zone: 0, service_location: 2, all_zones: 4 };
+  const rank = (row) => order[sourceOf(row)] + (row.transport_type === 'delivery' ? 0 : 1);
 
   const best = rows.filter(isPricedRow).sort((a, b) => rank(a) - rank(b))[0];
   if (!best) {
     return fallback;
   }
 
-  return fromSetPrice(best, zoneId && toId(best.zone_id) === zoneId ? 'zone' : 'service_location');
+  return fromSetPrice(best, sourceOf(best));
 };
