@@ -40,10 +40,12 @@ const callBhash = async ({ phone, template, params, stype }) => {
     for (let attempt = 1; attempt <= 2; attempt += 1) {
         const started = Date.now();
         try {
-            const { status, body } = await httpsGet(url, 30000);
+            // The retry opens a new connection: a reset usually means the kept-alive one had died.
+            const { status, body } = await httpsGet(url, 30000, attempt === 1 ? keepAliveAgent : false);
             const ok = status >= 200 && status < 300 && !/error|invalid|fail|unauthor|reject|blank|not\s*approved|incorrect|deactivated|insufficient|no\s+sufficient|credit|balance/i.test(body);
             if (!ok) logger.error(`[WhatsApp] ${template} to ${to} rejected: ${status} ${body.slice(0, 200)}`);
-            else if (Date.now() - started > 8000) logger.warn(`[WhatsApp] ${template} to ${to} slow provider: ${Date.now() - started} ms`);
+            // Logged on success too: without it an "OTP not received" complaint can't be checked with the provider.
+            else logger.info(`[WhatsApp] ${template} to ******${to.slice(-4)} accepted in ${Date.now() - started} ms: ${body.slice(0, 80)}`);
             return ok;
         } catch (error) {
             logger.error(`[WhatsApp] ${template} to ${to} failed (try ${attempt}, ${Date.now() - started} ms): ${error.message}`);
@@ -57,9 +59,9 @@ const callBhash = async ({ phone, template, params, stype }) => {
 const keepAliveAgent = new https.Agent({ keepAlive: true, maxSockets: 10 });
 
 /** GET over a reusable connection. Resolves { status, body }; rejects on a network error or timeout. */
-const httpsGet = (url, timeoutMs) =>
+const httpsGet = (url, timeoutMs, agent = keepAliveAgent) =>
     new Promise((resolve, reject) => {
-        const req = https.get(url, { agent: keepAliveAgent }, (res) => {
+        const req = https.get(url, { agent }, (res) => {
             let body = '';
             res.setEncoding('utf8');
             res.on('data', (chunk) => { body += chunk; });
