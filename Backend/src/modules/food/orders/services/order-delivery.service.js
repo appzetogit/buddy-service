@@ -91,6 +91,8 @@ import { getRiderCashSummary, CASH_BLOCKED_MESSAGE, CASH_NO_HEADROOM_MESSAGE } f
  * @throws {ValidationError} when a fresh rider fix is clearly outside the geofence radius.
  */
 async function assertRiderAtTarget(deliveryPartnerId, targetCoords, limitMeters, label) {
+  // Testing switch: RIDER_GEOFENCE_OFF=true in .env lets riders mark arrival from anywhere.
+  if (process.env.RIDER_GEOFENCE_OFF === 'true') return;
   if (!Array.isArray(targetCoords) || targetCoords.length < 2) return; // no target → skip
   const targetLng = Number(targetCoords[0]);
   const targetLat = Number(targetCoords[1]);
