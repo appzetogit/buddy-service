@@ -1,10 +1,12 @@
 /**
- * Image uploads for the taxi module use the platform's uploader (Cloudinary), so taxi images
- * live in the same place and follow the same configuration as Food / Quick Commerce uploads.
+ * Taxi uploads are saved on this server, like Food / Quick Commerce uploads.
  */
-import { uploadDataUrlToCloudinary } from '../../../utils/cloudinaryUpload.js';
+// Cloudinary is no longer used; utils/cloudinaryUpload.js is kept in case it is wanted again.
+// import { uploadDataUrlToCloudinary } from '../../../utils/cloudinaryUpload.js';
+import { ApiError } from '../../../utils/ApiError.js';
+import { uploadImageBufferDetailed, uploadFileBuffer } from '../../../services/localUpload.service.js';
 import { env } from './env.js';
-import { appArtworkWidth, optimizedImageUrl } from './imageUrl.js';
+import { appArtworkWidth } from './imageUrl.js';
 
 const safeSegment = (value, fallback = '') =>
   String(value ?? '')
@@ -34,17 +36,24 @@ export const uploadDataUrl = async ({
   dataUrl,
   folder = env.uploads.folder,
   publicIdPrefix = 'taxi-image',
-  publicIdSuffix = '',
 }) => {
-  const uploaded = await uploadDataUrlToCloudinary({
-    dataUrl,
-    folder: resolveFolder(folder),
-    publicIdPrefix: safeSegment(publicIdPrefix, 'taxi-image'),
-    publicIdSuffix: safeSegment(publicIdSuffix),
-  });
+  const match = /^data:(image\/[\w.+-]+|application\/pdf);base64,([\s\S]+)$/.exec(String(dataUrl || ''));
+  if (!match) {
+    throw new ApiError(400, 'A valid image or PDF is required');
+  }
+  const buffer = Buffer.from(match[2], 'base64');
+  const target = resolveFolder(folder);
+
+  if (match[1] === 'application/pdf') {
+    const secureUrl = await uploadFileBuffer(buffer, target, { format: 'pdf' });
+    return { secureUrl, publicId: '', format: 'pdf', bytes: buffer.length };
+  }
+
+  // Always re-encoded (WebP, transparency kept). App artwork is also sized for a phone screen.
   const width = appArtworkWidth(`${folder} ${publicIdPrefix}`);
-  return width ? { ...uploaded, secureUrl: optimizedImageUrl(uploaded.secureUrl, width) } : uploaded;
+  const saved = await uploadImageBufferDetailed(buffer, target, width ? { maxDimension: width } : {});
+  return { secureUrl: saved.secure_url, publicId: saved.public_id, format: saved.format, bytes: saved.bytes };
 };
 
-/** Same uploader; documents other than images are not stored by the platform uploader. */
+/** Same uploader. */
 export const uploadRawFile = uploadDataUrl;
