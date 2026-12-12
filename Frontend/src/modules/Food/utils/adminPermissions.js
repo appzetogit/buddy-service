@@ -3,6 +3,7 @@ import { adminSidebarMenu } from "@food/utils/adminSidebarMenu";
 import { quickAdminSidebarMenu } from "@food/utils/quickAdminSidebarMenu";
 import { commonAdminSidebarMenu } from "@food/utils/commonAdminSidebarMenu";
 import { canDoOnPath, isEmployeeAdmin } from "@food/utils/adminAccess";
+import { getCurrentUser } from "@food/utils/auth";
 
 const rolePermissionCache = new Map();
 
@@ -257,7 +258,10 @@ export const inferAdminActionFromPath = (pathname, match) => {
   return "view";
 };
 
-export const canPerformAdminPermissionAction = (user, permissions, permissionKey, action = "view") => {
+export const canPerformAdminPermissionAction = (contextUser, permissions, permissionKey, action = "view") => {
+  // Judge the admin's own saved login. The shared auth context can hold another session from the
+  // same browser (customer, seller), which hid Add / Edit / Delete from the main admin.
+  const user = getCurrentUser("admin") || contextUser;
   if (!user || isRootAdminRole(user)) return true;
 
   // Employees: the role grants pages, so the page they are on decides what they may do on it.
