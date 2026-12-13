@@ -892,6 +892,15 @@ const emitRideRequestToDrivers = async ({
         pickupStops: (Array.isArray(ride.parcel?.pickupStops) && ride.parcel.pickupStops.length > 1)
           ? ride.parcel.pickupStops.map((s) => String(s?.address || '').replace(/\n/g, ' ')).join('\n')
           : '',
+        // Same order as pickupStops: how far this driver is from each pickup (km, '' if unknown).
+        pickupStopKms: (Array.isArray(ride.parcel?.pickupStops) && ride.parcel.pickupStops.length > 1)
+          ? ride.parcel.pickupStops
+            .map((s) => {
+              const m = distanceBetweenCoordsMeters(driver?.location?.coordinates, s?.location?.coordinates);
+              return m == null ? '' : formatOfferKm(m);
+            })
+            .join('\n')
+          : '',
         pickupDistanceKm: formatOfferKm(
           distanceBetweenCoordsMeters(
             driver?.location?.coordinates,
