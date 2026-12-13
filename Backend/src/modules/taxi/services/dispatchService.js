@@ -888,6 +888,10 @@ const emitRideRequestToDrivers = async ({
         riderImage: ride.userId?.profileImage || '',
         pickupAddress: ride.pickupAddress || '',
         dropAddress: ride.dropAddress || '',
+        // Multi-pickup parcel: every pickup address, one per line (empty otherwise).
+        pickupStops: (Array.isArray(ride.parcel?.pickupStops) && ride.parcel.pickupStops.length > 1)
+          ? ride.parcel.pickupStops.map((s) => String(s?.address || '').replace(/\n/g, ' ')).join('\n')
+          : '',
         pickupDistanceKm: formatOfferKm(
           distanceBetweenCoordsMeters(
             driver?.location?.coordinates,
