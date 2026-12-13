@@ -450,7 +450,8 @@ export const updateKyc = async (identity, body) => {
       };
     }
   }
-  if (drivingLicense) {
+  // Driving licence is optional; when a number is given it must be valid.
+  if (drivingLicense?.number) {
     const dlNumber = assertString(drivingLicense.number, 'Driving licence number', {
       max: 20,
       pattern: RE_DL,
@@ -458,21 +459,16 @@ export const updateKyc = async (identity, body) => {
     });
     identity.kyc.drivingLicense = {
       number: dlNumber.toUpperCase(),
-      documentUrl: assertHttpUrl(
+      documentUrl: assertOptionalHttpUrl(
         drivingLicense.documentUrl || identity.kyc.drivingLicense?.documentUrl,
         'Driving licence photo',
-      ),
+      ) || '',
       uploadedAt: new Date(),
     };
   }
 
-  if (
-    !identity.kyc.aadhaar?.number ||
-    !identity.kyc.aadhaar?.documentUrl ||
-    !identity.kyc.drivingLicense?.number ||
-    !identity.kyc.drivingLicense?.documentUrl
-  ) {
-    throw new ValidationError('Aadhaar and Driving License details with photos are required');
+  if (!identity.kyc.aadhaar?.number || !identity.kyc.aadhaar?.documentUrl) {
+    throw new ValidationError('Aadhaar details with photo are required');
   }
 
   identity.markModified('kyc');
@@ -597,9 +593,6 @@ const assertOnboardingDataComplete = (identityDoc, services = []) => {
   }
   if (!identityDoc.kyc?.aadhaar?.number || !identityDoc.kyc?.aadhaar?.documentUrl) {
     throw new ValidationError('Aadhaar details with photo are required');
-  }
-  if (!identityDoc.kyc?.drivingLicense?.number || !identityDoc.kyc?.drivingLicense?.documentUrl) {
-    throw new ValidationError('Driving licence details with photo are required');
   }
   if (identityDoc.kyc?.pan?.number && !identityDoc.kyc?.pan?.documentUrl) {
     throw new ValidationError('PAN photo is required when PAN number is provided');
