@@ -1,7 +1,8 @@
 import { asyncHandler } from "../../../../utils/asyncHandler.js";
 import * as adminService from "../services/adminService.js";
+import { Ride } from '../../user/models/Ride.js';
 import { getPayment, listPayments } from '../../services/paymentLedgerService.js';
-import { buildPaymentInvoicePdf } from '../../services/invoiceService.js';
+import { buildPaymentInvoicePdf, buildRideInvoicePdf } from '../../services/invoiceService.js';
 import { hasAdminPermission } from "../services/adminAccessService.js";
 import * as landingContentService from "../services/landingContentService.js";
 import * as websiteEnquiryService from "../services/websiteEnquiryService.js";
@@ -820,6 +821,19 @@ export const getPayments = asyncHandler(async (req, res) =>
   ok(res, await listPayments(req.query || {})),
 );
 
+
+/// The admin copy of a ride or parcel, at any stage of the trip.
+export const getAdminRideInvoice = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!/^[a-f0-9]{24}$/i.test(id) || !(await Ride.exists({ _id: id }))) {
+    res.status(404).json({ success: false, message: 'Trip not found' });
+    return;
+  }
+  const { buffer, filename } = await buildRideInvoicePdf({ rideId: id });
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(buffer);
+});
 
 /// The invoice (rides) or receipt (everything else) for one payment, as a PDF.
 export const getPaymentInvoice = asyncHandler(async (req, res) => {

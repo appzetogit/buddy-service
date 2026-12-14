@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { BACKEND_ORIGIN } from '@taxi/shared/api/session';
 import FloatingMenu from '@/shared/components/admin/FloatingMenu';
 import { downloadInvoice } from '../../utils/downloadRideInvoice';
-import ParcelPickupStops, { escapeStrings, isMultiPickup, pickupStopRows } from '../../components/ParcelPickupStops';
+import ParcelPickupStops, { isMultiPickup } from '../../components/ParcelPickupStops';
 
 const STATUS_STYLES = {
   COMPLETED: 'bg-green-100 text-green-700 border border-green-200',
@@ -36,69 +36,6 @@ const formatDate = (dateStr) => {
   const dPart = d.toLocaleDateString('en-GB', optionsDate);
   const tPart = d.toLocaleTimeString('en-US', optionsTime);
   return `${dPart} • ${tPart}`;
-};
-
-const handlePrintInvoice = (row) => {
-  const delivery = escapeStrings(row);
-  const parcel = delivery.parcel || {};
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) {
-    alert("Please allow popups to print invoices.");
-    return;
-  }
-  
-  const formattedDate = formatDate(delivery.date);
-  
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <title>Delivery Invoice - ${delivery.requestId}</title>
-        <style>
-          body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 40px; color: #1f2937; max-width: 800px; margin: 0 auto; }
-          .header { text-align: center; border-bottom: 2px solid #e5e7eb; padding-bottom: 30px; margin-bottom: 30px; }
-          .title { font-size: 28px; font-weight: 800; margin: 0; color: #111827; letter-spacing: 1px; }
-          .subtitle { color: #6b7280; font-size: 14px; margin-top: 8px; }
-          .details { width: 100%; border-collapse: collapse; margin-bottom: 40px; }
-          .details th, .details td { padding: 16px 12px; border-bottom: 1px solid #f3f4f6; text-align: left; }
-          .details th { width: 35%; color: #6b7280; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
-          .details td { font-size: 15px; font-weight: 500; }
-          .footer { text-align: center; color: #9ca3af; font-size: 13px; margin-top: 60px; padding-top: 20px; border-top: 1px dashed #e5e7eb; }
-          .highlight { font-weight: bold; color: #000; }
-          @media print { body { padding: 0; } }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1 class="title">DELIVERY INVOICE</h1>
-          <p class="subtitle">Request ID: <span class="highlight">${delivery.requestId || 'N/A'}</span></p>
-        </div>
-        <table class="details">
-          <tr><th>Date</th><td>${formattedDate}</td></tr>
-          <tr><th>Customer</th><td>${delivery.userName || 'N/A'}</td></tr>
-          <tr><th>Driver</th><td>${delivery.driverName || 'N/A'}</td></tr>
-          <tr><th>Sender</th><td>${parcel.senderName || 'N/A'} ${parcel.senderMobile || ''}</td></tr>
-          <tr><th>Receiver</th><td>${parcel.receiverName || 'N/A'} ${parcel.receiverMobile || ''}</td></tr>
-          ${isMultiPickup(parcel) ? pickupStopRows(parcel) : `<tr><th>Pickup</th><td>${delivery.pickupAddress || '--'}</td></tr>`}
-          <tr><th>Drop</th><td>${delivery.dropAddress || '--'}</td></tr>
-          <tr><th>Fare</th><td>₹${delivery.fare || 0}</td></tr>
-          <tr><th>Transport Type</th><td style="text-transform: capitalize;">${String(delivery.transportType || '').toLowerCase()}</td></tr>
-          <tr><th>Payment Method</th><td style="text-transform: capitalize;">${String(delivery.paymentOption || '').toLowerCase()}</td></tr>
-          <tr><th>Delivery Status</th><td style="text-transform: capitalize;">${String(delivery.tripStatus || '').toLowerCase()}</td></tr>
-        </table>
-        <div class="footer">
-          Thank you for choosing our service.<br/>
-          This is a computer generated invoice and requires no signature.
-        </div>
-        <script>
-          window.onload = () => { 
-            setTimeout(() => { window.print(); window.close(); }, 300);
-          }
-        </script>
-      </body>
-    </html>
-  `);
-  printWindow.document.close();
 };
 
 const DeliveryDetailsDrawer = ({ delivery, onClose }) => {
@@ -284,7 +221,7 @@ const DeliveryDetailsDrawer = ({ delivery, onClose }) => {
 
         </div>
         <div className="border-t border-slate-100 p-4 bg-slate-50/50 flex justify-end gap-2.5">
-          <button onClick={() => handlePrintInvoice(delivery)} className="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-1.5 shadow-sm">
+          <button onClick={() => downloadInvoice(delivery)} className="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-1.5 shadow-sm">
             <FileText size={14} /> Print
           </button>
           <button onClick={onClose} className="px-5 py-2 text-xs font-bold text-white bg-blue-600 rounded-lg shadow-sm hover:bg-blue-700 transition-colors">
@@ -357,7 +294,6 @@ const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onProofPhotos, onPayme
           <MenuItem icon={CreditCard} label="Payment Details" onClick={run(onPaymentDetails)} />
           <div className="my-1 border-t border-slate-100" />
           <MenuItem icon={FileText} label="Print Invoice" onClick={run(onPrintInvoice)} />
-          <MenuItem icon={Download} label="Download Invoice" onClick={run(() => downloadInvoice(row))} disabled={!isCompleted} title={isCompleted ? '' : 'Available once delivered'} />
           {!isCompleted && !isCancelled && (
             <>
               <div className="my-1 border-t border-slate-100" />
@@ -870,7 +806,7 @@ const Deliveries = () => {
                         <ActionMenu
                           row={row}
                           onViewDetails={() => setSelectedDelivery(row)}
-                          onPrintInvoice={() => (row.tripStatus === 'COMPLETED' ? downloadInvoice(row) : handlePrintInvoice(row))}
+                          onPrintInvoice={() => downloadInvoice(row)}
                           onProofPhotos={() => setProofDelivery(row)}
                           onPaymentDetails={() => setPaymentDelivery(row)}
                           onCancel={() => cancelDelivery(row)}

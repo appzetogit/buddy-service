@@ -86,3 +86,29 @@ test('Business setup wins on the invoice and blanks keep the older details', () 
   assert.equal(companyFrom({ pincode: '452001' }, fallback).address, 'Indore');
   assert.equal(buildOrderInvoiceModel(foodOrder, { ...ctx, company: set }).company.gstin, '23ABCDE1234F1Z5');
 });
+
+test('only the admin copy carries the full order record, and never an OTP', () => {
+  const order = {
+    ...foodOrder,
+    orderStatus: 'cancelled_by_admin',
+    payment: { method: 'cash', status: 'cod_pending' },
+    statusHistory: [{ at: new Date(), to: 'cancelled_by_admin', byRole: 'ADMIN', note: 'no rider' }],
+    pickups: [{ restaurantId: 'r1', pickupOtp: '9472' }],
+    deliveryOtp: '5555',
+  };
+  assert.deepEqual(buildOrderInvoiceModel(order, ctx).details, []);
+  const admin = buildOrderInvoiceModel(order, { ...ctx, admin: true });
+  const printed = JSON.stringify(admin.details);
+  assert.ok(printed.includes('no rider'));
+  assert.ok(!printed.includes('9472') && !printed.includes('5555'));
+  assert.deepEqual(admin.payment[0], ['Payment Status', 'CANCELLED']);
+});
+
+test('a cancelled trip is not printed as paid, and the customer copy has no record', () => {
+  const trip = { status: 'cancelled', cancelReason: 'driver late', otp: '1234' };
+  const admin = buildRideLayout({ ...ride, forCustomer: false, ride: trip });
+  assert.deepEqual(admin.payment[0], ['Payment Status', 'CANCELLED']);
+  assert.ok(JSON.stringify(admin.details).includes('driver late'));
+  assert.ok(!JSON.stringify(admin.details).includes('1234'));
+  assert.deepEqual(buildRideLayout({ ...ride, ride: trip }).details, []);
+});

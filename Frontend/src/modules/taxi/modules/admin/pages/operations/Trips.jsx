@@ -38,7 +38,7 @@ import { useNavigate } from '@taxi/shared/router';
 import toast from 'react-hot-toast';
 import FloatingMenu from '@/shared/components/admin/FloatingMenu';
 import { downloadInvoice } from '../../utils/downloadRideInvoice';
-import ParcelPickupStops, { escapeStrings, isMultiPickup, pickupStopRows } from '../../components/ParcelPickupStops';
+import ParcelPickupStops, { isMultiPickup } from '../../components/ParcelPickupStops';
 
 const STATUS_STYLES = {
   CANCELLED: 'bg-red-100 text-red-700 border-red-200',
@@ -574,67 +574,6 @@ const TripDetailsModal = ({ trip, onClose, onTrack }) => {
       </div>
     </div>
   );
-};
-
-const handlePrintInvoice = (row) => {
-  const trip = escapeStrings(row);
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) {
-    alert("Please allow popups to print invoices.");
-    return;
-  }
-
-  const formattedDate = formatDate(trip.date);
-
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <title>Invoice - ${trip.requestId}</title>
-        <style>
-          body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 40px; color: #1f2937; max-width: 800px; margin: 0 auto; }
-          .header { text-align: center; border-bottom: 2px solid #e5e7eb; padding-bottom: 30px; margin-bottom: 30px; }
-          .title { font-size: 28px; font-weight: 800; margin: 0; color: #111827; letter-spacing: 1px; }
-          .subtitle { color: #6b7280; font-size: 14px; margin-top: 8px; }
-          .details { width: 100%; border-collapse: collapse; margin-bottom: 40px; }
-          .details th, .details td { padding: 16px 12px; border-bottom: 1px solid #f3f4f6; text-align: left; }
-          .details th { width: 35%; color: #6b7280; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
-          .details td { font-size: 15px; font-weight: 500; }
-          .footer { text-align: center; color: #9ca3af; font-size: 13px; margin-top: 60px; padding-top: 20px; border-top: 1px dashed #e5e7eb; }
-          .highlight { font-weight: bold; color: #000; }
-          @media print { body { padding: 0; } }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1 class="title">${trip.serviceLabel.toUpperCase()} INVOICE</h1>
-          <p class="subtitle">Request ID: <span class="highlight">${trip.requestId}</span></p>
-        </div>
-        <table class="details">
-          <tr><th>Date</th><td>${formattedDate}</td></tr>
-          <tr><th>Category</th><td>${trip.serviceLabel}</td></tr>
-          <tr><th>Customer</th><td>${trip.userName} (${trip.userPhone || 'N/A'})</td></tr>
-          <tr><th>Driver</th><td>${trip.driverName} (${trip.driverPhone || 'N/A'})</td></tr>
-          ${isMultiPickup(trip.parcel) ? pickupStopRows(trip.parcel) : `<tr><th>Pickup Address</th><td>${trip.pickupAddress || '--'}</td></tr>`}
-          <tr><th>Drop Address</th><td>${trip.dropAddress || '--'}</td></tr>
-          <tr><th>Vehicle / Transport</th><td style="text-transform: capitalize;">${String(trip.transportType).toLowerCase()} ${trip.vehicleNumber ? `(${trip.vehicleNumber})` : ''}</td></tr>
-          <tr><th>Fare</th><td style="font-weight: 800; font-size: 18px;">₹${trip.fare}</td></tr>
-          <tr><th>Payment Method</th><td style="text-transform: capitalize;">${String(trip.paymentOption).toLowerCase()}${trip.paymentDetail ? ` - ${trip.paymentDetail}` : ''}${trip.paymentReference ? ` (Ref. ${trip.paymentReference})` : ''}</td></tr>
-          <tr><th>Trip Status</th><td style="text-transform: capitalize; font-weight: 700;">${String(trip.tripStatus).toLowerCase()}</td></tr>
-        </table>
-        <div class="footer">
-          Thank you for choosing Buddy Service.<br/>
-          This is a computer generated invoice and requires no signature.
-        </div>
-        <script>
-          window.onload = () => {
-            setTimeout(() => { window.print(); window.close(); }, 300);
-          }
-        </script>
-      </body>
-    </html>
-  `);
-  printWindow.document.close();
 };
 
 const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onCancel, onDelete, onTrack, busy }) => {
@@ -1207,7 +1146,7 @@ const Trips = () => {
                         <ActionMenu
                           row={row}
                           onViewDetails={() => setSelectedTrip(row)}
-                          onPrintInvoice={() => (row.tripStatus === 'COMPLETED' ? downloadInvoice(row) : handlePrintInvoice(row))}
+                          onPrintInvoice={() => downloadInvoice(row)}
                           onCancel={() => cancelTrip(row)}
                           onDelete={() => deleteTrip(row)}
                           onTrack={() => trackTrip(row)}

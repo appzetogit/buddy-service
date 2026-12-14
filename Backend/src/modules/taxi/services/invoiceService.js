@@ -62,7 +62,7 @@ export const loadCompany = async () => {
 export const buildInvoiceModel = async ({ rideId }) => {
   const ride = await Ride.findById(rideId)
     .populate('userId', 'name email phone mobile')
-    .populate('driverId', 'name phone mobile vehicleNumber vehicleInfo vehicleModel')
+    .populate('driverId', 'name phone mobile vehicleNumber vehicleInfo vehicleModel vehicleName')
     .populate('vehicleTypeId', 'name icon vehicle_name')
     .lean();
 
@@ -103,6 +103,7 @@ export const buildInvoiceModel = async ({ rideId }) => {
   const vehicleNumber = ride.driverId?.vehicleNumber || ride.driverId?.vehicleInfo?.vehicle_number || '-';
 
   return {
+    ride,
     invoiceDate: formatDate(ride.completedAt || ride.updatedAt),
     invoiceTime: formatTime(ride.completedAt || ride.updatedAt),
     company,

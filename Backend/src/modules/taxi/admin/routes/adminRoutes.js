@@ -94,6 +94,7 @@ import {
   getRideRequests,
   getPayments,
   getPaymentInvoice,
+  getAdminRideInvoice,
   rejectDriverDeletionRequest,
   getUserRequests,
   getUserWalletHistory,
@@ -249,6 +250,7 @@ adminRouter.post('/admin/ride-requests/:id/cancel', cancelRideRequest);
 adminRouter.delete('/admin/ride-requests/:id', deleteRideRequest);
 adminRouter.delete('/admin/ongoing-rides/:id', deleteOngoingRide);
 adminRouter.get('/admin/deliveries', getDeliveries);
+adminRouter.get('/admin/rides/:id/invoice', getAdminRideInvoice);
 adminRouter.get('/admin/trips', getIntercityTrips);
 
 adminRouter.get('/admin/wallet/withdrawals', getWithdrawals);

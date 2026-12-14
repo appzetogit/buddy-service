@@ -3,6 +3,7 @@
  * Every amount comes from the order as it was charged; nothing is recalculated.
  */
 import { FONTS, formatDate, formatDateTime, formatTime, money, platformTaxIds, taxLines } from './invoicePdf.js';
+import { orderDetails } from './adminDetails.js';
 
 const num = (v) => Number(v) || 0;
 const round = (v) => Math.round(v * 100) / 100;
@@ -30,7 +31,9 @@ const paymentRows = (order, symbol) => {
       ? 'REFUNDED'
       : pay.status === 'paid' || cod?.collectedAt
         ? 'PAID'
-        : isCash
+        : String(order.orderStatus || '').startsWith('cancelled')
+          ? 'CANCELLED'
+          : isCash
           ? 'CASH ON DELIVERY'
           : String(pay.status || '-').toUpperCase();
 
@@ -217,6 +220,7 @@ export const buildOrderInvoiceModel = (order, ctx) => {
       'This is a computer-generated invoice and needs no physical signature.',
     ],
     settlement: ctx.admin ? settlementRows(order) : null,
+    details: ctx.admin ? orderDetails(order, { ...ctx.parties, customer: ctx.customer }, symbol) : [],
   };
 };
 

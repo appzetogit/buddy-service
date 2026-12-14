@@ -1,13 +1,13 @@
 import toast from 'react-hot-toast';
 import { TAXI_API_BASE, getAdminToken } from '@taxi/shared/api/session';
 
-/// The server's numbered invoice PDF for a completed delivery, as on the
-/// Payments page. Used by the Trips and Deliveries lists.
+/// The server's invoice PDF (admin copy) of a trip or delivery at any stage.
+/// Used by the Trips and Deliveries lists.
 export const downloadInvoice = async (row) => {
   try {
     const token = getAdminToken();
     const res = await fetch(
-      `${TAXI_API_BASE}/admin/payments/ride/${row.id}/invoice`,
+      `${TAXI_API_BASE}/admin/rides/${row.id}/invoice`,
       { headers: token ? { Authorization: `Bearer ${token}` } : {} },
     );
     if (!res.ok) throw new Error(`Invoice failed (${res.status})`);

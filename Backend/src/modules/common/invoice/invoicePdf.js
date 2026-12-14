@@ -274,6 +274,9 @@ export const renderInvoice = (model) =>
       });
     }
 
+    // The admin copy's full record.
+    for (const t of model.details || []) if (t.rows.length) table(t);
+
     // Notes on the left, signature on the right.
     const noteW = width * 0.62;
     ensure(model.notes.reduce((h, n) => h + heightOf(n, noteW, false, 8) + 3, 60));

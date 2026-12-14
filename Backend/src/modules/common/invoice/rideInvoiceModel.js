@@ -3,6 +3,7 @@
  * `model` is what taxi/services/invoiceService.buildInvoiceModel returns.
  */
 import { formatDate, formatDateTime, formatTime, money, platformTaxIds, taxLines } from './invoicePdf.js';
+import { rideDetails } from './adminDetails.js';
 
 const round = (v) => Math.round(v * 100) / 100;
 
@@ -48,9 +49,11 @@ export const buildRideLayout = (model) => {
   }
 
   const cod = payment?.cod;
-  const paid = !cod || payment.status === 'paid';
+  // Only the admin can print a trip that is not completed.
+  const status = String(model.ride?.status || 'completed').toLowerCase();
+  const paid = status === 'completed' && (!cod || payment.status === 'paid');
   const paymentRows = [
-    ['Payment Status', paid ? 'PAID' : 'CASH ON DELIVERY'],
+    ['Payment Status', paid ? 'PAID' : status === 'completed' ? 'CASH ON DELIVERY' : status === 'cancelled' ? 'CANCELLED' : 'PENDING'],
     ['Payment Mode', payment?.detail || trip.paymentMethod || '-'],
     ['Transaction Ref ID', payment?.reference || '-'],
     [trip.isParcel ? 'Delivered At' : 'Completed At', formatDateTime(model.completedAt)],
@@ -136,6 +139,7 @@ export const buildRideLayout = (model) => {
       `This invoice is for the ${trip.isParcel ? 'parcel delivery' : 'trip'} described above.`,
       'This is a computer-generated invoice and needs no physical signature.',
     ],
+    details: !model.forCustomer && model.ride ? rideDetails(model.ride, symbol) : [],
     // The customer's own copy never shows the driver's earnings or our commission.
     settlement: model.forCustomer ? null : [
       ["Captain's share (net earnings)", model.settlement?.driverEarnings || 0],
