@@ -149,8 +149,9 @@ export const listBookings = async ({ date, service, partnerId, status, page = 1,
   };
 };
 
-export const earningsSummary = async ({ from, to } = {}) => {
+export const earningsSummary = async ({ from, to, service } = {}) => {
   const match = {};
+  if (GIG_SERVICES.includes(service)) match.service = service;
   if (isDate(from) || isDate(to)) {
     match.date = {};
     if (isDate(from)) match.date.$gte = from;

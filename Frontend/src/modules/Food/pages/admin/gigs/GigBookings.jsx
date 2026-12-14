@@ -2,13 +2,18 @@ import { Fragment, useEffect, useState } from "react"
 import { ChevronDown, ChevronRight } from "lucide-react"
 import { adminAPI } from "@food/api"
 import { toast } from "sonner"
-import { groupByDriver } from "./groupByDriver"
+import { bookingState, groupByDriver } from "./groupByDriver"
 
 const SERVICE_LABEL = { food: "Food", quickCommerce: "Marketplace", taxi: "Taxi" }
 const fmt12 = (m) => {
   const h = Math.floor(m / 60) % 24
   const mm = String(m % 60).padStart(2, "0")
   return `${h % 12 || 12}${mm === "00" ? "" : `:${mm}`} ${h < 12 ? "AM" : "PM"}`
+}
+const STATE_STYLE = {
+  booked: ["Booked", "bg-emerald-50 text-emerald-700"],
+  completed: ["Completed", "bg-blue-50 text-blue-700"],
+  cancelled: ["Cancelled", "bg-red-50 text-red-700"],
 }
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
 const errorOf = (e, fallback) => e?.response?.data?.message || e?.message || fallback
@@ -35,7 +40,10 @@ export default function GigBookings() {
     try {
       setLoading(true)
       const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v))
-      const [b, e] = await Promise.all([fetchAllBookings(params), adminAPI.getGigEarnings(filters.date ? { from: filters.date, to: filters.date } : {})])
+      const [b, e] = await Promise.all([fetchAllBookings(params), adminAPI.getGigEarnings({
+        ...(filters.date ? { from: filters.date, to: filters.date } : {}),
+        ...(filters.service ? { service: filters.service } : {}),
+      })])
       setData(b)
       setEarn(e?.data?.data || null)
     } catch (err) {
@@ -119,10 +127,10 @@ export default function GigBookings() {
                     </button>
                   </td>
                   <td className="px-4 py-3"><div className="flex flex-wrap gap-1">{d.services.map((s) => <span key={s} className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">{SERVICE_LABEL[s] || s}</span>)}</div></td>
-                  <td className="px-4 py-3" />
+                  <td className="whitespace-nowrap px-4 py-3 text-right">{d.rates.length > 1 ? `${inr(d.rates[0])} – ${inr(d.rates[d.rates.length - 1])}` : d.rates.length ? inr(d.rates[0]) : ""}</td>
                   <td className="px-4 py-3 text-right font-semibold">{d.orders}</td>
                   <td className="px-4 py-3 text-right font-bold text-slate-900">{inr(d.earned)}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-slate-500">{d.booked} booked{d.bookings.length > d.booked ? `, ${d.bookings.length - d.booked} cancelled` : ""}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-slate-500">{["booked", "completed", "cancelled"].filter((k) => d[k]).map((k) => `${d[k]} ${k}`).join(", ")}</td>
                 </tr>
                 {openDriver === d.key && d.bookings.map((b) => (
                 <tr key={b._id} className="bg-slate-50/70">
@@ -133,7 +141,7 @@ export default function GigBookings() {
                   <td className="px-4 py-3 text-right">{inr(b.extraPerOrder)}</td>
                   <td className="px-4 py-3 text-right">{b.ordersCount}</td>
                   <td className="px-4 py-3 text-right font-bold text-slate-900">{inr(b.extraEarned)}</td>
-                  <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${b.status === "booked" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{b.status === "booked" ? "Booked" : "Cancelled"}</span></td>
+                  <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${STATE_STYLE[bookingState(b)][1]}`}>{STATE_STYLE[bookingState(b)][0]}</span></td>
                 </tr>
                 ))}
                 </Fragment>
