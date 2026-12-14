@@ -13,6 +13,7 @@ import {
     RotateCcw,
     MoreVertical,
     Eye,
+    Trash2,
     Download,
     Calendar,
     ArrowUpRight,
@@ -98,6 +99,17 @@ const OrdersList = () => {
         localStorage.getItem("admin_accessToken") ||
         localStorage.getItem("accessToken") ||
         "";
+
+    const deleteOrder = async (order) => {
+        if (!window.confirm(`Delete order ${order.id} from the admin list? Payments and reports keep it.`)) return;
+        try {
+            await adminApi.deleteOrder(order._id || order.id);
+            showToast(`Order ${order.id} deleted`, 'success');
+            await fetchOrders(page);
+        } catch (error) {
+            showToast(error.response?.data?.message || 'Could not delete the order', 'error');
+        }
+    };
 
     const fetchOrders = async (requestedPage = 1, options = {}) => {
         const isBackgroundRefresh = options.background === true;
@@ -640,6 +652,19 @@ const OrdersList = () => {
                                             >
                                                 <Eye className="h-4 w-4" />
                                             </button>
+                                            {(order.rawStatus === 'delivered' || order.rawStatus.startsWith('cancelled')) && (
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        deleteOrder(order);
+                                                    }}
+                                                    aria-label={`Delete order ${order.id}`}
+                                                    title="Delete order"
+                                                    className="p-2 bg-white border border-slate-200 text-red-600 hover:bg-red-50 rounded-lg transition-all"
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>

@@ -548,7 +548,8 @@ export async function deleteOrderAdminController(req, res, next) {
     try {
         const adminId = req.user?.userId;
         const orderId = req.params.orderId;
-        const result = await orderService.deleteOrderAdmin(orderId, adminId);
+        const remove = req.query?.permanent === 'true' ? orderService.deleteOrderAdmin : orderService.hideOrderAdmin;
+        const result = await remove(orderId, adminId);
         return sendResponse(res, 200, 'Order deleted successfully', result);
     } catch (err) {
         next(err);

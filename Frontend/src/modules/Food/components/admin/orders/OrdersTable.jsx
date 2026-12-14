@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react"
-import { Eye, Printer, ArrowUpDown, Loader2, X, Bike, MoreVertical } from "lucide-react"
+import { Eye, Printer, ArrowUpDown, Loader2, X, Bike, MoreVertical, Trash2 } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@food/components/ui/dropdown-menu"
 
 const TERMINAL_ORDER_STATUSES = new Set([
@@ -66,6 +66,7 @@ export default function OrdersTable({
   onRefund,
   onCancelOrder,
   onReassignDriver,
+  onDeleteOrder,
   actionLoadingOrderId,
   currentPage: controlledPage,
   totalPages: controlledTotalPages,
@@ -523,6 +524,16 @@ export default function OrdersTable({
                           <Printer className="w-4 h-4" />
                           <span>Print Invoice</span>
                         </DropdownMenuItem>
+                        {!isActiveOrder(order) && onDeleteOrder && (
+                          <DropdownMenuItem
+                            onClick={() => onDeleteOrder(order)}
+                            disabled={actionLoadingOrderId === (order.id || order.orderId)}
+                            className="cursor-pointer flex items-center gap-2 text-red-600 focus:text-red-700"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            <span>Delete Order</span>
+                          </DropdownMenuItem>
+                        )}
                         {(() => {
                           const isCancelled = order.orderStatus === "Cancelled by Restaurant" || 
                                             order.orderStatus === "Cancelled" || 

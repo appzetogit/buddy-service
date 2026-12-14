@@ -515,6 +515,9 @@ const orderSchema = new mongoose.Schema(
             type: paymentSchema,
             required: false
         },
+        // Removed from the admin order lists only; see core/admin/hideOrder.js.
+        adminDeletedAt: { type: Date, default: null },
+        adminDeletedBy: { type: String },
         orderStatus: {
             type: String,
             enum: [

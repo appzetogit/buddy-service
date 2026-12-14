@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronDown, Filter, LoaderCircle, MoreVertical, Search, CheckCircle, Clock, XCircle, MapPin, Truck, ChevronRight, X, FileText, Eye, Download, User, CreditCard, Image as ImageIcon, Info, Maximize2 } from 'lucide-react';
+import { ChevronDown, Filter, LoaderCircle, MoreVertical, Trash2, Search, CheckCircle, Clock, XCircle, MapPin, Truck, ChevronRight, X, FileText, Eye, Download, User, CreditCard, Image as ImageIcon, Info, Maximize2 } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import { useNavigate } from '@taxi/shared/router';
 import toast from 'react-hot-toast';
@@ -339,7 +339,7 @@ const MenuItem = ({ icon: Icon, label, onClick, disabled, danger, title }) => (
   </button>
 );
 
-const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onProofPhotos, onPaymentDetails, onCancel, onTrack, onCustomer, onDriver }) => {
+const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onProofPhotos, onPaymentDetails, onCancel, onDelete, onTrack, onCustomer, onDriver }) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -387,6 +387,12 @@ const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onProofPhotos, onPayme
             <>
               <div className="my-1 border-t border-slate-100" />
               <MenuItem icon={XCircle} label="Cancel Delivery" onClick={run(onCancel)} danger />
+            </>
+          )}
+          {(isCompleted || isCancelled) && (
+            <>
+              <div className="my-1 border-t border-slate-100" />
+              <MenuItem icon={Trash2} label="Delete Delivery" onClick={run(onDelete)} danger />
             </>
           )}
         </FloatingMenu>
@@ -622,6 +628,17 @@ const Deliveries = () => {
       setReloadKey((k) => k + 1);
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Could not cancel the delivery');
+    }
+  };
+
+  const deleteDelivery = async (row) => {
+    if (!window.confirm(`Delete delivery ${row.requestId} from the list? Earnings and reports keep it.`)) return;
+    try {
+      await adminService.deleteRideRequest(row.id);
+      toast.success(`Delivery ${row.requestId} deleted`);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Could not delete the delivery');
     }
   };
 
@@ -882,6 +899,7 @@ const Deliveries = () => {
                           onProofPhotos={() => setProofDelivery(row)}
                           onPaymentDetails={() => setPaymentDelivery(row)}
                           onCancel={() => cancelDelivery(row)}
+                          onDelete={() => deleteDelivery(row)}
                           onTrack={() => navigate('/admin/ongoing')}
                           onCustomer={() => navigate(`/admin/users/${row.userId}`)}
                           onDriver={() => navigate(`/admin/drivers/${row.driverId}`)}

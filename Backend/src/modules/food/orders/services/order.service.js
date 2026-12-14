@@ -1,3 +1,4 @@
+import { HIDE_REFUSED, canHideOrder, hideOrder } from '../../../../core/admin/hideOrder.js';
 import { getDispatchWaitSettings, foodHuntLimitMs, huntStartedAt } from './dispatchWait.service.js';
 import mongoose from 'mongoose';
 import { FoodOrder, FoodSettings } from '../models/order.model.js';
@@ -3490,6 +3491,7 @@ export async function getPaymentStatus(orderId, deliveryPartnerId) {
 export async function listOrdersAdmin(query) {
   const { page, limit, skip } = buildPaginationOptions(query);
   const filter = {
+    adminDeletedAt: null,
     $or: [
       { "payment.method": { $in: ["cash", "wallet"] } },
       { "payment.status": { $in: ["paid", "authorized", "captured", "settled", "refunded"] } },
@@ -4225,6 +4227,18 @@ export async function cancelOrderByAdmin(
   return normalizeOrderForClient(order);
 }
 
+/** Delete from the admin order list: the order is hidden there, its money records stay. */
+export async function hideOrderAdmin(orderId, adminId) {
+  const identity = buildOrderIdentityFilter(orderId);
+  if (!identity) throw new ValidationError("Order id required");
+  const order = await FoodOrder.findOne(identity).lean();
+  if (!order) throw new NotFoundError("Order not found");
+  if (!canHideOrder(order)) throw new ValidationError(HIDE_REFUSED);
+  await hideOrder(FoodOrder, order, adminId);
+  return { deleted: true, orderMongoId: String(order._id) };
+}
+
+/** Permanent removal, including the payment record. Not reachable from the admin screens. */
 export async function deleteOrderAdmin(orderId, adminId) {
   const identity = buildOrderIdentityFilter(orderId);
   if (!identity) throw new ValidationError("Order id required");

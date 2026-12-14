@@ -788,6 +788,21 @@ export default function OrdersPage({ statusKey = "all" }) {
     }
   }
 
+  const handleDeleteOrder = async (order) => {
+    if (!window.confirm(`Delete order ${order.orderId} from the admin list? Payments and reports keep it.`)) return
+
+    try {
+      setProcessingActionOrderId(order.id || order.orderId)
+      await adminAPI.deleteOrder(order.id || order._id)
+      toast.success(`Order ${order.orderId} deleted`)
+      await fetchOrders({ silent: true, page: currentPageRef.current })
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not delete the order")
+    } finally {
+      setProcessingActionOrderId(null)
+    }
+  }
+
   const handleReassignDriver = (order) => {
     const status = String(order?.orderStatus || order?.status || "").toLowerCase()
     if (
@@ -1137,6 +1152,7 @@ export default function OrdersPage({ statusKey = "all" }) {
         onRefund={handleRefund}
         onCancelOrder={handleCancelOrder}
         onReassignDriver={handleReassignDriver}
+        onDeleteOrder={handleDeleteOrder}
         actionLoadingOrderId={processingActionOrderId}
         {...(hasClientFilters
           ? { pageSize: ORDERS_PAGE_LIMIT }

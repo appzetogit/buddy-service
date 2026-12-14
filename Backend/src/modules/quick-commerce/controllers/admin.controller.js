@@ -1,3 +1,4 @@
+import { HIDE_REFUSED, canHideOrder, hideOrder } from '../../../core/admin/hideOrder.js';
 import mongoose from 'mongoose';
 
 import { idsFor } from '../../../core/admin/zoneScope.js';
@@ -2313,7 +2314,7 @@ export const bulkRemoveProducts = async (req, res) => {
 
 export const getAdminOrders = async (req, res) => {
   const { status, page = 1, limit = 50 } = req.query || {};
-  const query = { orderType: { $in: ['quick', 'mixed'] } };
+  const query = { orderType: { $in: ['quick', 'mixed'] }, adminDeletedAt: null };
   if (status && status !== 'all') {
     switch (status) {
       case 'pending':
@@ -2686,6 +2687,13 @@ export const deleteAdminOrder = async (req, res) => {
   const order = await QuickOrder.findOne(orderQuery).lean();
   if (!order) {
     return res.status(404).json({ success: false, message: 'Order not found' });
+  }
+
+  // The admin screens only hide the order; `?permanent=true` removes it for good.
+  if (req.query?.permanent !== 'true') {
+    if (!canHideOrder(order)) return res.status(409).json({ success: false, message: HIDE_REFUSED });
+    await hideOrder(QuickOrder, order, req.user?.userId);
+    return res.json({ success: true, result: { deleted: true, orderId: order.orderId } });
   }
 
   const linkedSellerOrders = await SellerOrder.find({ orderId: order.orderId })
