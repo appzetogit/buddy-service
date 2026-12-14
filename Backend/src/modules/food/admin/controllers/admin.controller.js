@@ -2059,7 +2059,7 @@ export async function getDeliveryWallets(req, res, next) {
 
 export async function getSidebarBadges(req, res, next) {
     try {
-        const counts = await adminService.getSidebarBadges();
+        const counts = await adminService.getSidebarBadges(req.query);
         res.status(200).json({ success: true, counts });
     } catch (error) {
         next(error);

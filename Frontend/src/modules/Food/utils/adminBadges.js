@@ -2,6 +2,11 @@
 // Keyed by path: labels such as "Support Tickets" repeat across Food, Marketplace and Taxi.
 export const BADGE_KEY_BY_PATH = {
   "/admin/food/food-approval": "foodApprovals",
+  "/admin/food/categories": "foodCategories",
+  "/admin/food/gigs/scheduled": "gigScheduled",
+  "/admin/food/customers": "newCustomers",
+  "/admin/food/contact-messages": "newFeedback",
+  "/admin/food/deleted-accounts": "newDeletedAccounts",
   "/admin/food/addons": "addons",
   "/admin/food/restaurants/joining-request": "restaurants",
   "/admin/food/restaurants/complaints": "restaurantComplaints",
@@ -16,6 +21,10 @@ export const BADGE_KEY_BY_PATH = {
   "/admin/food/restaurant-withdraws": "restaurantWithdrawals",
   "/admin/food/delivery-withdrawal": "deliveryWithdrawals",
 
+  "/admin/quick-commerce/categories/level2": "qcCategories",
+  "/admin/quick-commerce/categories/sub": "qcCategories",
+  "/admin/quick-commerce/products": "qcProducts",
+  "/admin/quick-commerce/customers": "newQcCustomers",
   "/admin/quick-commerce/sellers/pending": "qcSellers",
   "/admin/quick-commerce/orders/pending": "qcOrders",
   "/admin/quick-commerce/returns": "qcReturns",
@@ -24,6 +33,7 @@ export const BADGE_KEY_BY_PATH = {
   "/admin/quick-commerce/seller-coupon-request": "qcCouponRequests",
   "/admin/quick-commerce/moderation": "qcReviews",
 
+  "/admin/taxi/users": "newTaxiUsers",
   "/admin/taxi/drivers/pending": "taxiPendingDrivers",
   "/admin/taxi/drivers/delete-requests": "taxiDeletionRequests",
   "/admin/taxi/drivers/wallet/withdrawals": "taxiWithdrawals",
@@ -33,15 +43,53 @@ export const BADGE_KEY_BY_PATH = {
   "/admin/taxi/deliveries": "taxiDeliveries",
 }
 
+const pageCounts = (entry, found) => {
+  if (Array.isArray(entry)) entry.forEach((child) => pageCounts(child, found))
+  else if (entry?.items || entry?.subItems) pageCounts(entry.items || entry.subItems, found)
+  else if (BADGE_KEY_BY_PATH[entry?.path]) found.add(BADGE_KEY_BY_PATH[entry.path])
+  return found
+}
+
 /**
- * The count for a menu entry: its own page, or the sum of everything under it (expandable item,
- * section, or whole menu). `prefix` limits a module total to that module's own pages, since a
- * menu may link to another module (Food lists the Taxi support tickets).
+ * The count for a menu entry: its own page, or everything under it (expandable item or section).
+ * Two pages showing the same queue are counted once in their parent.
  */
-export const badgeCount = (entry, badges = {}, prefix = "") => {
-  if (Array.isArray(entry)) return entry.reduce((sum, child) => sum + badgeCount(child, badges, prefix), 0)
-  const children = entry?.items || entry?.subItems
-  if (children) return badgeCount(children, badges, prefix)
-  const path = entry?.path || ""
-  return path.startsWith(prefix) ? Number(badges[BADGE_KEY_BY_PATH[path]]) || 0 : 0
+export const badgeCount = (entry, badges = {}) =>
+  [...pageCounts(entry, new Set())].reduce((sum, key) => sum + (Number(badges[key]) || 0), 0)
+
+// Lists with no "pending" state show what arrived since this admin last opened them.
+const NEW_SINCE_VISIT = [
+  "newCustomers",
+  "newFeedback",
+  "newDeletedAccounts",
+  "newQcCustomers",
+  "newTaxiUsers",
+]
+const SEEN_STORAGE_KEY = "admin_badges_seen"
+
+const readSeen = () => {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_STORAGE_KEY)) || {}
+  } catch {
+    return {}
+  }
+}
+
+/** Last-visit time per list, sent with the badge request. A list never seen starts from now. */
+export const seenParams = () => {
+  const seen = readSeen()
+  const missing = NEW_SINCE_VISIT.filter((key) => !seen[key])
+  if (missing.length) {
+    missing.forEach((key) => { seen[key] = new Date().toISOString() })
+    localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(seen))
+  }
+  return seen
+}
+
+/** Returns true when `path` is such a list, after recording the visit. */
+export const markSeen = (path) => {
+  const key = BADGE_KEY_BY_PATH[path]
+  if (!NEW_SINCE_VISIT.includes(key)) return false
+  localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify({ ...readSeen(), [key]: new Date().toISOString() }))
+  return true
 }

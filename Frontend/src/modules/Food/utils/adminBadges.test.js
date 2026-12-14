@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { badgeCount } from "./adminBadges.js"
+import { badgeCount, markSeen, seenParams } from "./adminBadges.js"
 
 const menu = [
   { type: "link", label: "Support Tickets", path: "/admin/taxi/support/tickets" },
@@ -21,8 +21,18 @@ test("an entry shows its own page's count, a parent the sum of its children", ()
   assert.equal(badgeCount({ path: "/admin/food/orders/all" }, badges), 0)
 })
 
-test("a module total leaves out links into another module", () => {
-  assert.equal(badgeCount(menu, badges, "/admin/food/"), 5)
-  assert.equal(badgeCount(menu, badges, "/admin/taxi/"), 5)
-  assert.equal(badgeCount(menu, badges), 10)
+test("two pages of the same queue are counted once in their parent", () => {
+  const parent = { subItems: [{ path: "/admin/quick-commerce/categories/level2" }, { path: "/admin/quick-commerce/categories/sub" }] }
+  assert.equal(badgeCount(parent, { qcCategories: 4 }), 4)
+  assert.equal(badgeCount(parent.subItems[1], { qcCategories: 4 }), 4)
+})
+
+test("a visit is remembered only for new-since-visit lists", () => {
+  const store = {}
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v } }
+  const first = seenParams()
+  assert.ok(first.newFeedback && first.newTaxiUsers)
+  assert.deepEqual(seenParams(), first)
+  assert.equal(markSeen("/admin/food/orders/pending"), false)
+  assert.equal(markSeen("/admin/food/contact-messages"), true)
 })

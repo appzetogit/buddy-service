@@ -6928,7 +6928,7 @@ export async function getDeliveryWallets(query = {}) {
     };
 }
 
-export async function getSidebarBadges() {
+export async function getSidebarBadges(seen = {}) {
     try {
         const [
             pendingRestaurants,
@@ -6976,7 +6976,7 @@ export async function getSidebarBadges() {
             FoodSupportTicket.countDocuments({ status: 'open', restaurantId: { $exists: true } }),
             FoodOffer.countDocuments({ approvalStatus: 'pending' }),
             FoodDiningRequest.countDocuments({ status: 'pending' }),
-            getMarketplaceAndTaxiCounts()
+            getMarketplaceAndTaxiCounts(seen)
         ]);
 
         return {

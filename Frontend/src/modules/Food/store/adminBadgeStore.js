@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { adminAPI } from '@/services/api';
+import { seenParams } from '../utils/adminBadges';
 
 export const useAdminBadgeStore = create((set, get) => ({
   badges: {},
@@ -25,7 +26,7 @@ export const useAdminBadgeStore = create((set, get) => ({
     set({ isFetching: true });
 
     try {
-      const res = await adminAPI.getSidebarBadges();
+      const res = await adminAPI.getSidebarBadges(seenParams());
       if (res?.data?.success) {
         const c = res.data.counts || {};
         const total = 

@@ -14,6 +14,12 @@ import { SellerCoupon } from '../../modules/quick-commerce/models/sellerCoupon.m
 import { Seller } from '../../modules/quick-commerce/seller/models/seller.model.js';
 import { SellerReturn } from '../../modules/quick-commerce/seller/models/sellerReturn.model.js';
 import { SellerTransaction } from '../../modules/quick-commerce/seller/models/sellerTransaction.model.js';
+import { QuickCategory } from '../../modules/quick-commerce/models/category.model.js';
+import { QuickProduct } from '../../modules/quick-commerce/models/product.model.js';
+import { FoodCategory } from '../../modules/food/admin/models/category.model.js';
+import { FoodUser } from '../users/user.model.js';
+import { FeedbackExperience } from '../../modules/food/admin/models/feedbackExperience.model.js';
+import { AccountDeletion } from '../../modules/food/admin/models/accountDeletion.model.js';
 import { Driver } from '../../modules/taxi/driver/models/Driver.js';
 import { Ride } from '../../modules/taxi/user/models/Ride.js';
 import { WithdrawalRequest } from '../../modules/taxi/admin/models/WithdrawalRequest.js';
@@ -40,6 +46,7 @@ const WATCHED_MODELS = [
     FoodRestaurant, FoodDeliveryPartner, FoodItem, FoodAddon, FoodOffer, FoodOrder, FoodDiningRequest,
     FoodRestaurantWithdrawal, FoodDeliveryWithdrawal, FoodSupportTicket, DeliverySupportTicket,
     FoodEarningAddonHistory, FoodSafetyEmergencyReport,
+    QuickCategory, QuickProduct, FoodCategory, FoodUser, FeedbackExperience, AccountDeletion,
 ];
 
 // One failing count must not blank every other badge.
@@ -55,8 +62,32 @@ const pendingTaxiDrivers = async () => {
     return result?.paginator?.total || 0;
 };
 
-export async function getMarketplaceAndTaxiCounts() {
+// Orders and rides booked ahead that no gig rider will take: the admin has to assign one.
+const unassignedScheduled = async () => {
+    const { listScheduledPending } = await import('../../modules/common/gigs/gig.scheduled.service.js');
+    return (await listScheduledPending({})).needsAttention || 0;
+};
+
+// Rows created after the admin last opened that list; no usable date means nothing is "new".
+const newSince = (model, since, field = 'createdAt') => {
+    const date = new Date(typeof since === 'string' ? since : NaN);
+    return Number.isNaN(date.getTime()) ? Promise.resolve(0) : count(model.countDocuments({ [field]: { $gt: date } }));
+};
+
+export async function getMarketplaceAndTaxiCounts(seen = {}) {
     const entries = {
+        foodCategories: count(FoodCategory.countDocuments({
+            $or: [{ approvalStatus: 'pending' }, { approvalStatus: { $exists: false }, isApproved: false }],
+        })),
+        qcCategories: count(QuickCategory.countDocuments({ approvalStatus: 'pending' })),
+        qcProducts: count(QuickProduct.countDocuments({ approvalStatus: 'pending' })),
+        gigScheduled: count(unassignedScheduled()),
+        newCustomers: newSince(FoodUser, seen.newCustomers),
+        newQcCustomers: newSince(FoodUser, seen.newQcCustomers),
+        newTaxiUsers: newSince(FoodUser, seen.newTaxiUsers),
+        newFeedback: newSince(FeedbackExperience, seen.newFeedback),
+        newDeletedAccounts: newSince(AccountDeletion, seen.newDeletedAccounts, 'deletedAt'),
+
         qcSellers: count(Seller.countDocuments({
             $or: [{ approvalStatus: 'pending' }, { 'pendingProfileChanges.hasPendingUpdate': true }],
         })),

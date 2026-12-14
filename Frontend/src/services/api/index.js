@@ -228,8 +228,8 @@ export const notificationAPI = {
 
 /** Admin API - new backend only (GET /auth/me, PATCH /auth/admin/profile, POST /auth/admin/change-password) */
 export const adminAPI = {
-  getSidebarBadges: () =>
-    apiClient.get("/food/admin/sidebar-badges", { contextModule: "admin" }),
+  getSidebarBadges: (params = {}) =>
+    apiClient.get("/food/admin/sidebar-badges", { params, contextModule: "admin" }),
   login: (email, password, loginAs) => authService.adminLogin(email, password, loginAs),
   /** Public: the roles shown on the admin login page ("sign in as"). */
   getLoginRoles: () => apiClient.get("/auth/admin/login-roles"),

@@ -73,7 +73,7 @@ import BusinessLogo from "@food/components/BusinessLogo"
 import { API_BASE_URL } from "@food/api/config"
 import { createRealtimeSocket } from "@/services/socket/createRealtimeSocket"
 import { useAdminBadgeStore } from "@food/store/adminBadgeStore"
-import { badgeCount } from "@food/utils/adminBadges"
+import { badgeCount, markSeen } from "@food/utils/adminBadges"
 import { toast } from "sonner"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
@@ -188,6 +188,11 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
   const activeMenu = useMemo(() => filterHiddenItems(filterMenuByAccess(baseMenu)), [baseMenu, location.pathname])
   const [searchQuery, setSearchQuery] = useState("")
   const badges = useAdminBadgeStore((state) => state.badges)
+
+  // Opening a "new since last visit" page clears its count.
+  useEffect(() => {
+    if (markSeen(location.pathname)) useAdminBadgeStore.getState().fetchBadges(true)
+  }, [location.pathname])
 
   // Live counts: the server signals on any change; the slow poll covers a dropped socket.
   useEffect(() => {
@@ -437,14 +442,14 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
                 {item.label}
               </span>
               {badgeCount(item, badges) > 0 && (
-                <span className="shrink-0 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1 min-w-[18px] text-center">
+                <span className="shrink-0 bg-[#dc2626] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1 min-w-[18px] text-center">
                   {badgeCount(item, badges) > 99 ? "99+" : badgeCount(item, badges)}
                 </span>
               )}
             </div>
           )}
           {isCollapsed && badgeCount(item, badges) > 0 && (
-            <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-600 rounded-full border-2 border-neutral-950 animate-pulse" />
+            <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-[#dc2626] rounded-full border-2 border-neutral-950 animate-pulse" />
           )}
         </Link>
       )
@@ -469,7 +474,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
               <div className="relative">
                 <Icon className="w-4 h-4 shrink-0 text-neutral-300 transition-transform duration-300" />
                 {badgeCount(item, badges) > 0 && (
-                  <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-600 rounded-full border-2 border-neutral-950 animate-pulse" />
+                  <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-[#dc2626] rounded-full border-2 border-neutral-950 animate-pulse" />
                 )}
               </div>
             </button>
@@ -490,7 +495,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
               <Icon className="w-4 h-4 shrink-0 text-neutral-300 transition-transform duration-300" />
               <span className="font-medium text-left truncate">{item.label}</span>
               {badgeCount(item, badges) > 0 && (
-                <span className="shrink-0 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1 min-w-[18px] text-center">
+                <span className="shrink-0 bg-[#dc2626] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1 min-w-[18px] text-center">
                   {badgeCount(item, badges) > 99 ? "99+" : badgeCount(item, badges)}
                 </span>
               )}
@@ -526,7 +531,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
                     )}></span>
                     <span className="text-left flex-1 truncate">{subItem.label}</span>
                     {badgeCount(subItem, badges) > 0 && (
-                      <span className="shrink-0 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1 min-w-[18px] text-center">
+                      <span className="shrink-0 bg-[#dc2626] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1 min-w-[18px] text-center">
                         {badgeCount(subItem, badges) > 99 ? "99+" : badgeCount(subItem, badges)}
                       </span>
                     )}
@@ -678,36 +683,27 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
           {!isCollapsed && (() => {
             const food = !isQuickCommerce && !isTaxi && !isAccess
             const tabs = [
-              { key: "food", to: "/admin/food", label: "Food", Icon: UtensilsCrossed, active: food, menu: adminSidebarMenu, prefix: "/admin/food/" },
-              { key: "quick", to: "/admin/quick-commerce", label: "Marketplace", Icon: Package, active: isQuickCommerce, menu: quickAdminSidebarMenu, prefix: "/admin/quick-commerce/" },
-              { key: "taxi", to: "/admin/taxi/dashboard", label: "Taxi", Icon: Car, active: isTaxi, menu: taxiAdminSidebarMenu, prefix: "/admin/taxi/" },
+              { key: "food", to: "/admin/food", label: "Food", Icon: UtensilsCrossed, active: food },
+              { key: "quick", to: "/admin/quick-commerce", label: "Marketplace", Icon: Package, active: isQuickCommerce },
+              { key: "taxi", to: "/admin/taxi/dashboard", label: "Taxi", Icon: Car, active: isTaxi },
             ].filter((tab) => canAccessModule(tab.key))
             if (!employee) tabs.push({ key: "access", to: "/admin/access/roles", label: "Access", Icon: ShieldCheck, active: isAccess })
             return (
               <div className="mb-3 grid grid-cols-2 items-center gap-1 rounded-xl border border-neutral-800 bg-neutral-900 p-1 animate-[slideIn_0.4s_ease-out_0.15s_both]">
-                {tabs.map(({ key, to, label, Icon, active, menu, prefix }, idx) => {
-                  // Only pages this admin can open are counted.
-                  const total = menu ? badgeCount(filterHiddenItems(filterMenuByAccess(menu)), badges, prefix) : 0
-                  return (
+                {tabs.map(({ key, to, label, Icon, active }, idx) => (
                   <Link
                     key={key}
                     to={to}
                     className={cn(
-                      "relative flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold uppercase tracking-wide transition-all",
+                      "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold uppercase tracking-wide transition-all",
                       tabs.length % 2 === 1 && idx === tabs.length - 1 && "col-span-2",
                       active ? "bg-white text-neutral-900 shadow" : "text-neutral-400 hover:text-white"
                     )}
                   >
                     <Icon className="w-3.5 h-3.5" />
                     {label}
-                    {total > 0 && (
-                      <span className="absolute -top-1.5 -right-1 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none">
-                        {total > 99 ? "99+" : total}
-                      </span>
-                    )}
                   </Link>
-                  )
-                })}
+                ))}
               </div>
             )
           })()}
@@ -768,7 +764,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
                           {item.label}
                         </span>
                         {badgeCount(item, badges) > 0 && (
-                          <span className="shrink-0 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                          <span className="shrink-0 bg-[#dc2626] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
                             {badgeCount(item, badges) > 99 ? "99+" : badgeCount(item, badges)}
                           </span>
                         )}
