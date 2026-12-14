@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { amountInWords, renderInvoice, taxLines } from '../src/modules/common/invoice/invoicePdf.js';
+import { buildOrderInvoiceModel } from '../src/modules/common/invoice/orderInvoiceModel.js';
+import { buildRideLayout, stateFromAddress } from '../src/modules/common/invoice/rideInvoiceModel.js';
+
+const company = { name: 'Buddy', address: 'Indore', phone: '1', email: 'a@b.in' };
+const rupees = (text) => Number(String(text).replace(/[^0-9.-]/g, ''));
+/** Totals rows (discounts carry their own minus sign) must add up to the grand total. */
+const addsUp = (model) =>
+  assert.ok(Math.abs(model.totals.reduce((s, [, v]) => s + rupees(v), 0) - model.grand[1]) < 0.01, JSON.stringify(model.totals));
+
+const foodOrder = {
+  order_id: 'FOD-1',
+  createdAt: new Date('2026-12-14T09:00:00Z'),
+  items: [{ name: 'Milk', price: 70, quantity: 1, restaurantId: 'r1' }],
+  deliveryAddress: { street: 'Ramnagar Road', city: 'Kashipur', state: 'Uttarakhand' },
+  pricing: { subtotal: 70, tax: 4, packagingFee: 10, deliveryFee: 80, platformFee: 5, total: 189 },
+  driverSettlement: { tip: 20, driverPayout: 50 },
+  payment: { method: 'razorpay', status: 'paid' },
+};
+const ctx = { kind: 'food', company, vendors: new Map([['r1', { name: 'Kaleva', state: 'Uttarakhand' }]]), itemRate: () => 5 };
+
+test('amount in words uses Indian grouping', () => {
+  assert.equal(amountInWords(169), 'Rupees One Hundred Sixty Nine Only');
+  assert.equal(amountInWords(1234567.5), 'Rupees Twelve Lakh Thirty Four Thousand Five Hundred Sixty Seven and Fifty Paise Only');
+  assert.equal(amountInWords(0), 'Rupees Zero Only');
+});
+
+test('tax is halved inside a state and IGST across states', () => {
+  assert.deepEqual(taxLines(5, 'MP', 'mp'), [['Total CGST', 2.5], ['Total SGST', 2.5]]);
+  assert.deepEqual(taxLines(5, 'MP', 'UP'), [['Total IGST', 5]]);
+});
+
+test('food totals add up, the tip is named and only the admin copy has settlement', () => {
+  const model = buildOrderInvoiceModel(foodOrder, ctx);
+  addsUp(model);
+  assert.ok(model.totals.some(([label]) => label === 'Rider Tip'));
+  assert.equal(model.tables[0].rows[0][6], '5%');
+  assert.equal(model.settlement, null);
+  assert.ok(buildOrderInvoiceModel(foodOrder, { ...ctx, admin: true }).settlement.length);
+});
+
+test('a dropped restaurant is left off the invoice', () => {
+  const model = buildOrderInvoiceModel({
+    ...foodOrder,
+    items: [...foodOrder.items, { name: 'Gone', price: 50, quantity: 1, restaurantId: 'r2' }],
+    pickups: [{ restaurantId: 'r2', permanentlyDropped: true }],
+  }, ctx);
+  assert.equal(model.tables[0].rows.length, 1);
+  addsUp(model);
+});
+
+const ride = {
+  company,
+  invoiceNumber: 'INV-1',
+  invoiceDate: '14 December 2026',
+  serviceTax: 0,
+  forCustomer: true,
+  trip: { serviceType: 'RIDE', customerName: 'A', customerPhone: '1', driverName: 'B', driverPhone: '2', vehicleName: 'Bike', vehicleNumber: '-', pickup: '126, Kasal Pura, Khandwa, Madhya Pradesh 450001, India', drop: 'x', distanceKm: 3, durationMins: 8 },
+  fare: { symbol: '₹', baseFare: 40, platformFee: 2.48, waitingCharge: 0, airportFee: 0, discountAmount: 10, tipAmount: 5, surgeMultiplier: 1, tripFare: 54, total: 59 },
+  payment: { detail: 'Cash', cod: null },
+};
+
+test('ride totals add up and the customer never sees settlement', () => {
+  const model = buildRideLayout(ride);
+  addsUp(model);
+  assert.equal(model.settlement, null);
+  assert.equal(stateFromAddress(ride.trip.pickup), 'Madhya Pradesh');
+});
+
+test('both layouts render to a PDF', async () => {
+  for (const model of [buildOrderInvoiceModel(foodOrder, ctx), buildRideLayout(ride)]) {
+    const pdf = await renderInvoice(model);
+    assert.equal(pdf.subarray(0, 4).toString(), '%PDF');
+  }
+});

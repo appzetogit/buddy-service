@@ -1,3 +1,4 @@
+import { downloadOrderInvoice } from "@shared/utils/invoiceDownload"
 import { useParams, Link } from "react-router-dom"
 
 import { Download, ArrowLeft, FileText, Printer } from "lucide-react"
@@ -160,7 +161,7 @@ export default function OrderInvoice() {
   }
 
   const handleDownloadPDF = () => {
-    handlePrint()
+    downloadOrderInvoice(order, { service: order.orderType === "quick" ? "quick" : "food" }).catch(() => handlePrint())
   }
 
   return (

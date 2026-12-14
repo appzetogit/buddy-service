@@ -28,7 +28,7 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@shared/components/ui/Toast';
 import { joinOrderRoom, leaveOrderRoom, onOrderStatusUpdate } from "@/core/services/orderSocket";
 import { getQuickOrderMoneyBreakdown } from '../utils/orderMoneyBreakdown';
-import { generateOrderInvoice } from '@food/utils/printOrderInvoice';
+import { downloadOrderInvoice } from '@shared/utils/invoiceDownload';
 import { mapReturnStatusLabel } from '@/shared/utils/returnStatus';
 import ReturnItemsDetailList from '@shared/components/returns/ReturnItemsDetailList';
 
@@ -271,24 +271,9 @@ export default function OrderDetail() {
     const handlePrintInvoice = async () => {
         if (!order) return;
         try {
-            await generateOrderInvoice(
-                {
-                    ...order,
-                    orderType: 'quick',
-                    orderId: orderDisplayId,
-                    storeName: order.seller?.shopName || order.storeName,
-                    sellerName: order.seller?.shopName || order.seller?.name,
-                    customerName: order.customer?.name,
-                    customerPhone: order.customer?.phone,
-                    payment: order.payment,
-                    returnSummary: order.returnSummary || null,
-                    originalPaidTotal: order.originalPaidTotal,
-                    refundedAmount: order.refundedAmount,
-                    netAfterReturn: order.netAfterReturn,
-                    returnStatus: order.returnStatus,
-                    returnStatusLabel: order.returnStatusLabel,
-                },
-                { audience: 'customer' },
+            await downloadOrderInvoice(
+                { _id: order._id || orderDisplayId, orderId: orderDisplayId },
+                { service: 'quick', audience: 'admin' },
             );
             showToast('Invoice downloaded', 'success');
         } catch (error) {

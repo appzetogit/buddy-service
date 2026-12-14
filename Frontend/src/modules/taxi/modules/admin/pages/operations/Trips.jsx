@@ -37,6 +37,7 @@ import { adminService } from '../../services/adminService';
 import { useNavigate } from '@taxi/shared/router';
 import toast from 'react-hot-toast';
 import FloatingMenu from '@/shared/components/admin/FloatingMenu';
+import { downloadInvoice } from '../../utils/downloadRideInvoice';
 import ParcelPickupStops, { escapeStrings, isMultiPickup, pickupStopRows } from '../../components/ParcelPickupStops';
 
 const STATUS_STYLES = {
@@ -1206,7 +1207,7 @@ const Trips = () => {
                         <ActionMenu
                           row={row}
                           onViewDetails={() => setSelectedTrip(row)}
-                          onPrintInvoice={() => handlePrintInvoice(row)}
+                          onPrintInvoice={() => (row.tripStatus === 'COMPLETED' ? downloadInvoice(row) : handlePrintInvoice(row))}
                           onCancel={() => cancelTrip(row)}
                           onDelete={() => deleteTrip(row)}
                           onTrack={() => trackTrip(row)}

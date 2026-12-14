@@ -3,8 +3,9 @@ import { ChevronDown, Filter, LoaderCircle, MoreVertical, Trash2, Search, CheckC
 import { adminService } from '../../services/adminService';
 import { useNavigate } from '@taxi/shared/router';
 import toast from 'react-hot-toast';
-import { TAXI_API_BASE, BACKEND_ORIGIN, getAdminToken } from '@taxi/shared/api/session';
+import { BACKEND_ORIGIN } from '@taxi/shared/api/session';
 import FloatingMenu from '@/shared/components/admin/FloatingMenu';
+import { downloadInvoice } from '../../utils/downloadRideInvoice';
 import ParcelPickupStops, { escapeStrings, isMultiPickup, pickupStopRows } from '../../components/ParcelPickupStops';
 
 const STATUS_STYLES = {
@@ -297,32 +298,6 @@ const DeliveryDetailsDrawer = ({ delivery, onClose }) => {
 
 const resolveMediaUrl = (u) =>
   !u ? '' : (String(u).startsWith('http') ? u : `${BACKEND_ORIGIN}${u}`);
-
-/// The server's numbered invoice PDF for a completed delivery, as on the
-/// Payments page.
-const downloadInvoice = async (row) => {
-  try {
-    const token = getAdminToken();
-    const res = await fetch(
-      `${TAXI_API_BASE}/admin/payments/ride/${row.id}/invoice`,
-      { headers: token ? { Authorization: `Bearer ${token}` } : {} },
-    );
-    if (!res.ok) throw new Error(`Invoice failed (${res.status})`);
-    const blob = await res.blob();
-    const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || `${row.requestId}.pdf`;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  } catch (err) {
-    console.error(err);
-    toast.error('Could not download the invoice');
-  }
-};
 
 const MenuItem = ({ icon: Icon, label, onClick, disabled, danger, title }) => (
   <button
@@ -895,7 +870,7 @@ const Deliveries = () => {
                         <ActionMenu
                           row={row}
                           onViewDetails={() => setSelectedDelivery(row)}
-                          onPrintInvoice={() => handlePrintInvoice(row)}
+                          onPrintInvoice={() => (row.tripStatus === 'COMPLETED' ? downloadInvoice(row) : handlePrintInvoice(row))}
                           onProofPhotos={() => setProofDelivery(row)}
                           onPaymentDetails={() => setPaymentDelivery(row)}
                           onCancel={() => cancelDelivery(row)}

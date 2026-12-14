@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from '@taxi/shared/router';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Bike, HelpCircle, Repeat, Share2, Star } from 'lucide-react';
+import { ArrowLeft, Bike, Download, HelpCircle, Repeat, Share2, Star } from 'lucide-react';
 import api from '../../../../shared/api/axiosInstance';
+import { saveBlobAsFile } from '@shared/utils/fileDownload';
 import { useSettings } from '../../../../shared/context/SettingsContext';
 
 const unwrap = (response) => response?.data || response;
@@ -292,6 +293,27 @@ const RideDetail = () => {
           </button>
         </div>
       </div>
+
+      {String(ride?.status || '').toLowerCase() === 'completed' && (
+        <div className="px-6 pt-4 bg-white">
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const pdf = await api.get(`/rides/${id}/invoice`, { responseType: 'blob' });
+                await saveBlobAsFile(pdf, `Invoice-${String(id).slice(-8).toUpperCase()}.pdf`, { isPdf: true });
+              } catch (error) {
+                console.error('Invoice download failed:', error);
+                alert('Could not download the invoice. Please try again.');
+              }
+            }}
+            className="w-full bg-white text-gray-900 py-4 rounded-[24px] text-[13px] font-black uppercase tracking-widest border border-gray-200 flex items-center justify-center gap-2 active:scale-95 transition-all"
+          >
+            <Download size={18} />
+            <span>Download Invoice</span>
+          </button>
+        </div>
+      )}
 
       <div className="p-6 border-t border-gray-50 flex gap-4 bg-white pb-10">
         <button

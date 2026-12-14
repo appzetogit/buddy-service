@@ -474,6 +474,20 @@ export async function listOrdersAdminController(req, res, next) {
     }
 }
 
+/** `GET /admin/orders/:orderId/invoice` — the same invoice plus the settlement block. */
+export async function getOrderInvoiceAdminController(req, res, next) {
+    try {
+        const filter = buildOrderIdentityFilter(req.params.orderId);
+        const result = filter ? await buildFoodInvoicePdf(filter, null, { admin: true }) : null;
+        if (!result) return sendResponse(res, 404, 'Order not found');
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="Invoice-${result.number}.pdf"`);
+        return res.send(result.pdf);
+    } catch (err) {
+        next(err);
+    }
+}
+
 export async function getOrderByIdAdminController(req, res, next) {
     try {
         const orderId = req.params.orderId;

@@ -1,3 +1,4 @@
+import { downloadOrderInvoice } from "@shared/utils/invoiceDownload"
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import useAppBackNavigation from "@food/hooks/useAppBackNavigation"
@@ -17,9 +18,6 @@ import {
 import { orderAPI, restaurantAPI } from "@food/api"
 import { useCart } from "@food/context/CartContext"
 import { toast } from "sonner"
-import { jsPDF } from "jspdf"
-import autoTable from "jspdf-autotable"
-import { getCompanyNameAsync } from "@food/utils/businessSettings"
 import { resolveEntityId } from "@food/utils/common"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
@@ -218,105 +216,11 @@ export default function UserOrderDetails() {
 
   const handleDownloadSummary = async () => {
     try {
-      const companyName = await getCompanyNameAsync()
-      // Create new PDF document
-      const doc = new jsPDF()
-
-      // Title
-      doc.setFontSize(16)
-      doc.setFont('helvetica', 'bold')
-      doc.text(`${companyName} Order: Summary and Receipt`, 105, 20, { align: 'center' })
-
-      // Order details section
-      let yPos = 35
-      doc.setFontSize(10)
-      doc.setFont('helvetica', 'normal')
-
-      // Order ID
-      doc.setFont('helvetica', 'bold')
-      doc.text('Order ID:', 20, yPos)
-      doc.setFont('helvetica', 'normal')
-      doc.text(orderIdDisplay, 60, yPos)
-      yPos += 7
-
-      // Order Time
-      doc.setFont('helvetica', 'bold')
-      doc.text('Order Time:', 20, yPos)
-      doc.setFont('helvetica', 'normal')
-      const orderTimeLines = doc.splitTextToSize(paymentDate || 'N/A', 130)
-      doc.text(orderTimeLines, 60, yPos)
-      yPos += orderTimeLines.length * 7
-
-      // Customer Name
-      doc.setFont('helvetica', 'bold')
-      doc.text('Customer Name:', 20, yPos)
-      doc.setFont('helvetica', 'normal')
-      doc.text(userName || 'Customer', 60, yPos)
-      yPos += 7
-
-      // Delivery Address
-      doc.setFont('helvetica', 'bold')
-      doc.text('Delivery Address:', 20, yPos)
-      doc.setFont('helvetica', 'normal')
-      const addressLines = doc.splitTextToSize(addressText || 'N/A', 130)
-      doc.text(addressLines, 60, yPos)
-      yPos += addressLines.length * 7
-
-      // Restaurant Name
-      doc.setFont('helvetica', 'bold')
-      doc.text('Restaurant Name:', 20, yPos)
-      doc.setFont('helvetica', 'normal')
-      doc.text(restaurantName, 60, yPos)
-      yPos += 7
-
-      // Restaurant Address
-      doc.setFont('helvetica', 'bold')
-      doc.text('Restaurant Address:', 20, yPos)
-      doc.setFont('helvetica', 'normal')
-      const restaurantAddressLines = doc.splitTextToSize(restaurantLocation || 'N/A', 130)
-      doc.text(restaurantAddressLines, 60, yPos)
-      yPos += restaurantAddressLines.length * 7 + 5
-
-      // Items table
-      const tableData = items.map(item => [
-        item.variantName ? `${item.name || 'Item'} (${item.variantName})` : (item.name || 'Item'),
-        String(item.quantity || item.qty || 1),
-        `?${Number(item.price || 0).toFixed(2)}`,
-        `?${Number((item.price || 0) * (item.quantity || item.qty || 1)).toFixed(2)}`
-      ])
-
-      autoTable(doc, {
-        startY: yPos,
-        head: [['Item', 'Quantity', 'Unit Price', 'Total Price']],
-        body: tableData,
-        theme: 'striped',
-        headStyles: { fillColor: [0, 0, 0], textColor: 255, fontStyle: 'bold', fontSize: 10 },
-        styles: { fontSize: 9 },
-        columnStyles: {
-          0: { cellWidth: 80 },
-          1: { cellWidth: 30, halign: 'center' },
-          2: { cellWidth: 35, halign: 'right' },
-          3: { cellWidth: 35, halign: 'right', fontStyle: 'bold' }
-        }
-      })
-
-      // Get final Y position after table (autoTable adds lastAutoTable property)
-      const finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY : yPos + (tableData.length * 8) + 20
-
-      // Total
-      doc.setFontSize(12)
-      doc.setFont('helvetica', 'bold')
-      doc.text('Total:', 145, finalY + 10, { align: 'right' })
-      doc.text(`?${Number(pricing.total || 0).toFixed(2)}`, 195, finalY + 10, { align: 'right' })
-
-      // Save PDF instantly
-      const fileName = `Order_Summary_${orderIdDisplay}_${Date.now()}.pdf`
-      doc.save(fileName)
-
-      toast.success("Summary downloaded successfully!")
+      await downloadOrderInvoice(order, { service: order?.orderType === "quick" ? "quick" : "food" })
+      toast.success("Invoice downloaded successfully!")
     } catch (error) {
       debugError("Error generating PDF:", error)
-      toast.error("Failed to download summary")
+      toast.error("Failed to download invoice")
     }
   }
 

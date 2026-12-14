@@ -297,6 +297,7 @@ router.get('/dining/bookings/analytics', diningAdminController.getDiningBookingA
 // ----- Orders -----
 router.get('/orders', orderController.listOrdersAdminController);
 router.get('/orders/settlement-report', orderController.getMultiOrderSettlementReportController);
+router.get('/orders/:orderId/invoice', orderController.getOrderInvoiceAdminController);
 router.get('/orders/:orderId', orderController.getOrderByIdAdminController);
 router.patch('/orders/:orderId/cancel', orderController.cancelOrderAdminController);
 router.patch('/orders/:orderId/restaurants/:restaurantId/drop', orderController.dropRestaurantFromOrderAdminController);

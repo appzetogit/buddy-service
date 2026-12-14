@@ -2013,6 +2013,26 @@ export const getMyOrders = async (req, res) => {
   });
 };
 
+/** `GET /admin/orders/:orderId/invoice` — the same invoice plus the settlement block. */
+export const getAdminOrderInvoice = async (req, res) => {
+  const raw = String(req.params.orderId || '').trim();
+  const identity = [{ orderId: raw }];
+  if (mongoose.isValidObjectId(raw)) identity.unshift({ _id: raw });
+  try {
+    const order = await QuickOrder.findOne({ orderType: 'quick', $or: identity }).lean();
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+    const pdf = await buildQuickInvoicePdf(order, { admin: true });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="Invoice-${order.orderId}.pdf"`);
+    return res.send(pdf);
+  } catch (error) {
+    logger.error(`[QuickInvoice] admin ${raw}: ${error.message}`);
+    return res.status(500).json({ success: false, message: 'Could not create the invoice' });
+  }
+};
+
 /** `GET /orders/:orderId/invoice` — the order's tax invoice as a PDF, for its owner only. */
 export const getOrderInvoice = async (req, res) => {
   const accessQuery = buildOrderAccessQuery(req);

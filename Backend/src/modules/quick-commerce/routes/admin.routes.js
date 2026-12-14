@@ -26,6 +26,7 @@ import {
   createProduct,
   getAdminCategories,
   getAdminOrders,
+  getAdminOrderInvoice,
   getAdminOrderById,
   getAdminCustomers,
   getAdminCustomerById,
@@ -182,6 +183,7 @@ router.post(
 
 // Orders
 router.get("/orders", getAdminOrders);
+router.get("/orders/:orderId/invoice", getAdminOrderInvoice);
 router.get("/orders/:orderId", getAdminOrderById);
 router.delete("/orders/:orderId", deleteAdminOrder);
 // Dispatch actions (mirror Food admin: cancel, assign / reassign rider, second rider)
