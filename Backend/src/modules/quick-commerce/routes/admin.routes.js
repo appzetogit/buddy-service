@@ -2,6 +2,7 @@ import { topRiderHandlers } from "../../food/admin/controllers/topRider.controll
 import { dispatchWaitHandlers } from "../../food/admin/controllers/dispatchWait.controller.js";
 import { quickDisplayOrder } from "../controllers/displayOrder.controller.js";
 import express from "express";
+import { getAdminOrderInvoice } from "../controllers/order.controller.js";
 import { upload } from "../../../middleware/upload.js";
 import {
   getAdminQuickDeliverySettings,
@@ -26,7 +27,6 @@ import {
   createProduct,
   getAdminCategories,
   getAdminOrders,
-  getAdminOrderInvoice,
   getAdminOrderById,
   getAdminCustomers,
   getAdminCustomerById,
