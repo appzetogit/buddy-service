@@ -9,11 +9,14 @@ import {
   getRestaurantPendingPhone,
 } from "@food/utils/auth"
 import { resolveRestaurantOnboardingStatus } from "@food/utils/onboardingUtils"
+import { invalidateRestaurantSession } from "@food/context/RestaurantSessionContext"
+import useRestaurantLogout from "@food/hooks/useRestaurantLogout"
 import RestaurantAuthLayout from "@food/components/restaurant/auth/RestaurantAuthLayout"
 
 export default function VerificationPending() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { logout } = useRestaurantLogout()
   const [checkingStatus, setCheckingStatus] = useState(true)
   const [onboardingStatus, setOnboardingStatus] = useState(
     () => location.state?.isRejected ? "REJECTED" : "SUBMITTED",
@@ -52,6 +55,7 @@ export default function VerificationPending() {
 
         if (status === "APPROVED") {
           clearRestaurantPendingPhone()
+          invalidateRestaurantSession()
           navigate("/food/restaurant", { replace: true })
           return
         }
@@ -71,6 +75,7 @@ export default function VerificationPending() {
 
         if (status === "IN_PROGRESS" || status === "NOT_STARTED") {
           if (location.state?.fromRejection) return
+          invalidateRestaurantSession()
           navigate(
             `/food/restaurant/onboarding?step=${onboarding?.currentStep || 1}`,
             { replace: true, state: { fromRejection: true } },
@@ -87,6 +92,7 @@ export default function VerificationPending() {
 
           if (String(restaurant?.status || "").toLowerCase() === "approved") {
             clearRestaurantPendingPhone()
+            invalidateRestaurantSession()
             navigate("/food/restaurant", { replace: true })
           }
         } catch {
@@ -117,6 +123,7 @@ export default function VerificationPending() {
 
   const handleRefillOnboarding = () => {
     const step = Math.min(3, Math.max(1, resumeStep || 1))
+    invalidateRestaurantSession()
     navigate(`/food/restaurant/onboarding?step=${step}`, {
       replace: true,
       state: { fromRejection: true, isRejected: true, rejectionReason },
@@ -243,7 +250,7 @@ export default function VerificationPending() {
                 className="h-11 w-full rounded-xl bg-primary-orange text-sm font-semibold text-white shadow-md transition-colors hover:bg-primary-orange/90"
                 onClick={() => {
                   clearRestaurantPendingPhone()
-                  navigate("/food/restaurant/login", { replace: true })
+                  logout()
                 }}
               >
                 Back to Login
@@ -256,7 +263,7 @@ export default function VerificationPending() {
                 className="w-full text-center text-sm font-medium text-gray-500 transition-colors hover:text-gray-700"
                 onClick={() => {
                   clearRestaurantPendingPhone()
-                  navigate("/food/restaurant/login", { replace: true })
+                  logout()
                 }}
               >
                 Sign out

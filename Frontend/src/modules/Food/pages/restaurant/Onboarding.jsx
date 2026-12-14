@@ -33,6 +33,7 @@ import { toast } from "sonner"
 import { useCompanyName } from "@food/hooks/useCompanyName"
 import { clearModuleAuth, clearAuthData } from "@food/utils/auth"
 import { invalidateRestaurantAccessGuardCache } from "@food/components/restaurant/RestaurantAccessGuard"
+import { invalidateRestaurantSession } from "@food/context/RestaurantSessionContext"
 import { ImageSourcePicker } from "@food/components/ImageSourcePicker"
 import PartnerPolicyGate from "@/shared/components/PartnerPolicyGate"
 import { isFlutterBridgeAvailable } from "@food/utils/imageUploadUtils"
@@ -1839,7 +1840,8 @@ export default function RestaurantOnboarding() {
         clearOnboardingFromLocalStorage()
         clearOnboardingFileCache()
         await clearAllFilesFromDB()
-        invalidateRestaurantAccessGuardCache()
+        // Drops the cached "onboarding in progress" status, so the guard sees SUBMITTED.
+        invalidateRestaurantSession()
 
         try {
           localStorage.setItem(

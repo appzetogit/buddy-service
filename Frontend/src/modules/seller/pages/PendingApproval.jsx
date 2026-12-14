@@ -305,8 +305,10 @@ export default function SellerPendingApproval() {
                 {isRejected && (
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       sessionStorage.setItem("sellerReonboard", "true");
+                      // The route guard reads the auth user, which may still say "pending".
+                      await refreshUser({ forceRefresh: true });
                       navigate("/seller/onboarding");
                     }}
                     className="flex-1 rounded-xl bg-green-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-700 sm:flex-none"

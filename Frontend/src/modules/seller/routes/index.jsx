@@ -156,7 +156,14 @@ const SellerAccessRouter = () => {
       <Route
         path="onboarding"
         element={
-          approved ? <Navigate to="/seller" replace /> : <Onboarding />
+          approved ? (
+            <Navigate to="/seller" replace />
+          ) : onboardingSubmitted && user.approvalStatus === "pending" ? (
+            // Locked while under review; a rejected seller can still edit and re-apply.
+            <Navigate to="/seller/pending" replace />
+          ) : (
+            <Onboarding />
+          )
         }
       />
       <Route
