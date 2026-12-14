@@ -485,7 +485,7 @@ const AdminWallet = () => {
                                                         </p>
                                                     </td>
                                                     <td className="px-6 py-5 text-center">
-                                                        <Badge variant={txn.status === 'COMPLETED' || txn.status === 'Settled' ? 'success' : 'warning'} className="text-[10px] font-bold px-2.5 py-1">
+                                                        <Badge variant={txn.status === 'COMPLETED' || txn.status === 'Settled' ? 'success' : /reject|fail|cancel/i.test(txn.status) ? 'error' : 'warning'} className="text-[10px] font-bold px-2.5 py-1">
                                                             {txn.status.toUpperCase()}
                                                         </Badge>
                                                     </td>

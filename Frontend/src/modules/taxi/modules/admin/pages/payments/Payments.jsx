@@ -35,7 +35,7 @@ const METHOD_STYLES = {
 
 const STATUS_STYLES = {
   paid: 'text-emerald-700',
-  pending: 'text-green-700',
+  pending: 'text-amber-700',
   unpaid: 'text-rose-700',
 };
 

@@ -185,7 +185,7 @@ const Finance = () => {
                         <div className="flex justify-center">
                            <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${
                               st.status === 'Completed' ? 'bg-green-50 text-green-600 border-green-100' :
-                              st.status === 'Pending' ? 'bg-green-50 text-green-600 border-green-100' : 'bg-red-50 text-red-600 border-red-100'
+                              st.status === 'Pending' ? 'bg-amber-50 text-amber-600 border-amber-100' : 'bg-red-50 text-red-600 border-red-100'
                            }`}>
                               {st.status}
                            </span>

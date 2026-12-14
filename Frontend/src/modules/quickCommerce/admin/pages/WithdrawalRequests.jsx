@@ -501,7 +501,7 @@ const WithdrawalRequests = () => {
                                 <h3 className="text-2xl font-bold text-slate-900 tracking-tight">{selectedRequest.user?.shopName || selectedRequest.user?.name || "Unknown"}</h3>
                                 <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mt-1">{selectedRequest._id}</p>
                                 <div className="flex items-center gap-2 mt-3">
-                                    <Badge variant={selectedRequest.status === 'Pending' ? 'warning' : 'success'}>
+                                    <Badge variant={/reject|fail|cancel/i.test(selectedRequest.status) ? 'error' : /pending|processing/i.test(selectedRequest.status) ? 'warning' : 'success'}>
                                         {selectedRequest.status.toUpperCase()}
                                     </Badge>
                                     <span className="text-[10px] font-bold text-slate-400 uppercase">Requested on {new Date(selectedRequest.createdAt).toLocaleString()}</span>

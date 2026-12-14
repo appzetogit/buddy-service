@@ -324,7 +324,7 @@ const SellerTransactions = () => {
                                     </td>
                                     <td className="px-6 py-5 text-center">
                                         <Badge
-                                            variant={txn.status === 'settled' || txn.status === 'processed' || txn.status === 'completed' ? 'success' : 'warning'}
+                                            variant={txn.status === 'settled' || txn.status === 'processed' || txn.status === 'completed' ? 'success' : /reject|fail|cancel/i.test(txn.status) ? 'error' : 'warning'}
                                             className="text-[8px] font-bold px-2 py-0.5 uppercase tracking-wider"
                                         >
                                             {txn.status}
@@ -415,7 +415,7 @@ const SellerTransactions = () => {
                                 <div>
                                     <p className="ds-label">Gateway Status</p>
                                     <div className="mt-1">
-                                        <Badge variant={selectedTxn.status === 'settled' ? 'success' : 'warning'}>{selectedTxn.status.toUpperCase()}</Badge>
+                                        <Badge variant={selectedTxn.status === 'settled' ? 'success' : /reject|fail|cancel/i.test(selectedTxn.status) ? 'error' : 'warning'}>{selectedTxn.status.toUpperCase()}</Badge>
                                     </div>
                                 </div>
                             </div>
