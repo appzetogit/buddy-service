@@ -43,7 +43,8 @@ import {
 } from "../../shared/pendingProfileChanges.js";
 import { getSellerVisibleQuickOrderPaymentFilter, isQuickOrderVisibleToSeller } from "../../utils/sellerOrderVisibility.helpers.js";
 import { resolveQuickOrderCustomer } from "../../utils/customer.helpers.js";
-import { resolveSellerReceivable } from "../../utils/sellerReceivable.helpers.js";
+import { resolveSellerReceivable, resolveSellerEarnings } from "../../utils/sellerReceivable.helpers.js";
+import { buildSellerInvoicePdf } from "../../services/quickInvoice.service.js";
 import { attachReturnSummaryToOrder, loadReturnsByOrderIds } from "../../utils/orderReturnSummary.helpers.js";
 import { allocateQuickCouponEarnings } from "../../utils/quickCouponEarnings.helpers.js";
 import { FoodDeliveryPartner } from "../../../food/delivery/models/deliveryPartner.model.js";
@@ -239,7 +240,7 @@ const buildSellerOrderFromParentOrder = async (order, sellerId) => {
     status: sellerStatus,
     workflowStatus: workflowStatus,
     note: order?.note || "",
-    deliveredAt: order?.deliveryState?.deliveredAt || (parentStatus === "delivered" ? order.updatedAt : null),
+    deliveredAt: order?.deliveryState?.deliveredAt || (sellerStatus === "delivered" ? order.updatedAt : null),
     sellerPendingExpiresAt: new Date(Date.now() + 2 * 60 * 1000),
     address: {
       address:
@@ -2961,53 +2962,8 @@ export const getSellerOrdersController = async (req, res) => {
         returnsByOrderId.get(String(item.orderId || '')) || [],
       );
 
-      // Packing fee is seller-owned. For legacy SellerOrder rows that don't have packingFee stored,
-      // allocate from the parent QuickOrder's aggregated pricing.packagingFee.
-      const parentPackingFee = Number(quickOrder?.pricing?.packagingFee || 0);
-      const parentSubtotal = Number(quickOrder?.pricing?.subtotal || 0);
-      const sellerSubtotal = Number(item?.pricing?.subtotal || 0);
-
-      const allocatedPackingFee =
-        parentSubtotal > 0
-          ? Number(((parentPackingFee * sellerSubtotal) / parentSubtotal).toFixed(2))
-          : parentPackingFee;
-
-      const packingFeeStored = Number(item?.pricing?.packingFee || 0);
-      const packingFee = packingFeeStored > 0 ? packingFeeStored : allocatedPackingFee;
-
-      const receivableStored = resolveSellerReceivable(item.pricing);
-
-      let productEarnings;
-      if (
-        item?.pricing?.productEarnings !== null &&
-        item?.pricing?.productEarnings !== undefined &&
-        item?.pricing?.productEarnings !== '' &&
-        Number.isFinite(Number(item.pricing.productEarnings))
-      ) {
-        // Prefer stored product earnings (may be negative after seller coupon).
-        productEarnings = Number(item.pricing.productEarnings);
-      } else if (packingFeeStored > 0) {
-        productEarnings = Number(receivableStored - packingFee);
-      } else {
-        // Legacy rows: receivable stored is product earnings only.
-        productEarnings = Number(receivableStored);
-      }
-
-      const couponDiscountStored = Number(item?.pricing?.couponDiscount || 0);
-      const couponDiscount =
-        couponDiscountStored > 0
-          ? couponDiscountStored
-          : Math.max(
-              0,
-              Number(
-                (
-                  Number(item?.pricing?.subtotal || 0) -
-                  Number(item?.pricing?.commission || 0) -
-                  productEarnings
-                ).toFixed(2),
-              ),
-            );
-      const receivable = productEarnings + packingFee;
+      const { packingFee, productEarnings, couponDiscount, receivable } =
+        resolveSellerEarnings(item?.pricing, quickOrder?.pricing);
 
       let riderPhone = "";
       if (acceptedPartner) {
@@ -3097,6 +3053,18 @@ export const getSellerOrdersController = async (req, res) => {
     });
   } catch (error) {
     return sendError(res, 500, error.message || "Failed to load orders");
+  }
+};
+
+export const getSellerOrderInvoiceController = async (req, res) => {
+  try {
+    const invoice = await buildSellerInvoicePdf(req.params.orderId, sellerScope(req));
+    if (!invoice) return sendError(res, 404, "No invoice for this order yet");
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="Invoice-${invoice.number}.pdf"`);
+    return res.send(invoice.pdf);
+  } catch (error) {
+    return sendError(res, 500, error.message || "Failed to make the invoice");
   }
 };
 

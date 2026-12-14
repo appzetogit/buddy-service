@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useNavigate, useParams, useLocation } from "react-router-dom"
+import { downloadOrderInvoice } from "@shared/utils/invoiceDownload"
 import useRestaurantBackNavigation from "@food/hooks/useRestaurantBackNavigation"
 import Lenis from "lenis"
 import { jsPDF } from "jspdf"
@@ -369,6 +370,18 @@ export default function OrderDetails() {
     setToastMessage("Order ID copied to clipboard")
     setShowToast(true)
     setTimeout(() => setShowToast(false), 2000)
+  }
+
+  // The server's tax invoice with only this restaurant's items and earnings (same file the app gets).
+  const handleDownloadInvoice = async () => {
+    try {
+      await downloadOrderInvoice({ id: orderData.id }, { audience: "restaurant" })
+    } catch (err) {
+      debugError('Error downloading invoice:', err)
+      setToastMessage("Could not download the invoice")
+      setShowToast(true)
+      setTimeout(() => setShowToast(false), 2000)
+    }
   }
 
   const handlePrintReceipt = async () => {
@@ -787,6 +800,12 @@ export default function OrderDetails() {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              onClick={handleDownloadInvoice}
+              className="px-3 py-1.5 text-xs font-semibold text-gray-900 border border-gray-200 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              Invoice
+            </button>
             <button
               onClick={handlePrintReceipt}
               disabled={isGeneratingPDF}

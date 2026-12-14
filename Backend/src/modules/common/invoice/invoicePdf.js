@@ -268,7 +268,7 @@ export const renderInvoice = (model) =>
 
     if (model.settlement?.length) {
       table({
-        title: 'SETTLEMENT (ADMIN COPY ONLY)',
+        title: model.settlementTitle || 'SETTLEMENT (ADMIN COPY ONLY)',
         columns: [{ label: 'Particulars', w: 70 }, { label: 'Amount', w: 30, align: 'right' }],
         rows: model.settlement.map(([l, v]) => [l, money(v, model.symbol)]),
       });

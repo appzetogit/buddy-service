@@ -1,6 +1,6 @@
 # Flutter: invoice download (Food, Marketplace, Taxi) — final
 
-**Only the customer app needs this.** The driver and restaurant apps need no change.
+**This file is for the customer app.** The restaurant and seller apps are in `flutter-invoice-restaurant-seller-guide.md`. The driver app needs no change.
 
 The server builds the PDF. The app downloads and opens it, so **do not draw an invoice in Flutter**.
 If the app already calls these URLs, it shows the new design with no release.

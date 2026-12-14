@@ -16,6 +16,7 @@ import {
   getSellerCategoryTreeController,
   getSellerEarningsController,
   getSellerNotificationsController,
+  getSellerOrderInvoiceController,
   getSellerOrdersController,
   getSellerProductByIdController,
   getSellerProductsController,
@@ -168,6 +169,7 @@ router.put(
 );
 
 router.get("/orders", ...sellerOnly, getSellerOrdersController);
+router.get("/orders/:orderId/invoice", ...sellerOnly, getSellerOrderInvoiceController);
 router.put("/orders/:orderId/status", ...sellerOnly, updateSellerOrderStatusController);
 router.post("/orders/:orderId/delay", ...sellerOnly, reportSellerOrderDelayController);
 router.post("/orders/:orderId/resend-dispatch", ...sellerOnly, resendSellerOrderDispatchController);

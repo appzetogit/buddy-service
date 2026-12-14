@@ -4,6 +4,8 @@ import { amountInWords, renderInvoice, taxLines } from '../src/modules/common/in
 import { buildOrderInvoiceModel } from '../src/modules/common/invoice/orderInvoiceModel.js';
 import { companyFrom } from '../src/modules/common/invoice/company.js';
 import { buildRideLayout, stateFromAddress } from '../src/modules/common/invoice/rideInvoiceModel.js';
+import { earningRows } from '../src/modules/quick-commerce/services/quickInvoice.service.js';
+import { resolveSellerEarnings } from '../src/modules/quick-commerce/utils/sellerReceivable.helpers.js';
 
 const company = { name: 'Buddy', address: 'Indore', phone: '1', email: 'a@b.in' };
 const rupees = (text) => Number(String(text).replace(/[^0-9.-]/g, ''));
@@ -114,4 +116,28 @@ test('a cancelled trip is not printed as paid, and the customer copy has no reco
   assert.equal(admin.settlement, null);
   assert.ok(!JSON.stringify(admin.details).includes('1234'));
   assert.deepEqual(buildRideLayout({ ...ride, ride: trip }).details, []);
+});
+
+test('a restaurant copy has only its own lines and earnings, and adds up', () => {
+  const order = {
+    ...foodOrder,
+    items: [...foodOrder.items, { name: 'Pizza', price: 130, quantity: 1, restaurantId: 'r2' }],
+    pricing: { ...foodOrder.pricing, tax: 10, total: 325 },
+  };
+  const vendors = new Map([...ctx.vendors, ['r2', { name: 'Other', state: 'Uttarakhand' }]]);
+  const party = { id: 'r1', packaging: 10, discount: 7, earnings: earningRows({ goods: 70, packaging: 10, commission: 14, discount: 7, payout: 59 }) };
+  const model = buildOrderInvoiceModel(order, { ...ctx, vendors, party, admin: false });
+  addsUp(model);
+  assert.equal(model.grand[1], 76.5); // 70 + 10 packaging + 3.5 GST - 7 own coupon
+  assert.equal(model.tables[0].rows.length, 1);
+  assert.equal(model.suppliers.length, 1);
+  assert.doesNotMatch(JSON.stringify(model), /Pizza|Other|Platform Convenience|Delivery Fee|Rider|Phone:|Delivery Partner/);
+  assert.deepEqual(model.settlement.at(-1), ['Your Net Payout', 59]);
+  assert.equal(model.settlement.reduce((s, [, v]) => s + v, 0) - 59, 59); // rows above the payout add up to it
+  assert.equal(buildOrderInvoiceModel(order, { ...ctx, vendors, party: { ...party, cancelled: true } }).settlement, null);
+});
+
+test('seller earnings fill in what older rows lack', () => {
+  assert.deepEqual(resolveSellerEarnings({ subtotal: 100, commission: 10, receivable: 90 }, { subtotal: 200, packagingFee: 20 }),
+    { packingFee: 10, productEarnings: 90, couponDiscount: 0, receivable: 100 });
 });

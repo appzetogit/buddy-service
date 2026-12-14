@@ -8,6 +8,11 @@ import { FoodFeeSettings } from '../../food/admin/models/feeSettings.model.js';
 import { loadCompany } from '../../taxi/services/invoiceService.js';
 import { renderInvoice } from '../../common/invoice/invoicePdf.js';
 import { buildOrderInvoiceModel, paymentLabel } from '../../common/invoice/orderInvoiceModel.js';
+import { buildRestaurantScopedOrder } from '../../food/orders/services/order.helpers.js';
+import { SellerOrder } from '../seller/models/sellerOrder.model.js';
+import { QuickOrder } from '../models/order.model.js';
+import { resolveSellerEarnings } from '../utils/sellerReceivable.helpers.js';
+import { isQuickOrderVisibleToSeller } from '../utils/sellerOrderVisibility.helpers.js';
 
 /** How the order was paid, as the customer would say it. */
 export const quickPaymentLabel = paymentLabel;
@@ -69,8 +74,8 @@ const loadParties = async (order, restaurantIds, sellerIds) => {
   };
 };
 
-/** Invoice PDF of a QC order. `admin` adds the settlement and the full order record. */
-export const buildQuickInvoicePdf = async (order, { admin = false } = {}) => {
+/** Company, customer, stores and GST rates of a QC order. */
+const quickContext = async (order) => {
   const items = order.items || [];
   const headerIds = validIds(items.map((i) => i.headerId).filter(Boolean));
   const [{ company, symbol }, customer, headers] = await Promise.all([
@@ -84,20 +89,117 @@ export const buildQuickInvoicePdf = async (order, { admin = false } = {}) => {
   );
   const restaurantIds = items.filter((i) => i.type === 'food').map((i) => i.sourceId);
   const sellerIds = items.filter((i) => i.type !== 'food').map((i) => i.sourceId);
-  const [vendors, parties] = await Promise.all([
-    loadVendors(restaurantIds, sellerIds, categoryOf),
-    admin ? loadParties(order, restaurantIds, sellerIds) : null,
-  ]);
-  return renderInvoice(buildOrderInvoiceModel(order, {
+  return {
     kind: 'quick',
     company,
     symbol,
     customer,
-    vendors,
+    vendors: await loadVendors(restaurantIds, sellerIds, categoryOf),
     itemRate: (it) => header.get(String(it.headerId))?.gst,
-    parties,
-    admin,
+    restaurantIds,
+    sellerIds,
+  };
+};
+
+/** Invoice PDF of a QC order. `admin` adds the settlement and the full order record. */
+export const buildQuickInvoicePdf = async (order, { admin = false } = {}) => {
+  const ctx = await quickContext(order);
+  const parties = admin ? await loadParties(order, ctx.restaurantIds, ctx.sellerIds) : null;
+  return renderInvoice(buildOrderInvoiceModel(order, { ...ctx, parties, admin }));
+};
+
+/** What the restaurant / seller copy lists under "Your earnings"; the rows add up to the payout. */
+export const earningRows = ({ goods, packaging, speedShare = 0, commission, discount, payout }) => {
+  const rows = [
+    ['Item Value', goods],
+    ['Packaging Charges', packaging],
+    ['Delivery Speed Share', speedShare],
+    ['Less: Platform Commission', -commission],
+    ['Less: Coupon funded by you', -discount],
+  ].filter(([, v]) => v);
+  const rest = Math.round((payout - rows.reduce((s, [, v]) => s + v, 0)) * 100) / 100;
+  if (rest) rows.push(['Adjustment', rest]);
+  rows.push(['Your Net Payout', payout]);
+  return rows;
+};
+
+/**
+ * A restaurant's own copy of a Food order. The caller has already checked that the restaurant
+ * may see this order. Null when it has nothing on it (dropped from a multi-restaurant order).
+ */
+export const buildRestaurantInvoicePdf = async (orderMongoId, restaurantId) => {
+  const order = await FoodOrder.findById(orderMongoId).lean();
+  if (!order) return null;
+  const rid = String(restaurantId);
+  const scoped = buildRestaurantScopedOrder(order, rid);
+  if (!scoped.items.length || (order.pickups || []).some((p) => String(p.restaurantId) === rid && p.permanentlyDropped)) {
+    return null;
+  }
+  const earned = scoped.restaurantEarnings;
+  const [{ company, symbol }, customer, fees, vendors] = await Promise.all([
+    loadCompany(),
+    FoodUser.findById(order.userId).select('name').lean(),
+    FoodFeeSettings.findOne({ isActive: true }).sort({ createdAt: -1 }).select('gstRate').lean(),
+    loadVendors([rid], [], new Map()),
+  ]);
+  const rate = Number(fees?.gstRate) || 0;
+  const number = order.order_id || order.orderId || String(order._id).slice(-8);
+  const pdf = await renderInvoice(buildOrderInvoiceModel(order, {
+    kind: 'food',
+    company,
+    symbol,
+    customer: { name: customer?.name },
+    vendors,
+    itemRate: () => rate,
+    party: {
+      id: rid,
+      packaging: earned.packagingFee,
+      discount: earned.discount,
+      cancelled: String(scoped.orderStatus || '').startsWith('cancelled'),
+      earnings: earningRows({
+        goods: earned.foodAmount,
+        packaging: earned.packagingFee,
+        speedShare: earned.speedShare,
+        commission: earned.commission,
+        discount: earned.discount,
+        payout: earned.payout,
+      }),
+    },
   }));
+  return { number, pdf };
+};
+
+/** A seller's own copy of a QC order. Null when the order is not (yet) this seller's to see. */
+export const buildSellerInvoicePdf = async (orderId, sellerId) => {
+  const id = String(orderId || '').trim();
+  const mine = await SellerOrder.findOne({
+    sellerId,
+    $or: [{ orderId: id }, ...(validIds([id]).length ? [{ _id: id }, { parentOrderId: id }] : [])],
+  }).lean();
+  const order = mine?.parentOrderId ? await QuickOrder.findById(mine.parentOrderId).lean() : null;
+  if (!order || !isQuickOrderVisibleToSeller(order)) return null;
+
+  const ctx = await quickContext(order);
+  const earned = resolveSellerEarnings(mine.pricing, order.pricing);
+  const number = order.orderId || mine.orderId;
+  const pdf = await renderInvoice(buildOrderInvoiceModel(order, {
+    ...ctx,
+    customer: { name: ctx.customer?.name || mine.customer?.name },
+    party: {
+      id: String(sellerId),
+      packaging: earned.packingFee,
+      discount: earned.couponDiscount,
+      cancelled: mine.status === 'cancelled',
+      earnings: earningRows({
+        goods: Number(mine.pricing?.subtotal || 0),
+        packaging: earned.packingFee,
+        commission: Number(mine.pricing?.commission || 0),
+        discount: earned.couponDiscount,
+        payout: Math.round(earned.receivable * 100) / 100,
+      }),
+    },
+  }));
+  return { number, pdf };
 };
 
 /**

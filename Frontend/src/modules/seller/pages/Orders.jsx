@@ -24,6 +24,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import ProductImage from "@shared/components/ProductImage";
+import { downloadOrderInvoice } from "@shared/utils/invoiceDownload";
 import ReturnItemsDetailList from "@shared/components/returns/ReturnItemsDetailList";
 
 // Orders Page
@@ -1365,11 +1366,23 @@ const Orders = () => {
                         )}
                       </div>
                     </div>
-                    <button
-                      onClick={() => setIsDetailsModalOpen(false)}
-                      className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-600">
-                      <HiOutlineXMark className="h-5 w-5" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() =>
+                          downloadOrderInvoice({ id: selectedOrder.orderId }, { audience: "seller" }).catch(() =>
+                            showToast("Invoice is not available for this order yet", "error"),
+                          )
+                        }
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 border border-slate-200 hover:bg-slate-50">
+                        <HiOutlinePrinter className="h-4 w-4" />
+                        Invoice
+                      </button>
+                      <button
+                        onClick={() => setIsDetailsModalOpen(false)}
+                        className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-600">
+                        <HiOutlineXMark className="h-5 w-5" />
+                      </button>
+                    </div>
                   </div>
 
                   <div className="px-4 py-4 sm:px-6 sm:py-5 overflow-y-auto scrollbar-hide flex-1">

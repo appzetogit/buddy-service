@@ -2,10 +2,10 @@ import { assertRiderInJobZone } from '../../../common/jobArea.js';
 import { getDispatchWaitSettings } from '../services/dispatchWait.service.js';
 import { listNearbyOnlineDeliveryPartners } from '../services/order-dispatch.service.js';
 import { sendResponse } from '../../../../utils/response.js';
-import { ValidationError } from '../../../../core/auth/errors.js';
+import { ValidationError, NotFoundError } from '../../../../core/auth/errors.js';
 import * as orderService from '../services/order.service.js';
 import { buildOrderIdentityFilter } from '../services/order.helpers.js';
-import { buildFoodInvoicePdf } from '../../../quick-commerce/services/quickInvoice.service.js';
+import { buildFoodInvoicePdf, buildRestaurantInvoicePdf } from '../../../quick-commerce/services/quickInvoice.service.js';
 import { validateNewRestaurantAgainstLast } from '../services/restaurant-chain-radius.service.js';
 import { checkRestaurantEligibility } from '../services/active-restaurant-limit.service.js';
 import * as foodOrderPaymentService from '../services/foodOrderPayment.service.js';
@@ -242,6 +242,21 @@ export async function getOrderByIdRestaurantController(req, res, next) {
         const orderId = req.params.orderId;
         const order = await orderService.getOrderById(orderId, { restaurantId });
         return sendResponse(res, 200, 'Order retrieved', { order });
+    } catch (err) {
+        next(err);
+    }
+}
+
+export async function getOrderInvoiceRestaurantController(req, res, next) {
+    try {
+        const restaurantId = req.user?.userId;
+        // Same ownership and visibility rules as the order detail screen.
+        const order = await orderService.getOrderById(req.params.orderId, { restaurantId });
+        const invoice = await buildRestaurantInvoicePdf(order._id, restaurantId);
+        if (!invoice) throw new NotFoundError('No invoice for this order');
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="Invoice-${invoice.number}.pdf"`);
+        return res.send(invoice.pdf);
     } catch (err) {
         next(err);
     }

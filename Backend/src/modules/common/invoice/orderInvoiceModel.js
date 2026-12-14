@@ -68,6 +68,8 @@ const paymentRows = (order, symbol) => {
  * @param ctx.vendors    Map sourceId -> { name, category, address, state, gstin, fssai }
  * @param ctx.itemRate   (item) => GST % when known per item, else undefined
  * @param ctx.admin      true adds the settlement block
+ * @param ctx.party      one restaurant's / seller's copy: { id, packaging, discount, earnings: [[label, n]], cancelled }.
+ *                       Only its items, packaging, tax and earnings; no platform fees, rider or other stores.
  */
 export const buildOrderInvoiceModel = (order, ctx) => {
   const symbol = ctx.symbol || (FONTS.unicode ? '₹' : 'Rs. ');
@@ -79,9 +81,11 @@ export const buildOrderInvoiceModel = (order, ctx) => {
   );
   const items = (order.items || []).filter((it) => !dropped.has(String(it.restaurantId || '')));
 
+  const party = ctx.party;
+  const storeId = (it) => String(it.restaurantId || it.sourceId || order.restaurantId || '');
   const vendorIds = [];
   const vendorOf = (it) => {
-    const id = String(it.restaurantId || it.sourceId || order.restaurantId || '');
+    const id = storeId(it);
     if (!vendorIds.includes(id)) vendorIds.push(id);
     return id;
   };
@@ -92,10 +96,15 @@ export const buildOrderInvoiceModel = (order, ctx) => {
   const tax = num(p.tax);
   const fromRates = items.reduce((s, it, i) => s + itemTotal(it) * (num(known[i]) / 100), 0);
   const ratesMatch = known.every((r) => r !== undefined) && Math.abs(fromRates - tax) < 1;
-  const goods = items.reduce((s, it) => s + itemTotal(it), 0);
-  const effective = goods > 0 ? (tax / goods) * 100 : 0;
+  const allGoods = items.reduce((s, it) => s + itemTotal(it), 0);
+  const effective = allGoods > 0 ? (tax / allGoods) * 100 : 0;
+  const rateOf = (i) => (ratesMatch ? num(known[i]) : effective);
 
-  const itemRows = items.map((it, i) => {
+  // Everything above is worked out on the whole order; a party copy then keeps only its own lines.
+  const shown = items.map((it, i) => ({ it, rate: rateOf(i) })).filter((x) => !party || storeId(x.it) === String(party.id));
+  const goods = shown.reduce((s, x) => s + itemTotal(x.it), 0);
+
+  const itemRows = shown.map(({ it, rate }, i) => {
     const id = vendorOf(it);
     const vendor = ctx.vendors.get(id) || {};
     return [
@@ -105,7 +114,7 @@ export const buildOrderInvoiceModel = (order, ctx) => {
       it.hsn || (it.type === 'quick' ? '-' : '996331'),
       String(it.quantity || 1),
       money(it.price, symbol),
-      pct(ratesMatch ? num(known[i]) : effective),
+      pct(rate),
       money(itemTotal(it), symbol),
     ];
   });
@@ -122,30 +131,36 @@ export const buildOrderInvoiceModel = (order, ctx) => {
     ['Handling Charges', '998540', num(p.handlingFee)],
     ['Platform Convenience Fee', '998599', num(p.platformFee)],
   ].filter(([, , amount]) => amount > 0);
+  if (party) charges.splice(0, charges.length, ...(num(party.packaging) > 0 ? [['Packaging Charges', '998540', num(party.packaging)]] : []));
 
   const fees = round(charges.reduce((s, c) => s + c[2], 0));
-  const freeDelivery = num(p.deliveryDiscount);
-  const discount = num(p.discount);
-  const grand = num(p.total);
+  const freeDelivery = party ? 0 : num(p.deliveryDiscount);
+  const discount = party ? num(party.discount) : num(p.discount);
+  const ownTax = party ? round(shown.reduce((s, x) => s + itemTotal(x.it) * (x.rate / 100), 0)) : tax;
+  const grand = party ? round(goods + fees + ownTax - discount) : num(p.total);
   // Whatever the lines above do not explain (a rider tip, rounding) is shown, so the invoice always adds up.
-  const rest = round(grand - (goods + fees + tax - discount - freeDelivery));
+  const rest = party ? 0 : round(grand - (goods + fees + tax - discount - freeDelivery));
   const tip = num(order.driverSettlement?.tip);
 
   const states = vendorIds.map((id) => ctx.vendors.get(id)?.state).filter(Boolean);
   const totals = [
     ['Items Total (Excl. Tax)', money(goods, symbol)],
-    ['Delivery, Packaging & Platform Fees', money(fees, symbol)],
+    [party ? 'Packaging Charges' : 'Delivery, Packaging & Platform Fees', money(fees, symbol)],
     ...(freeDelivery > 0 ? [['Delivery Discount', `- ${money(freeDelivery, symbol)}`]] : []),
-    ...(discount > 0 ? [[`Promo / Coupon Discount${p.couponCode ? ` (${p.couponCode})` : ''}`, `- ${money(discount, symbol)}`]] : []),
-    ...taxLines(tax, states[0], addr.state).map(([l, v]) => [l, money(v, symbol)]),
+    ...(discount > 0 ? [[party ? 'Coupon Discount (funded by you)' : `Promo / Coupon Discount${p.couponCode ? ` (${p.couponCode})` : ''}`, `- ${money(discount, symbol)}`]] : []),
+    ...taxLines(ownTax, states[0], addr.state).map(([l, v]) => [l, money(v, symbol)]),
     ...(Math.abs(rest) >= 0.01
       ? [[tip > 0 && Math.abs(rest - tip) < 1 ? 'Rider Tip' : rest > 0 ? 'Other Charges' : 'Adjustment',
         `${rest < 0 ? '- ' : ''}${money(Math.abs(rest), symbol)}`]]
       : []),
   ];
 
-  const { rows: payment, paid } = paymentRows(order, symbol);
-  const cancelled = String(order.orderStatus || '').startsWith('cancelled');
+  const { rows: allPayment, paid } = paymentRows(order, symbol);
+  // Amounts in the payment block belong to the whole order, so a party sees only how and whether it was paid.
+  const payment = party
+    ? allPayment.filter(([label]) => ['Payment Status', 'Payment Mode', 'Delivered At'].includes(label))
+    : allPayment;
+  const cancelled = Boolean(party?.cancelled) || String(order.orderStatus || '').startsWith('cancelled');
   const addressLine = [addr.street, addr.additionalDetails, addr.city, addr.state, addr.zipCode].filter(Boolean).join(', ');
   const rider = order.dispatch?.deliveryPartnerId || order.deliveryPartnerId;
 
@@ -166,9 +181,9 @@ export const buildOrderInvoiceModel = (order, ctx) => {
       name: ctx.customer?.name || addr.fullName || addr.name || order.customerName || 'Customer',
       lines: [
         addressLine,
-        `Phone: ${ctx.customer?.phone || addr.phone || order.customerPhone || '-'}`,
+        !party && `Phone: ${ctx.customer?.phone || addr.phone || order.customerPhone || '-'}`,
         'Customer GSTIN (B2B): N/A',
-        `Delivery Partner ID: ${rider ? String(rider._id || rider).slice(-8).toUpperCase() : '-'}`,
+        !party && `Delivery Partner ID: ${rider ? String(rider._id || rider).slice(-8).toUpperCase() : '-'}`,
       ].filter(Boolean),
     },
     suppliersTitle: ctx.kind === 'quick' ? 'SUPPLIED BY (MARKETPLACE VENDORS)' : 'SUPPLIED BY (RESTAURANTS)',
@@ -200,7 +215,7 @@ export const buildOrderInvoiceModel = (order, ctx) => {
         rows: itemRows,
       },
       {
-        title: '2. DELIVERY & PLATFORM SERVICE CHARGES (BILLED BY PLATFORM)',
+        title: party ? '2. PACKAGING CHARGES' : '2. DELIVERY & PLATFORM SERVICE CHARGES (BILLED BY PLATFORM)',
         columns: [
           { label: 'Service Description', w: 52 },
           { label: 'SAC Code', w: 14 },
@@ -213,7 +228,7 @@ export const buildOrderInvoiceModel = (order, ctx) => {
     ],
     payment,
     totals,
-    grand: [cancelled ? 'Order Value (Cancelled)' : paid ? 'Grand Total Paid' : 'Grand Total', grand],
+    grand: [cancelled ? 'Order Value (Cancelled)' : party ? 'Your Order Value' : paid ? 'Grand Total Paid' : 'Grand Total', grand],
     notes: [
       ...(ctx.kind === 'quick'
         ? ['For electronics and branded goods, keep this invoice as proof of purchase for the manufacturer warranty.']
@@ -221,7 +236,8 @@ export const buildOrderInvoiceModel = (order, ctx) => {
       'This is a computer-generated invoice and needs no physical signature.',
     ],
     // The payouts stored on a cancelled order were only planned; nobody was paid them.
-    settlement: ctx.admin && !cancelled ? settlementRows(order) : null,
+    settlement: cancelled ? null : party ? party.earnings : ctx.admin ? settlementRows(order) : null,
+    settlementTitle: party ? 'YOUR EARNINGS' : undefined,
     details: ctx.admin ? orderDetails(order, { ...ctx.parties, customer: ctx.customer }, symbol) : [],
   };
 };
