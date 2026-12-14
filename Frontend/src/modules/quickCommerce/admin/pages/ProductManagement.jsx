@@ -601,8 +601,8 @@ const ProductManagement = () => {
     };
 
     const productsList = Array.isArray(products) ? products : [];
-    const pageIds = productsList.map((p) => String(p._id));
-    const pageTicked = pageIds.length > 0 && pageIds.every((id) => selection.selected.has(id));
+    // The header checkbox covers every matching product, not only the page on screen.
+    const allTicked = total > 0 && selection.selected.size >= total;
     
     const getProductTotalStock = (product) => {
         if (product.variants?.length > 0) {
@@ -752,7 +752,7 @@ const ProductManagement = () => {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-slate-50/50 border-b border-slate-100">
-                                {canDelete && (<th className="pl-6 py-3 w-8"><input type="checkbox" aria-label="Select all products on this page" checked={pageTicked} onChange={(e) => selection.setMany(pageIds, e.target.checked)} /></th>)}
+                                {canDelete && (<th className="pl-6 py-3 w-8"><input type="checkbox" aria-label="Select all products" checked={allTicked} disabled={isBulkBusy} onChange={(e) => (e.target.checked ? selectAllMatching() : selection.clear())} /></th>)}
                                 <th className="px-6 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Product</th>
                                 <th className="px-6 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Seller</th>
                                 <th className="px-6 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Variant</th>

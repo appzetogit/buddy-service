@@ -492,8 +492,8 @@ export default function FoodsList() {
   }
 
   const selection = useRowSelection(JSON.stringify([searchQuery, selectedRestaurant, foodTypeFilter, statusFilter]))
-  const pageIds = paginatedFoods.map((food) => food.id)
-  const pageTicked = pageIds.length > 0 && pageIds.every((id) => selection.selected.has(id))
+  // The header checkbox covers every filtered food, not only the page on screen.
+  const allTicked = filteredFoods.length > 0 && filteredFoods.every((food) => selection.selected.has(food.id))
 
   const handleBulkDelete = async () => {
     const ids = [...selection.selected]
@@ -669,7 +669,7 @@ export default function FoodsList() {
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
                 <th className="pl-6 py-4 w-8">
-                  <input type="checkbox" aria-label="Select all foods on this page" checked={pageTicked} onChange={(e) => selection.setMany(pageIds, e.target.checked)} />
+                  <input type="checkbox" aria-label="Select all foods" checked={allTicked} onChange={(e) => selection.setMany(filteredFoods.map((food) => food.id), e.target.checked)} />
                 </th>
                 <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
                   SL

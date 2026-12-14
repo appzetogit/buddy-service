@@ -2128,7 +2128,7 @@ export const getAdminProducts = async (req, res) => {
   const [products, total] = await Promise.all([
     QuickProduct.find(query)
       .populate('headerId categoryId subcategoryId', 'name slug businessType type')
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: -1, _id: -1 })
       .skip((currentPage - 1) * perPage)
       .limit(perPage)
       .lean(),
