@@ -321,13 +321,9 @@ export const riderBook = async (partnerId, { date, timeSlotIds } = {}) => {
   return { bookings: created.map((c) => c.toObject()) };
 };
 
-export const riderCancel = async (partnerId, bookingId) => {
-  const booking = await GigBooking.findOne({ _id: oid(bookingId), partnerId, status: 'booked' });
-  if (!booking) throw new ValidationError('Booking not found');
-  if (booking.date <= istDate()) throw new ValidationError('A gig can only be cancelled until the day before it starts');
-  booking.status = 'cancelled';
-  await booking.save();
-  return { cancelled: true };
+// A booked gig is a commitment: riders cannot cancel it.
+export const riderCancel = async () => {
+  throw new ValidationError('A booked gig cannot be cancelled');
 };
 
 export const riderBookings = async (partnerId, { upcomingOnly = false } = {}) => {
