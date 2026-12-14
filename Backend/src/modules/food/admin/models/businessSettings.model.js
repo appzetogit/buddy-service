@@ -11,6 +11,9 @@ const businessSettingsSchema = new mongoose.Schema(
         address: { type: String, default: '' },
         state: { type: String, default: '' },
         pincode: { type: String, default: '' },
+        /** Platform registrations, printed on invoices. */
+        gstin: { type: String, default: '' },
+        fssaiNumber: { type: String, default: '' },
         region: { type: String, default: 'India' },
         logo: {
             url: { type: String, default: '' },

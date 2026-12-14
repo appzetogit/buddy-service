@@ -65,7 +65,7 @@ export const buildRideLayout = (model) => {
   const grand = fare.total;
   return {
     symbol,
-    company: { ...model.company, ...platformTaxIds() },
+    company: { ...model.company, ...platformTaxIds(model.company) },
     orderType: trip.isParcel ? 'Parcel Delivery' : 'Taxi Ride',
     meta: [
       ['Invoice No.', model.invoiceNumber || '-'],

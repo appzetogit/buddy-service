@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { amountInWords, renderInvoice, taxLines } from '../src/modules/common/invoice/invoicePdf.js';
 import { buildOrderInvoiceModel } from '../src/modules/common/invoice/orderInvoiceModel.js';
+import { companyFrom } from '../src/modules/common/invoice/company.js';
 import { buildRideLayout, stateFromAddress } from '../src/modules/common/invoice/rideInvoiceModel.js';
 
 const company = { name: 'Buddy', address: 'Indore', phone: '1', email: 'a@b.in' };
@@ -74,4 +75,14 @@ test('both layouts render to a PDF', async () => {
     const pdf = await renderInvoice(model);
     assert.equal(pdf.subarray(0, 4).toString(), '%PDF');
   }
+});
+
+test('Business setup wins on the invoice and blanks keep the older details', () => {
+  const fallback = { name: 'Buddy', address: 'Indore', email: 'old@b.in', phone: '1' };
+  const set = companyFrom({ companyName: 'Sooper Buddy', address: 'MG Road', state: 'MP', pincode: '452001', gstin: '23ABCDE1234F1Z5' }, fallback);
+  assert.equal(set.name, 'Sooper Buddy');
+  assert.equal(set.address, 'MG Road, MP, 452001');
+  assert.equal(set.email, 'old@b.in');
+  assert.equal(companyFrom({ pincode: '452001' }, fallback).address, 'Indore');
+  assert.equal(buildOrderInvoiceModel(foodOrder, { ...ctx, company: set }).company.gstin, '23ABCDE1234F1Z5');
 });

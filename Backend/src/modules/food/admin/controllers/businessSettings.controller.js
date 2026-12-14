@@ -32,7 +32,7 @@ export async function updateBusinessSettings(req, res, next) {
             return res.status(400).json({ success: false, message: 'Invalid data format' });
         }
 
-        const { companyName, email, phoneCountryCode, phoneNumber, address, state, pincode, region } = data;
+        const { companyName, email, phoneCountryCode, phoneNumber, address, state, pincode, region, gstin, fssaiNumber } = data;
 
         // Ensure string inputs for validation to prevent crashes from non-string values
         const s_companyName = String(companyName || "").trim();
@@ -42,7 +42,16 @@ export async function updateBusinessSettings(req, res, next) {
         const s_state = String(state || "").trim();
         const s_pincode = String(pincode || "").trim();
 
+        const s_gstin = String(gstin || "").trim().toUpperCase();
+        const s_fssai = String(fssaiNumber || "").trim();
+
         // Validation
+        if (s_gstin && !/^\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]{3}$/.test(s_gstin)) {
+            return res.status(400).json({ success: false, message: 'Invalid GSTIN (15 characters, e.g. 23ABCDE1234F1Z5)' });
+        }
+        if (s_fssai && !/^\d{14}$/.test(s_fssai)) {
+            return res.status(400).json({ success: false, message: 'Invalid FSSAI number (14 digits)' });
+        }
         if (!s_companyName || s_companyName.length < 2 || s_companyName.length > 50) {
             return res.status(400).json({ success: false, message: 'Company name must be between 2 and 50 characters' });
         }
@@ -78,6 +87,8 @@ export async function updateBusinessSettings(req, res, next) {
         if (address !== undefined) settings.address = s_address;
         if (state !== undefined) settings.state = s_state;
         if (pincode !== undefined) settings.pincode = s_pincode;
+        if (gstin !== undefined) settings.gstin = s_gstin;
+        if (fssaiNumber !== undefined) settings.fssaiNumber = s_fssai;
         if (region) settings.region = String(region).trim();
 
         // Handle file uploads

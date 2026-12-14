@@ -7,6 +7,8 @@ import { describeRidePayment, invoiceNumber } from './paymentLedgerService.js';
 import { codAdvanceApplied, hasCod, rideAmountDue } from './codAdvance.js';
 import { FONTS, formatDate, formatTime, money, renderInvoice, resolveLogoPath } from '../../common/invoice/invoicePdf.js';
 import { buildRideLayout } from '../../common/invoice/rideInvoiceModel.js';
+import { companyFrom, loadLogoPng } from '../../common/invoice/company.js';
+import { FoodBusinessSettings } from '../../food/admin/models/businessSettings.model.js';
 
 /**
  * Trip invoice & payment receipt PDF generator for Buddy Taxi.
@@ -30,9 +32,10 @@ export { FONTS, resolveLogoPath, money, formatDate, formatTime };
 
 /** The business's own details and currency, from the admin panel. */
 export const loadCompany = async () => {
-  const [settingsDoc, landing] = await Promise.all([
+  const [settingsDoc, landing, business] = await Promise.all([
     AdminBusinessSetting.findOne({ scope: 'default' }).select('general customization').lean(),
     getLandingContent().catch(() => null),
+    FoodBusinessSettings.findOne().lean(),
   ]);
   const general = settingsDoc?.general || {};
   const customization = settingsDoc?.customization || {};
@@ -41,6 +44,7 @@ export const loadCompany = async () => {
   return {
     symbol: FONTS.unicode ? rawSymbol : 'Rs. ',
     company: {
+      ...companyFrom(business, {
       name: String(general.app_name || 'Buddy').trim(),
       tagline: String(contact.tagline || 'Reliable rides, simple journeys').trim(),
       address: String(contact.address || 'Office 204, Apollo Premier, Vijay Nagar, Indore, Madhya Pradesh 452010').trim(),
@@ -48,6 +52,8 @@ export const loadCompany = async () => {
       email: String(contact.email || 'support@sooperbuddy.in').trim(),
       city: String(contact.city || 'Indore, Madhya Pradesh').trim(),
       website: 'www.sooperbuddy.in',
+      }),
+      logo: await loadLogoPng(business?.logo?.url),
     },
   };
 };
@@ -64,17 +70,7 @@ export const buildInvoiceModel = async ({ rideId }) => {
     throw new Error(`Ride ${rideId} not found`);
   }
 
-  const [settingsDoc, landing] = await Promise.all([
-    AdminBusinessSetting.findOne({ scope: 'default' }).select('general customization').lean(),
-    getLandingContent().catch(() => null),
-  ]);
-
-  const general = settingsDoc?.general || {};
-  const customization = settingsDoc?.customization || {};
-  const contact = landing?.contact || {};
-
-  const rawSymbol = String(customization.currency_symbol || '₹').trim() || '₹';
-  const currencySymbol = FONTS.unicode ? rawSymbol : 'Rs. ';
+  const { company, symbol: currencySymbol } = await loadCompany();
 
   const fare = Number(ride.fare || 0);
   const baseFare = Number(ride.baseFare || 0);
@@ -109,15 +105,7 @@ export const buildInvoiceModel = async ({ rideId }) => {
   return {
     invoiceDate: formatDate(ride.completedAt || ride.updatedAt),
     invoiceTime: formatTime(ride.completedAt || ride.updatedAt),
-    company: {
-      name: String(general.app_name || 'Buddy').trim(),
-      tagline: String(contact.tagline || 'Reliable rides, simple journeys').trim(),
-      address: String(contact.address || 'Office 204, Apollo Premier, Vijay Nagar, Indore, MP 452010').trim(),
-      phone: String(contact.whatsappDisplay || general.contact_phone_1 || '+91 97550 00100').trim(),
-      email: String(contact.email || 'support@sooperbuddy.in').trim(),
-      city: String(contact.city || 'Indore, Madhya Pradesh').trim(),
-      website: 'www.sooperbuddy.in',
-    },
+    company,
     trip: {
       isParcel: String(ride.serviceType || '').toLowerCase() === 'parcel',
       serviceType: String(ride.serviceType || 'Daily Ride').toUpperCase(),

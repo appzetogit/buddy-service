@@ -84,10 +84,10 @@ export const taxLines = (tax, supplierState, customerState) => {
   return [['Total CGST', cgst], ['Total SGST', Math.round((total - cgst) * 100) / 100]];
 };
 
-/** GSTIN / FSSAI of the platform itself; printed only when set in the environment. */
-export const platformTaxIds = () => ({
-  gstin: String(process.env.PLATFORM_GSTIN || '').trim(),
-  fssai: String(process.env.PLATFORM_FSSAI || '').trim(),
+/** GSTIN / FSSAI of the platform itself, from Business setup (or the environment). */
+export const platformTaxIds = (company = {}) => ({
+  gstin: String(company.gstin || process.env.PLATFORM_GSTIN || '').trim(),
+  fssai: String(company.fssai || process.env.PLATFORM_FSSAI || '').trim(),
 });
 
 const INK = '#0F172A';
@@ -138,7 +138,7 @@ export const renderInvoice = (model) =>
     // Header: company on the left, invoice details on the right.
     const half = width / 2 - 8;
     let ly = y;
-    const logo = resolveLogoPath();
+    const logo = company.logo || resolveLogoPath();
     if (logo) {
       try {
         doc.image(logo, M, ly, { fit: [120, 38] });

@@ -147,7 +147,7 @@ export const buildOrderInvoiceModel = (order, ctx) => {
 
   return {
     symbol,
-    company: { ...ctx.company, ...platformTaxIds() },
+    company: { ...ctx.company, ...platformTaxIds(ctx.company) },
     orderType: ctx.kind === 'quick'
       ? vendorIds.length > 1 ? 'Multi-Vendor Marketplace Order' : 'Marketplace Order'
       : vendorIds.length > 1 ? 'Multi-Restaurant Food Order' : 'Food Order',
