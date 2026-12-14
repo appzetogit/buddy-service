@@ -823,10 +823,8 @@ export default function RestaurantOnboarding() {
       )
     }
     if (step === 3) {
+      // PAN fields are optional on the form, so they must not gate the button.
       const baseValid =
-        Boolean(step3.panNumber?.trim()) &&
-        Boolean(step3.nameOnPan?.trim()) &&
-        Boolean(step3.panImage) &&
         Boolean(step3.fssaiNumber?.trim()) &&
         Boolean(step3.fssaiExpiry?.trim()) &&
         Boolean(step3.fssaiImage) &&
