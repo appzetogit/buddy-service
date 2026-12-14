@@ -199,14 +199,16 @@ export const renderInvoice = (model) =>
     const table = ({ title, dark, columns, rows }) => {
       const total = columns.reduce((s, c) => s + c.w, 0);
       const cols = columns.map((c) => ({ ...c, w: (c.w / total) * width }));
+      // Tall enough for a heading that wraps in the server's wider font.
+      const headH = Math.max(...cols.map((c) => heightOf(c.label, c.w - 10, true, 8))) + 13;
       const header = () => {
-        doc.rect(M, y, width, 22).fill(dark ? INK : SOFT);
+        doc.rect(M, y, width, headH).fill(dark ? INK : SOFT);
         let x = M;
         for (const c of cols) {
           write(c.label, x + 5, y + 7, c.w - 10, { bold: true, size: 8, color: dark ? '#FFFFFF' : INK, align: c.align });
           x += c.w;
         }
-        y += 22;
+        y += headH;
       };
       ensure(70);
       y = write(title, M, y, width, { bold: true, size: 10.5 }) + 4;
