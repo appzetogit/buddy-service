@@ -134,14 +134,15 @@ export const buildRideLayout = (model) => {
       ...taxLines(tax, state, state).map(([l, v]) => [l, money(v, symbol)]),
       ...(fare.tipAmount > 0 ? [['Captain Tip', money(fare.tipAmount, symbol)]] : []),
     ],
-    grand: [paid ? 'Grand Total Paid' : 'Grand Total', grand],
+    grand: [status === 'cancelled' ? 'Trip Fare (Cancelled)' : paid ? 'Grand Total Paid' : 'Grand Total', grand],
     notes: [
       `This invoice is for the ${trip.isParcel ? 'parcel delivery' : 'trip'} described above.`,
       'This is a computer-generated invoice and needs no physical signature.',
     ],
     details: !model.forCustomer && model.ride ? rideDetails(model.ride, symbol) : [],
     // The customer's own copy never shows the driver's earnings or our commission.
-    settlement: model.forCustomer ? null : [
+    // Shares are estimates until the trip is completed, so they are printed only then.
+    settlement: model.forCustomer || status !== 'completed' ? null : [
       ["Captain's share (net earnings)", model.settlement?.driverEarnings || 0],
       ['Platform / admin commission', model.settlement?.commission || 0],
     ],

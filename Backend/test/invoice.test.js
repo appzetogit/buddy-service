@@ -102,6 +102,8 @@ test('only the admin copy carries the full order record, and never an OTP', () =
   assert.ok(printed.includes('no rider'));
   assert.ok(!printed.includes('9472') && !printed.includes('5555'));
   assert.deepEqual(admin.payment[0], ['Payment Status', 'CANCELLED']);
+  assert.equal(admin.settlement, null);
+  assert.equal(admin.grand[0], 'Order Value (Cancelled)');
 });
 
 test('a cancelled trip is not printed as paid, and the customer copy has no record', () => {
@@ -109,6 +111,7 @@ test('a cancelled trip is not printed as paid, and the customer copy has no reco
   const admin = buildRideLayout({ ...ride, forCustomer: false, ride: trip });
   assert.deepEqual(admin.payment[0], ['Payment Status', 'CANCELLED']);
   assert.ok(JSON.stringify(admin.details).includes('driver late'));
+  assert.equal(admin.settlement, null);
   assert.ok(!JSON.stringify(admin.details).includes('1234'));
   assert.deepEqual(buildRideLayout({ ...ride, ride: trip }).details, []);
 });

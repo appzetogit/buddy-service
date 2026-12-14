@@ -145,6 +145,7 @@ export const buildOrderInvoiceModel = (order, ctx) => {
   ];
 
   const { rows: payment, paid } = paymentRows(order, symbol);
+  const cancelled = String(order.orderStatus || '').startsWith('cancelled');
   const addressLine = [addr.street, addr.additionalDetails, addr.city, addr.state, addr.zipCode].filter(Boolean).join(', ');
   const rider = order.dispatch?.deliveryPartnerId || order.deliveryPartnerId;
 
@@ -212,14 +213,15 @@ export const buildOrderInvoiceModel = (order, ctx) => {
     ],
     payment,
     totals,
-    grand: [paid ? 'Grand Total Paid' : 'Grand Total', grand],
+    grand: [cancelled ? 'Order Value (Cancelled)' : paid ? 'Grand Total Paid' : 'Grand Total', grand],
     notes: [
       ...(ctx.kind === 'quick'
         ? ['For electronics and branded goods, keep this invoice as proof of purchase for the manufacturer warranty.']
         : ['Food items are prepared and packed by the respective restaurant; its FSSAI details apply.']),
       'This is a computer-generated invoice and needs no physical signature.',
     ],
-    settlement: ctx.admin ? settlementRows(order) : null,
+    // The payouts stored on a cancelled order were only planned; nobody was paid them.
+    settlement: ctx.admin && !cancelled ? settlementRows(order) : null,
     details: ctx.admin ? orderDetails(order, { ...ctx.parties, customer: ctx.customer }, symbol) : [],
   };
 };
