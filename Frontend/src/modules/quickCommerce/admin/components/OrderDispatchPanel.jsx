@@ -183,7 +183,7 @@ export default function OrderDispatchPanel({ order, onChanged, showToast }) {
                             {ridersLoading ? (
                                 <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>
                             ) : riders.length === 0 ? (
-                                <p className="py-6 text-center text-xs font-bold text-slate-400">No online riders available right now.</p>
+                                <p className="py-6 text-center text-xs font-bold text-slate-400">No online riders in this order's zone right now.</p>
                             ) : (
                                 riders.map((rider) => (
                                     <button

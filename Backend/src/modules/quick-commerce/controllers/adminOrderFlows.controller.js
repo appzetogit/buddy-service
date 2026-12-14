@@ -2,6 +2,7 @@
  * Admin actions on a Quick Commerce order: cancel, assign / reassign a rider, add a second rider.
  * Thin HTTP layer over quickOrderFlows.service.js (same actions Food's admin has).
  */
+import { assertRiderInJobZone } from '../../common/jobArea.js';
 import { sendResponse, sendError } from '../../../utils/response.js';
 import { logger } from '../../../utils/logger.js';
 import {
@@ -57,6 +58,7 @@ export const assignAdminQuickRider = async (req, res) => {
   try {
     const partnerId = String(req.body?.deliveryPartnerId || '').trim();
     if (!partnerId) return sendError(res, 400, 'deliveryPartnerId is required');
+    await assertRiderInJobZone('quickCommerce', req.params.orderId, partnerId);
     const order = await adminAssignQuickRider(req.params.orderId, partnerId, adminIdOf(req));
     return sendResponse(res, 200, 'Rider assigned', { order: summarize(order) });
   } catch (error) {
@@ -68,6 +70,7 @@ export const assignAdminSecondQuickRider = async (req, res) => {
   try {
     const partnerId = String(req.body?.deliveryPartnerId || '').trim();
     if (!partnerId) return sendError(res, 400, 'deliveryPartnerId is required');
+    await assertRiderInJobZone('quickCommerce', req.params.orderId, partnerId);
     const order = await adminAssignSecondQuickRider(req.params.orderId, partnerId, adminIdOf(req));
     return sendResponse(res, 200, 'Second rider assigned', { order: summarize(order) });
   } catch (error) {

@@ -7,6 +7,7 @@ import { Ride } from '../../taxi/user/models/Ride.js';
 import { getSellerVisibleQuickOrderPaymentFilter } from '../../quick-commerce/utils/sellerOrderVisibility.helpers.js';
 import { GIG_SERVICES } from './gig.model.js';
 import { gigPartnerIdsForTime } from './gig.service.js';
+import { RIDER_AREA_FIELDS, assertRiderInJobZone, isRiderInArea, jobArea } from '../jobArea.js';
 
 /**
  * Scheduled orders / rides and gigs.
@@ -155,36 +156,23 @@ export const listScheduledPending = async ({ service } = {}) => {
   };
 };
 
-/** Approved riders who work in `service`, gig-booked ones first. Food orders are limited to the order's zone. */
+/** Approved riders who work in `service` and are in the job's zone, gig-booked ones first. */
 export const listAssignableDrivers = async ({ service, id }) => {
   if (!GIG_SERVICES.includes(service)) throw new ValidationError('Unknown service');
-  let scheduledAt = null;
-  let zoneId = null;
-  if (service === 'food') {
-    const o = await FoodOrder.findById(oid(id)).select('scheduledAt zoneId').lean();
-    if (!o) throw new ValidationError('Order not found');
-    scheduledAt = o.scheduledAt;
-    zoneId = o.zoneId || null;
-  } else if (service === 'quickCommerce') {
-    const o = await QuickOrder.findById(oid(id)).select('scheduledAt').lean();
-    if (!o) throw new ValidationError('Order not found');
-    scheduledAt = o.scheduledAt;
-  } else {
-    const r = await Ride.findById(oid(id)).select('scheduledAt').lean();
-    if (!r) throw new ValidationError('Ride not found');
-    scheduledAt = r.scheduledAt;
-  }
+  const Model = service === 'food' ? FoodOrder : service === 'quickCommerce' ? QuickOrder : Ride;
+  const job = await Model.findById(oid(id)).select('scheduledAt').lean();
+  if (!job) throw new ValidationError(service === 'taxi' ? 'Ride not found' : 'Order not found');
+  const { scheduledAt = null } = job;
+  const area = await jobArea(service, id);
 
   const usable = service === 'quickCommerce' ? { $or: [{ status: 'approved' }, { isVerified: true }] } : { status: 'approved' };
   const worksIn = service === 'taxi'
     ? { deliveryServices: 'taxi' }
     : { $or: [{ deliveryServices: null }, { deliveryServices: { $size: 0 } }, { deliveryServices: service }] };
-  const filter = { $and: [usable, worksIn, ...(zoneId ? [{ zone: zoneId }] : [])] };
-  const partners = await FoodDeliveryPartner.find(filter)
-    .select('name phone availabilityStatus vehicleType vehicleNumber zone')
-    .populate('zone', 'name zoneName')
-    .limit(300)
-    .lean();
+  const partners = (await FoodDeliveryPartner.find({ $and: [usable, worksIn] })
+    .select(`name phone availabilityStatus vehicleType vehicleNumber ${RIDER_AREA_FIELDS}`)
+    .lean())
+    .filter((partner) => isRiderInArea(partner, area));
   const booked = scheduledAt ? await gigPartnerIdsForTime(service, scheduledAt) : new Set();
   const drivers = partners
     .map((p) => ({
@@ -193,11 +181,11 @@ export const listAssignableDrivers = async ({ service, id }) => {
       phone: p.phone || '',
       online: p.availabilityStatus === 'online',
       vehicle: [p.vehicleType, p.vehicleNumber].filter(Boolean).join(' · '),
-      zone: p.zone?.name || p.zone?.zoneName || '',
+      zone: area.name,
       gigBooked: booked.has(String(p._id)),
     }))
     .sort((a, b) => Number(b.gigBooked) - Number(a.gigBooked) || Number(b.online) - Number(a.online) || a.name.localeCompare(b.name));
-  return { scheduledAt, zoneFiltered: Boolean(zoneId), drivers };
+  return { scheduledAt, zoneFiltered: true, zone: area.name, drivers };
 };
 
 export const adminAssignScheduled = async ({ service, id, driverId }, adminId) => {
@@ -206,6 +194,7 @@ export const adminAssignScheduled = async ({ service, id, driverId }, adminId) =
   if (!partner || !(partner.status === 'approved' || (service === 'quickCommerce' && partner.isVerified === true))) {
     throw new ValidationError('Delivery partner not available');
   }
+  await assertRiderInJobZone(service, oid(id), driverId);
 
   if (service === 'food') {
     const order = await FoodOrder.findById(oid(id)).select('orderStatus').lean();

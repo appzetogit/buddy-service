@@ -11,6 +11,7 @@
  * Everything here works on QuickOrder only. It reuses Food's shared building blocks (rider
  * selection, capacity, notifications, earning split) but never writes to a Food collection.
  */
+import { RIDER_AREA_FIELDS, isRiderInArea, jobArea } from '../../common/jobArea.js';
 import mongoose from 'mongoose';
 import { QuickOrder } from '../models/order.model.js';
 import { SellerOrder } from '../seller/models/sellerOrder.model.js';
@@ -380,10 +381,12 @@ export async function listAssignableQuickRiders(orderId) {
   const riders = await FoodDeliveryPartner.find({
     $or: [{ _id: { $in: ids } }, { availabilityStatus: 'online', $or: [{ status: 'approved' }, { isVerified: true }] }],
   })
-    .select('name phone status availabilityStatus vehicleType vehicleNumber')
-    .limit(100)
+    .select(`name phone status availabilityStatus vehicleType vehicleNumber ${RIDER_AREA_FIELDS}`)
     .lean();
+  // Only riders in the zone the order was placed in.
+  const area = order ? await jobArea('quickCommerce', order._id) : null;
   return riders
+    .filter((r) => !area || isRiderInArea(r, area))
     .map((r) => ({
       _id: r._id,
       name: r.name || 'Delivery Partner',
@@ -393,7 +396,8 @@ export async function listAssignableQuickRiders(orderId) {
       vehicleNumber: r.vehicleNumber || '',
       distanceKm: distance.has(String(r._id)) ? distance.get(String(r._id)) : null,
     }))
-    .sort((a, b) => (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9));
+    .sort((a, b) => (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9))
+    .slice(0, 100);
 }
 
 const assertPartnerUsable = async (partnerId) => {

@@ -155,7 +155,7 @@ export default function GigScheduled() {
             {loadingDrivers ? (
               <div className="py-8 text-center text-sm text-slate-500">Loading drivers...</div>
             ) : visibleDrivers.length === 0 ? (
-              <div className="py-8 text-center text-sm text-slate-500">No drivers found</div>
+              <div className="py-8 text-center text-sm text-slate-500">No drivers in this order's zone</div>
             ) : (
               <div className="max-h-[50vh] divide-y overflow-y-auto rounded-xl border border-slate-200">
                 {visibleDrivers.map((d) => (

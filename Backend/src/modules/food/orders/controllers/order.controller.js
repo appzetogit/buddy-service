@@ -1,3 +1,4 @@
+import { assertRiderInJobZone } from '../../../common/jobArea.js';
 import { getDispatchWaitSettings } from '../services/dispatchWait.service.js';
 import { listNearbyOnlineDeliveryPartners } from '../services/order-dispatch.service.js';
 import { sendResponse } from '../../../../utils/response.js';
@@ -488,6 +489,7 @@ export async function assignDeliveryPartnerController(req, res, next) {
         const adminId = req.user?.userId;
         const orderId = req.params.orderId;
         const dto = validateAssignDeliveryDto(req.body);
+        await assertRiderInJobZone('food', orderId, dto.deliveryPartnerId);
         const order = await orderService.assignDeliveryPartnerAdmin(orderId, dto.deliveryPartnerId, adminId);
         return sendResponse(res, 200, 'Delivery partner assigned', { order });
     } catch (err) {
@@ -500,6 +502,7 @@ export async function assignSecondDeliveryPartnerController(req, res, next) {
         const adminId = req.user?.userId;
         const orderId = req.params.orderId;
         const dto = validateAssignDeliveryDto(req.body);
+        await assertRiderInJobZone('food', orderId, dto.deliveryPartnerId);
         const order = await orderService.assignSecondDeliveryPartnerAdmin(orderId, dto.deliveryPartnerId, adminId);
         return sendResponse(res, 200, 'Second delivery partner assigned', { order });
     } catch (err) {
