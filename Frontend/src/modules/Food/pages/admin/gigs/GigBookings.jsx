@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
+import { ChevronDown, ChevronRight } from "lucide-react"
 import { adminAPI } from "@food/api"
 import { toast } from "sonner"
+import { groupByDriver } from "./groupByDriver"
 
 const SERVICE_LABEL = { food: "Food", quickCommerce: "Marketplace", taxi: "Taxi" }
 const fmt12 = (m) => {
@@ -16,13 +18,25 @@ export default function GigBookings() {
   const [data, setData] = useState({ bookings: [], total: 0 })
   const [earn, setEarn] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [openDriver, setOpenDriver] = useState("")
+
+  // Grouping by driver needs every booking, and the API sends at most 200 at a time.
+  const fetchAllBookings = async (params) => {
+    const bookings = []
+    for (let page = 1; ; page += 1) {
+      const res = await adminAPI.getGigBookings({ ...params, page, limit: 200 })
+      const chunk = res?.data?.data || { bookings: [], total: 0 }
+      bookings.push(...chunk.bookings)
+      if (!chunk.bookings.length || bookings.length >= chunk.total) return { bookings, total: chunk.total }
+    }
+  }
 
   const load = async () => {
     try {
       setLoading(true)
       const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v))
-      const [b, e] = await Promise.all([adminAPI.getGigBookings({ ...params, limit: 100 }), adminAPI.getGigEarnings(filters.date ? { from: filters.date, to: filters.date } : {})])
-      setData(b?.data?.data || { bookings: [], total: 0 })
+      const [b, e] = await Promise.all([fetchAllBookings(params), adminAPI.getGigEarnings(filters.date ? { from: filters.date, to: filters.date } : {})])
+      setData(b)
       setEarn(e?.data?.data || null)
     } catch (err) {
       toast.error(errorOf(err, "Failed to load gig bookings"))
@@ -43,6 +57,7 @@ export default function GigBookings() {
       {sub && <div className="text-[11px] text-slate-400">{sub}</div>}
     </div>
   )
+  const drivers = groupByDriver(data.bookings)
   const field = "rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900"
 
   return (
@@ -70,7 +85,7 @@ export default function GigBookings() {
           <option value="cancelled">Cancelled</option>
         </select>
         {filters.date && <button onClick={() => setFilters({ ...filters, date: "" })} className="text-sm font-semibold text-blue-600">Clear date</button>}
-        <span className="ml-auto text-xs font-semibold text-slate-400">{data.total} bookings</span>
+        <span className="ml-auto text-xs font-semibold text-slate-400">{drivers.length} drivers · {data.total} bookings</span>
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -87,15 +102,32 @@ export default function GigBookings() {
             ) : data.bookings.length === 0 ? (
               <tr><td colSpan={8} className="px-4 py-14 text-center"><div className="text-base font-bold text-slate-700">No bookings yet</div><div className="text-xs text-slate-400">Bookings appear here as riders book gigs.</div></td></tr>
             ) : (
-              data.bookings.map((b) => (
-                <tr key={b._id} className="hover:bg-slate-50/60">
-                  <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-800">{b.date}</td>
+              drivers.map((d) => (
+                <Fragment key={d.key}>
+                <tr onClick={() => setOpenDriver(openDriver === d.key ? "" : d.key)} className="cursor-pointer hover:bg-slate-50/60">
+                  <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-800">{d.from === d.to ? d.from : `${d.from} to ${d.to}`}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white">{initials(b.partnerName)}</span>
-                      <div><div className="font-semibold text-slate-800">{b.partnerName || "—"}</div><div className="text-xs text-slate-400">{b.partnerPhone}</div></div>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white">{initials(d.name)}</span>
+                      <div><div className="font-semibold text-slate-800">{d.name || "Driver removed"}</div><div className="text-xs text-slate-400">{d.phone}</div></div>
                     </div>
                   </td>
+                  <td className="px-4 py-3">
+                    <button type="button" aria-expanded={openDriver === d.key} className="flex items-center gap-1 font-semibold text-blue-600">
+                      {openDriver === d.key ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                      {d.bookings.length} slot{d.bookings.length === 1 ? "" : "s"}
+                    </button>
+                  </td>
+                  <td className="px-4 py-3"><div className="flex flex-wrap gap-1">{d.services.map((s) => <span key={s} className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">{SERVICE_LABEL[s] || s}</span>)}</div></td>
+                  <td className="px-4 py-3" />
+                  <td className="px-4 py-3 text-right font-semibold">{d.orders}</td>
+                  <td className="px-4 py-3 text-right font-bold text-slate-900">{inr(d.earned)}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-slate-500">{d.booked} booked{d.bookings.length > d.booked ? `, ${d.bookings.length - d.booked} cancelled` : ""}</td>
+                </tr>
+                {openDriver === d.key && d.bookings.map((b) => (
+                <tr key={b._id} className="bg-slate-50/70">
+                  <td className="whitespace-nowrap px-4 py-3 pl-8 text-slate-700">{b.date}</td>
+                  <td className="px-4 py-3" />
                   <td className="px-4 py-3"><div className="font-semibold text-slate-800">{b.slotName}</div><div className="whitespace-nowrap text-xs text-slate-500">{fmt12(b.startMin)} - {fmt12(b.endMin)}</div></td>
                   <td className="px-4 py-3"><div className="flex flex-wrap gap-1">{(b.services || []).map((s) => <span key={s} className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">{SERVICE_LABEL[s] || s}</span>)}</div></td>
                   <td className="px-4 py-3 text-right">{inr(b.extraPerOrder)}</td>
@@ -103,6 +135,8 @@ export default function GigBookings() {
                   <td className="px-4 py-3 text-right font-bold text-slate-900">{inr(b.extraEarned)}</td>
                   <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${b.status === "booked" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{b.status === "booked" ? "Booked" : "Cancelled"}</span></td>
                 </tr>
+                ))}
+                </Fragment>
               ))
             )}
           </tbody>

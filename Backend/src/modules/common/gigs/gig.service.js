@@ -133,7 +133,7 @@ export const listBookings = async ({ date, service, partnerId, status, page = 1,
   const pageNo = Math.max(1, Number(page) || 1);
   const size = Math.min(200, Math.max(1, Number(limit) || 50));
   const [rows, total] = await Promise.all([
-    GigBooking.find(filter).sort({ date: -1, startMin: 1 }).skip((pageNo - 1) * size).limit(size).lean(),
+    GigBooking.find(filter).sort({ date: -1, startMin: 1, _id: 1 }).skip((pageNo - 1) * size).limit(size).lean(),
     GigBooking.countDocuments(filter),
   ]);
   const partners = await FoodDeliveryPartner.find({ _id: { $in: rows.map((r) => r.partnerId) } }).select('name phone').lean();
