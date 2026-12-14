@@ -2089,7 +2089,7 @@ export const getOrderById = async (req, res) => {
         : Promise.resolve(null),
       partnerId && mongoose.isValidObjectId(String(partnerId))
         ? FoodDeliveryPartner.findById(partnerId)
-            .select('_id name phone rating totalRatings profilePhoto')
+            .select('_id name phone rating totalRatings profilePhoto vehicleType vehicleName vehicleNumber')
             .lean()
         : Promise.resolve(null),
     ]);

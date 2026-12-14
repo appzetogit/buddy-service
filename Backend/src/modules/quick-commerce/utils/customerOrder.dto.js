@@ -218,6 +218,8 @@ const mapDeliveryPartnerPayload = (partner) => {
     avatar: str(partner.avatar || partner.profilePhoto || partner.profilePicture || partner.profileImage) || null,
     rating: Number.isFinite(Number(partner.rating)) ? Number(partner.rating) : null,
     totalRatings: Number(partner.totalRatings || 0),
+    vehicleName: str(partner.vehicleName || partner.vehicleType),
+    vehicleNumber: str(partner.vehicleNumber),
   };
 };
 
