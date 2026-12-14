@@ -62,6 +62,13 @@ export async function getAdminFoodsCached({ force = false } = {}) {
     return cacheStore.adminFoods
   }
   const response = await adminAPI.getFoods({ limit: 1000 })
+  // The API returns at most 1000 per request; read the rest so the list (and "select all") is complete.
+  const all = response?.data?.data?.foods
+  for (let page = 2, got = all?.length; got === 1000; page += 1) {
+    const more = (await adminAPI.getFoods({ limit: 1000, page }))?.data?.data?.foods || []
+    all.push(...more)
+    got = more.length
+  }
   cacheStore.adminFoods = response
   cacheTimestamps.adminFoods = now
   return response
