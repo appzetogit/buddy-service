@@ -36,6 +36,7 @@ import { useAuth } from "@core/context/AuthContext";
 import { getCurrentUser } from "@food/utils/auth";
 import { canPerformAdminPermissionAction, extractAdminPermissions, extractAdminRoleId, fetchAdminRolePermissions } from "@food/utils/adminPermissions";
 import VariantImageSlots from "@/shared/components/products/VariantImageSlots";
+import BulkDeleteBar, { useRowSelection } from "@/shared/components/admin/BulkDeleteBar"
 import {
     MAX_PRODUCT_VARIANTS,
     MAX_VARIANT_IMAGES,
@@ -154,6 +155,8 @@ const ProductManagement = () => {
 
     const permissionKey = "quick::core_management::products";
     const canEdit = canPerformAdminPermissionAction(currentUser, resolvedPermissions, permissionKey, "edit");
+    const canDelete = canPerformAdminPermissionAction(currentUser, resolvedPermissions, permissionKey, "delete");
+    const [isBulkBusy, setIsBulkBusy] = useState(false);
 
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]); // All categories for dropdowns
@@ -254,6 +257,54 @@ const ProductManagement = () => {
         } catch (error) {
             console.error('Failed to fetch sellers for product filter');
             setSellerOptions([]);
+        }
+    };
+
+    const listFilters = () => {
+        const filters = {};
+        if (searchTerm) filters.search = searchTerm;
+        if (filterCategory !== 'all') filters.category = filterCategory;
+        if (filterStatus !== 'all') filters.status = filterStatus;
+        if (filterSeller !== 'all') filters.sellerId = filterSeller;
+        return filters;
+    };
+    const selection = useRowSelection(JSON.stringify([searchTerm, filterCategory, filterStatus, filterSeller]));
+
+    // The list is paged on the server, so "select all" reads every page (100 per request is its cap).
+    const selectAllMatching = async () => {
+        setIsBulkBusy(true);
+        try {
+            const ids = [];
+            for (let p = 1; ; p += 1) {
+                const response = await adminApi.getProducts({ ...listFilters(), page: p, limit: 100 });
+                const payload = response.data.result || {};
+                const list = payload.items || [];
+                ids.push(...list.map((item) => item._id || item.id));
+                if (!list.length || p * 100 >= Number(payload.total || 0)) break;
+            }
+            selection.setMany(ids, true);
+        } catch {
+            toast.error('Could not select all products');
+        } finally {
+            setIsBulkBusy(false);
+        }
+    };
+
+    const handleBulkDelete = async () => {
+        const ids = [...selection.selected];
+        if (!window.confirm(`Delete ${ids.length} product(s)? They disappear from the apps and sellers' catalogs and cannot be restored from this panel.`)) return;
+        setIsBulkBusy(true);
+        try {
+            for (let i = 0; i < ids.length; i += 1000) {
+                await adminApi.bulkDeleteProducts(ids.slice(i, i + 1000));
+            }
+            selection.clear();
+            toast.success(`${ids.length} product(s) deleted`);
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Failed to delete products');
+        } finally {
+            await fetchProducts(1);
+            setIsBulkBusy(false);
         }
     };
 
@@ -550,6 +601,8 @@ const ProductManagement = () => {
     };
 
     const productsList = Array.isArray(products) ? products : [];
+    const pageIds = productsList.map((p) => String(p._id));
+    const pageTicked = pageIds.length > 0 && pageIds.every((id) => selection.selected.has(id));
     
     const getProductTotalStock = (product) => {
         if (product.variants?.length > 0) {
@@ -684,10 +737,22 @@ const ProductManagement = () => {
 
             {/* Product Table */}
             <Card className="border-none shadow-xl border border-slate-100 overflow-hidden rounded-xl">
+                {canDelete && !isLoading && (
+                  <BulkDeleteBar
+                    noun="products"
+                    selectedCount={selection.selected.size}
+                    totalCount={total}
+                    onSelectAll={selectAllMatching}
+                    onClear={selection.clear}
+                    onDelete={handleBulkDelete}
+                    busy={isBulkBusy}
+                  />
+                )}
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-slate-50/50 border-b border-slate-100">
+                                {canDelete && (<th className="pl-6 py-3 w-8"><input type="checkbox" aria-label="Select all products on this page" checked={pageTicked} onChange={(e) => selection.setMany(pageIds, e.target.checked)} /></th>)}
                                 <th className="px-6 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Product</th>
                                 <th className="px-6 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Seller</th>
                                 <th className="px-6 py-3 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wider">Variant</th>
@@ -702,7 +767,7 @@ const ProductManagement = () => {
                         <tbody className="divide-y divide-slate-50">
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan="9" className="px-6 py-20 text-center">
+                                    <td colSpan={canDelete ? 10 : 9} className="px-6 py-20 text-center">
                                         <div className="flex flex-col items-center gap-3">
                                             <HiOutlineArrowPath className="h-8 w-8 text-blue-600 animate-spin" />
                                             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Loading Products...</p>
@@ -711,10 +776,11 @@ const ProductManagement = () => {
                                 </tr>
                             ) : productsList.length === 0 ? (
                                 <tr>
-                                    <td colSpan="9" className="px-6 py-20 text-center text-slate-400 font-bold text-xs uppercase tracking-wider">No products found</td>
+                                    <td colSpan={canDelete ? 10 : 9} className="px-6 py-20 text-center text-slate-400 font-bold text-xs uppercase tracking-wider">No products found</td>
                                 </tr>
                             ) : productsList.map((p) => (
                                 <tr key={p._id} className="hover:bg-slate-50/30 transition-colors group">
+                                    {canDelete && (<td className="pl-6 py-4 w-8"><input type="checkbox" aria-label={`Select ${p.name}`} checked={selection.selected.has(String(p._id))} onChange={(e) => selection.setMany([p._id], e.target.checked)} /></td>)}
                                     {/* Product Column */}
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">

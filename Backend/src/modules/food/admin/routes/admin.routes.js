@@ -147,6 +147,7 @@ router.get('/foods', adminController.getFoods);
 router.post('/foods', invFood, adminController.createFood);
 router.patch('/foods/:id', invFood, adminController.updateFood);
 router.delete('/foods/:id', invFood, adminController.deleteFood);
+router.delete('/foods', invFood, adminController.bulkDeleteFoods);
 router.get('/foods/pending-approvals', foodApprovalController.getPendingFoodApprovals);
 router.post('/foods/bulk-approve', invFood, invAddon, foodApprovalController.bulkApproveController);
 router.patch('/foods/:id/approve', invFood, foodApprovalController.approveFoodItemController);

@@ -630,6 +630,8 @@ export const adminAPI = {
     }),
   deleteFood: (id) =>
     apiClient.delete(`/food/admin/foods/${id}`, { contextModule: "admin" }),
+  bulkDeleteFoods: (ids) =>
+    apiClient.delete("/food/admin/foods", { data: { ids }, contextModule: "admin" }),
   getFoodBulkTemplate: (restaurantId) =>
     apiClient.get("/food/admin/foods/bulk-template", {
       params: { restaurantId },

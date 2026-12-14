@@ -11,6 +11,8 @@ import { validatePeakHourRuleDto, validateOptionalStatusDto as validatePeakHourS
 import { validateFeeSettingsUpsertDto } from '../validators/feeSettings.validator.js';
 import { validateDeliveryEmergencyHelpUpsertDto } from '../validators/deliveryEmergencyHelp.validator.js';
 import { validateReferralSettingsUpsertDto } from '../validators/referralSettings.validator.js';
+import { archiveAndDelete } from '../../../../core/admin/bulkDelete.js';
+import { FoodItem } from '../models/food.model.js';
 
 // ----- Customers / Users -----
 export async function getCustomers(req, res, next) {
@@ -497,6 +499,15 @@ export async function deleteFood(req, res, next) {
             return res.status(404).json({ success: false, message: 'Food not found' });
         }
         res.status(200).json({ success: true, message: 'Food deleted successfully', data: result });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function bulkDeleteFoods(req, res, next) {
+    try {
+        const deleted = await archiveAndDelete(FoodItem, req.body?.ids, { kind: 'food', adminId: req.user?.userId });
+        res.status(200).json({ success: true, message: `${deleted.length} food items deleted`, data: { deleted: deleted.length } });
     } catch (error) {
         next(error);
     }

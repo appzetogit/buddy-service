@@ -88,6 +88,7 @@ import {
   VALID_BUSINESS_TYPES,
 } from '../utils/category.helpers.js';
 import { effectiveStockExpr, escapeRegex } from '../utils/productVisibility.helpers.js';
+import { archiveAndDelete } from '../../../core/admin/bulkDelete.js';
 import {
   cascadeCategoryDeactivation,
   cascadeCategoryReactivation,
@@ -2293,6 +2294,21 @@ export const removeProduct = async (req, res) => {
     success: false,
     message: 'Products cannot be deleted by admin. Set the product to inactive instead.',
   });
+};
+
+/** Ticked products only; single delete above stays blocked. */
+export const bulkRemoveProducts = async (req, res) => {
+  try {
+    const deleted = await archiveAndDelete(QuickProduct, req.body?.ids, { kind: 'quick_product', adminId: req.user?.userId });
+    if (deleted.length) {
+      await SellerNotification.deleteMany({
+        key: { $in: deleted.flatMap((p) => [`inventory:${p._id}:low`, `inventory:${p._id}:out`]) },
+      });
+    }
+    return res.json({ success: true, result: { deleted: deleted.length } });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({ success: false, message: error.message || 'Failed to delete products' });
+  }
 };
 
 export const getAdminOrders = async (req, res) => {

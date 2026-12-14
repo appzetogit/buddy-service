@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@food/componen
 import { Popover, PopoverContent, PopoverTrigger } from "@food/components/ui/popover"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@food/components/ui/dropdown-menu"
 import { getFoodDisplayPrice, getFoodVariants } from "@food/utils/foodVariants"
+import BulkDeleteBar, { useRowSelection } from "@/shared/components/admin/BulkDeleteBar"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
 const debugError = (...args) => {}
@@ -490,6 +491,30 @@ export default function FoodsList() {
     }
   }
 
+  const selection = useRowSelection(JSON.stringify([searchQuery, selectedRestaurant, foodTypeFilter, statusFilter]))
+  const pageIds = paginatedFoods.map((food) => food.id)
+  const pageTicked = pageIds.length > 0 && pageIds.every((id) => selection.selected.has(id))
+
+  const handleBulkDelete = async () => {
+    const ids = [...selection.selected]
+    if (!window.confirm(`Delete ${ids.length} food item(s)? They disappear from the apps and cannot be restored from this panel.`)) {
+      return
+    }
+    try {
+      setDeleting(true)
+      for (let i = 0; i < ids.length; i += 1000) {
+        await adminAPI.bulkDeleteFoods(ids.slice(i, i + 1000))
+      }
+      selection.clear()
+      toast.success(`${ids.length} food item(s) deleted`)
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to delete food items")
+    } finally {
+      await fetchAllFoods({ force: true })
+      setDeleting(false)
+    }
+  }
+
   const handleViewDetails = (food) => {
     setSelectedFood(food)
     setShowDetailModal(true)
@@ -628,10 +653,24 @@ export default function FoodsList() {
 
       {/* Table */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        {!loading && (
+          <BulkDeleteBar
+            noun="foods"
+            selectedCount={selection.selected.size}
+            totalCount={filteredFoods.length}
+            onSelectAll={() => selection.setMany(filteredFoods.map((food) => food.id), true)}
+            onClear={selection.clear}
+            onDelete={handleBulkDelete}
+            busy={deleting}
+          />
+        )}
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
+                <th className="pl-6 py-4 w-8">
+                  <input type="checkbox" aria-label="Select all foods on this page" checked={pageTicked} onChange={(e) => selection.setMany(pageIds, e.target.checked)} />
+                </th>
                 <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
                   SL
                 </th>
@@ -655,7 +694,7 @@ export default function FoodsList() {
             <tbody className="bg-white divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center">
+                  <td colSpan={7} className="px-6 py-20 text-center">
                     <div className="flex flex-col items-center justify-center">
                       <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-2" />
                       <p className="text-sm text-slate-500">Loading foods...</p>
@@ -664,7 +703,7 @@ export default function FoodsList() {
                 </tr>
               ) : filteredFoods.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center">
+                  <td colSpan={7} className="px-6 py-20 text-center">
                     <div className="flex flex-col items-center justify-center">
                       <p className="text-lg font-semibold text-slate-700 mb-1">No Data Found</p>
                       <p className="text-sm text-slate-500">No food items match your search or restaurant filter</p>
@@ -677,6 +716,9 @@ export default function FoodsList() {
                     key={food.id}
                     className="hover:bg-slate-50 transition-colors"
                   >
+                    <td className="pl-6 py-4 w-8">
+                      <input type="checkbox" aria-label={`Select ${food.name}`} checked={selection.selected.has(food.id)} onChange={(e) => selection.setMany([food.id], e.target.checked)} />
+                    </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="text-sm font-medium text-slate-700">{(currentPage - 1) * pageSize + index + 1}</span>
                     </td>

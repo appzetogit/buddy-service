@@ -36,6 +36,7 @@ import {
   rejectAdminSellerRequest,
   removeCategory,
   removeProduct,
+  bulkRemoveProducts,
   updateCategory,
   updateProduct,
   getAdminZones,
@@ -169,6 +170,7 @@ router.put(
   updateProduct,
 );
 router.delete("/products/:productId", removeProduct);
+router.delete("/products", bulkRemoveProducts);
 
 // Bulk Upload (Excel + images). Admin picks the seller via the `sellerId` form field.
 // router.get("/products/bulk-template", downloadProductBulkTemplateAdmin);  (moved above /products/:productId)
