@@ -6,6 +6,7 @@ export const useAdminBadgeStore = create((set, get) => ({
   totalCount: 0,
   lastFetched: 0,
   isFetching: false,
+  refetch: false,
 
   fetchBadges: async (force = false) => {
     const { lastFetched, isFetching } = get();
@@ -13,6 +14,11 @@ export const useAdminBadgeStore = create((set, get) => ({
     
     // Throttle fetches to at most once every 10 seconds unless forced
     if (!force && (isFetching || (now - lastFetched < 10000))) {
+      return;
+    }
+    // A change that lands mid-request would be missed: fetch once more after it.
+    if (isFetching) {
+      set({ refetch: true });
       return;
     }
 
@@ -44,6 +50,10 @@ export const useAdminBadgeStore = create((set, get) => ({
       console.error('Error fetching admin badges:', error);
     } finally {
       set({ isFetching: false });
+      if (get().refetch) {
+        set({ refetch: false });
+        get().fetchBadges(true);
+      }
     }
   }
 }));

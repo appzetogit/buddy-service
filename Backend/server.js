@@ -90,6 +90,14 @@ const startServer = async () => {
         // 3. Initialize Socket.IO with the HTTP server (Redis adapter when Redis enabled)
         const platformIo = await initSocket(httpServer);
 
+        // Live red counts on the admin sidebar.
+        try {
+            const { watchSidebarBadges } = await import('./src/core/admin/sidebarBadges.js');
+            watchSidebarBadges(platformIo);
+        } catch (err) {
+            logger.error(`Live sidebar badges failed to start (panel still polls): ${err.message}`);
+        }
+
         // Taxi (riders + admin). Isolated: if anything here fails, Food and Quick Commerce keep running.
         try {
             const { registerTaxiSocket } = await import('./src/modules/taxi/socket/index.js');

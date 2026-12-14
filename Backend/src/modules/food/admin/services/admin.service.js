@@ -74,6 +74,8 @@ import {
 import { FoodTransaction } from '../../orders/models/foodTransaction.model.js';
 import { FoodRestaurantWithdrawal } from '../../restaurant/models/foodRestaurantWithdrawal.model.js';
 import { FoodDeliveryWithdrawal } from '../../delivery/models/foodDeliveryWithdrawal.model.js';
+import { FoodDiningRequest } from '../../dining/models/diningRequest.model.js';
+import { getMarketplaceAndTaxiCounts } from '../../../../core/admin/sidebarBadges.js';
 import { FoodDeliveryWallet } from '../../delivery/models/deliveryWallet.model.js';
 import { FoodDeliveryCashDeposit } from '../../delivery/models/foodDeliveryCashDeposit.model.js';
 import { riderOrders } from '../../delivery/services/riderOrderSources.js';
@@ -6942,22 +6944,39 @@ export async function getSidebarBadges() {
             pendingEarningAddons,
             pendingSafetyReports,
             pendingEmergencyHelp,
-            pendingRestaurantComplaints
+            pendingRestaurantComplaints,
+            pendingRestaurantCoupons,
+            pendingDiningRequests,
+            otherModuleCounts
         ] = await Promise.all([
-            FoodRestaurant.countDocuments({ status: 'pending' }),
+            FoodRestaurant.countDocuments({
+                $or: [{ status: 'pending' }, { profileReviewStatus: 'pending' }],
+                status: { $ne: 'banned' },
+                bannedAt: { $exists: false }
+            }),
             FoodDeliveryPartner.countDocuments({ status: 'pending' }),
             FoodItem.countDocuments({ status: 'pending' }),
             FoodAddon.countDocuments({ status: 'pending' }),
-            FoodOrder.countDocuments({ orderStatus: 'pending' }),
+            // Same rows as the Pending orders page: not yet accepted, and not an unpaid online attempt.
+            FoodOrder.countDocuments({
+                orderStatus: { $in: ['created', 'confirmed'] },
+                $or: [
+                    { 'payment.method': { $in: ['cash', 'wallet'] } },
+                    { 'payment.status': { $in: ['paid', 'authorized', 'captured', 'settled'] } }
+                ]
+            }),
             FoodOrder.countDocuments({ paymentMethod: 'offline_payment', orderStatus: 'pending' }),
             FoodRestaurantWithdrawal.countDocuments({ status: 'pending' }),
             FoodDeliveryWithdrawal.countDocuments({ status: 'pending' }),
             FoodSupportTicket.countDocuments({ status: 'open', userId: { $exists: true }, restaurantId: { $exists: false } }),
             DeliverySupportTicket.countDocuments({ status: 'open' }),
             FoodEarningAddonHistory.countDocuments({ status: 'pending' }),
-            FoodSafetyEmergencyReport.countDocuments({ status: 'pending' }),
+            FoodSafetyEmergencyReport.countDocuments({ status: { $in: ['unread', 'urgent'] } }),
             FoodDeliveryEmergencyHelp.countDocuments({ status: 'pending' }),
-            FoodSupportTicket.countDocuments({ status: 'open', restaurantId: { $exists: true } })
+            FoodSupportTicket.countDocuments({ status: 'open', restaurantId: { $exists: true } }),
+            FoodOffer.countDocuments({ approvalStatus: 'pending' }),
+            FoodDiningRequest.countDocuments({ status: 'pending' }),
+            getMarketplaceAndTaxiCounts()
         ]);
 
         return {
@@ -6974,7 +6993,11 @@ export async function getSidebarBadges() {
             earningAddons: pendingEarningAddons,
             safetyReports: pendingSafetyReports,
             emergencyHelp: pendingEmergencyHelp,
-            restaurantComplaints: pendingRestaurantComplaints
+            restaurantComplaints: pendingRestaurantComplaints,
+            addons: pendingAddons,
+            restaurantCoupons: pendingRestaurantCoupons,
+            diningRequests: pendingDiningRequests,
+            ...otherModuleCounts
         };
     } catch (error) {
         console.error('Error fetching sidebar badges:', error);

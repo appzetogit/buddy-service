@@ -70,6 +70,10 @@ import { quickAdminSidebarMenu } from "@food/utils/quickAdminSidebarMenu"
 import { taxiAdminSidebarMenu } from "@food/utils/taxiAdminSidebarMenu"
 import { canAccessModule, filterMenuByAccess, isEmployeeAdmin } from "@food/utils/adminAccess"
 import BusinessLogo from "@food/components/BusinessLogo"
+import { API_BASE_URL } from "@food/api/config"
+import { createRealtimeSocket } from "@/services/socket/createRealtimeSocket"
+import { useAdminBadgeStore } from "@food/store/adminBadgeStore"
+import { badgeCount } from "@food/utils/adminBadges"
 import { toast } from "sonner"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
@@ -183,45 +187,21 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
   // Employees only see the pages their role grants (the main admin sees everything).
   const activeMenu = useMemo(() => filterHiddenItems(filterMenuByAccess(baseMenu)), [baseMenu, location.pathname])
   const [searchQuery, setSearchQuery] = useState("")
-  const [badges, setBadges] = useState({})
+  const badges = useAdminBadgeStore((state) => state.badges)
 
+  // Live counts: the server signals on any change; the slow poll covers a dropped socket.
   useEffect(() => {
-    const fetchBadges = async () => {
-      try {
-        const res = await adminAPI.getSidebarBadges()
-        if (res?.data?.success) {
-          setBadges(res.data.counts || {})
-        }
-      } catch (error) {
-        debugError("Error fetching sidebar badges:", error)
-      }
+    const refresh = () => useAdminBadgeStore.getState().fetchBadges(true)
+    refresh()
+    const timer = setInterval(refresh, 60000)
+    const realtime = createRealtimeSocket({ apiBaseUrl: API_BASE_URL, module: "admin" })
+    realtime?.socket.on("admin_badges_changed", refresh)
+    realtime?.socket.on("connect", refresh)
+    return () => {
+      clearInterval(timer)
+      realtime?.destroy()
     }
-    fetchBadges()
-    const timer = setInterval(fetchBadges, 60000)
-    return () => clearInterval(timer)
   }, [])
-
-  const getBadgeCount = (label = "", path = "") => {
-    const l = label.toLowerCase()
-    const p = path?.toLowerCase() || ""
-
-    if (l.includes("food approval")) return badges.foodApprovals
-    if (l === "foods") return badges.foods
-    if (l === "restaurants" || l.includes("new joining request")) return badges.restaurants
-    if (l.includes("restaurant complaints")) return badges.restaurantComplaints
-    if (p.includes("orders/pending")) return badges.orders
-    if (p.includes("offline-payments")) return badges.offlinePayments
-    if (l.includes("support tickets")) return l.includes("delivery") ? badges.deliverySupportTickets : badges.userSupportTickets
-    if (l.includes("withdrawal")) return l.includes("delivery") ? badges.deliveryWithdrawals : badges.restaurantWithdrawals
-    if (l.includes("emergency help")) return badges.emergencyHelp
-    if (l.includes("earning addon history")) return badges.earningAddons
-    if (l.includes("safety emergency reports")) return badges.safetyReports
-    if (l === "deliveryman" && !p.includes("join-request")) return badges.deliveryPartners // expandable parent
-    if (l.includes("join-request")) return badges.deliveryPartners
-    if (l === "user feedback" || p.includes("contact-messages")) return badges.contactMessages
-    if (l.includes("support tickets")) return badges.supportTickets || (l.includes("delivery") ? badges.deliverySupportTickets : badges.userSupportTickets)
-    return 0
-  }
 
   // Get initial states from consolidated admin_sidebar_state
   const getInitialStates = () => {
@@ -456,14 +436,14 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
               <span className={cn("text-left truncate", isInSection ? "font-semibold" : "font-medium")}>
                 {item.label}
               </span>
-              {getBadgeCount(item.label, item.path) > 0 && (
+              {badgeCount(item, badges) > 0 && (
                 <span className="shrink-0 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1 min-w-[18px] text-center">
-                  {getBadgeCount(item.label, item.path) > 99 ? "99+" : getBadgeCount(item.label, item.path)}
+                  {badgeCount(item, badges) > 99 ? "99+" : badgeCount(item, badges)}
                 </span>
               )}
             </div>
           )}
-          {isCollapsed && getBadgeCount(item.label, item.path) > 0 && (
+          {isCollapsed && badgeCount(item, badges) > 0 && (
             <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-600 rounded-full border-2 border-neutral-950 animate-pulse" />
           )}
         </Link>
@@ -488,7 +468,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
             >
               <div className="relative">
                 <Icon className="w-4 h-4 shrink-0 text-neutral-300 transition-transform duration-300" />
-                {getBadgeCount(item.label, item.path) > 0 && (
+                {badgeCount(item, badges) > 0 && (
                   <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-600 rounded-full border-2 border-neutral-950 animate-pulse" />
                 )}
               </div>
@@ -509,9 +489,9 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
             <div className="flex items-center gap-2.5 text-left flex-1 min-w-0">
               <Icon className="w-4 h-4 shrink-0 text-neutral-300 transition-transform duration-300" />
               <span className="font-medium text-left truncate">{item.label}</span>
-              {getBadgeCount(item.label, item.path) > 0 && (
+              {badgeCount(item, badges) > 0 && (
                 <span className="shrink-0 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1 min-w-[18px] text-center">
-                  {getBadgeCount(item.label, item.path) > 99 ? "99+" : getBadgeCount(item.label, item.path)}
+                  {badgeCount(item, badges) > 99 ? "99+" : badgeCount(item, badges)}
                 </span>
               )}
             </div>
@@ -545,9 +525,9 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
                       isActive(subItem.path, allSubPaths) ? "bg-white scale-125" : "bg-neutral-400"
                     )}></span>
                     <span className="text-left flex-1 truncate">{subItem.label}</span>
-                    {getBadgeCount(subItem.label, subItem.path) > 0 && (
+                    {badgeCount(subItem, badges) > 0 && (
                       <span className="shrink-0 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1 min-w-[18px] text-center">
-                        {getBadgeCount(subItem.label, subItem.path) > 99 ? "99+" : getBadgeCount(subItem.label, subItem.path)}
+                        {badgeCount(subItem, badges) > 99 ? "99+" : badgeCount(subItem, badges)}
                       </span>
                     )}
                   </Link>
@@ -698,27 +678,36 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
           {!isCollapsed && (() => {
             const food = !isQuickCommerce && !isTaxi && !isAccess
             const tabs = [
-              { key: "food", to: "/admin/food", label: "Food", Icon: UtensilsCrossed, active: food },
-              { key: "quick", to: "/admin/quick-commerce", label: "Marketplace", Icon: Package, active: isQuickCommerce },
-              { key: "taxi", to: "/admin/taxi/dashboard", label: "Taxi", Icon: Car, active: isTaxi },
+              { key: "food", to: "/admin/food", label: "Food", Icon: UtensilsCrossed, active: food, menu: adminSidebarMenu, prefix: "/admin/food/" },
+              { key: "quick", to: "/admin/quick-commerce", label: "Marketplace", Icon: Package, active: isQuickCommerce, menu: quickAdminSidebarMenu, prefix: "/admin/quick-commerce/" },
+              { key: "taxi", to: "/admin/taxi/dashboard", label: "Taxi", Icon: Car, active: isTaxi, menu: taxiAdminSidebarMenu, prefix: "/admin/taxi/" },
             ].filter((tab) => canAccessModule(tab.key))
             if (!employee) tabs.push({ key: "access", to: "/admin/access/roles", label: "Access", Icon: ShieldCheck, active: isAccess })
             return (
               <div className="mb-3 grid grid-cols-2 items-center gap-1 rounded-xl border border-neutral-800 bg-neutral-900 p-1 animate-[slideIn_0.4s_ease-out_0.15s_both]">
-                {tabs.map(({ key, to, label, Icon, active }, idx) => (
+                {tabs.map(({ key, to, label, Icon, active, menu, prefix }, idx) => {
+                  // Only pages this admin can open are counted.
+                  const total = menu ? badgeCount(filterHiddenItems(filterMenuByAccess(menu)), badges, prefix) : 0
+                  return (
                   <Link
                     key={key}
                     to={to}
                     className={cn(
-                      "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold uppercase tracking-wide transition-all",
+                      "relative flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold uppercase tracking-wide transition-all",
                       tabs.length % 2 === 1 && idx === tabs.length - 1 && "col-span-2",
                       active ? "bg-white text-neutral-900 shadow" : "text-neutral-400 hover:text-white"
                     )}
                   >
                     <Icon className="w-3.5 h-3.5" />
                     {label}
+                    {total > 0 && (
+                      <span className="absolute -top-1.5 -right-1 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none">
+                        {total > 99 ? "99+" : total}
+                      </span>
+                    )}
                   </Link>
-                ))}
+                  )
+                })}
               </div>
             )
           })()}
@@ -778,15 +767,10 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
                         <span className="text-neutral-400 font-bold text-sm uppercase tracking-wider text-left">
                           {item.label}
                         </span>
-                        {item.items.some(subItem => {
-                          const count = getBadgeCount(subItem.label, subItem.path);
-                          if (count > 0) return true;
-                          if (subItem.type === "expandable" && subItem.subItems) {
-                            return subItem.subItems.some(si => getBadgeCount(si.label, si.path) > 0);
-                          }
-                          return false;
-                        }) && (
-                          <span className="w-2 h-2 bg-red-600 rounded-full animate-pulse shadow-[0_0_8px_rgba(220,38,38,0.5)]" />
+                        {badgeCount(item, badges) > 0 && (
+                          <span className="shrink-0 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                            {badgeCount(item, badges) > 99 ? "99+" : badgeCount(item, badges)}
+                          </span>
                         )}
                       </div>
                     <div className="space-y-1">
