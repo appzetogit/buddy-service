@@ -1110,22 +1110,16 @@ function RestaurantDetailsContent() {
                 const rawCategories = menuResponse.data.data.menu.categories || []
                 const menuCategoryNav = toArray(rawCategories)
                   .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0))
-                  .map((category) => {
-                    const categoryKey = String(category.categoryId || category.id || "")
-                    const sectionIndex = finalMenuSections.findIndex((section) => {
-                      if (isRecommendedSection(section)) return false
-                      return String(section.categoryId || section.id || "") === categoryKey
-                    })
-                    if (sectionIndex < 0) return null
-                    return {
-                      id: normalizeMenuCategoryId(categoryKey || category.name),
-                      name: category.name || "Category",
-                      image: category.image || "",
-                      count: Number(category.itemCount) || 0,
-                      sectionIndex,
-                    }
-                  })
-                  .filter(Boolean)
+                  // Every category the API lists gets a chip, even when its items sit on a later page
+                  // (they are fetched when the chip is tapped). Matched by name: the public menu's
+                  // category ids are name slugs, not the section ids.
+                  .map((category) => ({
+                    id: normalizeMenuCategoryId(category.name),
+                    name: category.name || "Category",
+                    image: category.image || "",
+                    count: Number(category.itemCount) || 0,
+                  }))
+                  .filter((category) => category.id && category.count > 0)
 
                  const pagination = normalizePagination(menuResponse.data.data.menu.pagination)
                 setMenuPagination(pagination)
@@ -1637,7 +1631,14 @@ function RestaurantDetailsContent() {
   // Menu categories - from API nav or fallback from sections
   const menuCategories = useMemo(() => {
     if (Array.isArray(restaurant?.menuCategoryNav) && restaurant.menuCategoryNav.length > 0) {
-      return restaurant.menuCategoryNav.filter((category) => category.count > 0)
+      return restaurant.menuCategoryNav
+        .filter((category) => category.count > 0)
+        .map((category) => ({
+          ...category,
+          sectionIndex: (restaurant.menuSections || []).findIndex(
+            (section) => !isRecommendedSection(section) && normalizeMenuCategoryId(getSectionDisplayName(section)) === category.id,
+          ),
+        }))
     }
 
     if (!restaurant?.menuSections || !Array.isArray(restaurant.menuSections)) return []
@@ -1665,6 +1666,39 @@ function RestaurantDetailsContent() {
       })
       .filter(Boolean)
   }, [restaurant?.menuCategoryNav, restaurant?.menuSections])
+
+  // A chip for a category whose items are still on a later page: fetch that category, then show it.
+  const handleMenuCategorySelect = async (categoryId) => {
+    setSelectedMenuCategory(categoryId)
+    if (categoryId === "all") return
+    const chip = (restaurant?.menuCategoryNav || []).find((category) => category.id === categoryId)
+    const lookupId = resolvedMenuLookupIdRef.current
+    if (!chip || !lookupId) return
+    const loaded = (restaurant?.menuSections || []).find(
+      (section) => !isRecommendedSection(section) && normalizeMenuCategoryId(getSectionDisplayName(section)) === categoryId,
+    )
+    if (loaded && toRenderableArray(loaded.items).length >= chip.count) return
+    try {
+      const response = await restaurantAPI.getMenuByRestaurantId(lookupId, {
+        noCache: true,
+        params: { page: 1, limit: 200, category: chip.name },
+      })
+      const rawSections = response?.data?.data?.menu?.sections
+      if (!response?.data?.success || !Array.isArray(rawSections)) return
+      const incoming = rawSections.map((section, index) => ({
+        ...section,
+        id: String(section.id || section._id || `section-${index}`),
+        categoryId: String(section.categoryId || section.id || section._id || `section-${index}`),
+        name: section.name || section.title || "Unnamed Section",
+        itemCount: Number(section.itemCount) || toRenderableArray(section.items).length,
+        items: toRenderableArray(section.items).map(normalizeMenuItem),
+        subsections: [],
+      }))
+      setRestaurant((prev) => (prev ? { ...prev, menuSections: mergeMenuSections(prev.menuSections || [], incoming) } : prev))
+    } catch (error) {
+      debugError("Error fetching category items:", error)
+    }
+  }
 
   // Count active filters
   const getActiveFilterCount = () => {
@@ -2099,7 +2133,7 @@ function RestaurantDetailsContent() {
         if (selectedMenuCategory !== "all") {
           if (isRecommendedSection(section)) return false
           const sectionCategoryId = normalizeMenuCategoryId(section?.categoryId || getSectionDisplayName(section))
-          if (sectionCategoryId !== selectedMenuCategory) {
+          if (sectionCategoryId !== selectedMenuCategory && normalizeMenuCategoryId(getSectionDisplayName(section)) !== selectedMenuCategory) {
             return false
           }
         }
@@ -2371,7 +2405,7 @@ function RestaurantDetailsContent() {
             onNonVegToggle={() => setFilters(prev => ({ ...prev, vegNonVeg: prev.vegNonVeg === "non-veg" ? null : "non-veg" }))}
             menuCategories={menuCategories}
             selectedMenuCategory={selectedMenuCategory}
-            onCategorySelect={setSelectedMenuCategory}
+            onCategorySelect={handleMenuCategorySelect}
           />
 
           {/* Menu Items Section */}
@@ -2492,6 +2526,7 @@ function RestaurantDetailsContent() {
                           className="w-full flex items-center justify-between py-3 px-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-colors text-left"
                           onClick={() => {
                             setShowMenuSheet(false)
+                            if (category.sectionIndex < 0) { handleMenuCategorySelect(category.id); return }
                             // Scroll to category section
                             setTimeout(() => {
                               const sectionId = `menu-section-${category.sectionIndex}`

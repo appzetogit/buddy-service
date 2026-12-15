@@ -241,6 +241,10 @@ export async function getPublicApprovedRestaurantMenu(restaurantIdOrSlug, query 
         const term = String(query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         filter.name = { $regex: term, $options: 'i' };
     }
+    // One category's items (the app asks for it when a category chip is tapped before its page has loaded).
+    if (query.category) {
+        filter.categoryName = { $regex: `^${String(query.category).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' };
+    }
 
     // Get all food items for categories construction to ensure tabs are fully populated
     const allFoodsFilter = { restaurantId: restaurant._id, approvalStatus: 'approved' };
