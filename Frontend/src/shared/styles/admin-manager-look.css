@@ -364,3 +364,63 @@ html.admin-brand-theme [role="dialog"]:is([class*="rounded"], [class*="bg-white"
 /* Badges / status pills: pill shape, small semibold */
 html.admin-brand-theme main :is(span, div)[class*="rounded-full"][class*="text-[10px]"]:is([class*="bg-"]),
 html.admin-brand-theme main :is(span)[class*="rounded-full"][class*="text-xs"]:is([class*="bg-"]) { font-weight: 600; }
+
+/* ==========================================================================
+   Round 8: the Taxi theme (taxiAdminTheme/adminTheme.css) forces every <p> to 15px / weight 400
+   with !important, which flattened every Taxi card, label and number. Re-assert the Tailwind
+   size and weight classes on <p> so Taxi text follows the same scale as Food and Marketplace.
+   ========================================================================== */
+html.admin-brand-theme .redigo-admin-root p.text-xs { font-size: 0.75rem !important; }
+html.admin-brand-theme .redigo-admin-root p.text-sm { font-size: 0.875rem !important; }
+html.admin-brand-theme .redigo-admin-root p.text-base { font-size: 1rem !important; }
+html.admin-brand-theme .redigo-admin-root p.text-lg { font-size: 1.125rem !important; }
+html.admin-brand-theme .redigo-admin-root p.text-xl { font-size: 1.25rem !important; }
+html.admin-brand-theme .redigo-admin-root p.text-2xl { font-size: 1.5rem !important; }
+html.admin-brand-theme .redigo-admin-root p.text-3xl { font-size: 1.875rem !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[1\.65rem\] { font-size: 1.65rem !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[9px\] { font-size: 9px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[10px\] { font-size: 10px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[11px\] { font-size: 11px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[12px\] { font-size: 12px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[13px\] { font-size: 13px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[14px\] { font-size: 14px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[15px\] { font-size: 15px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[16px\] { font-size: 16px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[17px\] { font-size: 17px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[18px\] { font-size: 18px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[19px\] { font-size: 19px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[20px\] { font-size: 20px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[21px\] { font-size: 21px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[22px\] { font-size: 22px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[23px\] { font-size: 23px !important; }
+html.admin-brand-theme .redigo-admin-root p.text-\[24px\] { font-size: 24px !important; }
+html.admin-brand-theme .redigo-admin-root p.font-normal { font-weight: 400 !important; }
+html.admin-brand-theme .redigo-admin-root p.font-medium { font-weight: 500 !important; }
+html.admin-brand-theme .redigo-admin-root p.font-semibold { font-weight: 600 !important; }
+html.admin-brand-theme .redigo-admin-root p.font-bold { font-weight: 700 !important; }
+html.admin-brand-theme .redigo-admin-root p.font-extrabold { font-weight: 800 !important; }
+html.admin-brand-theme .redigo-admin-root p.font-black { font-weight: 800 !important; }
+
+/* Round 9: shadcn <Card> was gap-6 / py-6 everywhere (very tall cards) - tighter, like the reference */
+html.admin-brand-theme main [data-slot="card"] { gap: 1rem; }
+html.admin-brand-theme main [data-slot="card"][class*="py-6"] { padding-block: 1.25rem; }
+html.admin-brand-theme main [data-slot="card-header"] { padding-inline: 1.25rem; gap: 0.25rem; }
+html.admin-brand-theme main [data-slot="card-content"] { padding-inline: 1.25rem; }
+
+/* Round 9b: Marketplace cards built from ds-stat-* typography are KPI cards too */
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+1) { --mc: #16a34a; }
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+2) { --mc: #f59e0b; }
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+3) { --mc: #3b82f6; }
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+4) { --mc: #a855f7; }
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+5) { --mc: #14b8a6; }
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+6) { --mc: #ef4444; }
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+7) { --mc: #f97316; }
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) {
+  background: #fff !important; gap: 0.5rem; padding-block: 1rem;
+  border: 1.5px solid var(--mc, #16a34a) !important; border-radius: 1rem !important;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 20px -14px var(--mc, #16a34a) !important;
+}
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) :is(.ds-stat-medium, .ds-stat-large, .ds-stat-small) { font-size: 1.65rem; font-weight: 800; line-height: 1.2; color: #111827; letter-spacing: -0.02em; }
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) .ds-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #6b7280; }
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) :is(div, span)[class*="rounded"]:has(> svg) { background-color: color-mix(in srgb, var(--mc, #16a34a) 12%, #fff) !important; color: var(--mc, #16a34a) !important; }
+html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) :is(div, span)[class*="rounded"] > svg { color: var(--mc, #16a34a) !important; }

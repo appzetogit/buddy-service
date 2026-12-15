@@ -353,7 +353,7 @@ const MainDashboard = () => {
                 <div className="relative z-10 flex items-center justify-between gap-3 px-5 py-4">
                   <div className="min-w-0 flex-1">
                     <p className="mb-1.5 truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">{kpi.label}</p>
-                    <p className="mb-1 truncate text-[1.65rem] font-extrabold leading-tight tracking-tight text-neutral-900">{isLoading ? '...' : kpi.value}</p>
+                    <p className="mb-1 truncate text-[1.65rem] font-extrabold leading-tight tracking-tight text-neutral-900" style={{ fontSize: "1.65rem", fontWeight: 800, color: "#111827", lineHeight: 1.2 }}>{isLoading ? '...' : kpi.value}</p>
                     <p className="line-clamp-1 text-xs font-medium text-neutral-500">{kpi.sub}</p>
                   </div>
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: `${hue}1f`, color: hue }}>

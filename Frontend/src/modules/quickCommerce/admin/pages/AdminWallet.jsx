@@ -1,3 +1,4 @@
+import KpiCard from '@/shared/components/admin/StatCard';
 import React, { useState, useEffect } from 'react';
 import Card from '@shared/components/ui/Card';
 import Badge from '@shared/components/ui/Badge';
@@ -290,48 +291,16 @@ const AdminWallet = () => {
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {stats.map((stat, idx) => (
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: idx * 0.05 }}
-                        key={idx}
-                    >
-                        <Card className="px-5 py-3 border border-slate-200 shadow-sm hover:border-blue-300 transition-all hover:shadow-sm bg-white group relative overflow-hidden">
-                            <div className="flex flex-col h-full relative z-10">
-                                {/* Top Row: Icon and Live Status */}
-                                <div className="flex justify-between items-center mb-2">
-                                    <div className={cn("p-1.5 rounded-xl transition-all duration-500 group-hover:rotate-6", stat.bg)}>
-                                        <stat.icon className={cn("h-4 w-4", stat.iconColor)} strokeWidth={2.5} />
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                        <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest leading-none">Live</span>
-                                        <div className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)] animate-pulse" />
-                                    </div>
-                                </div>
-
-                                {/* Middle Row: Label and Value */}
-                                <div className="mb-2.5">
-                                    <p className="ds-label mb-0.5">{stat.label}</p>
-                                    <h3 className="ds-stat-medium">{stat.value}</h3>
-                                </div>
-
-                                {/* Bottom Row: Description */}
-                                <div className="pt-2 border-t border-slate-50 mt-auto">
-                                    <p className="text-[10px] font-semibold text-slate-400/80 flex items-center gap-2">
-                                        <span className="w-1 h-3 rounded-full bg-slate-100" />
-                                        {stat.description}
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* Background ghost icon */}
-                            <div className="absolute -bottom-3 -right-3 opacity-[0.02] group-hover:opacity-[0.05] transition-opacity duration-500">
-                                <stat.icon className="h-24 w-24" strokeWidth={1} />
-                            </div>
-                        </Card>
-                    </motion.div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {stats.map((stat) => (
+                    <KpiCard
+                        key={stat.label}
+                        title={stat.label}
+                        value={stat.value}
+                        helper={stat.description}
+                        icon={<stat.icon className="h-5 w-5" />}
+                        accent={`bg-${stat.color}-200/40`}
+                    />
                 ))}
             </div>
 
