@@ -4,6 +4,7 @@ import ExcelFilePicker from "@/shared/components/ExcelFilePicker";
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { adminApi } from '../services/adminApi';
+import BulkImportButton, { useUploadProgress } from "@/shared/components/BulkImportButton";
 
 // Mirrors Food admin's bulk-upload page, pointed at the Quick Commerce admin endpoints.
 // Admin picks the seller first (QC products belong to one seller, unlike Food's per-row
@@ -15,6 +16,7 @@ export default function BulkUploadProducts() {
   const [excelFile, setExcelFile] = useState(null);
   const [imageFiles, setImageFiles] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
+  const progress = useUploadProgress();
   const [downloadingTemplate, setDownloadingTemplate] = useState(false);
   const [bulkResult, setBulkResult] = useState(null);
 
@@ -81,6 +83,7 @@ export default function BulkUploadProducts() {
     }
 
     setIsUploading(true);
+    progress.begin();
     setBulkResult(null);
 
     try {
@@ -89,7 +92,8 @@ export default function BulkUploadProducts() {
       data.append('file', excelFile);
       imageFiles.forEach((file) => data.append('images', file));
 
-      const res = await adminApi.bulkUploadProductsExcel(data);
+      const res = await adminApi.bulkUploadProductsExcel(data, { onUploadProgress: progress.onUploadProgress });
+      progress.done();
       const result = res?.data?.data || res?.data?.result || {};
       setBulkResult(result);
       if ((result.created || []).length > 0) {
@@ -102,6 +106,7 @@ export default function BulkUploadProducts() {
         toast.error(`${result.failed.length} row(s) failed — see details below`);
       }
     } catch (error) {
+      progress.reset();
       toast.error(error.response?.data?.message || 'Failed to upload and import products');
     } finally {
       setIsUploading(false);
@@ -213,13 +218,11 @@ export default function BulkUploadProducts() {
             </div>
           )}
 
-          <button
-            type="submit"
+          <BulkImportButton
+            progress={progress}
             disabled={isUploading || !excelFile || !sellerId}
             className="w-full px-3 py-2.5 bg-gray-900 text-white rounded-lg text-xs font-semibold hover:bg-gray-800 transition-all disabled:opacity-50"
-          >
-            {isUploading ? 'Uploading…' : 'Upload & Import'}
-          </button>
+          />
         </form>
       </div>
     </div>

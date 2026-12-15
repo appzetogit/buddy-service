@@ -638,10 +638,11 @@ export const adminAPI = {
       responseType: "blob",
       contextModule: "admin",
     }),
-  bulkUploadFoodsExcel: (formData) =>
+  bulkUploadFoodsExcel: (formData, config = {}) =>
     apiClient.post("/food/admin/foods/bulk-upload", formData, {
       timeout: 600000, // the server downloads every image URL
       contextModule: "admin",
+      ...config,
     }),
   /** Food approvals (admin) - pending items created by restaurants */
   getPendingFoodApprovals: (params = {}) =>
@@ -1554,10 +1555,11 @@ export const restaurantAPI = {
       responseType: "blob",
       contextModule: "restaurant",
     }),
-  bulkUploadFoodsExcel: (formData) =>
+  bulkUploadFoodsExcel: (formData, config = {}) =>
     apiClient.post("/food/restaurant/foods/bulk-upload", formData, {
       timeout: 600000, // the server downloads every image URL
       contextModule: "restaurant",
+      ...config,
     }),
   getAddonBulkTemplate: () =>
     apiClient.get("/food/restaurant/addons/bulk-template", {

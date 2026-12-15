@@ -19,6 +19,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { sellerApi } from "../services/sellerApi";
+import BulkImportButton, { useUploadProgress } from "@/shared/components/BulkImportButton";
 import { useAuthStore } from "@/core/auth/auth.store";
 import {
   clearSellerProductAddDraft,
@@ -502,6 +503,7 @@ const AddProduct = () => {
   const [excelFile, setExcelFile] = useState(null);
   const [imageFiles, setImageFiles] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
+  const progress = useUploadProgress();
   const [downloadingTemplate, setDownloadingTemplate] = useState(false);
   const [bulkResult, setBulkResult] = useState(null);
 
@@ -544,6 +546,7 @@ const AddProduct = () => {
     }
 
     setIsUploading(true);
+    progress.begin();
     setBulkResult(null);
 
     try {
@@ -551,7 +554,8 @@ const AddProduct = () => {
       data.append("file", excelFile);
       imageFiles.forEach((file) => data.append("images", file));
 
-      const res = await sellerApi.bulkUploadProductsExcel(data);
+      const res = await sellerApi.bulkUploadProductsExcel(data, { onUploadProgress: progress.onUploadProgress });
+      progress.done();
       const result = res?.data?.data || {};
       setBulkResult(result);
       if ((result.created || []).length > 0) {
@@ -565,6 +569,7 @@ const AddProduct = () => {
         toast.error(`${result.failed.length} row(s) failed — see details below`);
       }
     } catch (error) {
+      progress.reset();
       toast.error(error.response?.data?.message || "Failed to upload and import products");
     } finally {
       setIsUploading(false);
@@ -740,13 +745,11 @@ const AddProduct = () => {
               >
                 Cancel
               </button>
-              <button
-                type="submit"
+              <BulkImportButton
+                progress={progress}
                 disabled={!excelFile || isUploading}
                 className="px-4 py-1.5 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-all shadow-xs cursor-pointer"
-              >
-                {isUploading ? "Importing..." : "Upload & Import"}
-              </button>
+              />
             </div>
 
             {/* Uploading loading overlay modal */}
@@ -760,7 +763,15 @@ const AddProduct = () => {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <h3 className="text-lg font-black text-slate-800">Uploading & Processing</h3>
+                    <h3 className="text-lg font-black text-slate-800">
+                      {progress.value === 100 ? "Processing your file…" : `Uploading ${progress.value ?? 0}%`}
+                    </h3>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className={`h-full rounded-full bg-green-600 transition-[width] duration-200 ${progress.value === 100 ? "animate-pulse" : ""}`}
+                        style={{ width: `${progress.value ?? 0}%` }}
+                      />
+                    </div>
                     <p className="text-sm text-slate-500 font-medium leading-relaxed">
                       Please wait while we validate your excel data, process categories, upload images, and create your products in bulk.
                     </p>

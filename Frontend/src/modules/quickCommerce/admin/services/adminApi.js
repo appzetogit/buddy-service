@@ -282,9 +282,10 @@ export const adminApi = {
     responseType: 'blob',
   }),
 
-  bulkUploadProductsExcel: (formData) => axiosInstance.post('/quick-commerce/admin/products/bulk-upload', formData, {
+  bulkUploadProductsExcel: (formData, config = {}) => axiosInstance.post('/quick-commerce/admin/products/bulk-upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
     timeout: 600000, // the server downloads every image URL
+    ...config,
   }),
 
   getOrders: (params) => axiosInstance.get('/quick-commerce/admin/orders', { params }),

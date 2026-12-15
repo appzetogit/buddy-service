@@ -4,12 +4,14 @@ import ExcelFilePicker from "@/shared/components/ExcelFilePicker";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { restaurantAPI } from "@food/api";
+import BulkImportButton, { useUploadProgress } from "@/shared/components/BulkImportButton";
 
 export default function BulkUploadFoods() {
   const navigate = useNavigate();
   const [excelFile, setExcelFile] = useState(null);
   const [imageFiles, setImageFiles] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
+  const progress = useUploadProgress();
   const [downloadingTemplate, setDownloadingTemplate] = useState(false);
   const [bulkResult, setBulkResult] = useState(null);
 
@@ -43,6 +45,7 @@ export default function BulkUploadFoods() {
     }
 
     setIsUploading(true);
+    progress.begin();
     setBulkResult(null);
 
     try {
@@ -50,7 +53,8 @@ export default function BulkUploadFoods() {
       data.append("file", excelFile);
       imageFiles.forEach((file) => data.append("images", file));
 
-      const res = await restaurantAPI.bulkUploadFoodsExcel(data);
+      const res = await restaurantAPI.bulkUploadFoodsExcel(data, { onUploadProgress: progress.onUploadProgress });
+      progress.done();
       const result = res?.data?.data || {};
       setBulkResult(result);
       if ((result.created || []).length > 0) {
@@ -63,6 +67,7 @@ export default function BulkUploadFoods() {
         toast.error(`${result.failed.length} row(s) failed — see details below`);
       }
     } catch (error) {
+      progress.reset();
       toast.error(error.response?.data?.message || "Failed to upload and import food items");
     } finally {
       setIsUploading(false);
@@ -157,13 +162,11 @@ export default function BulkUploadFoods() {
             </div>
           )}
 
-          <button
-            type="submit"
+          <BulkImportButton
+            progress={progress}
             disabled={isUploading || !excelFile}
             className="w-full px-3 py-2.5 bg-gray-900 text-white rounded-lg text-xs font-semibold hover:bg-gray-800 transition-all disabled:opacity-50"
-          >
-            {isUploading ? "Uploading…" : "Upload & Import"}
-          </button>
+          />
         </form>
       </div>
     </div>
