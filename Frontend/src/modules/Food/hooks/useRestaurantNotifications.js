@@ -652,6 +652,11 @@ export const useRestaurantNotifications = () => {
 
   const clearNewOrder = () => {
     stopAlertLoop();
+    // the hook's own audio element may still be mid-ring
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
     activeOrderRef.current = null;
     setNewOrder(null);
   };

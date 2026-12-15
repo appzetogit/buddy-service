@@ -175,6 +175,14 @@ const OrderMobileCard = React.memo(({
             </Badge>
           ) : null}
           <button
+            type="button"
+            title="Print invoice"
+            aria-label="Print invoice"
+            onClick={(e) => { e.stopPropagation(); printOrderInvoice(order); }}
+            className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
+            <HiOutlinePrinter className="h-3.5 w-3.5" />
+          </button>
+          <button
             onClick={() => handleViewDetails(order)}
             className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 cursor-pointer">
             <HiOutlineEye className="h-3.5 w-3.5" />
@@ -219,6 +227,12 @@ const OrderMobileCard = React.memo(({
   );
 });
 OrderMobileCard.displayName = "OrderMobileCard";
+
+// Invoice/print stays available on every order card for the whole life of the order
+const printOrderInvoice = (order) =>
+  downloadOrderInvoice({ id: order.orderId || order.id }, { audience: "seller" }).catch(() =>
+    window.alert("Invoice is not available for this order yet"),
+  );
 
 const OrderRow = React.memo(({
   order,
@@ -343,6 +357,14 @@ const OrderRow = React.memo(({
             </button>
           )}
           <OrderDelayButton order={order} className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 transition-all text-[10px] font-black uppercase tracking-wider" />
+          <button
+            type="button"
+            title="Print invoice"
+            aria-label="Print invoice"
+            onClick={(e) => { e.stopPropagation(); printOrderInvoice(order); }}
+            className="p-1.5 hover:bg-white hover:text-green-600 rounded-lg transition-all text-slate-600 shadow-sm ring-1 ring-slate-100">
+            <HiOutlinePrinter className="h-4 w-4" />
+          </button>
           <button
             onClick={() => handleViewDetails(order)}
             className="p-1.5 hover:bg-white hover:text-green-600 rounded-lg transition-all text-slate-600 shadow-sm ring-1 ring-slate-100">

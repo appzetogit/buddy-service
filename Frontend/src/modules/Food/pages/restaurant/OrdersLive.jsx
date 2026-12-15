@@ -106,6 +106,8 @@ const normalizeIncomingOrder = (orderLike) => {
 const STORAGE_KEY = "restaurant_online_status";
 
 const SelectedOrderContext = createContext(null);
+// lets every OrderCard (preparing / ready / history ...) print its receipt after accept
+const PrintOrderContext = createContext(null);
 
 // Consistent Empty State Component for all order lists
 function EmptyOrdersState({ message }) {
@@ -1615,7 +1617,13 @@ export default function OrdersLive({ initialFilter = "new" }) {
 
       requestOrdersRefresh();
 
-      if (!isAnyCancelledStatus(payloadStatus)) return;
+      // accepted/handled elsewhere (other tab, phone, admin) must also silence the ring
+      const handledNorm = normalizeOrderStatusValue(payloadStatus);
+      const isHandled = [
+        "preparing", "ready", "ready_for_pickup", "picked_up", "out_for_delivery",
+        "reached_drop", "delivered", "rejected",
+      ].includes(handledNorm);
+      if (!isAnyCancelledStatus(payloadStatus) && !isHandled) return;
 
       const payloadKeys = new Set(getQueuedOrderKeys(payload));
       if (payloadKeys.size === 0) return;
@@ -1638,6 +1646,7 @@ export default function OrdersLive({ initialFilter = "new" }) {
       }
 
       const cancelledStatus = normalizeOrderStatusValue(payloadStatus);
+      if (!isAnyCancelledStatus(payloadStatus)) return;
       if (isUserCancelledStatus(cancelledStatus)) {
         toast.info("Order canceled by user");
       } else {
@@ -1858,9 +1867,8 @@ export default function OrdersLive({ initialFilter = "new" }) {
       debugLog("? Order accepted:", orderId);
       toast.success("Order accepted successfully");
       removeQueuedOrder(order);
-      if (newOrder && isSameQueuedOrder(newOrder, order)) {
-        clearNewOrder();
-      }
+      // accepted -> ring must stop even if the hook still holds this (or an older) order
+      clearNewOrder();
       requestOrdersRefresh();
       setActiveFilter("preparing");
     } catch (error) {
@@ -2145,6 +2153,21 @@ export default function OrdersLive({ initialFilter = "new" }) {
     }
   };
 
+  // Print/download the receipt of any order (also after it was accepted) by fetching it fresh
+  const handlePrintById = async ({ mongoId, orderId } = {}) => {
+    const ref = mongoId || orderId;
+    if (!ref) return;
+    try {
+      const res = await restaurantAPI.getOrderById(ref);
+      const apiOrder = res?.data?.data?.order || res?.data?.order || res?.data?.data;
+      if (!apiOrder) throw new Error("Order not found");
+      await handlePrint(transformApiOrderForQueue(apiOrder));
+    } catch (error) {
+      debugError("Error printing order:", error);
+      toast.error("Could not load this order to print");
+    }
+  };
+
   // Handle swipe gestures with smooth animations
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
@@ -2351,6 +2374,7 @@ export default function OrdersLive({ initialFilter = "new" }) {
 
   return (
     <SelectedOrderContext.Provider value={selectedOrder?.orderId || null}>
+    <PrintOrderContext.Provider value={handlePrintById}>
     <div className="rt-panel-bg flex min-h-screen flex-col lg:h-screen lg:overflow-hidden">
       <div className="hidden lg:block">
         <RestaurantPanelHeader title="Live orders" subtitle="Manage incoming and active orders" showSearch />
@@ -2914,6 +2938,7 @@ export default function OrdersLive({ initialFilter = "new" }) {
         </RestaurantPanelModal>
       )}
     </div>
+    </PrintOrderContext.Provider>
     </SelectedOrderContext.Provider>
   );
 }
@@ -2947,6 +2972,7 @@ function OrderCard({
   pickupOtpVerified = false,
 }) {
   const selectedOrderId = useContext(SelectedOrderContext);
+  const printOrder = useContext(PrintOrderContext);
   const isSelected = selectedOrderId != null && String(selectedOrderId) === String(orderId);
   const normalizedStatus = String(status || "").toLowerCase();
   const isReady = normalizedStatus === "ready";
@@ -3023,6 +3049,21 @@ function OrderCard({
                 }`}>
                 {normalizedStatus === "created" ? "New" : statusLabel}
               </span>
+
+              {printOrder && (
+                <button
+                  type="button"
+                  title="Print / download receipt"
+                  aria-label="Print receipt"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    printOrder({ orderId, mongoId });
+                  }}
+                  className="p-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                >
+                  <Printer className="w-3 h-3" />
+                </button>
+              )}
 
               {isPreparing && onCancel && (
                 <button
