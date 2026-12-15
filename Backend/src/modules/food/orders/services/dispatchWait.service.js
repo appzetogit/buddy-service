@@ -1,3 +1,4 @@
+import { riderReleaseAt } from './order-lifecycle.policy.js';
 import { DispatchWaitSettings } from '../../delivery/models/dispatchWaitSettings.model.js';
 
 const DEFAULTS = { foodNoDriverMinutes: 8, queueEnabled: true, queueMaxMinutes: 60 };
@@ -34,12 +35,14 @@ export async function saveDispatchWaitSettings(body = {}) {
 export const foodHuntLimitMs = (order, s) =>
     (order?.dispatch?.queuedForDriver ? s.queueMaxMinutes : s.foodNoDriverMinutes) * 60 * 1000;
 
-/** When this order actually started looking for a rider (a scheduled order starts when it goes live, not at checkout). */
+/** When this order actually started looking for a rider (a scheduled order starts when it opens to riders, not at checkout). */
 export function huntStartedAt(order) {
     const times = [new Date(order.createdAt).getTime()];
     for (const h of Array.isArray(order.statusHistory) ? order.statusHistory : []) {
         if (h?.to === 'created' && h?.at) times.push(new Date(h.at).getTime());
     }
+    const releaseAt = riderReleaseAt(order);
+    if (releaseAt != null) times.push(new Date(order.dispatch?.riderReleasedAt || releaseAt).getTime());
     return Math.max(...times.filter(Number.isFinite));
 }
 

@@ -1,3 +1,4 @@
+import { isHeldFromRiders, RIDER_RELEASE_LEAD_MINUTES } from '../../food/orders/services/order-lifecycle.policy.js';
 import mongoose from 'mongoose';
 import { ValidationError } from '../../../core/auth/errors.js';
 import { FoodDeliveryPartner } from '../../food/delivery/models/deliveryPartner.model.js';
@@ -197,12 +198,12 @@ export const adminAssignScheduled = async ({ service, id, driverId }, adminId) =
   await assertRiderInJobZone(service, oid(id), driverId);
 
   if (service === 'food') {
-    const order = await FoodOrder.findById(oid(id)).select('orderStatus').lean();
+    const order = await FoodOrder.findById(oid(id)).select('orderStatus scheduledAt fulfillment dispatch').lean();
     if (!order) throw new ValidationError('Order not found');
-    if (order.orderStatus === 'scheduled') {
-      // Not live yet: remember the pick; it is handed over the moment the order activates.
+    if (order.orderStatus === 'scheduled' || (!order.dispatch?.deliveryPartnerId && isHeldFromRiders(order))) {
+      // Too early: remember the pick; it is handed over when the order opens to riders.
       await FoodOrder.collection.updateOne({ _id: oid(id) }, { $set: { 'dispatch.preassignedPartnerId': oid(driverId), 'dispatch.needsAdminAssign': false } });
-      return { mode: 'preassigned', message: `${partner.name || 'Rider'} will get this order when it goes live.` };
+      return { mode: 'preassigned', message: `${partner.name || 'Rider'} will get this order ${RIDER_RELEASE_LEAD_MINUTES} minutes before its slot, once the restaurant has accepted it.` };
     }
     const { assignDeliveryPartnerAdmin } = await import('../../food/orders/services/order.service.js');
     await assignDeliveryPartnerAdmin(id, driverId, adminId);

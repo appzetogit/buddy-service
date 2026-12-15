@@ -1999,6 +1999,12 @@ export async function applyAggregateRating(model, entityId, newRating) {
   await doc.save();
 }
 
+/** First usable picture of a place: each candidate is a URL or a stored upload ({ url }). */
+export const firstImageUrl = (...candidates) =>
+  candidates
+    .map((v) => String((typeof v === 'string' ? v : v?.url) || '').trim())
+    .find((url) => /^https?:\/\//i.test(url) && url.length <= 500) || '';
+
 export function buildDeliverySocketPayload(orderDoc, restaurantDoc = null) {
   const order = orderDoc?.toObject ? orderDoc.toObject() : orderDoc || {};
   const restaurant = restaurantDoc || order?.restaurantId || null;
@@ -2036,6 +2042,8 @@ export function buildDeliverySocketPayload(orderDoc, restaurantDoc = null) {
       restaurant?.addressLine1 ||
       "",
     restaurantPhone: restaurant?.phone || "",
+    restaurantImage: firstImageUrl(restaurant?.profileImage, restaurant?.coverImages?.[0], restaurant?.shopInfo?.shopImage),
+    scheduledAt: order?.scheduledAt || null,
     restaurantLocation: {
       // A restaurant's location is canonically GeoJSON (`coordinates: [lng, lat]`); the flat
       // `latitude`/`longitude` mirror is optional and is simply absent on plenty of records.
@@ -2116,6 +2124,8 @@ export function buildOfferPushData(payload) {
     restaurantName: str(p.restaurantName),
     restaurantAddress: str(p.restaurantAddress),
     restaurantPhone: str(p.restaurantPhone),
+    restaurantImage: str(p.restaurantImage),
+    scheduledAt: p.scheduledAt ? new Date(p.scheduledAt).toISOString() : '',
     restaurantLat: str(loc.latitude),
     restaurantLng: str(loc.longitude),
     customerName: str(p.customerName),

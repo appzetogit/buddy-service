@@ -648,6 +648,8 @@ const orderSchema = new mongoose.Schema(
         sendCutlery: { type: Boolean, default: true },
         deliveryFleet: { type: String, default: 'standard', trim: true },
         scheduledAt: { type: Date, default: null },
+        /** Shop picture by seller id, saved when a rider is called, so every rider card can show it. */
+        storeImages: { type: mongoose.Schema.Types.Mixed, default: undefined },
         /** Placed while a store had paused itself (inside its hours): parked as `scheduled` with no slot
          * and activated as soon as every store in [awaitingShopSellerIds] takes orders again. */
         awaitingShopOnline: { type: Boolean, default: false },

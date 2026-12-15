@@ -74,7 +74,7 @@ export async function pushShareableOrder(order, sharedFromId) {
   // The share flow loads the order unpopulated; without the restaurant the card
   // has no pickup name or address.
   const restaurant = await FoodRestaurant.findById(order.restaurantId?._id || order.restaurantId)
-    .select('restaurantName name address phone location addressLine1')
+    .select('restaurantName name address phone location addressLine1 profileImage coverImages')
     .lean();
   const p = buildDeliverySocketPayload(order, restaurant);
   const code = order.order_id || String(order._id);

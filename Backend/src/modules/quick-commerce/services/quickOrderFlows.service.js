@@ -46,7 +46,7 @@ import {
   isQuickOrderVisibleToSeller,
 } from '../utils/sellerOrderVisibility.helpers.js';
 import { getQuickDeliverySettings, quickHuntLimitMs, quickHuntStartedAt } from './quickDeliverySettings.service.js';
-import { buildQuickOfferPayload, dispatchQuickOrder, emitQuickOrderUpdate } from './quickDispatch.service.js';
+import { buildQuickOfferPayload, dispatchQuickOrder, emitQuickOrderUpdate, saveQuickStoreImages } from './quickDispatch.service.js';
 
 export const QUICK_TERMINAL_STATUSES = [
   'delivered',
@@ -480,6 +480,7 @@ export async function adminAssignQuickRider(orderId, partnerId, adminId) {
   );
   if (!updated) throw new ValidationError('Order changed while assigning. Please retry.');
 
+  updated.storeImages = await saveQuickStoreImages(updated);
   const payload = buildQuickOfferPayload(updated);
   emitToRider(partnerId, 'new_order_available', payload);
   emitToRider(partnerId, 'new_order', payload);

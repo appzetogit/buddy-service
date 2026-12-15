@@ -14,7 +14,7 @@ import mongoose from 'mongoose';
 import { QuickOrder } from '../models/order.model.js';
 import { Seller } from '../seller/models/seller.model.js';
 import { listNearbyOnlineDeliveryPartners } from '../../food/orders/services/order-dispatch.service.js';
-import { buildOfferPushData, notifyOwnersSafely } from '../../food/orders/services/order.helpers.js';
+import { buildOfferPushData, firstImageUrl, notifyOwnersSafely } from '../../food/orders/services/order.helpers.js';
 import {
   CAPACITY_REACHED_MESSAGE,
   claimExceedsStackingLimit,
@@ -72,6 +72,24 @@ const resolveQuickPickup = (order) => {
   };
 };
 
+/** Saves each store's picture on the order, for buildQuickOfferPayload. Returns the pictures by seller id. */
+export async function saveQuickStoreImages(order) {
+  const ids = [...new Set([resolveQuickPickup(order).sellerId, ...(order?.pickups || []).map((p) => p?.restaurantId)]
+    .map((id) => String(id || ''))
+    .filter((id) => mongoose.Types.ObjectId.isValid(id)))];
+  try {
+    const sellers = await Seller.find({ _id: { $in: ids } }).select('shopInfo.shopImage').lean();
+    const images = Object.fromEntries(
+      sellers.map((s) => [String(s._id), firstImageUrl(s.shopInfo?.shopImage)]).filter(([, url]) => url),
+    );
+    await QuickOrder.updateOne({ _id: order._id }, { $set: { storeImages: images } });
+    return images;
+  } catch (err) {
+    logger.warn(`[QuickDispatch] store picture lookup failed for ${order._id}: ${err.message}`);
+    return {};
+  }
+}
+
 /**
  * Offer payload in the same shape Food sends, so the rider app's existing offer card renders
  * a QC job unchanged. `orderKind` tells the app which API to call on accept/pickup/drop.
@@ -105,6 +123,8 @@ export const buildQuickOfferPayload = (orderDoc) => {
     restaurantName: pickup.name,
     restaurantAddress: pickup.address,
     restaurantPhone: pickup.phone,
+    restaurantImage: order?.storeImages?.[String(pickup.sellerId)] || '',
+    scheduledAt: order?.scheduledAt || null,
     restaurantLocation: {
       latitude: pickup.latitude,
       longitude: pickup.longitude,
@@ -342,6 +362,7 @@ export async function dispatchQuickOrder(orderId, options = {}) {
     const eligible = fresh.length > 0 ? fresh : partners;
     const offerBatch = isTopRound || attempt >= settings.broadcastFromAttempt ? eligible : eligible.slice(0, 3);
 
+    order.storeImages = await saveQuickStoreImages(order);
     const payload = { ...buildQuickOfferPayload(order), offerTimeoutSec: offerSeconds };
     const distanceByPartner = new Map(offerBatch.map((p) => [String(p.partnerId), p.distanceKm]));
     const payloadFor = (partnerId) => ({

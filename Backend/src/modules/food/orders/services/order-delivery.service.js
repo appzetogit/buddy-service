@@ -48,6 +48,8 @@ import {
   getLegProgress,
   getPendingLegHandoverOtps,
   toPartnerId,
+  isHeldFromRiders,
+  RIDER_RELEASE_LEAD_MINUTES,
 } from './order-lifecycle.policy.js';
 import {
   buildOrderIdentityFilter,
@@ -494,7 +496,13 @@ export async function listOrdersAvailableDelivery(deliveryPartnerId, query) {
     : true;
   const unassignedOr = [
     ...(gigOpenNow ? [{ scheduledAt: null }, { scheduledAt: { $exists: false } }] : []),
-    ...gigWindows.map((w) => ({ scheduledAt: { $gte: w.startAt, $lt: w.endAt } })),
+    // ...and only once they open to riders (see isHeldFromRiders).
+    ...gigWindows.map((w) => ({
+      scheduledAt: {
+        $gte: w.startAt,
+        $lt: new Date(Math.min(new Date(w.endAt).getTime(), Date.now() + RIDER_RELEASE_LEAD_MINUTES * 60 * 1000)),
+      },
+    })),
   ];
   // Only jobs in the zone the rider is standing in. No known position = no new jobs listed.
   const me = canTakeNewWork
@@ -665,11 +673,15 @@ export async function acceptOrderDelivery(orderId, deliveryPartnerId) {
   const partnerId = new mongoose.Types.ObjectId(deliveryPartnerId);
 
   const existingOrder = await FoodOrder.findOne(identity)
-    .select('pricing payment dispatch orderStatus riderEarning platformProfit settlementBreakdown scheduledAt')
+    .select('pricing payment dispatch orderStatus riderEarning platformProfit settlementBreakdown scheduledAt fulfillment')
     .lean();
 
   if (!existingOrder) {
     throw new NotFoundError('Order not found');
+  }
+
+  if (existingOrder.dispatch?.status === 'unassigned' && isHeldFromRiders(existingOrder)) {
+    throw new ValidationError(`This scheduled order opens to riders ${RIDER_RELEASE_LEAD_MINUTES} minutes before its slot.`);
   }
 
   // A rider with a gig booked today only takes jobs inside the booked hours. A scheduled order is
@@ -1066,7 +1078,9 @@ export async function acceptOrderDelivery(orderId, deliveryPartnerId) {
 
       // notifyRestaurantNewOrder already pushes the order with its details. A second
       // id-only push here re-rendered the restaurant app's order card blank.
-      if (pickupRestaurantIds.length > 0) {
+      if (order.scheduledAt && order.orderStatus !== 'created') {
+        // The restaurant accepted this scheduled order before the rider: it is not new to them.
+      } else if (pickupRestaurantIds.length > 0) {
         for (const rid of pickupRestaurantIds) {
           await notifyRestaurantNewOrder(order, rid);
         }
