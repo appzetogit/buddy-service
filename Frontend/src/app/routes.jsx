@@ -7,6 +7,7 @@ import RoleGuard from '@core/guards/RoleGuard'
 import { UserRole } from '@core/constants/roles'
 import { SettingsProvider } from '@core/context/SettingsContext'
 import { useAuth } from '@core/context/AuthContext'
+import LaunchingSoonGate from '../shared/components/LaunchingSoonGate'
 
 const NATIVE_LAST_ROUTE_KEY = 'native_last_route'
 
@@ -155,6 +156,7 @@ const AppRoutes = () => {
   }, [location.pathname, location.search])
 
   return (
+    <LaunchingSoonGate>
     <Routes>
       <Route path="/" element={<RootPage />} />
       <Route path="/services/:slug" element={<Suspense fallback={<PageLoader />}><LandingPage /></Suspense>} />
@@ -186,6 +188,7 @@ const AppRoutes = () => {
 
       <Route path="/*" element={<FoodAppWrapper />} />
     </Routes>
+    </LaunchingSoonGate>
   )
 }
 

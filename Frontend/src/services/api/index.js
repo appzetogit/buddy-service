@@ -647,6 +647,9 @@ export const adminAPI = {
       poll: (id) => apiClient.get(`/food/admin/foods/bulk-upload/${id}`, { contextModule: "admin" }),
     });
   },
+  /** Customer-app "Launching soon" switch */
+  getLaunchingSoon: () => apiClient.get("/food/admin/launching-soon", { contextModule: "admin" }),
+  saveLaunchingSoon: (body) => apiClient.put("/food/admin/launching-soon", body, { contextModule: "admin" }),
   /** Food approvals (admin) - pending items created by restaurants */
   getPendingFoodApprovals: (params = {}) =>
     apiClient.get("/food/admin/foods/pending-approvals", {

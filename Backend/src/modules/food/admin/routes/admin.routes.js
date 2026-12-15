@@ -15,6 +15,7 @@ import { getAdminPageController, upsertAdminPageController } from '../controller
 import { upload } from '../../../../middleware/upload.js';
 import { bulkUpload } from '../../../../middleware/bulkUpload.js';
 import { bulkJobStatus } from '../../../common/bulkJob/bulkJob.js';
+import { launchingSoonAdminGet, launchingSoonAdminSave } from '../../../common/launchingSoon/launchingSoon.service.js';
 import {
     bulkUploadFoodsAdmin,
     bulkUploadAddonsAdmin,
@@ -156,6 +157,9 @@ router.patch('/foods/:id/reject', invFood, foodApprovalController.rejectFoodItem
 
 // ----- Bulk Upload (Excel + images) -----
 router.get('/foods/bulk-template', downloadFoodTemplateAdmin);
+// Customer-app "Launching soon" gate (admin switch)
+router.get('/launching-soon', launchingSoonAdminGet);
+router.put('/launching-soon', launchingSoonAdminSave);
 router.get('/foods/bulk-upload/:jobId', bulkJobStatus);
 router.post('/foods/bulk-upload', invFood, bulkUpload.fields([{ name: 'file', maxCount: 1 }, { name: 'images', maxCount: 300 }]), bulkUploadFoodsAdmin);
 router.get('/addons/bulk-template', downloadAddonTemplateAdmin);
