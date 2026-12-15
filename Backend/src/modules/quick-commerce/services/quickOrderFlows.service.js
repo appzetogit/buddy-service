@@ -166,6 +166,23 @@ export async function releaseRidersForCancelledQuickOrder(order, { message = 'Th
   [...new Set(offeredOnly)].forEach((partnerId) =>
     emitToRider(partnerId, 'order_claimed', { orderId: mongoId, orderMongoId: mongoId, orderKind: 'quick' }),
   );
+  // The socket only reaches an open app; a backgrounded one is showing the native card, which only
+  // an `order_taken` push takes down (with its tray copy).
+  const stillRinging = [...new Set((order.dispatch?.offeredTo || [])
+    .filter((o) => o?.action === 'offered')
+    .map((o) => toId(o.partnerId))
+    .filter((id) => id && !assigned.includes(id)))];
+  if (stillRinging.length) {
+    void notifyOwnersSafely(
+      stillRinging.map((ownerId) => ({ ownerType: 'DELIVERY_PARTNER', ownerId })),
+      {
+        title: 'Order cancelled',
+        body: `Order #${order.orderId || mongoId} was cancelled.`,
+        dataOnly: true,
+        data: { type: 'order_taken', orderId: mongoId, orderMongoId: mongoId, orderKind: 'quick' },
+      },
+    ).catch(() => {});
+  }
 
   if (assigned.length) {
     void notifyOwnersSafely(
