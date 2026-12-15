@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Admin "Manager panel" look - Food, Marketplace (Quick Commerce), Taxi and Access admin.
+
+   Reference: the Manager panel - white sidebar with green active pill, soft light-green page,
+   white rounded cards with a faint green-grey border, rounded inputs, quiet uppercase table headers.
+
+   Colours only: nothing in the pages is removed or rewritten. Every rule starts with
+   `html.admin-brand-theme`, a class AdminLayout puts on <html> only while an admin screen is open
+   (so dialogs/dropdowns in portals follow too, and the customer, restaurant, rider and seller apps
+   are untouched). Load order matters: this file comes after admin-food-look and admin-brand-theme.
+   Delete the import in AdminLayout to go back to the previous look.
+   ========================================================================== */
+
+html.admin-brand-theme {
+  --mgr-bg-top: #e4f3de;
+  --mgr-bg-mid: #f0f8ec;
+  --mgr-bg-bottom: #f6faf4;
+  --mgr-border: #e3ece0;
+  --mgr-card-shadow: 0 1px 2px rgb(20 60 20 / 0.04), 0 8px 20px -10px rgb(22 101 52 / 0.14);
+}
+
+/* ---------- Page background ---------- */
+html.admin-brand-theme .admin-shell {
+  background: linear-gradient(180deg, var(--mgr-bg-top) 0%, var(--mgr-bg-mid) 38%, var(--mgr-bg-bottom) 100%);
+}
+/* A page's own full-height wrapper must not paint a flat grey over the gradient */
+html.admin-brand-theme main :is([class~="min-h-screen"], [class~="min-h-full"], [class~="h-full"]):is(
+  [class~="bg-slate-50"], [class~="bg-gray-50"], [class~="bg-neutral-50"], [class~="bg-slate-100"],
+  [class~="bg-gray-100"], [class~="bg-neutral-100"], [class~="bg-neutral-200"], [class~="bg-stone-50"]) {
+  background: transparent;
+}
+
+/* ---------- Cards ---------- */
+html.admin-brand-theme main [class~="bg-white"]:is([class~="rounded-xl"], [class~="rounded-2xl"], [class~="rounded-3xl"], [class*="rounded-[2"], [class*="rounded-[3"]) {
+  border-radius: 1rem !important;
+}
+html.admin-brand-theme main [class~="bg-white"]:is([class~="rounded-xl"], [class~="rounded-2xl"], [class~="rounded-3xl"], [class*="rounded-[2"], [class*="rounded-[3"]):is([class~="border"], [class*="border-"]) {
+  border-color: var(--mgr-border);
+  box-shadow: var(--mgr-card-shadow);
+}
+
+/* ---------- Form controls (pages and dialogs) ---------- */
+html.admin-brand-theme :is(main, [role="dialog"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+  border-radius: 0.75rem;
+  border-color: #dfe7dc;
+  background-color: #ffffff;
+}
+html.admin-brand-theme :is(main, [role="dialog"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea):focus {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgb(22 163 74 / 0.15);
+  outline: none;
+}
+html.admin-brand-theme :is(main, [role="dialog"]) :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: #16a34a;
+}
+
+/* ---------- Tables: quiet uppercase headers, soft rows ---------- */
+html.admin-brand-theme main table thead th,
+html.admin-brand-theme main table th {
+  background-color: transparent;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html.admin-brand-theme main table :is(td, th) { border-color: #eef3ec; }
+html.admin-brand-theme main table tbody tr:hover > td { background-color: #f7fbf5; }
+
+/* ---------- Primary buttons: the black "call to action" becomes brand green ---------- */
+html.admin-brand-theme :is(main, [role="dialog"]) button:is(
+  [class~="bg-slate-900"], [class~="bg-gray-900"], [class~="bg-neutral-900"], [class~="bg-zinc-900"], [class~="bg-black"]):not(:disabled) {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+html.admin-brand-theme :is(main, [role="dialog"]) button:is(
+  [class~="bg-slate-900"], [class~="bg-gray-900"], [class~="bg-neutral-900"], [class~="bg-zinc-900"], [class~="bg-black"]):not(:disabled):hover {
+  background-color: #15803d;
+}
+
+/* ---------- Tabs / pills that were black when active ---------- */
+html.admin-brand-theme main :is([class~="bg-slate-900"], [class~="bg-gray-900"], [class~="bg-neutral-900"]):is(a, span, div):is([class~="text-white"]):is([class~="rounded-full"], [class~="rounded-lg"], [class~="rounded-xl"]) {
+  background-color: #16a34a;
+}

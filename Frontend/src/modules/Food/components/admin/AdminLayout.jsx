@@ -7,6 +7,8 @@ import { API_BASE_URL } from "@food/api/config"
 import "@/shared/styles/admin-food-look.css"
 // Logo colours only (green / black / white) across the whole admin - see the file header.
 import "@/shared/styles/admin-brand-theme.css"
+// Manager-panel look (white sidebar, light-green page, soft cards) - loaded last so it wins.
+import "@/shared/styles/admin-manager-look.css"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
 const debugError = (...args) => {}
@@ -45,7 +47,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="h-screen bg-neutral-200 flex overflow-hidden">
+    <div className="admin-shell h-screen flex overflow-hidden">
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
@@ -64,7 +66,7 @@ export default function AdminLayout() {
       {/* Main Content Area */}
       <div className={`
         flex-1 flex min-h-0 flex-col transition-all duration-300 ease-in-out min-w-0
-        ${isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-80'}
+        ${isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-72'}
       `}>
         {/* Top Navbar */}
         <AdminNavbar onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
@@ -77,7 +79,7 @@ export default function AdminLayout() {
         )}
 
         {/* Page Content */}
-        <main className="flex-1 min-h-0 w-full max-w-full overflow-x-hidden overflow-y-auto bg-neutral-100">
+        <main className="flex-1 min-h-0 w-full max-w-full overflow-x-hidden overflow-y-auto">
           {/* Quick Commerce pages (ported from Blaze) expect ambient page padding from the layout;
               Food pages already pad themselves per-page, so only QC gets it here. */}
           {isQuickCommerce || isTaxi ? (

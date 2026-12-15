@@ -154,6 +154,13 @@ const accessAdminSidebarMenu = [
   },
 ]
 
+// Icon in a small rounded tile; the active item's tile is solid green (Manager-panel look).
+const NavIcon = ({ Icon, active }) => (
+  <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors", active ? "bg-green-600 text-white" : "bg-neutral-100 text-neutral-500")}>
+    <Icon className="h-4 w-4" />
+  </span>
+)
+
 export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange }) {
   const location = useLocation()
   const isQuickCommerce = location.pathname.startsWith("/admin/quick-commerce")
@@ -421,21 +428,17 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
             }
           }}
           className={cn(
-            "flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all duration-300 ease-out menu-item-animate text-left",
+            "flex items-center gap-3 px-2.5 py-1.5 rounded-xl transition-all duration-300 ease-out menu-item-animate text-left",
             isInSection ? "text-sm font-semibold" : "text-sm",
             isActive(item.path)
-              ? "bg-white/10 text-white border border-white/15 font-semibold"
-              : "text-neutral-300 hover:bg-white/5 hover:text-white",
+              ? "bg-green-50 text-green-800 font-semibold"
+              : "text-neutral-700 hover:bg-neutral-100",
             isCollapsed && "justify-center px-2"
           )}
           style={{ animationDelay: `${index * 0.05}s` }}
           title={isCollapsed ? item.label : undefined}
         >
-          <Icon className={cn(
-            "shrink-0 transition-all duration-300 text-left",
-            isInSection ? "w-4 h-4" : "w-4 h-4",
-            isActive(item.path) ? "text-white scale-110" : "text-neutral-300"
-          )} />
+          <NavIcon Icon={Icon} active={isActive(item.path)} />
           {!isCollapsed && (
             <div className="flex-1 flex items-center justify-between overflow-hidden">
               <span className={cn("text-left truncate", isInSection ? "font-semibold" : "font-medium")}>
@@ -446,10 +449,11 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
                   {badgeCount(item, badges) > 99 ? "99+" : badgeCount(item, badges)}
                 </span>
               )}
+              {isActive(item.path) && <span className="ml-2 h-5 w-1 shrink-0 rounded-full bg-green-600" />}
             </div>
           )}
           {isCollapsed && badgeCount(item, badges) > 0 && (
-            <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-[#dc2626] rounded-full border-2 border-neutral-950 animate-pulse" />
+            <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-[#dc2626] rounded-full border-2 border-white animate-pulse" />
           )}
         </Link>
       )
@@ -466,15 +470,15 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
             <button
               onClick={() => toggleSection(sectionKey)}
               className={cn(
-                "w-full flex items-center justify-center px-2 py-2 rounded-lg transition-all duration-300 ease-out text-sm font-medium",
-                "text-white hover:bg-white/5"
+                "w-full flex items-center justify-center px-2 py-2 rounded-xl transition-all duration-300 ease-out text-sm font-medium",
+                "text-neutral-800 hover:bg-neutral-100"
               )}
               title={item.label}
             >
               <div className="relative">
-                <Icon className="w-4 h-4 shrink-0 text-neutral-300 transition-transform duration-300" />
+                <NavIcon Icon={Icon} />
                 {badgeCount(item, badges) > 0 && (
-                  <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-[#dc2626] rounded-full border-2 border-neutral-950 animate-pulse" />
+                  <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-[#dc2626] rounded-full border-2 border-white animate-pulse" />
                 )}
               </div>
             </button>
@@ -487,12 +491,12 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
           <button
             onClick={() => toggleSection(sectionKey)}
             className={cn(
-              "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg transition-all duration-300 ease-out text-sm font-medium text-left",
-              "text-white hover:bg-white/5"
+              "w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl transition-all duration-300 ease-out text-sm font-medium text-left",
+              "text-neutral-800 hover:bg-neutral-100"
             )}
           >
-            <div className="flex items-center gap-2.5 text-left flex-1 min-w-0">
-              <Icon className="w-4 h-4 shrink-0 text-neutral-300 transition-transform duration-300" />
+            <div className="flex items-center gap-3 text-left flex-1 min-w-0">
+              <NavIcon Icon={Icon} />
               <span className="font-medium text-left truncate">{item.label}</span>
               {badgeCount(item, badges) > 0 && (
                 <span className="shrink-0 bg-[#dc2626] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1 min-w-[18px] text-center">
@@ -501,7 +505,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
               )}
             </div>
             <div className="transition-transform duration-300 shrink-0" style={{ transform: isExpanded ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
-              <ChevronDown className="w-4 h-4 shrink-0 text-neutral-300" />
+              <ChevronDown className="w-4 h-4 shrink-0 text-neutral-400" />
             </div>
           </button>
           {isExpanded && item.subItems && (
@@ -520,14 +524,14 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
                     className={cn(
                       "flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-300 ease-out text-sm font-normal text-left",
                       isActive(subItem.path, allSubPaths)
-                        ? "bg-white/10 text-white font-semibold"
-                        : "text-neutral-300 hover:bg-white/5 hover:text-white"
+                        ? "bg-green-50 text-green-800 font-semibold"
+                        : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
                     )}
                     style={{ animationDelay: `${subIndex * 0.03}s` }}
                   >
                     <span className={cn(
                       "w-1.5 h-1.5 rounded-full shrink-0 transition-all duration-300",
-                      isActive(subItem.path, allSubPaths) ? "bg-white scale-125" : "bg-neutral-400"
+                      isActive(subItem.path, allSubPaths) ? "bg-green-600 scale-125" : "bg-neutral-300"
                     )}></span>
                     <span className="text-left flex-1 truncate">{subItem.label}</span>
                     {badgeCount(subItem, badges) > 0 && (
@@ -599,41 +603,41 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
           width: 2px;
         }
         .admin-sidebar-scroll::-webkit-scrollbar-track {
-          background: rgba(17, 24, 39, 0.4);
+          background: transparent;
         }
         .admin-sidebar-scroll::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.2);
+          background: rgba(0, 0, 0, 0.18);
           border-radius: 10px;
           transition: background 0.2s ease;
         }
         .admin-sidebar-scroll::-webkit-scrollbar-thumb:hover {
-          background: rgba(255, 255, 255, 0.35);
+          background: rgba(0, 0, 0, 0.3);
         }
         .admin-sidebar-scroll:hover::-webkit-scrollbar {
           width: 6px;
         }
         .admin-sidebar-scroll {
           scrollbar-width: thin;
-          scrollbar-color: rgba(255, 255, 255, 0.25) rgba(17, 24, 39, 0.4);
+          scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
         }
       `}</style>
       <div
         className={cn(
-          "bg-neutral-950 border-r border-neutral-800/60 h-screen fixed left-0 top-0 z-50 flex flex-col overflow-hidden",
+          "bg-white border-r border-neutral-200 h-screen fixed left-0 top-0 z-50 flex flex-col overflow-hidden",
           "transform transition-all duration-300 ease-in-out",
           "lg:translate-x-0",
           isOpen ? "translate-x-0" : "-translate-x-full",
-          isCollapsed ? "w-20" : "w-80"
+          isCollapsed ? "w-20" : "w-72"
         )}
       >
         {/* Header with Logo and Brand */}
-        <div className="shrink-0 px-3 py-3 border-b border-neutral-800/60 bg-neutral-900 animate-[fadeIn_0.4s_ease-out]">
+        <div className="shrink-0 px-3 py-3 border-b border-neutral-200 bg-white animate-[fadeIn_0.4s_ease-out]">
           <div className="flex items-center justify-between mb-3">
             {!isCollapsed && (
               <div className="flex items-center gap-2 animate-[slideIn_0.3s_ease-out]">
                 <div className="w-24 h-12 rounded-lg flex items-center justify-center shadow-black/20">
                   <BusinessLogo
-                    className="w-24 h-10 object-contain text-xs font-semibold text-white px-2 truncate"
+                    className="w-24 h-10 object-contain text-xs font-semibold text-neutral-900 px-2 truncate"
                     fallback="name"
                   />
                 </div>
@@ -641,7 +645,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
             )}
             {isCollapsed && (
               <div className="w-full flex items-center justify-center">
-                <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center shadow-lg shadow-black/20 ring-1 ring-white/10">
+                <div className="w-10 h-10 rounded-lg bg-neutral-50 flex items-center justify-center ring-1 ring-neutral-200">
                   <BusinessLogo
                     className="w-10 h-10 object-contain"
                     fallback="logo"
@@ -652,7 +656,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
             <div className="flex items-center gap-2">
               <button
                 onClick={toggleCollapse}
-                className="text-neutral-300 hover:text-white transition-all duration-200 hover:scale-110 p-1.5 rounded-lg hover:bg-white/5"
+                className="text-neutral-500 hover:text-neutral-900 transition-all duration-200 hover:scale-110 p-1.5 rounded-lg hover:bg-neutral-100"
                 title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
               >
                 {isCollapsed ? (
@@ -663,7 +667,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
               </button>
               <button
                 onClick={onClose}
-                className="lg:hidden text-neutral-300 hover:text-white transition-all duration-200 hover:scale-110"
+                className="lg:hidden text-neutral-500 hover:text-neutral-900 transition-all duration-200 hover:scale-110"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -673,7 +677,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
           {/* Admin Panel Label */}
           {!isCollapsed && (
             <div className="mb-3 animate-[slideIn_0.4s_ease-out_0.1s_both]">
-              <h2 className="text-sm font-semibold text-neutral-300 uppercase tracking-wider text-left">
+              <h2 className="text-sm font-semibold text-neutral-500 uppercase tracking-wider text-left">
                 Admin Panel
               </h2>
             </div>
@@ -689,7 +693,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
             ].filter((tab) => canAccessModule(tab.key))
             if (!employee) tabs.push({ key: "access", to: "/admin/access/roles", label: "Access", Icon: ShieldCheck, active: isAccess })
             return (
-              <div className="mb-3 grid grid-cols-2 items-center gap-1 rounded-xl border border-neutral-800 bg-neutral-900 p-1 animate-[slideIn_0.4s_ease-out_0.15s_both]">
+              <div className="mb-3 grid grid-cols-2 items-center gap-1 rounded-xl border border-neutral-200 bg-neutral-100 p-1 animate-[slideIn_0.4s_ease-out_0.15s_both]">
                 {tabs.map(({ key, to, label, Icon, active }, idx) => (
                   <Link
                     key={key}
@@ -697,7 +701,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
                     className={cn(
                       "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold uppercase tracking-wide transition-all",
                       tabs.length % 2 === 1 && idx === tabs.length - 1 && "col-span-2",
-                      active ? "bg-white text-neutral-900 shadow" : "text-neutral-400 hover:text-white"
+                      active ? "bg-green-600 text-white shadow" : "text-neutral-500 hover:text-neutral-900"
                     )}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -718,14 +722,14 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className={cn(
-                  "w-full pl-9 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/40 transition-all duration-200 text-left",
+                  "w-full pl-9 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-green-600/30 focus:border-green-600 transition-all duration-200 text-left",
                   searchQuery ? "pr-9" : "pr-3"
                 )}
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-neutral-400 hover:text-white transition-all duration-200 hover:scale-110 z-10"
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-neutral-400 hover:text-neutral-900 transition-all duration-200 hover:scale-110 z-10"
                   aria-label="Clear search"
                 >
                   <X className="w-4 h-4" />
@@ -740,7 +744,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
         <nav className="admin-sidebar-scroll flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 py-3 space-y-2">
           {filteredMenuData.length === 0 && searchQuery.trim() ? (
             <div className="px-3 py-12 text-left animate-[fadeIn_0.4s_ease-out]">
-              <p className="text-neutral-300 text-sm font-medium text-left">No menu items found</p>
+              <p className="text-neutral-600 text-sm font-medium text-left">No menu items found</p>
               <p className="text-neutral-500 text-sm mt-2 text-left">Try a different search term</p>
             </div>
           ) : (
@@ -754,13 +758,13 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
                   <div
                     key={index}
                     className={cn(
-                      index > 0 ? "mt-4 pt-4 border-t border-neutral-800/60" : "",
+                      index > 0 ? "mt-4 pt-4 border-t border-neutral-200" : "",
                       "animate-[fadeIn_0.4s_ease-out]"
                     )}
                     style={{ animationDelay: `${index * 0.1}s` }}
                   >
                       <div className="px-3 py-2 mb-2 flex items-center justify-between">
-                        <span className="text-neutral-400 font-bold text-sm uppercase tracking-wider text-left">
+                        <span className="text-neutral-400 font-semibold text-[11px] uppercase tracking-[0.15em] text-left">
                           {item.label}
                         </span>
                         {badgeCount(item, badges) > 0 && (
