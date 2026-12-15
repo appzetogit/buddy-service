@@ -32,7 +32,6 @@ export const REVIEWABLE_DOCUMENT_FIELDS = [
 export const REVIEWABLE_SHOP_FIELDS = [
   "alternatePhone",
   "supportEmail",
-  "openingHours",
   "zoneId",
   "zoneSource",
   "zoneName",
@@ -360,6 +359,18 @@ export const restoreStagedFieldsFromSnapshot = (seller, snapshot = {}, stagedPat
     }
     seller[key] = snapshot[key];
   });
+};
+
+/**
+ * Opening hours go live without review. A request for them still waiting from before that
+ * would overwrite the newer hours once approved, so saving new hours removes it.
+ */
+export const dropPendingOpeningHours = (pending) => {
+  if (pending?.proposed?.shopInfo?.openingHours === undefined) return pending;
+  const { openingHours: _dropped, ...shopInfo } = pending.proposed.shopInfo;
+  const { shopInfo: _old, ...proposed } = pending.proposed;
+  if (Object.keys(shopInfo).length) proposed.shopInfo = shopInfo;
+  return Object.keys(proposed).length ? { ...pending, proposed } : undefined;
 };
 
 export const buildDiscardSellerPendingProfileChanges = () => ({

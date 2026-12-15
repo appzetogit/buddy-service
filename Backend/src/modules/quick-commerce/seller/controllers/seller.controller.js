@@ -35,12 +35,14 @@ import { QuickOrder } from "../../models/order.model.js";
 import { resolveQuickOrderCancellationReason } from "../../utils/cancellation.helpers.js";
 import {
   buildSellerProfilePatch,
+  dropPendingOpeningHours,
   mergeSellerPendingProfileChanges,
   restoreStagedFieldsFromSnapshot,
   sellerHadPriorApproval,
   serializeSellerPendingProfileChanges,
   splitSellerReviewablePatch,
 } from "../../shared/pendingProfileChanges.js";
+import { parseOpeningHoursRange } from "../../utils/timeFormat.helpers.js";
 import { getSellerVisibleQuickOrderPaymentFilter, isQuickOrderVisibleToSeller } from "../../utils/sellerOrderVisibility.helpers.js";
 import { resolveQuickOrderCustomer } from "../../utils/customer.helpers.js";
 import { resolveSellerReceivable, resolveSellerEarnings } from "../../utils/sellerReceivable.helpers.js";
@@ -2489,10 +2491,21 @@ export const updateSellerProfileController = async (req, res) => {
       req.body?.openingHours !== undefined ||
       shopInfoBody.openingHours !== undefined
     ) {
-      seller.shopInfo.openingHours = str(
+      const openingHours = str(
         shopInfoBody.openingHours ?? req.body.openingHours,
         "",
       );
+      if (openingHours !== str(seller.shopInfo.openingHours, "")) {
+        // Unreadable hours count as always open, and nobody reviews them.
+        if (openingHours && !parseOpeningHoursRange(openingHours)) {
+          return sendError(res, 400, "Opening hours must look like 9:00 AM - 10:00 PM");
+        }
+        seller.shopInfo.openingHours = openingHours;
+        seller.set(
+          "pendingProfileChanges",
+          dropPendingOpeningHours(seller.toObject().pendingProfileChanges),
+        );
+      }
     }
     if (req.body?.zoneId !== undefined || shopInfoBody.zoneId !== undefined) {
       seller.shopInfo.zoneId = objectIdOrNull(
