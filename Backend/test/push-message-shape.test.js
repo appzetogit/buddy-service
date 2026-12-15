@@ -20,3 +20,10 @@ test('a data-only push draws nothing in the tray', () => {
   assert.equal(m.android.notification, undefined);
   assert.equal(m.android.priority, 'high');
 });
+
+test('offer push tells the over-other-apps card the same time as the text says', async () => {
+  const { buildOfferPushData } = await import('../src/modules/food/orders/services/order.helpers.js');
+  const d = buildOfferPushData({ orderMongoId: 'abc', offerTimeoutSec: 60 });
+  assert.equal(d.acceptTimeoutSeconds, '60');
+  assert.equal(d.offerTimeoutSec, '60');
+});

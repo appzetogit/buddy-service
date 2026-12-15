@@ -2133,6 +2133,8 @@ export function buildOfferPushData(payload) {
     riderEarning: str(p.riderEarning),
     paymentMethod: str(p.paymentMethod),
     offerTimeoutSec: str(p.offerTimeoutSec),
+    // The rider app's over-other-apps card reads this name (it fell back to 45 s without it).
+    acceptTimeoutSeconds: str(p.offerTimeoutSec),
   };
 }
 
