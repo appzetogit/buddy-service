@@ -1,6 +1,5 @@
 import { findTopRiders, endTopRoundAfter } from './topRider.service.js';
 import { stillInsideHuntWindow } from './dispatchWait.service.js';
-import { isHeldFromRiders, RIDER_RELEASE_LEAD_MINUTES } from './order-lifecycle.policy.js';
 import { riderOrders } from '../../delivery/services/riderOrderSources.js';
 import mongoose from 'mongoose';
 import { FoodOrder, FoodSettings } from '../models/order.model.js';
@@ -379,28 +378,6 @@ export async function tryAutoAssign(orderId, options = {}) {
 
   const isObjectId = mongoose.Types.ObjectId.isValid(orderId);
   const FoodOrder = mongoose.model('FoodOrder');
-
-  // Every road to the riders passes here, so this is where a scheduled order waits for its time.
-  const scheduled = isObjectId
-    ? await FoodOrder.findOne({ _id: orderId, scheduledAt: { $ne: null } })
-      .select('scheduledAt fulfillment orderStatus dispatch')
-      .lean()
-    : null;
-  if (scheduled) {
-    if (isHeldFromRiders(scheduled)) return null;
-    if (!scheduled.dispatch?.riderReleasedAt) {
-      await FoodOrder.collection.updateOne({ _id: scheduled._id }, { $set: { 'dispatch.riderReleasedAt': new Date() } });
-    }
-    const picked = scheduled.dispatch?.preassignedPartnerId;
-    if (picked && !scheduled.dispatch?.deliveryPartnerId) {
-      try {
-        const { assignDeliveryPartnerAdmin } = await import('./order.service.js');
-        return await assignDeliveryPartnerAdmin(String(scheduled._id), String(picked), null);
-      } catch (err) {
-        logger.warn(`[ScheduledOrders] Pre-assigned rider could not be set for ${scheduled._id}: ${err.message}`);
-      }
-    }
-  }
 
   const order = await FoodOrder.findOneAndUpdate(
     {
@@ -798,9 +775,6 @@ export async function resendDeliveryNotificationRestaurant(orderId, restaurantId
 
   if (order.dispatch?.status === 'accepted') {
     throw new ValidationError('A delivery partner has already accepted this order.');
-  }
-  if (isHeldFromRiders(order)) {
-    throw new ValidationError(`Riders get this scheduled order ${RIDER_RELEASE_LEAD_MINUTES} minutes before its slot.`);
   }
 
   const paymentMethod = String(order.payment?.method || 'cash').toLowerCase();

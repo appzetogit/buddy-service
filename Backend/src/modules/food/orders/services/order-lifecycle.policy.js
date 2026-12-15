@@ -21,25 +21,6 @@ export const MAX_DRIVERS_PER_ORDER = 2;
  * Both sides import this one constant so they can never drift apart.
  */
 export const MIN_SCHEDULE_LEAD_MINUTES = 30;
-/** A scheduled delivery goes to riders this long before its slot, once the restaurant has accepted it. */
-export const RIDER_RELEASE_LEAD_MINUTES = 15;
-
-/** When a scheduled delivery may go to riders (ms), or null for instant and self-pickup orders. */
-export function riderReleaseAt(order) {
-  if (!order?.scheduledAt || order.fulfillment === 'pickup') return null;
-  return new Date(order.scheduledAt).getTime() - RIDER_RELEASE_LEAD_MINUTES * 60 * 1000;
-}
-
-/**
- * A scheduled delivery no rider may get yet: the restaurant has not accepted it, or its slot is more
- * than RIDER_RELEASE_LEAD_MINUTES away. The restaurant itself is told MIN_SCHEDULE_LEAD_MINUTES ahead.
- */
-export function isHeldFromRiders(order, now = Date.now()) {
-  const releaseAt = riderReleaseAt(order);
-  if (releaseAt == null) return false;
-  return now < releaseAt || ['scheduled', 'created'].includes(order.orderStatus);
-}
-
 /** Don't let a cart's pricing/menu snapshot go stale against a slot a week+ out. */
 export const MAX_SCHEDULE_LEAD_DAYS = 7;
 

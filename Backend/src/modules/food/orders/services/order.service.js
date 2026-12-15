@@ -1,6 +1,5 @@
 import { HIDE_REFUSED, canHideOrder, hideOrder } from '../../../../core/admin/hideOrder.js';
 import { getDispatchWaitSettings, foodHuntLimitMs, huntStartedAt } from './dispatchWait.service.js';
-import { gigPartnerIdsForTime } from '../../../common/gigs/gig.service.js';
 import mongoose from 'mongoose';
 import { FoodOrder, FoodSettings } from '../models/order.model.js';
 import { FoodCheckoutSession } from '../models/foodCheckoutSession.model.js';
@@ -91,9 +90,6 @@ import {
   assertMultiOrderAllowed,
   assertValidScheduledAt,
   MIN_SCHEDULE_LEAD_MINUTES,
-  RIDER_RELEASE_LEAD_MINUTES,
-  isHeldFromRiders,
-  riderReleaseAt,
   assertCanCancel,
   assertCanShareSecondDriver,
   computeDroppedRestaurantRefundAmount,
@@ -199,15 +195,6 @@ async function startPickupOrder(order) {
   order.dispatch.acceptedAt = new Date();
   await order.save();
   await notifyRestaurantNewOrder(order);
-}
-
-/** Rings every restaurant of the order that still has items in it. */
-async function notifyOrderRestaurants(order, options) {
-  const ids = [...new Set((order.pickups || [])
-    .filter((p) => isActivePickup(p))
-    .map((p) => String(p.restaurantId || ''))
-    .filter(Boolean))];
-  for (const id of ids.length ? ids : [null]) await notifyRestaurantNewOrder(order, id, options);
 }
 
 export async function createOrder(userId, dto, options = {}) {
@@ -1281,14 +1268,10 @@ export async function cancelOrderNoDriverFound(orderId) {
 
   const order = await FoodOrder.findOne({
     ...identity,
-    $or: [
-      { orderStatus: { $in: ['created', 'scheduled'] } },
-      // Scheduled: the restaurant accepts before the rider hunt, so the order is already past 'created'.
-      { scheduledAt: { $ne: null }, orderStatus: { $in: ['confirmed', 'preparing', 'ready_for_pickup', 'ready'] } },
-    ],
+    orderStatus: { $in: ['created', 'scheduled'] },
     'dispatch.status': { $in: ['unassigned', 'offered', 'assigned'] },
   });
-  if (!order || isHeldFromRiders(order)) return null;
+  if (!order) return null;
 
   // A scheduled order is never auto-cancelled for lack of a rider: it waits for the admin to assign one.
   if (order.scheduledAt) {
@@ -1783,43 +1766,6 @@ export async function recoverStuckOrders() {
       }
     }
 
-    // 3b. Scheduled deliveries ask the restaurant first, with no rider waiting. Remind it until the order
-    //     opens to riders; RESTAURANT_ACK_TIMEOUT_MS after that the same auto-cancel + refund applies.
-    const scheduledAwaitingAck = await FoodOrder.find({
-      orderStatus: 'created',
-      scheduledAt: { $gt: new Date(now.getTime() - 60 * 60 * 1000) },
-      fulfillment: { $ne: 'pickup' },
-      'dispatch.status': 'unassigned',
-    });
-    for (const order of scheduledAwaitingAck) {
-      try {
-        const live = [...(order.statusHistory || [])].reverse().find((h) => h.to === 'created');
-        const activatedAt = new Date(live?.at || order.createdAt).getTime();
-        if (now.getTime() >= Math.max(activatedAt, riderReleaseAt(order)) + RESTAURANT_ACK_TIMEOUT_MS) {
-          await finalizeRestaurantRejectionExhausted(
-            order,
-            order.restaurantId,
-            'Restaurant did not respond in time. Order auto-cancelled and refund initiated where applicable.',
-          );
-          continue;
-        }
-        const lastRing = order.dispatch?.restaurantAckResendAt;
-        const quietFor = now.getTime() - (lastRing ? new Date(lastRing).getTime() : activatedAt);
-        if (quietFor < (lastRing ? RESTAURANT_ACK_TIMEOUT_MS : RESTAURANT_ACK_RESEND_MS)) continue;
-        await notifyOrderRestaurants(order, { freshNotify: true });
-        if (!order.dispatch?.restaurantAckResendAt) {
-          await notifyOwnersSafely([{ ownerType: 'ADMIN', ownerId: 'GLOBAL' }], {
-            title: 'Restaurant not responding',
-            body: `Scheduled order #${order.order_id || order._id} is waiting; the restaurant has not accepted yet.`,
-            data: { type: 'restaurant_ack_pending', orderId: order._id.toString() },
-          });
-        }
-        await FoodOrder.collection.updateOne({ _id: order._id }, { $set: { 'dispatch.restaurantAckResendAt': new Date() } });
-      } catch (err) {
-        logger.warn(`Watchdog: scheduled restaurant-ack failed for ${order._id}: ${err.message}`);
-      }
-    }
-
     // 4. Auto-cancel orders with no accepted driver (see NO_DRIVER_AUTO_CANCEL_MS)
     //
     // Age is measured from when the DRIVER HUNT started, not from createdAt, and 'scheduled'
@@ -1831,24 +1777,15 @@ export async function recoverStuckOrders() {
     //    order scheduled for tonight died minutes after checkout.
     //  - Once activated it becomes 'created' but keeps its original createdAt (hours old), so a
     //    createdAt-based age cancelled it instantly, before a single rider was offered.
-    //  - A scheduled order hunts after the restaurant accepted, so it is matched past 'created' too;
-    //    cancelOrderNoDriverFound hands it to the admin instead of cancelling.
     const huntCandidates = await FoodOrder.find({
-      $or: [
-        { orderStatus: 'created' },
-        {
-          orderStatus: { $in: ['confirmed', 'preparing', 'ready_for_pickup'] },
-          scheduledAt: { $gt: new Date(now.getTime() - 60 * 60 * 1000) },
-          'dispatch.needsAdminAssign': { $ne: true },
-        },
-      ],
+      orderStatus: 'created',
       'dispatch.status': { $in: ['unassigned', 'offered', 'assigned'] },
       'dispatch.acceptedAt': { $exists: false },
     });
 
     const waitSettings = await getDispatchWaitSettings();
     const noRiderTimeout = huntCandidates.filter(
-      (order) => !isHeldFromRiders(order, now.getTime()) && now.getTime() - huntStartedAt(order) > foodHuntLimitMs(order, waitSettings),
+      (order) => now.getTime() - huntStartedAt(order) > foodHuntLimitMs(order, waitSettings),
     );
 
     // Any cancelled COD order (whatever path cancelled it) still holding an advance gets it back in the wallet.
@@ -2327,13 +2264,7 @@ export async function listOrdersRestaurant(restaurantId, query) {
       ],
     },
     // Self pickup has no rider: the restaurant sees it straight away.
-    // A scheduled delivery asks the restaurant first; its rider comes 15 minutes before the slot.
-    {
-      $or: [
-        { 'dispatch.status': { $in: ['accepted', 'not_required'] } },
-        { scheduledAt: { $ne: null }, restaurantNotifiedForSchedule: true },
-      ],
-    },
+    { 'dispatch.status': { $in: ['accepted', 'not_required'] } },
     {
       $or: [
         { 'payment.method': { $in: ['cash', 'wallet'] } },
@@ -3832,14 +3763,6 @@ export async function assignDeliveryPartnerAdmin(
     throw new ValidationError("Delivery partner not available");
   }
 
-  if (!previousPartnerId && isHeldFromRiders(order)) {
-    // Too early for a rider: remember the pick, tryAutoAssign hands it over when the order opens to riders.
-    order.dispatch.preassignedPartnerId = new mongoose.Types.ObjectId(deliveryPartnerId);
-    order.dispatch.needsAdminAssign = false;
-    await order.save();
-    return normalizeOrderForClient(order);
-  }
-
   const previousPartner = previousPartnerId
     ? partnerById.get(String(previousPartnerId))
     : null;
@@ -5009,29 +4932,7 @@ export async function activateFoodOrdersWaitingForRestaurant({ restaurantId = nu
   return ready;
 }
 
-/** Opens scheduled deliveries to riders RIDER_RELEASE_LEAD_MINUTES before their slot (once each). */
-async function releaseScheduledOrdersToRiders() {
-  const now = Date.now();
-  const due = await FoodOrder.find({
-    scheduledAt: { $gt: new Date(now - 60 * 60 * 1000), $lte: new Date(now + RIDER_RELEASE_LEAD_MINUTES * 60 * 1000) },
-    fulfillment: { $ne: 'pickup' },
-    orderStatus: { $in: ['confirmed', 'preparing', 'ready_for_pickup'] },
-    'dispatch.status': 'unassigned',
-    'dispatch.riderReleasedAt': null,
-  }).select('_id').lean();
-  for (const { _id } of due) {
-    try {
-      await tryAutoAssign(_id);
-    } catch (err) {
-      logger.error(`[ScheduledOrders] Auto-assign failed for ${_id}: ${err.message}`);
-    }
-  }
-}
-
 export async function processScheduledOrderAlerts() {
-  await releaseScheduledOrdersToRiders().catch((err) =>
-    logger.error(`[ScheduledOrders] opening orders to riders failed: ${err.message}`),
-  );
   // Orders waiting for a switched-off restaurant become due here once it is back.
   await activateFoodOrdersWaitingForRestaurant().catch((err) =>
     logger.warn(`[ScheduledOrders] waiting-for-restaurant check failed: ${err.message}`),
@@ -5098,7 +4999,7 @@ export async function processScheduledOrderAlerts() {
           title: "Scheduled Order Activated! 🍔",
           body: order.fulfillment === 'pickup'
             ? `Your scheduled pickup order #${order.order_id || order._id} is now with the restaurant.`
-            : `Your scheduled order #${order.order_id || order._id} ${order.scheduledAt ? 'is now with the restaurant.' : 'is now active and we are searching for a rider.'}`,
+            : `Your scheduled order #${order.order_id || order._id} is now active and we are searching for a rider.`,
           data: {
             type: "order_created",
             orderId: String(order._id),
@@ -5118,18 +5019,14 @@ export async function processScheduledOrderAlerts() {
         continue;
       }
 
-      // Scheduled delivery: the kitchen starts now, riders get it closer to the slot (isHeldFromRiders).
-      // With no gig rider for the slot the admin hears now, not 15 minutes before it.
-      if (order.scheduledAt) {
-        await notifyOrderRestaurants(order);
+      // The admin already picked a rider for this scheduled order: hand it over now instead of hunting.
+      if (order.dispatch?.preassignedPartnerId) {
         try {
-          if (!order.dispatch?.preassignedPartnerId && (await gigPartnerIdsForTime('food', order.scheduledAt)).size === 0) {
-            await dispatchService.parkScheduledOrderForAdmin(order, 'no_gig_rider');
-          }
-        } catch (parkErr) {
-          logger.warn(`[ScheduledOrders] Gig rider check failed for ${order._id}: ${parkErr.message}`);
+          await assignDeliveryPartnerAdmin(order._id.toString(), String(order.dispatch.preassignedPartnerId), null);
+          continue;
+        } catch (assignErr) {
+          logger.warn(`[ScheduledOrders] Pre-assigned rider could not be set for ${order._id}: ${assignErr.message}`);
         }
-        continue;
       }
 
       // Trigger automatic rider assignment

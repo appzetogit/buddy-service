@@ -231,9 +231,7 @@ const dispatchSchema = new mongoose.Schema(
         needsAdminAssign: { type: Boolean, default: false },
         needsAdminAssignReason: { type: String, default: '' },
         needsAdminAssignAt: { type: Date, default: null },
-        /** When a scheduled order was opened to riders (15 minutes before its slot, after the restaurant accepted). */
-        riderReleasedAt: { type: Date, default: null },
-        /** Rider the admin picked early; the order is handed to them when it opens to riders. */
+        /** Rider the admin picked before the order activated; assigned the moment it goes live. */
         preassignedPartnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'FoodDeliveryPartner', default: null },
         /** The current rider was chosen by the admin (not hunted): gig rules do not block them. */
         assignedByAdmin: { type: Boolean, default: false }
