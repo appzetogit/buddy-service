@@ -1,4 +1,5 @@
 import axiosInstance from "@core/api/axios";
+import { runBulkJob } from "../../../shared/utils/bulkJob.js";
 import { getWithDedupe, invalidateCache } from "@core/api/dedupe";
 
 const normalizeResponse = (response) => {
@@ -74,11 +75,17 @@ export const sellerApi = {
 
   // Raw response (not run through call()) so callers get the same
   // { data: { created, failed, totalRows } } shape as the food module's bulk upload.
-  bulkUploadProductsExcel: (formData, config = {}) =>
-    axiosInstance.post("/seller/products/bulk-upload", formData, { timeout: 600000, ...config }).then((res) => {
-      bustSellerGetCache("/seller/products", "/seller/stats");
+  bulkUploadProductsExcel: (formData, config = {}) => {
+    formData.append("async", "true");
+    return runBulkJob({
+      config,
+      send: (cfg) => axiosInstance.post("/seller/products/bulk-upload", formData, { timeout: 600000, ...cfg }),
+      poll: (id) => axiosInstance.get(`/seller/products/bulk-upload/${id}`),
+    }).then((res) => {
+      bustSellerGetCache("/seller/products", "/seller/stats"); // after the import, so the list shows the new products
       return res;
-    }),
+    });
+  },
 
   updateProduct: (productId, formData) =>
     call(

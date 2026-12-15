@@ -14,6 +14,7 @@ import * as orderController from '../../orders/controllers/order.controller.js';
 import { getAdminPageController, upsertAdminPageController } from '../controllers/pageContent.controller.js';
 import { upload } from '../../../../middleware/upload.js';
 import { bulkUpload } from '../../../../middleware/bulkUpload.js';
+import { bulkJobStatus } from '../../../common/bulkJob/bulkJob.js';
 import {
     bulkUploadFoodsAdmin,
     bulkUploadAddonsAdmin,
@@ -155,6 +156,7 @@ router.patch('/foods/:id/reject', invFood, foodApprovalController.rejectFoodItem
 
 // ----- Bulk Upload (Excel + images) -----
 router.get('/foods/bulk-template', downloadFoodTemplateAdmin);
+router.get('/foods/bulk-upload/:jobId', bulkJobStatus);
 router.post('/foods/bulk-upload', invFood, bulkUpload.fields([{ name: 'file', maxCount: 1 }, { name: 'images', maxCount: 300 }]), bulkUploadFoodsAdmin);
 router.get('/addons/bulk-template', downloadAddonTemplateAdmin);
 router.post('/addons/bulk-upload', invAddon, bulkUpload.fields([{ name: 'file', maxCount: 1 }, { name: 'images', maxCount: 300 }]), bulkUploadAddonsAdmin);

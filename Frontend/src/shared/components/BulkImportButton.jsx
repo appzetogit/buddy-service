@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Progress of one bulk import. value: null (idle), 0-100 (bytes sent), "done".
- * Only the upload is measurable; once 100% is sent the server is still working, which the button says.
+ * Progress of one bulk import. value: null (idle), 0-99 (running), "done".
+ * Sending the file is the first 15%; the rest is the rows the server has imported so far (see runBulkJob).
+ * 100% is only shown as "done", once the import has really finished.
  */
+const UPLOAD_SHARE = 15;
 export function useUploadProgress() {
   const [value, setValue] = useState(null);
   const timer = useRef();
@@ -14,7 +16,9 @@ export function useUploadProgress() {
       clearTimeout(timer.current);
       setValue(0);
     },
-    onUploadProgress: (e) => setValue(e.total ? Math.round((e.loaded * 100) / e.total) : 0),
+    onUploadProgress: (e) => setValue(e.total ? Math.round((e.loaded * UPLOAD_SHARE) / e.total) : 0),
+    onJobProgress: (processed, total) =>
+      setValue((prev) => Math.min(99, Math.max(typeof prev === "number" ? prev : 0, UPLOAD_SHARE + Math.round(((100 - UPLOAD_SHARE) * processed) / (total || 1))))),
     done: () => {
       setValue("done");
       timer.current = setTimeout(() => setValue(null), 4000);
@@ -25,7 +29,6 @@ export function useUploadProgress() {
 
 const label = (value, idle) => {
   if (value === "done") return "Done ✓ 100%";
-  if (value === 100) return "Uploaded 100% · Processing, please wait…";
   if (typeof value === "number") return `Uploading ${value}%`;
   return idle;
 };
@@ -38,7 +41,7 @@ export default function BulkImportButton({ progress, disabled, className = "", i
     <button type="submit" disabled={disabled || busy} className={`relative overflow-hidden ${className}`}>
       {busy && (
         <span
-          className={`absolute inset-y-0 left-0 bg-white/30 transition-[width] duration-200 ${value === 100 ? "animate-pulse" : ""}`}
+          className={`absolute inset-y-0 left-0 bg-white/30 transition-[width] duration-200 `}
           style={{ width: `${value}%` }}
         />
       )}

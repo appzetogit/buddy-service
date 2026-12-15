@@ -1,4 +1,5 @@
 import axiosInstance from '@food/api/axios';
+import { runBulkJob } from '../../../../shared/utils/bulkJob.js';
 
 const emptyResponse = (result = {}) =>
   Promise.resolve({
@@ -282,11 +283,18 @@ export const adminApi = {
     responseType: 'blob',
   }),
 
-  bulkUploadProductsExcel: (formData, config = {}) => axiosInstance.post('/quick-commerce/admin/products/bulk-upload', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-    timeout: 600000, // the server downloads every image URL
-    ...config,
-  }),
+  bulkUploadProductsExcel: (formData, config = {}) => {
+    formData.append('async', 'true');
+    return runBulkJob({
+      config,
+      send: (cfg) => axiosInstance.post('/quick-commerce/admin/products/bulk-upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 600000, // the server downloads every image URL
+        ...cfg,
+      }),
+      poll: (id) => axiosInstance.get(`/quick-commerce/admin/products/bulk-upload/${id}`),
+    });
+  },
 
   getOrders: (params) => axiosInstance.get('/quick-commerce/admin/orders', { params }),
   deleteOrder: (orderId) => axiosInstance.delete(`/quick-commerce/admin/orders/${orderId}`),

@@ -92,7 +92,7 @@ export default function BulkUploadProducts() {
       data.append('file', excelFile);
       imageFiles.forEach((file) => data.append('images', file));
 
-      const res = await adminApi.bulkUploadProductsExcel(data, { onUploadProgress: progress.onUploadProgress });
+      const res = await adminApi.bulkUploadProductsExcel(data, { onUploadProgress: progress.onUploadProgress, onJobProgress: progress.onJobProgress });
       progress.done();
       const result = res?.data?.data || res?.data?.result || {};
       setBulkResult(result);

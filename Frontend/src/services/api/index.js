@@ -3,6 +3,7 @@
  */
 
 import apiClient from "./axios.js";
+import { runBulkJob } from "../../shared/utils/bulkJob.js";
 import { API_ENDPOINTS } from "./config.js";
 import * as authService from "./auth.js";
 import {
@@ -638,12 +639,14 @@ export const adminAPI = {
       responseType: "blob",
       contextModule: "admin",
     }),
-  bulkUploadFoodsExcel: (formData, config = {}) =>
-    apiClient.post("/food/admin/foods/bulk-upload", formData, {
-      timeout: 600000, // the server downloads every image URL
-      contextModule: "admin",
-      ...config,
-    }),
+  bulkUploadFoodsExcel: (formData, config = {}) => {
+    formData.append("async", "true");
+    return runBulkJob({
+      config,
+      send: (cfg) => apiClient.post("/food/admin/foods/bulk-upload", formData, { timeout: 600000, contextModule: "admin", ...cfg }),
+      poll: (id) => apiClient.get(`/food/admin/foods/bulk-upload/${id}`, { contextModule: "admin" }),
+    });
+  },
   /** Food approvals (admin) - pending items created by restaurants */
   getPendingFoodApprovals: (params = {}) =>
     apiClient.get("/food/admin/foods/pending-approvals", {
@@ -1555,12 +1558,14 @@ export const restaurantAPI = {
       responseType: "blob",
       contextModule: "restaurant",
     }),
-  bulkUploadFoodsExcel: (formData, config = {}) =>
-    apiClient.post("/food/restaurant/foods/bulk-upload", formData, {
-      timeout: 600000, // the server downloads every image URL
-      contextModule: "restaurant",
-      ...config,
-    }),
+  bulkUploadFoodsExcel: (formData, config = {}) => {
+    formData.append("async", "true");
+    return runBulkJob({
+      config,
+      send: (cfg) => apiClient.post("/food/restaurant/foods/bulk-upload", formData, { timeout: 600000, contextModule: "restaurant", ...cfg }),
+      poll: (id) => apiClient.get(`/food/restaurant/foods/bulk-upload/${id}`, { contextModule: "restaurant" }),
+    });
+  },
   getAddonBulkTemplate: () =>
     apiClient.get("/food/restaurant/addons/bulk-template", {
       responseType: "blob",

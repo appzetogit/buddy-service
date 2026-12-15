@@ -6,6 +6,7 @@ import {
     generateSellerTemplateBuffer
 } from '../services/bulkImport.service.js';
 import { assertTemplateOwner } from '../../../food/shared/bulkImage.js';
+import { respondBulk } from '../../../common/bulkJob/bulkJob.js';
 
 const sellerScope = (req) => req.user?.userId;
 
@@ -30,8 +31,11 @@ export async function bulkUploadProductsExcelController(req, res, next) {
         const rows = await parseWorkbookRows(file.buffer);
         if (rows.length === 0) return sendError(res, 400, 'No data rows found in the excel file');
         const imagesMap = buildImageMap(req.files?.images || []);
-        const data = await bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun: req.body?.dryRun === 'true' });
-        return sendResponse(res, 200, 'Bulk product upload processed', data);
+        return await respondBulk(req, res, {
+            message: 'Bulk product upload processed',
+            total: rows.length,
+            run: (tick) => bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun: req.body?.dryRun === 'true', onProgress: tick }),
+        });
     } catch (error) {
         next(error);
     }
@@ -53,8 +57,11 @@ export async function bulkUploadProductsExcelAdminController(req, res, next) {
         const rows = await parseWorkbookRows(file.buffer);
         if (rows.length === 0) return sendError(res, 400, 'No data rows found in the excel file');
         const imagesMap = buildImageMap(req.files?.images || []);
-        const data = await bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun: req.body?.dryRun === 'true', isAdmin: true });
-        return sendResponse(res, 200, 'Bulk product upload processed', data);
+        return await respondBulk(req, res, {
+            message: 'Bulk product upload processed',
+            total: rows.length,
+            run: (tick) => bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun: req.body?.dryRun === 'true', isAdmin: true, onProgress: tick }),
+        });
     } catch (error) {
         next(error);
     }

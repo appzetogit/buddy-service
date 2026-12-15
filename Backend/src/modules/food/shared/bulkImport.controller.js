@@ -7,6 +7,7 @@ import {
     generateTemplateBuffer,
 } from './bulkImport.service.js';
 import { assertTemplateOwner } from './bulkImage.js';
+import { respondBulk } from '../../common/bulkJob/bulkJob.js';
 
 async function runBulkImport(req, res, next, { kind, isAdmin, restaurantId }) {
     try {
@@ -18,10 +19,10 @@ async function runBulkImport(req, res, next, { kind, isAdmin, restaurantId }) {
         // Admin picks one restaurant in the panel; without it the sheet's "Restaurant Name" column is used.
         if (isAdmin) restaurantId = String(req.body?.restaurantId || '').trim() || undefined;
         if (restaurantId) await assertTemplateOwner(file.buffer, restaurantId, { required: isAdmin });
-        const data = kind === 'food'
-            ? await bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, dryRun: req.body?.dryRun === 'true' })
-            : await bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId });
-        return sendResponse(res, 200, 'Bulk upload processed', data);
+        const run = (tick) => (kind === 'food'
+            ? bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, dryRun: req.body?.dryRun === 'true', onProgress: tick })
+            : bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId }));
+        return await respondBulk(req, res, { message: 'Bulk upload processed', total: rows.length, run });
     } catch (error) {
         next(error);
     }

@@ -81,7 +81,7 @@ export default function AdminBulkUploadFoods() {
       data.append("file", excelFile);
       imageFiles.forEach((file) => data.append("images", file));
 
-      const res = await adminAPI.bulkUploadFoodsExcel(data, { onUploadProgress: progress.onUploadProgress });
+      const res = await adminAPI.bulkUploadFoodsExcel(data, { onUploadProgress: progress.onUploadProgress, onJobProgress: progress.onJobProgress });
       progress.done();
       const result = res?.data?.data || {};
       setBulkResult(result);

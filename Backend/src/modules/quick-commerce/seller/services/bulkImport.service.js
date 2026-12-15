@@ -229,7 +229,7 @@ async function runController(controller, req) {
 const pathOf = (row) => row.categorypath
     || [row.headercategory || row.header, row.category, row.subcategory].filter(Boolean).join('>');
 
-export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun = false, isAdmin = false }) {
+export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun = false, isAdmin = false, onProgress }) {
     const ok = [];
     const created = [];
     const updated = [];
@@ -239,7 +239,9 @@ export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryR
     const docs = await QuickCategory.find({}).select('name type parentId isActive status approvalStatus').lean();
     const allPaths = rows.map(pathOf).filter(Boolean);
 
+    let rowsDone = 0;
     for (const row of rows) {
+        onProgress?.(rowsDone++);
         const name = String(row.productname || row.name || '').trim();
         const pathText = pathOf(row);
         const view = {

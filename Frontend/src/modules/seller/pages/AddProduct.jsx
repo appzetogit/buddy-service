@@ -554,7 +554,7 @@ const AddProduct = () => {
       data.append("file", excelFile);
       imageFiles.forEach((file) => data.append("images", file));
 
-      const res = await sellerApi.bulkUploadProductsExcel(data, { onUploadProgress: progress.onUploadProgress });
+      const res = await sellerApi.bulkUploadProductsExcel(data, { onUploadProgress: progress.onUploadProgress, onJobProgress: progress.onJobProgress });
       progress.done();
       const result = res?.data?.data || {};
       setBulkResult(result);
@@ -764,12 +764,12 @@ const AddProduct = () => {
                   </div>
                   <div className="space-y-2">
                     <h3 className="text-lg font-black text-slate-800">
-                      {progress.value === 100 ? "Processing your file…" : `Uploading ${progress.value ?? 0}%`}
+                      {progress.value === "done" ? "Done ✓ 100%" : `Uploading ${progress.value ?? 0}%`}
                     </h3>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                       <div
-                        className={`h-full rounded-full bg-green-600 transition-[width] duration-200 ${progress.value === 100 ? "animate-pulse" : ""}`}
-                        style={{ width: `${progress.value ?? 0}%` }}
+                        className={`h-full rounded-full bg-green-600 transition-[width] duration-200`}
+                        style={{ width: `${progress.value === "done" ? 100 : progress.value ?? 0}%` }}
                       />
                     </div>
                     <p className="text-sm text-slate-500 font-medium leading-relaxed">

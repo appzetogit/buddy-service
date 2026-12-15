@@ -118,6 +118,7 @@ import {
   bulkUploadProductsExcelAdminController,
 } from "../seller/controllers/bulkImport.controller.js";
 import { bulkUpload } from "../../../middleware/bulkUpload.js";
+import { bulkJobStatus } from "../../common/bulkJob/bulkJob.js";
 
 // Mounted behind `authMiddleware, requireRoles('ADMIN')` at the router.use() call site
 // (routes/index.js) — Buddy only has one admin role (superadmin), so there's no
@@ -175,6 +176,7 @@ router.delete("/products", bulkRemoveProducts);
 
 // Bulk Upload (Excel + images). Admin picks the seller via the `sellerId` form field.
 // router.get("/products/bulk-template", downloadProductBulkTemplateAdmin);  (moved above /products/:productId)
+router.get("/products/bulk-upload/:jobId", bulkJobStatus);
 router.post(
   "/products/bulk-upload",
   bulkUpload.fields([{ name: "file", maxCount: 1 }, { name: "images", maxCount: 300 }]),

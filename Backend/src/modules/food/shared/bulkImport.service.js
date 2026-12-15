@@ -132,7 +132,7 @@ const parseFoodType = (value) => {
 const exactName = (name) => ({ $regex: `^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' });
 
 /** `dryRun` = validate only: every problem of every row is reported and nothing is saved. */
-export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, dryRun = false, folder = 'food/items' }) {
+export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, dryRun = false, folder = 'food/items', onProgress }) {
     const { createFood, updateFood } = await import('../admin/services/admin.service.js');
     const { createRestaurantFood, updateRestaurantFood } = await import('../restaurant/services/restaurantFood.service.js');
     const { createRestaurantCategory } = await import('../restaurant/services/restaurantCategory.service.js');
@@ -146,7 +146,9 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
     const preview = []; // one entry per excel row, shown as the overview table
     const newCategories = [];
 
+    let rowsDone = 0;
     for (const row of rows) {
+        onProgress?.(rowsDone++);
         const name = String(row.foodname || row.name || '').trim();
         const view = {
             row: row.rowNumber, name, category: row.category || row.categoryname || '', newCategory: false,

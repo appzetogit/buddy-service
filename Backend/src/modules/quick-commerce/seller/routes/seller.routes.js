@@ -50,6 +50,7 @@ import {
   bulkUploadProductsExcelController,
 } from "../controllers/bulkImport.controller.js";
 import { bulkUpload } from "../../../../middleware/bulkUpload.js";
+import { bulkJobStatus } from "../../../common/bulkJob/bulkJob.js";
 import {
   getSellerBusinessCategoriesController,
   updateSellerBusinessCategoriesController,
@@ -114,6 +115,7 @@ router.get("/products/:productId", ...sellerOnly, getSellerProductByIdController
 
 router.post("/products", ...sellerOnly, productUpload, createSellerProductController);
 router.post("/products/bulk", ...sellerOnly, upload.single("csvFile"), bulkUploadSellerProductsController);
+router.get("/products/bulk-upload/:jobId", ...sellerOnly, bulkJobStatus);
 router.post(
   "/products/bulk-upload",
   ...sellerOnly,
