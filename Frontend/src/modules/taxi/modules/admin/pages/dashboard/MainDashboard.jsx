@@ -343,19 +343,21 @@ const MainDashboard = () => {
             { label: "Verified Drivers", value: approvedDrivers, sub: `${live.onlineDrivers ?? 0} active & online`, icon: UserCheck, cardBg: "bg-gradient-to-br from-violet-600 to-violet-700" },
             { label: "Fleet Capacity", value: `${fleetUtilization}%`, sub: `${live.driversOnTrip ?? 0} on a trip`, icon: TrendingUp, cardBg: "bg-gradient-to-br from-slate-800 to-slate-900" }
           ].map((kpi, idx) => {
-            const wash = ['bg-emerald-200/40', 'bg-teal-200/40', 'bg-sky-200/40', 'bg-indigo-200/40', 'bg-purple-200/40', 'bg-orange-200/40'][idx % 6];
-            const iconText = ['text-emerald-600', 'text-teal-600', 'text-sky-600', 'text-indigo-600', 'text-purple-600', 'text-orange-600'][idx % 6];
+            const hue = ['#16a34a', '#14b8a6', '#3b82f6', '#a855f7', '#f59e0b', '#f97316'][idx % 6];
             return (
-              <div key={idx} className="group relative overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-                <div className={`absolute inset-0 opacity-40 transition-opacity duration-300 group-hover:opacity-60 ${wash}`} />
-                <div className="relative z-10 flex items-center justify-between px-4 py-4">
-                  <div className="mr-2 min-w-0 flex-1">
-                    <p className="mb-1 truncate text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">{kpi.label}</p>
-                    <p className="mb-1 truncate text-xl font-bold leading-tight text-neutral-900">{isLoading ? '...' : kpi.value}</p>
-                    <p className="line-clamp-1 text-[10px] font-medium text-neutral-500">{kpi.sub}</p>
+              <div
+                key={idx}
+                style={{ borderColor: hue, borderWidth: 1.5, boxShadow: `0 1px 2px rgb(0 0 0 / 0.04), 0 10px 20px -14px ${hue}` }}
+                className="group relative overflow-hidden rounded-2xl border-solid bg-[#ffffff] transition-all duration-300 hover:-translate-y-0.5"
+              >
+                <div className="relative z-10 flex items-center justify-between gap-3 px-5 py-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="mb-1.5 truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">{kpi.label}</p>
+                    <p className="mb-1 truncate text-[1.65rem] font-extrabold leading-tight tracking-tight text-neutral-900">{isLoading ? '...' : kpi.value}</p>
+                    <p className="line-clamp-1 text-xs font-medium text-neutral-500">{kpi.sub}</p>
                   </div>
-                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/90 shadow-sm ring-1 ring-neutral-200 transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 ${iconText}`}>
-                    <kpi.icon size={18} strokeWidth={2.2} />
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: `${hue}1f`, color: hue }}>
+                    <kpi.icon size={20} strokeWidth={2.2} />
                   </div>
                 </div>
               </div>

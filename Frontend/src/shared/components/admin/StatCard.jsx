@@ -116,23 +116,22 @@ export function LegacyStatCard({
    tracked uppercase label, bold value, 10px helper, icon in a white rounded chip on the right.
    Same props as before; the old card is still available as LegacyStatCard.
    ========================================================================== */
-const ACCENTS = [
-  ["bg-emerald-200/40", "text-emerald-600"],
-  ["bg-indigo-200/40", "text-indigo-600"],
-  ["bg-amber-200/40", "text-amber-600"],
-  ["bg-purple-200/40", "text-purple-600"],
-  ["bg-blue-200/40", "text-blue-600"],
-  ["bg-rose-200/40", "text-rose-600"],
-  ["bg-orange-200/40", "text-orange-600"],
-  ["bg-green-200/40", "text-green-600"],
-  ["bg-cyan-200/40", "text-cyan-600"],
-  ["bg-pink-200/40", "text-pink-600"],
-];
-const pickAccent = (key) => {
+// Manager-panel palette: full coloured border + tinted icon chip, one hue per card.
+const HUES = {
+  emerald: "#16a34a", green: "#16a34a", lime: "#65a30d",
+  amber: "#f59e0b", yellow: "#eab308", orange: "#f97316",
+  blue: "#3b82f6", sky: "#0ea5e9", cyan: "#06b6d4", teal: "#14b8a6",
+  indigo: "#6366f1", purple: "#a855f7", violet: "#8b5cf6", fuchsia: "#d946ef",
+  rose: "#ef4444", red: "#ef4444", pink: "#ec4899",
+};
+const CYCLE = ["#16a34a", "#f59e0b", "#3b82f6", "#a855f7", "#14b8a6", "#ef4444", "#f97316"];
+const pickHue = (key) => {
   let h = 0;
   for (const ch of String(key || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return ACCENTS[h % ACCENTS.length];
+  return CYCLE[h % CYCLE.length];
 };
+// accent may be a tailwind tint like "bg-emerald-200/40"; unknown -> stable colour from the title
+const hueFromAccent = (accent) => HUES[String(accent || "").match(/-(?:bg|text|border)?-?([a-z]+)-\d/)?.[1]] || HUES[String(accent || "").match(/([a-z]+)-\d{2,3}/)?.[1]];
 
 export default function StatCard({
   title,
@@ -155,7 +154,7 @@ export default function StatCard({
     if (to) navigate(to);
     else if (onClick) onClick();
   };
-  const [wash, iconText] = accent ? [accent, "text-neutral-700"] : pickAccent(title);
+  const hue = hueFromAccent(accent) || pickHue(title);
 
   return (
     <div
@@ -172,22 +171,22 @@ export default function StatCard({
             }
           : undefined
       }
+      style={{ borderColor: hue, borderWidth: 1.5, boxShadow: `0 1px 2px rgb(0 0 0 / 0.04), 0 10px 20px -14px ${hue}` }}
       className={cn(
-        "group relative overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all duration-300",
-        clickable && "cursor-pointer hover:shadow-xl hover:-translate-y-1 active:scale-[0.98]",
+        "group relative overflow-hidden rounded-2xl border-solid bg-[#ffffff] transition-all duration-300",
+        clickable && "cursor-pointer hover:-translate-y-0.5 active:scale-[0.99]",
         className
       )}
     >
-      <div className={cn("absolute inset-0 opacity-40 transition-opacity duration-300 group-hover:opacity-60", wash)} />
-      <div className="relative z-10 flex items-center justify-between px-4 py-4">
-        <div className="mr-2 min-w-0 flex-1">
-          <p className="mb-1 truncate text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">{title}</p>
-          <p className="mb-1 truncate text-xl font-bold leading-tight text-neutral-900">{value}</p>
-          {helper && <p className="line-clamp-1 text-[10px] font-medium text-neutral-500">{helper}</p>}
+      <div className="relative z-10 flex items-center justify-between gap-3 px-5 py-4">
+        <div className="min-w-0 flex-1">
+          <p className="mb-1.5 truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">{title}</p>
+          <p className="mb-1 truncate text-[1.65rem] font-extrabold leading-tight tracking-tight text-neutral-900">{value}</p>
+          {helper && <p className="line-clamp-1 text-xs font-medium text-neutral-500">{helper}</p>}
           {trend && (
             <span
               className={cn(
-                "mt-1 inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-medium",
+                "mt-1 inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold",
                 trendDirection === "up" ? "bg-emerald-100/80 text-emerald-700" : "bg-rose-100/80 text-rose-700"
               )}
             >
@@ -197,7 +196,10 @@ export default function StatCard({
           )}
         </div>
         {icon && (
-          <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/90 shadow-sm ring-1 ring-neutral-200 transition-all duration-300 group-hover:rotate-6 group-hover:scale-110", iconText)}>
+          <div
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+            style={{ backgroundColor: `${hue}1f`, color: hue }}
+          >
             {icon}
           </div>
         )}
