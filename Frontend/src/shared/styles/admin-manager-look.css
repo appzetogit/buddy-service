@@ -164,3 +164,55 @@ html.admin-brand-theme .mgr-stat .mgr-stat-val { font-size: 1.6rem; font-weight:
 html.admin-brand-theme main :is(label, [class*="tracking-[0."], [class*="uppercase"]):not(button, a, th) { letter-spacing: 0.06em; }
 html.admin-brand-theme main :is(p, span, td, li)[class~="text-xs"] { font-size: 0.8rem; }
 html.admin-brand-theme main td { font-size: 0.875rem; }
+
+/* ==========================================================================
+   Round 4: whole admin (Food + Marketplace + Taxi + Access). Wider selectors, headings that
+   beat admin-food-look's !important sizes, stat-card accents.
+   ========================================================================== */
+
+/* Every white bordered/shadowed block with a rounded corner is a card, padded or not.
+   Fixed-size icon boxes (w-* and h-*) and pills are excluded. */
+html.admin-brand-theme main :is(div, section, article, form, li, aside, details)[class~="bg-white"]:is([class*="rounded-lg"], [class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-["]):not([class*="rounded-full"], [class*=" w-"][class*=" h-"], [class*="w-px"], [class*="h-px"]):is([class*="border"], [class*="shadow"]) {
+  border-radius: 1rem !important;
+  border: 1px solid var(--mgr-border) !important;
+  box-shadow: var(--mgr-card-shadow) !important;
+}
+/* white cards without their own border class still get the soft edge when they look like cards */
+html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:is([class*="rounded-xl"], [class*="rounded-2xl"]):not([class*="border"], [class*="shadow"], [class*="rounded-full"], [class*=" w-"][class*=" h-"])[class*="p-"] {
+  border: 1px solid var(--mgr-border);
+  box-shadow: var(--mgr-card-shadow);
+  border-radius: 1rem;
+}
+/* tinted info cards (blue/red/amber/green-50 ...) share the card corner */
+html.admin-brand-theme main :is(div, section)[class*="rounded-xl"][class*="border"]:is([class*="bg-slate-50"], [class*="bg-gray-50"], [class*="bg-neutral-50"], [class*="bg-blue-50"], [class*="bg-green-50"], [class*="bg-red-50"], [class*="bg-amber-50"], [class*="bg-yellow-50"], [class*="bg-orange-50"]):is([class*="p-3"], [class*="p-4"], [class*="p-5"], [class*="p-6"]) {
+  border-radius: 1rem !important;
+}
+
+/* Stat cards (a card holding a big number): coloured top edge like the Manager panel, cycling colours */
+html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)) {
+  border-top: 3px solid #16a34a !important;
+}
+html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+2) { border-top-color: #f59e0b !important; }
+html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+3) { border-top-color: #3b82f6 !important; }
+html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+4) { border-top-color: #a855f7 !important; }
+html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+5) { border-top-color: #ef4444 !important; }
+
+/* Page titles: beat admin-food-look's 1.25rem !important */
+html.admin-brand-theme main h1,
+html.admin-brand-theme main .ds-h1,
+html.admin-brand-theme main .admin-h1 {
+  font-size: 1.75rem !important;
+  line-height: 2.1rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  color: #111827 !important;
+}
+html.admin-brand-theme main :is(h2, .ds-h2) { font-size: 1.125rem !important; font-weight: 700 !important; color: #111827; }
+html.admin-brand-theme main :is(h3, .ds-h3) { font-size: 1rem !important; font-weight: 700 !important; color: #111827; }
+/* Numbers in stat cards and bold values read as extra-bold like the reference */
+html.admin-brand-theme main :is([class*="text-2xl"], [class*="text-3xl"]):is(p, span, h3, h4, div) { font-weight: 800 !important; letter-spacing: -0.02em; color: #111827; }
+/* The old black "ink" micro-labels become quiet gray caps */
+html.admin-brand-theme main :is(p, span, div, label)[class*="uppercase"][class*="text-["] { color: #6b7280; font-weight: 600; }
+html.admin-brand-theme main :is(.ds-card, .ds-stat-card) {
+  border: 1px solid var(--mgr-border) !important; border-radius: 1rem !important; box-shadow: var(--mgr-card-shadow) !important; background: #fff;
+}
