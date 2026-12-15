@@ -20,7 +20,7 @@ export const CASH_SERVICES = ['food', 'quickCommerce', 'taxi'];
 
 const DELIVERED = ['delivered', 'completed', 'DELIVERED', 'COMPLETED'];
 const IN_FLIGHT = ['created', 'confirmed', 'preparing', 'ready_for_pickup', 'reached_pickup', 'picked_up', 'reached_drop'];
-const CASH_METHODS = ['cash', 'cod', 'CASH', 'COD'];
+export const CASH_METHODS = ['cash', 'cod', 'CASH', 'COD'];
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const oid = (v) => new mongoose.Types.ObjectId(String(v));
 

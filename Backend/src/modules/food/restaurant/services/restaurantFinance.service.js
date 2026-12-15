@@ -4,6 +4,7 @@ import { FoodTransaction } from '../../orders/models/foodTransaction.model.js';
 import { FoodRestaurant } from '../models/restaurant.model.js';
 import { FoodRestaurantWithdrawal } from '../models/foodRestaurantWithdrawal.model.js';
 import { getBalance } from '../../../../core/payments/transaction.service.js';
+import { buildRestaurantStatement, istDayStart, istDayEnd, istRange } from '../../../common/statement/statement.js';
 import { buildPaginationMeta, buildPaginationOptions } from '../../../../utils/helpers.js';
 
 /**
@@ -48,26 +49,6 @@ function getFixedCurrentCycleWindow(now = new Date()) {
         startMeta: { day: String(startDay), month: monthShort(month), year: toTwoDigitYearString(new Date(year, month, startDay)) },
         endMeta: { day: String(now.getDate()), month: monthShort(now.getMonth()), year: toTwoDigitYearString(now) }
     };
-}
-
-function parseISODateParam(v) {
-    if (!v) return null;
-    const s = String(v).trim();
-    if (!s) return null;
-    const d = new Date(s);
-    if (Number.isNaN(d.getTime())) return null;
-    d.setHours(0, 0, 0, 0);
-    return d;
-}
-
-function parseISODateParamEnd(v) {
-    if (!v) return null;
-    const s = String(v).trim();
-    if (!s) return null;
-    const d = new Date(s);
-    if (Number.isNaN(d.getTime())) return null;
-    d.setHours(23, 59, 59, 999);
-    return d;
 }
 
 function restaurantInvolvedFilter(rid) {
@@ -264,8 +245,8 @@ export async function getRestaurantFinance(restaurantId, query = {}) {
     };
 
     // Past cycles: build from provided startDate/endDate query (paginated).
-    const startDate = parseISODateParam(query.startDate);
-    const endDate = parseISODateParamEnd(query.endDate);
+    const startDate = istDayStart(query.startDate);
+    const endDate = istDayEnd(query.endDate);
     const { page, limit, skip } = buildPaginationOptions(query, {
         defaultLimit: 10,
         maxLimit: 50,
@@ -333,4 +314,47 @@ export async function getRestaurantFinance(restaurantId, query = {}) {
         invoiceSummary,
         pastCycles: pastCyclesResult
     };
+}
+
+/** Billing statement for `startDate`..`endDate` (either may be missing; neither = since the restaurant started). */
+export async function getRestaurantStatement(restaurantId, query = {}) {
+    const rid = new mongoose.Types.ObjectId(String(restaurantId));
+    const dates = istRange(query);
+    const inRange = dates ? { createdAt: dates } : {};
+
+    const [orders, withdrawals] = await Promise.all([
+        FoodOrder.find({ ...restaurantInvolvedFilter(rid), orderStatus: { $in: DELIVERED_STATUSES }, ...inRange })
+            .select('pricing restaurantSettlement restaurantId')
+            .lean(),
+        FoodRestaurantWithdrawal.find({ restaurantId: rid, ...inRange }).select('amount status').lean(),
+    ]);
+
+    const rows = [];
+    const legacy = [];
+    for (const order of orders) {
+        const settlements = Array.isArray(order.restaurantSettlement) ? order.restaurantSettlement : [];
+        const settlement = settlements.find((s) => String(s?.restaurantId || '') === String(rid));
+        if (settlement) rows.push({ order, settlement });
+        else if (!settlements.length && String(order.restaurantId) === String(rid)) legacy.push(order);
+    }
+    if (legacy.length) {
+        // Orders from before per-restaurant settlements: the transaction holds the split.
+        const txs = await FoodTransaction.find({ restaurantId: rid, orderId: { $in: legacy.map((o) => o._id) } })
+            .select('orderId amounts')
+            .lean();
+        const txByOrder = new Map(txs.map((t) => [String(t.orderId), t]));
+        for (const order of legacy) {
+            const amounts = txByOrder.get(String(order._id))?.amounts || {};
+            rows.push({
+                order,
+                settlement: {
+                    foodAmount: order.pricing?.subtotal,
+                    packagingFee: order.pricing?.packagingFee,
+                    commission: amounts.restaurantCommission,
+                    restaurantPayout: amounts.restaurantShare,
+                },
+            });
+        }
+    }
+    return buildRestaurantStatement(rows, withdrawals);
 }

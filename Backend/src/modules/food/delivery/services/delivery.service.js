@@ -1,4 +1,6 @@
-import { getRiderCashSummary, resolvePartnerObjectId, SERVICE_EXPR } from './riderCash.service.js';
+import { getRiderCashSummary, resolvePartnerObjectId, SERVICE_EXPR, CASH_DUE_EXPR, CASH_METHODS } from './riderCash.service.js';
+import { FoodDeliveryCashDeposit } from '../models/foodDeliveryCashDeposit.model.js';
+import { buildRiderStatement, istRange } from '../../../common/statement/statement.js';
 
 /** `service=food|quickCommerce|taxi` filter for the rider's earnings / trips (null = all). */
 const serviceFilter = (raw) => {
@@ -659,6 +661,41 @@ export const getDeliveryPartnerWallet = async (deliveryPartnerId) => {
     };
 };
 
+/** What this rider earned on one order of the unified view (same rule as the wallet). */
+const riderEarningExpr = (partnerId) => ({
+    $cond: [
+        { $eq: ["$dispatch.deliveryPartnerId", partnerId] },
+        {
+            $ifNull: [
+                "$riderEarning",
+                {
+                    $ifNull: [
+                        "$pricing.deliveryFeeBreakdown.riderFee",
+                        {
+                            $ifNull: [
+                                "$settlementBreakdown.driver.payout",
+                                { $ifNull: ["$pricing.deliveryFeeBreakdown.deliveryBoyFee", 0] },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        },
+        { $ifNull: ["$sharedRiderEarning", 0] }
+    ]
+});
+
+/** food | quick | taxi | parcel. A Marketplace order carries no `orderKind`, so it is told apart by SERVICE_EXPR. */
+const KIND_EXPR = {
+    $switch: {
+        branches: [
+            { case: { $and: [{ $eq: ['$orderKind', 'taxi'] }, { $eq: ['$serviceType', 'parcel'] }] }, then: 'parcel' },
+            { case: { $eq: [SERVICE_EXPR, 'quickCommerce'] }, then: 'quick' }
+        ],
+        default: SERVICE_EXPR
+    }
+};
+
 // ----- Delivery partner earnings summary (Pocket / requests page) -----
 export const getDeliveryPartnerEarnings = async (deliveryPartnerId, query = {}) => {
     if (!deliveryPartnerId || !mongoose.Types.ObjectId.isValid(deliveryPartnerId)) {
@@ -698,32 +735,14 @@ export const getDeliveryPartnerEarnings = async (deliveryPartnerId, query = {}) 
     };
     const svcCond = serviceFilter(query.service);
     if (svcCond) match.$and.push(svcCond);
-    if (range) {
+    const dates = istRange(query);
+    if (dates) {
+        match['deliveryState.deliveredAt'] = dates;
+    } else if (range) {
         match['deliveryState.deliveredAt'] = { $gte: range.start, $lte: range.end };
     }
 
-    const earningExpr = {
-        $cond: [
-            { $eq: ["$dispatch.deliveryPartnerId", partnerId] },
-            {
-                $ifNull: [
-                    "$riderEarning",
-                    {
-                        $ifNull: [
-                            "$pricing.deliveryFeeBreakdown.riderFee",
-                            {
-                                $ifNull: [
-                                    "$settlementBreakdown.driver.payout",
-                                    { $ifNull: ["$pricing.deliveryFeeBreakdown.deliveryBoyFee", 0] },
-                                ],
-                            },
-                        ],
-                    },
-                ],
-            },
-            { $ifNull: ["$sharedRiderEarning", 0] }
-        ]
-    };
+    const earningExpr = riderEarningExpr(partnerId);
 
     const [totalOrders, agg, byKindAgg] = await Promise.all([
         riderOrders.countDocuments(match),
@@ -740,14 +759,7 @@ export const getDeliveryPartnerEarnings = async (deliveryPartnerId, query = {}) 
             { $match: match },
             {
                 $group: {
-                    // Taxi parcels are tracked separately from taxi rides; everything else groups by orderKind.
-                    _id: {
-                        $cond: [
-                            { $and: [{ $eq: ["$orderKind", "taxi"] }, { $eq: ["$serviceType", "parcel"] }] },
-                            "parcel",
-                            { $ifNull: ["$orderKind", "food"] }
-                        ]
-                    },
+                    _id: KIND_EXPR,
                     earnings: { $sum: earningExpr },
                     orders: { $sum: 1 }
                 }
@@ -783,6 +795,47 @@ export const getDeliveryPartnerEarnings = async (deliveryPartnerId, query = {}) 
         date: date.toISOString(),
         pagination: { page, limit, total: totalOrders }
     };
+};
+
+/** Billing statement for `startDate`..`endDate` (either may be missing; neither = since the rider joined). */
+export const getDeliveryPartnerStatement = async (deliveryPartnerId, query = {}) => {
+    const partnerId = await resolvePartnerObjectId(deliveryPartnerId);
+    if (!partnerId) throw new ValidationError('Delivery partner not found');
+    const dates = istRange(query);
+    const inRange = dates ? { createdAt: dates } : {};
+
+    const [byKind, bonuses, deposits, withdrawals] = await Promise.all([
+        riderOrders.aggregate([
+            {
+                $match: {
+                    $or: [{ 'dispatch.deliveryPartnerId': partnerId }, { 'dispatch.sharedPartnerId': partnerId }],
+                    orderStatus: { $in: ['delivered', 'completed', 'DELIVERED', 'COMPLETED'] },
+                    ...(dates ? { 'deliveryState.deliveredAt': dates } : {})
+                }
+            },
+            {
+                $group: {
+                    _id: KIND_EXPR,
+                    trips: { $sum: 1 },
+                    earning: { $sum: riderEarningExpr(partnerId) },
+                    // Cash belongs to the primary rider, as in the cash summary.
+                    cash: {
+                        $sum: {
+                            $cond: [
+                                { $and: [{ $eq: ['$dispatch.deliveryPartnerId', partnerId] }, { $in: ['$payment.method', CASH_METHODS] }] },
+                                CASH_DUE_EXPR,
+                                0
+                            ]
+                        }
+                    }
+                }
+            }
+        ]),
+        DeliveryBonusTransaction.find({ deliveryPartnerId: partnerId, ...inRange }).select('amount reference').lean(),
+        FoodDeliveryCashDeposit.find({ deliveryPartnerId: partnerId, status: 'Completed', ...inRange }).select('amount').lean(),
+        FoodDeliveryWithdrawal.find({ deliveryPartnerId: partnerId, ...inRange }).select('amount status').lean()
+    ]);
+    return buildRiderStatement(byKind, bonuses, deposits, withdrawals);
 };
 
 const normalizeStatusFilter = (status) => {
@@ -933,7 +986,11 @@ export const getDeliveryPartnerTripHistory = async (deliveryPartnerId, query = {
     const periodKey = String(period || 'daily').toLowerCase();
     const isAllTime = periodKey === 'all' || periodKey === 'lifetime';
 
-    const range = isAllTime ? null : computeRange(period, date);
+    // `startDate` / `endDate` (either or both) win over `period`.
+    const dates = istRange(query);
+    const range = dates
+        ? { start: dates.$gte || new Date(0), end: dates.$lte || new Date() }
+        : isAllTime ? null : computeRange(period, date);
 
     const partnerId = (await resolvePartnerObjectId(deliveryPartnerId)) || new mongoose.Types.ObjectId(deliveryPartnerId);
     const match = {
