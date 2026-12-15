@@ -1933,6 +1933,15 @@ export function notifyRidersOfCustomerCancel(order) {
   push(offered, { dataOnly: true });
 }
 
+/**
+ * Has this order ever been on the restaurant's screen? Only after a rider accepted it, except self
+ * pickup (at once) and prebooks (listed early under "Upcoming").
+ */
+export const restaurantHasSeenOrder = (order) =>
+  ['accepted', 'not_required'].includes(order.dispatch?.status)
+  || Boolean(order.scheduledAt)
+  || (order.dispatch?.offeredTo || []).some((o) => o?.action === 'accepted');
+
 export async function cancelOrder(orderId, userId, reason, refundDestination = "source") {
   const identity = buildOrderIdentityFilter(orderId);
   if (!identity) throw new ValidationError("Order id required");
@@ -2095,10 +2104,11 @@ export async function cancelOrder(orderId, userId, reason, refundDestination = "
       : ` Your refund of ₹${order.pricing.total} is being processed to your Buddy wallet.`
     : (codRefunded > 0 ? ` Your advance of ₹${codRefunded} has been credited to your wallet.` : "");
 
+  const tellRestaurant = restaurantHasSeenOrder(order);
   await notifyOwnersSafely(
     [
       { ownerType: "USER", ownerId: userId },
-      { ownerType: "RESTAURANT", ownerId: order.restaurantId },
+      ...(tellRestaurant ? [{ ownerType: "RESTAURANT", ownerId: order.restaurantId }] : []),
     ],
     {
       title: "Order Cancelled ❌",
@@ -2123,7 +2133,7 @@ export async function cancelOrder(orderId, userId, reason, refundDestination = "
         message: `Order #${order.order_id || order._id} has been cancelled successfully.${refundDetail}`
       };
       io.to(rooms.user(userId)).emit("order_status_update", payload);
-      io.to(rooms.restaurant(order.restaurantId)).emit("order_status_update", payload);
+      if (tellRestaurant) io.to(rooms.restaurant(order.restaurantId)).emit("order_status_update", payload);
     }
   } catch (err) {
     logger.warn(`cancelOrder socket emit failed: ${err?.message || err}`);
