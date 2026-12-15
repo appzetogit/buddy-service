@@ -1899,6 +1899,40 @@ export async function resyncState(userId, role, options = {}) {
   return {};
 }
 
+/**
+ * The customer cancelled: the rider on the trip is told at once, and riders still looking at the
+ * offer get their popup taken down (`order_cancelled` is what closes the native card).
+ */
+export function notifyRidersOfCustomerCancel(order) {
+  const ids = (list) => [...new Set(list.filter(Boolean).map((v) => String(v?._id || v)))];
+  const assigned = ids([order.dispatch?.deliveryPartnerId, order.dispatch?.sharedPartnerId]);
+  const offered = ids(
+    (order.dispatch?.offeredTo || []).filter((o) => o?.action === 'offered').map((o) => o.partnerId),
+  ).filter((id) => !assigned.includes(id));
+  const orderId = String(order._id);
+  const message = `Order #${order.order_id || orderId} was cancelled by the customer. You are free to accept new orders.`;
+
+  try {
+    const io = getIO();
+    if (io) {
+      for (const id of [...assigned, ...offered]) {
+        io.to(rooms.delivery(id)).emit('order_cancelled', {
+          orderMongoId: orderId, orderId, orderStatus: order.orderStatus, message, cancelledBy: 'user',
+        });
+      }
+    }
+  } catch (err) {
+    logger.warn(`customer cancel: rider socket emit failed: ${err?.message || err}`);
+  }
+
+  const push = (list, extra) => list.length && void notifyOwnersSafely(
+    list.map((ownerId) => ({ ownerType: 'DELIVERY_PARTNER', ownerId })),
+    { title: 'Order cancelled', body: message, data: { type: 'order_cancelled', orderId, orderMongoId: orderId }, ...extra },
+  );
+  push(assigned);
+  push(offered, { dataOnly: true });
+}
+
 export async function cancelOrder(orderId, userId, reason, refundDestination = "source") {
   const identity = buildOrderIdentityFilter(orderId);
   if (!identity) throw new ValidationError("Order id required");
@@ -2094,6 +2128,8 @@ export async function cancelOrder(orderId, userId, reason, refundDestination = "
   } catch (err) {
     logger.warn(`cancelOrder socket emit failed: ${err?.message || err}`);
   }
+
+  notifyRidersOfCustomerCancel(order);
 
   return normalizeOrderForClient(order);
 }
