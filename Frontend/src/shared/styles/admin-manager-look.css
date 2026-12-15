@@ -82,3 +82,62 @@ html.admin-brand-theme :is(main, [role="dialog"]) button:is(
 html.admin-brand-theme main :is([class~="bg-slate-900"], [class~="bg-gray-900"], [class~="bg-neutral-900"]):is(a, span, div):is([class~="text-white"]):is([class~="rounded-full"], [class~="rounded-lg"], [class~="rounded-xl"]) {
   background-color: #16a34a;
 }
+
+/* ==========================================================================
+   Round 2: typography, wider card match, headings, header pills
+   ========================================================================== */
+
+/* ---------- Font: Inter everywhere in admin (Inter is already loaded in index.html) ---------- */
+html.admin-brand-theme :is(main, header, aside, [role="dialog"], [role="menu"], [data-radix-popper-content-wrapper]),
+html.admin-brand-theme :is(main, header, aside, [role="dialog"], [role="menu"], [data-radix-popper-content-wrapper]) *:not(code, pre, kbd, [class~="font-mono"]) {
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+}
+html.admin-brand-theme main { color: #1f2937; letter-spacing: -0.005em; }
+
+/* ---------- Headings ---------- */
+html.admin-brand-theme main :is(h1) {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.02em;
+}
+html.admin-brand-theme main :is(h2, h3):not([class*="text-white"]) { color: #111827; font-weight: 700; }
+html.admin-brand-theme main :is(h1, h2) + p,
+html.admin-brand-theme main h1 ~ p:first-of-type { color: #6b7280; }
+
+/* ---------- Cards: any white padded block with a border or shadow (rounded-md/lg/xl/2xl...) ---------- */
+html.admin-brand-theme main :is(div, section, article, form, li, aside)[class~="bg-white"]:is([class*="rounded-md"], [class*="rounded-lg"], [class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-["]):not([class*="rounded-full"]):is([class*="border"], [class*="shadow"]):is([class*="p-"], [class*="px-"], [class~="overflow-hidden"], [class~="overflow-x-auto"]) {
+  border-radius: 1rem !important;
+  border: 1px solid var(--mgr-border) !important;
+  box-shadow: var(--mgr-card-shadow) !important;
+}
+
+/* Coloured status/stat cards keep their tint but get the same shape */
+html.admin-brand-theme main :is(div, section, article)[class*="rounded-xl"]:is([class*="bg-red-50"], [class*="bg-green-50"], [class*="bg-amber-50"], [class*="bg-yellow-50"], [class*="bg-orange-50"], [class*="bg-blue-50"], [class*="bg-emerald-50"]):is([class*="border"], [class*="p-"]) {
+  border-radius: 1rem !important;
+}
+
+/* ---------- Selects look like inputs ---------- */
+html.admin-brand-theme :is(main, [role="dialog"]) select { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+
+/* ---------- Buttons: pill-ish, medium weight ---------- */
+html.admin-brand-theme main button:not([role="tab"], [role="switch"], [role="checkbox"], [class~="rounded-full"]):is([class*="px-3"], [class*="px-4"], [class*="px-5"], [class*="px-6"]) {
+  border-radius: 0.75rem;
+  font-weight: 600;
+}
+
+/* ---------- Header: user pill + sign out pill ---------- */
+html.admin-brand-theme header.mgr-header { box-shadow: none; border-bottom-color: var(--mgr-border); }
+html.admin-brand-theme .mgr-pill {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.8rem 0.35rem 0.4rem;
+  border: 1px solid var(--mgr-border); border-radius: 9999px; background: #fff;
+  font-size: 0.875rem; font-weight: 600; color: #111827;
+}
+html.admin-brand-theme .mgr-signout {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 1rem; border: 1px solid var(--mgr-border); border-radius: 9999px;
+  background: #fff; color: #4b5563; font-size: 0.875rem; font-weight: 600;
+}
+html.admin-brand-theme .mgr-signout:hover { background: #f3f7f1; color: #111827; }

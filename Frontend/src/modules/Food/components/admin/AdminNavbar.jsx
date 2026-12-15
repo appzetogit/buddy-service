@@ -221,7 +221,7 @@ export default function AdminNavbar({ onMenuClick }) {
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-white border-b border-neutral-200 shadow-sm">
+      <header className="mgr-header sticky top-0 z-50 bg-white border-b border-neutral-200">
         <div className="flex items-center justify-between px-6 py-3">
           {/* Left: Logo and Mobile Menu */}
           <div className="flex items-center gap-3">
@@ -262,24 +262,12 @@ export default function AdminNavbar({ onMenuClick }) {
             {/* User Profile */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <div className="flex items-center gap-2 pl-3 border-l border-neutral-200 cursor-pointer hover:bg-neutral-100 rounded-md px-2 py-1 transition-colors">
+                <div className="mgr-pill cursor-pointer hover:bg-neutral-50 transition-colors">
+<span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-600 text-xs font-bold text-white">{(adminData?.name || "A").trim().charAt(0).toUpperCase()}</span>
 
                   <div className="hidden md:block">
-                    <p className="text-sm font-medium text-neutral-900">
+                    <p className="text-sm font-semibold text-neutral-900">
                       {adminData?.name || "Admin User"}
-                    </p>
-                    <p className="text-xs text-neutral-500">
-                      {adminData?.email
-                        ? (() => {
-                          const [local, domain] = adminData.email.split("@");
-                          return (
-                            local[0] +
-                            "*".repeat(Math.min(local.length - 1, 5)) +
-                            "@" +
-                            domain
-                          );
-                        })()
-                        : "admin@example.com"}
                     </p>
                   </div>
                   <ChevronDown className="w-4 h-4 text-neutral-700 hidden md:block" />
@@ -357,6 +345,10 @@ export default function AdminNavbar({ onMenuClick }) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <button type="button" onClick={handleLogout} className="mgr-signout">
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Sign out</span>
+            </button>
           </div>
         </div>
       </header>
