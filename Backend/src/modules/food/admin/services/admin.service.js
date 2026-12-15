@@ -3090,6 +3090,12 @@ export async function getCategories(query) {
             .lean(),
         FoodCategory.countDocuments(filter)
     ]);
+    // Active/inactive over the whole filtered set (not just this page); the status filter itself is ignored here.
+    const { isActive: _ignored, ...withoutStatus } = filter;
+    const [activeTotal, inactiveTotal] = await Promise.all([
+        FoodCategory.countDocuments({ ...withoutStatus, isActive: { $ne: false } }),
+        FoodCategory.countDocuments({ ...withoutStatus, isActive: false })
+    ]);
 
     const statsById = await backfillLegacyCategoryWorkflow(list);
     const restaurantIds = Array.from(
@@ -3114,7 +3120,7 @@ export async function getCategories(query) {
     }));
     const categories = hydratedList.map((category) => serializeCategoryForResponse(category, { includeCounts: true, statsById }));
 
-    return { categories, total, page, limit };
+    return { categories, total, page, limit, activeTotal, inactiveTotal };
 }
 
 export async function createCategory(body) {

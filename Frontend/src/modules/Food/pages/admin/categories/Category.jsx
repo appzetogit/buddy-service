@@ -481,6 +481,7 @@ export default function Category() {
   const [loading, setLoading] = useState(true)
   const [catPage, setCatPage] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
+  const [serverCounts, setServerCounts] = useState(null) // active/inactive over the whole filtered list
   const [hasMore, setHasMore] = useState(false)
 
   // ── Modal / form state ──
@@ -528,6 +529,7 @@ export default function Category() {
         setCategories((prev) => [...prev, ...list])
       }
       setTotalCount(total || list.length)
+      if (data?.activeTotal !== undefined) setServerCounts({ active: Number(data.activeTotal) || 0, inactive: Number(data.inactiveTotal) || 0 })
       setHasMore(pg * PAGE_SIZE < (total || list.length))
       setCatPage(pg)
     } catch (error) {
@@ -646,7 +648,8 @@ export default function Category() {
   const removeCategoryFromState = useCallback((id) => {
     setCategories((prev) => prev.filter((c) => String(c?.id || c?._id || "") !== String(id)))
     setTotalCount((n) => Math.max(0, n - 1))
-  }, [])
+    fetchCategories(1, true) // refresh active/inactive totals
+  }, [fetchCategories])
 
   // ─── CRUD handlers ─────────────────────────────────────────────────────────────
   const handleToggleStatus = async (id) => {
@@ -664,6 +667,7 @@ export default function Category() {
           removeCategoryFromState(id)
         } else {
           updateCategoryInState(id, patch)
+          fetchCategories(1, true) // refresh active/inactive totals
         }
         toast.success(`Category ${isActive ? "activated" : "deactivated"}`)
       }
@@ -779,6 +783,7 @@ export default function Category() {
           const optimisticCat = { isGlobal: true, approvalStatus: "approved", ...newCat }
           setCategories((prev) => [optimisticCat, ...prev])
           setTotalCount((n) => n + 1)
+          fetchCategories(1, true)
           toast.success("Category created successfully")
         }
       }
@@ -827,8 +832,8 @@ export default function Category() {
   }
 
   // ─── Derived stats ─────────────────────────────────────────────────────────────
-  const activeCount = useMemo(() => categories.filter((c) => c.status !== false).length, [categories])
-  const inactiveCount = useMemo(() => categories.filter((c) => c.status === false).length, [categories])
+  const activeCount = useMemo(() => serverCounts?.active ?? categories.filter((c) => c.status !== false).length, [serverCounts, categories])
+  const inactiveCount = useMemo(() => serverCounts?.inactive ?? categories.filter((c) => c.status === false).length, [serverCounts, categories])
 
   // ─── Render ────────────────────────────────────────────────────────────────────
   return (
