@@ -461,7 +461,7 @@ export const requestDeliveryOtp = async (phone) => {
   if (!phone) {
     throw new ValidationError("Phone is required");
   }
-  const otp = await createOrUpdateOtp(phone);
+  const otp = await createOrUpdateOtp(phone, { role: 'driver' });
   // Only expose OTP in response when in default/dev mode — never in production with real SMS
   const shouldExposeOtp =
     config.exposeOtpInResponse;

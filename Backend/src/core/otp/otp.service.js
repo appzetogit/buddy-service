@@ -15,9 +15,11 @@ const generateOtpCode = () => {
  * Fixed OTP for listed numbers, from DEMO_LOGIN_PHONES=9301988718:1234,... (same setting the taxi
  * login reads). Only an addition: unlisted numbers, or a malformed entry, get a real OTP as before.
  */
-const demoOtpFor = (phone) => {
+const demoOtpFor = (phone, role) => {
     const last10 = (v) => String(v || '').replace(/\D/g, '').slice(-10);
-    for (const entry of String(process.env.DEMO_LOGIN_PHONES || '').split(',')) {
+    // DRIVER_FIXED_OTP_PHONES=9999999999:1234 -> same idea, but only for the driver login; users/restaurants/sellers on that number keep real OTPs.
+    const driver = String(role || '').trim().toLowerCase() === 'driver' ? ',' + (process.env.DRIVER_FIXED_OTP_PHONES || '') : '';
+    for (const entry of (String(process.env.DEMO_LOGIN_PHONES || '') + driver).split(',')) {
         const [p, code] = entry.split(':');
         if (last10(p).length === 10 && last10(p) === last10(phone) && /^\d{4,8}$/.test(String(code || '').trim())) {
             return String(code).trim();
@@ -35,6 +37,8 @@ const fixedRoleFor = (role) => {
     const r = String(role || '').trim().toLowerCase();
     return r && String(process.env.FIXED_OTP_ROLES || '').toLowerCase().split(',').map((v) => v.trim()).includes(r) ? r : null;
 };
+
+export { demoOtpFor };
 
 export const createOrUpdateOtp = async (phone, { role } = {}) => {
     const fixedRole = fixedRoleFor(role);
@@ -58,7 +62,7 @@ export const createOrUpdateOtp = async (phone, { role } = {}) => {
         }
     }
 
-    const demoOtp = demoOtpFor(phone);
+    const demoOtp = demoOtpFor(phone, role);
     // A resend while the last code is still valid sends the SAME code again. WhatsApp delivery is
     // sometimes slow; with a fresh code each time, the late message held an already-replaced OTP.
     const reusable =
