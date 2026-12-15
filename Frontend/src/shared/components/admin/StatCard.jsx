@@ -197,7 +197,7 @@ export default function StatCard({
         </div>
         {icon && (
           <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+            className="mgr-kpi-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
             style={{ backgroundColor: `${hue}1f`, color: hue }}
           >
             {icon}

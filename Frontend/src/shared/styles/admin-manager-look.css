@@ -332,3 +332,35 @@ html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class
 }
 html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"]):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])) :is(div, span)[class*="rounded"] > svg { color: var(--mc, #16a34a) !important; }
 html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"]):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])) :is(p, span, div, h3)[class*="uppercase"] { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: #6b7280; }
+
+/* ==========================================================================
+   Round 7: one system for every section (Food = Marketplace = Taxi = Access)
+   ========================================================================== */
+html.admin-brand-theme .mgr-kpi-icon svg { color: inherit !important; }
+
+/* Same value + label type scale for every stat card, whichever component drew it */
+html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"]):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[10px]"], [class*="text-[11px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper)) :is(p, span, div, h3, h4)[class*="text-xl"],
+html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"]):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[10px]"], [class*="text-[11px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper)) :is(p, span, div, h3, h4)[class*="text-2xl"],
+html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"]):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[10px]"], [class*="text-[11px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper)) :is(p, span, div, h3, h4)[class*="text-3xl"] {
+  font-size: 1.65rem !important; line-height: 1.2 !important; font-weight: 800 !important; letter-spacing: -0.02em; color: #111827;
+}
+
+/* Forms: same control height, label and helper text everywhere (page forms and dialogs) */
+html.admin-brand-theme :is(main, [role="dialog"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select):not(td *, th *) {
+  min-height: 2.6rem;
+  font-size: 0.875rem;
+  color: #111827;
+}
+html.admin-brand-theme :is(main, [role="dialog"]) textarea { font-size: 0.875rem; color: #111827; }
+html.admin-brand-theme :is(main, [role="dialog"]) :is(input, textarea)::placeholder { color: #9ca3af; }
+html.admin-brand-theme :is(main, [role="dialog"]) label:not([class*="uppercase"]):not(:has(input)) {
+  font-size: 0.8125rem; font-weight: 600; color: #374151;
+}
+html.admin-brand-theme :is(main, [role="dialog"]) label[class*="uppercase"] { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #6b7280; }
+/* Dialogs / popovers follow the same card language */
+html.admin-brand-theme [role="dialog"]:is([class*="rounded"], [class*="bg-white"]) {
+  border-radius: 1.25rem; border-color: var(--mgr-border);
+}
+/* Badges / status pills: pill shape, small semibold */
+html.admin-brand-theme main :is(span, div)[class*="rounded-full"][class*="text-[10px]"]:is([class*="bg-"]),
+html.admin-brand-theme main :is(span)[class*="rounded-full"][class*="text-xs"]:is([class*="bg-"]) { font-weight: 600; }

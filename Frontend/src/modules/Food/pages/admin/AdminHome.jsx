@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Card, CardContent, CardHeader, CardTitle } from "@food/components/ui/card"
+import StatCard from "@/shared/components/admin/StatCard"
 import {
   Select,
   SelectContent,
@@ -635,36 +636,9 @@ export default function AdminHome() {
   )
 }
 
-// top-edge colour per card, taken from its accent tint (e.g. "bg-emerald-200/40")
-const STAT_COLORS = { emerald: "#16a34a", green: "#16a34a", indigo: "#6366f1", amber: "#f59e0b", yellow: "#eab308", purple: "#a855f7", blue: "#3b82f6", rose: "#ef4444", red: "#ef4444", orange: "#f97316", pink: "#ec4899", cyan: "#06b6d4" }
-
+// Same card as Marketplace / Taxi (shared StatCard) so every admin section looks identical
 function MetricCard({ title, value, helper, icon, accent, path }) {
-  const navigate = useNavigate()
-  const statColor = STAT_COLORS[String(accent || "").match(/bg-([a-z]+)-/)?.[1]] || "#16a34a"
-  return (
-    <Card
-      className="mgr-stat group relative overflow-hidden border-neutral-200 bg-white p-0 cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-1 active:scale-[0.98]"
-      style={{ "--mgr-stat": statColor }}
-      onClick={() => path && navigate(path)}
-    >
-      <CardContent className="relative flex flex-col gap-2 px-4 pb-4 pt-4 h-full">
-        
-        <div className="relative flex items-center justify-between z-10">
-          <div className="flex-1 min-w-0 mr-2">
-            <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 font-bold mb-1 truncate">{title}</p>
-            <p className="mgr-stat-val text-xl font-bold text-neutral-900 leading-tight mb-1">{value}</p>
-            <p className="text-[10px] text-neutral-500 font-medium line-clamp-1">{helper}</p>
-          </div>
-          <div className="mgr-stat-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 group-hover:shadow-md">
-            {icon}
-          </div>
-        </div>
-        <div className="absolute bottom-2 right-2 opacity-0 transform translate-x-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0">
-          <ArrowUpRight className="h-3 w-3 text-neutral-400" />
-        </div>
-      </CardContent>
-    </Card>
-  )
+  return <StatCard title={title} value={value} helper={helper} icon={icon} accent={accent} to={path} />
 }
 
 

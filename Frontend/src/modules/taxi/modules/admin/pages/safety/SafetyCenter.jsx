@@ -1,3 +1,4 @@
+import SharedStatCard from "@/shared/components/admin/StatCard";
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { GoogleMap, MarkerF } from '@react-google-maps/api';
 import {
@@ -72,15 +73,7 @@ const getMapCenter = (alert) =>
 // -------------- SUB-COMPONENTS -------------- //
 
 const StatCard = ({ title, value, icon, alertMode }) => (
-  <div className={`bg-white p-3 rounded-xl border ${alertMode ? 'border-red-200' : 'border-slate-200'} shadow-sm flex items-center justify-between`}>
-    <div>
-      <p className="text-xs font-semibold text-slate-500 mb-0.5">{title}</p>
-      <div className={`text-lg font-bold ${alertMode && value > 0 ? 'text-red-600 animate-pulse' : 'text-slate-900'}`}>{value}</div>
-    </div>
-    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${alertMode && value > 0 ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-500'}`}>
-      {icon}
-    </div>
-  </div>
+  <SharedStatCard title={title} value={value} icon={icon} accent={alertMode && value > 0 ? 'bg-red-200/40' : undefined} />
 );
 
 const IncidentCard = ({ alert, isActive, onClick }) => (

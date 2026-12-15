@@ -1,3 +1,4 @@
+import SharedStatCard from "@/shared/components/admin/StatCard";
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronDown, Filter, LoaderCircle, MoreVertical, Trash2, Search, CheckCircle, Clock, XCircle, MapPin, Truck, ChevronRight, X, FileText, Eye, Download, User, CreditCard, Image as ImageIcon, Info, Maximize2 } from 'lucide-react';
 import { adminService } from '../../services/adminService';
@@ -428,16 +429,9 @@ const PaymentDetailsModal = ({ delivery, onClose }) => {
   );
 };
 
-const StatCard = ({ title, value, icon: Icon, colorClass }) => (
-  <div className="bg-white rounded-xl border border-slate-100 p-3 shadow-sm flex items-center gap-3 transition-transform hover:-translate-y-0.5 duration-200">
-    <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${colorClass}`}>
-      <Icon size={14} />
-    </div>
-    <div>
-      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">{title}</p>
-      <p className="text-base font-bold text-slate-900 leading-none">{value}</p>
-    </div>
-  </div>
+// Same card as every other admin section
+const StatCard = ({ title, value, icon: Icon }) => (
+  <SharedStatCard title={title} value={value} icon={<Icon size={20} />} />
 );
 
 const Deliveries = () => {
