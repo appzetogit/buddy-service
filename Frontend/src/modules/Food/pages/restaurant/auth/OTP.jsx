@@ -358,10 +358,10 @@ export default function RestaurantOTP() {
             onFocus={() => setFocusedIndex(index)}
             onBlur={() => setFocusedIndex(null)}
             aria-label={`OTP digit ${index + 1}`}
-            className={`h-12 w-12 rounded-xl border bg-[var(--rt-surface-muted,#f4f6f9)] text-center text-lg font-bold text-gray-900 outline-none transition-all sm:h-[3.25rem] sm:w-[3.25rem] sm:text-xl ${
+            className={`h-12 w-12 rounded-xl border-2 bg-[var(--rt-surface-muted,#f4f6f9)] text-center text-lg font-bold text-gray-900 outline-none transition-all sm:h-[3.25rem] sm:w-[3.25rem] sm:text-xl ${
               focusedIndex === index
                 ? "border-[var(--rt-primary-strong,#27A344)] bg-white ring-2 ring-[var(--rt-primary-soft,#E8F7EC)]"
-                : "border-[var(--rt-border,#e8edf2)] hover:border-gray-300"
+                : "border-gray-600 hover:border-gray-800"
             }`}
           />
         ))}

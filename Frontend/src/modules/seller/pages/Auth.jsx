@@ -560,7 +560,7 @@ export default function SellerAuth() {
                          disabled={isLoading}
                          className={`w-10 h-14 sm:w-12 sm:h-14 bg-transparent border-b-2 text-center text-2xl font-medium text-slate-900 focus:outline-none transition-all duration-300 ${focusedIndex === index
                            ? "border-[#16A34A]"
-                           : "border-gray-200"
+                           : "border-gray-600"
                            }`}
                        />
                      ))}

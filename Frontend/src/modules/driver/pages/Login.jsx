@@ -318,7 +318,7 @@ export default function DriverLogin() {
                               }
                             }
                           }}
-                          className="w-full h-14 text-center text-2xl font-bold bg-gray-50 border border-gray-200 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 rounded-2xl outline-none text-gray-900 transition-all"
+                          className="w-full h-14 text-center text-2xl font-bold bg-gray-50 border-2 border-gray-600 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 rounded-2xl outline-none text-gray-900 transition-all"
                           placeholder="•"
                         />
                       ))}

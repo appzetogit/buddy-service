@@ -404,7 +404,7 @@ export default function RestaurantSignupEmail() {
                           onChange={(e) => handleOtpChange(index, e.target.value)}
                           onKeyDown={(e) => handleOtpKeyDown(index, e)}
                           onPaste={index === 0 ? handleOtpPaste : undefined}
-                          className="h-14 w-14 text-center text-2xl font-semibold border-2 focus-visible:ring-2 focus-visible:ring-primary-orange"
+                          className="h-14 w-14 text-center text-2xl font-semibold border-2 border-gray-600 focus-visible:ring-2 focus-visible:ring-primary-orange"
                           disabled={isLoading}
                         />
                       ))}

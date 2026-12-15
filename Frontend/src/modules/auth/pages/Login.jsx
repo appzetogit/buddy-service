@@ -606,7 +606,7 @@ export default function UnifiedOTPFastLogin() {
                               }
                             }
                           }}
-                          className="h-12 w-full rounded-[14px] border border-primary/40 bg-white text-center text-xl font-bold text-gray-900 shadow-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+                          className="h-12 w-full rounded-[14px] border-2 border-gray-600 bg-white text-center text-xl font-bold text-gray-900 shadow-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
                           placeholder="•"
                           aria-label={`OTP digit ${index + 1}`}
                         />
