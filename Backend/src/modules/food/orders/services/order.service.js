@@ -1901,7 +1901,7 @@ export async function resyncState(userId, role, options = {}) {
 
 /**
  * The customer cancelled: the rider on the trip is told at once, and riders still looking at the
- * offer get their popup taken down (`order_cancelled` is what closes the native card).
+ * offer get their popup and tray notification taken down (`order_taken` clears both in the app).
  */
 export function notifyRidersOfCustomerCancel(order) {
   const ids = (list) => [...new Set(list.filter(Boolean).map((v) => String(v?._id || v)))];
@@ -1925,12 +1925,12 @@ export function notifyRidersOfCustomerCancel(order) {
     logger.warn(`customer cancel: rider socket emit failed: ${err?.message || err}`);
   }
 
-  const push = (list, extra) => list.length && void notifyOwnersSafely(
+  const push = (list, type, extra) => list.length && void notifyOwnersSafely(
     list.map((ownerId) => ({ ownerType: 'DELIVERY_PARTNER', ownerId })),
-    { title: 'Order cancelled', body: message, data: { type: 'order_cancelled', orderId, orderMongoId: orderId }, ...extra },
+    { title: 'Order cancelled', body: message, data: { type, orderId, orderMongoId: orderId }, ...extra },
   );
-  push(assigned);
-  push(offered, { dataOnly: true });
+  push(assigned, 'order_cancelled');
+  push(offered, 'order_taken', { dataOnly: true });
 }
 
 /**
@@ -2105,22 +2105,21 @@ export async function cancelOrder(orderId, userId, reason, refundDestination = "
     : (codRefunded > 0 ? ` Your advance of ₹${codRefunded} has been credited to your wallet.` : "");
 
   const tellRestaurant = restaurantHasSeenOrder(order);
-  await notifyOwnersSafely(
-    [
-      { ownerType: "USER", ownerId: userId },
-      ...(tellRestaurant ? [{ ownerType: "RESTAURANT", ownerId: order.restaurantId }] : []),
-    ],
-    {
-      title: "Order Cancelled ❌",
-      body: `Order #${order.order_id || order._id} has been cancelled successfully.${refundDetail}`,
-      image: "https://i.ibb.co/3m2Yh7r/Appzeto-Brand-Image.png",
-      data: {
-        type: "order_cancelled",
-        orderId: String(order._id.toString()),
-        orderMongoId: String(order._id),
-      },
+  const restaurantMessage = `Order #${order.order_id || order._id} was cancelled by the customer.`;
+  const cancelPush = (ownerType, ownerId, body) => notifyOwnersSafely([{ ownerType, ownerId }], {
+    title: "Order Cancelled ❌",
+    body,
+    image: "https://i.ibb.co/3m2Yh7r/Appzeto-Brand-Image.png",
+    data: {
+      type: "order_cancelled",
+      orderId: String(order._id.toString()),
+      orderMongoId: String(order._id),
     },
-  );
+  });
+  await Promise.all([
+    cancelPush("USER", userId, `Order #${order.order_id || order._id} has been cancelled successfully.${refundDetail}`),
+    tellRestaurant && cancelPush("RESTAURANT", order.restaurantId, restaurantMessage),
+  ]);
 
   // Real-time: status update via socket
   try {
@@ -2133,7 +2132,7 @@ export async function cancelOrder(orderId, userId, reason, refundDestination = "
         message: `Order #${order.order_id || order._id} has been cancelled successfully.${refundDetail}`
       };
       io.to(rooms.user(userId)).emit("order_status_update", payload);
-      if (tellRestaurant) io.to(rooms.restaurant(order.restaurantId)).emit("order_status_update", payload);
+      if (tellRestaurant) io.to(rooms.restaurant(order.restaurantId)).emit("order_status_update", { ...payload, message: restaurantMessage });
     }
   } catch (err) {
     logger.warn(`cancelOrder socket emit failed: ${err?.message || err}`);

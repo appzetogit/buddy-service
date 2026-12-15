@@ -74,7 +74,7 @@ const buildMessagePayload = (payload = {}, token) => {
  * Build the FCM v1 message body WITHOUT a token, so it can be reused for a multicast send.
  * (buildMessagePayload above keeps the single-token shape for any legacy caller.)
  */
-const buildMessageBody = (payload = {}) => {
+export const buildMessageBody = (payload = {}) => {
     const notification = {
         title: sanitizeString(payload.title || payload.notification?.title || 'New notification'),
         body: sanitizeString(payload.body || payload.notification?.body || '')
@@ -106,10 +106,15 @@ const buildMessageBody = (payload = {}) => {
         message.data = { ...(message.data || {}), ring: 'true' };
     }
 
+    // The apps take the tray copy of a new order down by this tag (`order_<id>`) once it is answered or gone.
+    const newOrderId = data.type === 'new_order' ? data.orderMongoId || data.orderId : '';
+
     message.android = {
         priority: 'high',
         ...(isRing ? { ttl: 60 * 1000 } : {}),
-        notification: {
+        // Any android.notification block makes FCM draw a (blank) tray entry, so data-only sends carry none.
+        ...(payload.dataOnly ? {} : { notification: {
+            ...(newOrderId ? { tag: `order_${newOrderId}` } : {}),
             channel_id: isRing ? RING_CHANNEL_ID : 'default',
             sound: isRing ? RING_SOUND : 'default',
             default_light_settings: true,
@@ -121,7 +126,7 @@ const buildMessageBody = (payload = {}) => {
                     visibility: 'PUBLIC',
                 }
                 : { default_vibrate_timings: true }),
-        }
+        } }),
     };
 
     message.apns = {
