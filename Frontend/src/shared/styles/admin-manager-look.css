@@ -141,3 +141,26 @@ html.admin-brand-theme .mgr-signout {
   background: #fff; color: #4b5563; font-size: 0.875rem; font-weight: 600;
 }
 html.admin-brand-theme .mgr-signout:hover { background: #f3f7f1; color: #111827; }
+
+/* ---------- Round 3: shared <Card> (shadcn) + dashboard stat cards + type scale ---------- */
+html.admin-brand-theme main [data-slot="card"] {
+  background: #fff;
+  border: 1px solid var(--mgr-border) !important;
+  border-radius: 1rem !important;
+  box-shadow: var(--mgr-card-shadow) !important;
+}
+html.admin-brand-theme main [data-slot="card-title"] {
+  font-size: 1rem; font-weight: 700; color: #111827; letter-spacing: -0.01em;
+}
+html.admin-brand-theme main [data-slot="card-header"].border-b,
+html.admin-brand-theme main [data-slot="card-header"][class*="border-b"] { border-color: #eef3ec; }
+
+/* Dashboard stat card: coloured top edge, icon tile, big number (same as Manager panel) */
+html.admin-brand-theme .mgr-stat { border-top: 3px solid var(--mgr-stat, #16a34a) !important; background: #fff !important; }
+html.admin-brand-theme .mgr-stat .mgr-stat-tile { background: color-mix(in srgb, var(--mgr-stat, #16a34a) 12%, #fff); }
+html.admin-brand-theme .mgr-stat .mgr-stat-val { font-size: 1.6rem; font-weight: 800; color: #111827; letter-spacing: -0.02em; }
+
+/* Type scale: quiet uppercase micro-labels, readable body */
+html.admin-brand-theme main :is(label, [class*="tracking-[0."], [class*="uppercase"]):not(button, a, th) { letter-spacing: 0.06em; }
+html.admin-brand-theme main :is(p, span, td, li)[class~="text-xs"] { font-size: 0.8rem; }
+html.admin-brand-theme main td { font-size: 0.875rem; }
