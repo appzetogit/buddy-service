@@ -322,7 +322,8 @@ export async function getRestaurantStatement(restaurantId, query = {}) {
     const dates = istRange(query);
     const inRange = dates ? { createdAt: dates } : {};
 
-    const [orders, withdrawals] = await Promise.all([
+    const [restaurant, orders, withdrawals] = await Promise.all([
+        FoodRestaurant.findById(rid).select('restaurantName').lean(),
         FoodOrder.find({ ...restaurantInvolvedFilter(rid), orderStatus: { $in: DELIVERED_STATUSES }, ...inRange })
             .select('pricing restaurantSettlement restaurantId')
             .lean(),
@@ -356,5 +357,9 @@ export async function getRestaurantStatement(restaurantId, query = {}) {
             });
         }
     }
-    return buildRestaurantStatement(rows, withdrawals);
+    return {
+        ...buildRestaurantStatement(rows, withdrawals),
+        name: restaurant?.restaurantName || '',
+        subtitle: `For Vendor | ID : REST${String(rid).slice(-6)}`,
+    };
 }

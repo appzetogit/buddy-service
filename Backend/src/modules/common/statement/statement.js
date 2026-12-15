@@ -26,12 +26,43 @@ export function istRange(query = {}) {
 export const money = (v) => Math.round((Number(v) || 0) * 100) / 100;
 const num = (v) => Number(v) || 0;
 export const line = (label, amount, info = '') => ({ label, amount: money(amount) + 0, info });
+/** A line worth showing even at zero. */
+const main = (label, amount, info) => ({ ...line(label, amount, info), main: true });
 
 /** A section's amount is always the sum of its lines, so the two can never disagree. */
 export function section(title, lines, info = '') {
-  const amount = money(lines.reduce((s, l) => s + l.amount, 0));
-  return { title, amount, info, lines: lines.filter((l) => l.amount !== 0) };
+  const amount = money(lines.reduce((s, l) => s + l.amount, 0)) + 0;
+  return {
+    title,
+    amount,
+    info,
+    lines: lines.filter((l) => l.main || l.amount !== 0).map(({ main: _, ...l }) => l),
+  };
 }
+
+/** Letters the sections that make up the earning and appends the ones shown only for reference. */
+function assemble({ orders, parts, others, ...rest }) {
+  const lettered = parts
+    .filter((p) => p.lines.length)
+    .map((p, i) => ({ ...p, title: `(${String.fromCharCode(65 + i)}) ${p.title}`, inNet: true }));
+  return {
+    ...rest,
+    orders,
+    net: money(lettered.reduce((s, p) => s + p.amount, 0)) + 0,
+    netLabel: `Net earning (${lettered.map((_, i) => String.fromCharCode(65 + i)).join(' + ')})`,
+    sections: [...lettered, ...others.map((o) => ({ ...o, inNet: false }))],
+  };
+}
+
+const withdrawalSection = (rows) =>
+  section(
+    'Withdrawals',
+    [
+      main('Paid to you', sumWithdrawals(rows, ['approved', 'processed'])),
+      line('Waiting for approval', sumWithdrawals(rows, ['pending'])),
+    ],
+    'Money you asked to withdraw in this period. It does not change your earning.',
+  );
 
 export const sumWithdrawals = (rows, status) =>
   (rows || []).filter((w) => status.includes(String(w.status).toLowerCase())).reduce((s, w) => s + num(w.amount), 0);
@@ -58,38 +89,47 @@ export function buildRestaurantStatement(rows, withdrawals = []) {
     c.discount += num(p.discount);
     c.total += num(p.total);
   }
-  const itemised = c.items + c.packaging + c.tax + c.delivery + c.platform - c.discount;
-  return {
+  const extra = c.total - (c.items + c.packaging + c.tax + c.delivery + c.platform - c.discount);
+  const buddyDiscount = c.discount - s.coupon;
+  const otherShops = c.items + c.packaging - s.food - s.packaging;
+  const expected = s.food + s.packaging - s.commission - s.coupon;
+  return assemble({
     orders: rows.length,
-    net: money(s.payout),
-    netLabel: 'Your earning',
-    sections: [
-      section('Your sales', [line('Food items', s.food), line('Packaging charges', s.packaging)]),
-      section('Deductions', [
-        line('Commission', -s.commission, 'Platform commission on your food sales.'),
-        line('Your coupon discounts', -s.coupon, 'Discounts from coupons you created.'),
-        // Keeps sales + deductions = earning for old orders settled under other rules.
-        line('Other adjustments', s.payout - (s.food + s.packaging - s.commission - s.coupon)),
-      ]),
+    parts: [
       section(
-        'Total customer paid',
+        'Total Customer Paid',
         [
-          line('Item total', c.items),
-          line('Discounts', -c.discount),
-          line('Packaging charges', c.packaging),
-          line('GST', c.tax),
-          line('Delivery fee', c.delivery),
-          line('Platform fee', c.platform),
-          line('Tip & other charges', c.total - itemised),
+          main('Item Total', c.items, 'Menu price of all items in delivered orders.'),
+          main('Vendor Discounts (Coupon based)', -s.coupon, 'Discounts from coupons you created. You bear these.'),
+          line('Buddy Discounts', -buddyDiscount, 'Discounts given by Buddy. They are added back to you below.'),
+          line('Packaging Charges', c.packaging, 'Packaging charges paid by the customer.'),
+          main('GST Collected', c.tax, 'GST charged to the customer on the order.'),
+          line('Delivery Fee', c.delivery, 'Delivery fee paid by the customer.'),
+          line('Platform Fee', c.platform, 'Platform fee paid by the customer.'),
+          line('Tip & Other Charges', extra, 'Anything else on the customer bill, such as a tip.'),
         ],
-        'The full bill customers paid. GST, delivery and platform charges are not part of your earning.',
+        'The full amount on the bills of your delivered orders.',
       ),
-      section('Withdrawals', [
-        line('Paid to you', sumWithdrawals(withdrawals, ['approved', 'processed'])),
-        line('Waiting for approval', sumWithdrawals(withdrawals, ['pending'])),
+      section(
+        'Total Fees',
+        [
+          main('Commission', -s.commission, 'Buddy commission on your food sales.'),
+          main('GST', -c.tax, 'Collected from the customer on the order. It is not part of your payout.'),
+          line('Delivery Fee', -c.delivery, 'Goes to delivery, not to the restaurant.'),
+          line('Platform Fee', -c.platform, 'Kept by Buddy.'),
+          line('Tip & Other Charges', -extra, 'Not part of the restaurant share.'),
+        ],
+        'The part of the customer payment that does not come to you.',
+      ),
+      section('Adjustments', [
+        line('Discounts paid by Buddy', buddyDiscount, 'You still get the full price for these.'),
+        line('Items of other restaurants', -otherShops, 'From orders shared with other restaurants.'),
+        // Keeps the parts equal to the real payout for orders settled under older rules.
+        line('Other adjustments', s.payout - expected, 'Difference settled on older orders.'),
       ]),
     ],
-  };
+    others: [withdrawalSection(withdrawals)],
+  });
 }
 
 const KINDS = [['food', 'Food'], ['quick', 'Marketplace'], ['taxi', 'Taxi'], ['parcel', 'Parcel']];
@@ -99,31 +139,31 @@ export function buildRiderStatement(byKind, bonuses = [], deposits = [], withdra
   const of = (kind) => byKind.filter((t) => t._id === kind);
   const sum = (list, key) => list.reduce((s, x) => s + num(x[key]), 0);
   const isGig = (b) => String(b.reference || '').startsWith('Gig extra');
-  const tripSection = section(
-    'Trip earnings',
-    KINDS.map(([k, label]) => line(`${label} (${sum(of(k), 'trips')})`, sum(of(k), 'earning'))),
-  );
-  const extraSection = section('Extra earnings', [
-    line('Gig extra', sum(bonuses.filter(isGig), 'amount')),
-    line('Bonus & incentives', sum(bonuses.filter((b) => !isGig(b)), 'amount')),
-  ]);
-  return {
+  return assemble({
     orders: sum(byKind, 'trips'),
-    net: money(tripSection.amount + extraSection.amount),
-    netLabel: 'Your earning',
-    sections: [
-      tripSection,
-      extraSection,
+    parts: [
       section(
-        'Cash collected from customers',
+        'Trip Earnings',
+        KINDS.map(([k, label]) => main(`${label} (${sum(of(k), 'trips')})`, sum(of(k), 'earning'), 'Number of completed trips in brackets.')),
+        'What you earned on completed trips.',
+      ),
+      section(
+        'Extra Earnings',
+        [
+          main('Gig Extra', sum(bonuses.filter(isGig), 'amount'), 'Extra per order in the gig slots you booked.'),
+          main('Bonus & Incentives', sum(bonuses.filter((b) => !isGig(b)), 'amount'), 'Bonus and incentives added by Buddy.'),
+        ],
+        'Paid on top of your trip earnings.',
+      ),
+    ],
+    others: [
+      section(
+        'Cash Collected from Customers',
         KINDS.map(([k, label]) => line(label, sum(of(k), 'cash'))),
         'Cash you took on orders and rides. It is deposited back and is not your earning.',
       ),
-      section('Cash deposited', [line('Deposited', sum(deposits, 'amount'))]),
-      section('Withdrawals', [
-        line('Paid to you', sumWithdrawals(withdrawals, ['approved', 'processed'])),
-        line('Waiting for approval', sumWithdrawals(withdrawals, ['pending'])),
-      ]),
+      section('Cash Deposited', [line('Deposited', sum(deposits, 'amount'))], 'Cash you handed back to Buddy.'),
+      withdrawalSection(withdrawals),
     ],
-  };
+  });
 }

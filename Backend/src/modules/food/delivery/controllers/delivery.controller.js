@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { sendStatement } from '../../../common/statement/statementPdf.js';
 import { registerDeliveryPartner, updateDeliveryPartnerProfile, updateDeliveryPartnerBankDetails, listSupportTicketsByPartner, createSupportTicket, getSupportTicketByIdAndPartner, updateDeliveryPartnerDetails, updateDeliveryPartnerProfilePhotoBase64, updateDeliveryAvailability, getDeliveryPartnerWallet, getDeliveryPartnerStatement, getDeliveryPartnerEarnings, getDeliveryPartnerTripHistory, getDeliveryPocketDetails, getActiveEarningAddonsForPartner } from '../services/delivery.service.js';
 import { createDeliveryCashDepositOrder, getDeliveryPartnerWalletEnhanced, requestDeliveryWithdrawal, verifyDeliveryCashDepositPayment } from '../services/deliveryFinance.service.js';
 import { getDeliveryCashLimitSettings, getDeliveryEmergencyHelp } from '../../admin/services/admin.service.js';
@@ -217,8 +218,8 @@ export const getEarningsController = async (req, res, next) => {
 
 export const getStatementController = async (req, res, next) => {
     try {
-        const data = await getDeliveryPartnerStatement(req.user?.userId, req.query || {});
-        return sendResponse(res, 200, 'Statement fetched successfully', data);
+        const { name, ...statement } = await getDeliveryPartnerStatement(req.user?.userId, req.query || {});
+        return await sendStatement(res, req.query, statement, name);
     } catch (error) {
         next(error);
     }

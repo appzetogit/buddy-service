@@ -804,7 +804,8 @@ export const getDeliveryPartnerStatement = async (deliveryPartnerId, query = {})
     const dates = istRange(query);
     const inRange = dates ? { createdAt: dates } : {};
 
-    const [byKind, bonuses, deposits, withdrawals] = await Promise.all([
+    const [partner, byKind, bonuses, deposits, withdrawals] = await Promise.all([
+        FoodDeliveryPartner.findById(partnerId).select('name').lean(),
         riderOrders.aggregate([
             {
                 $match: {
@@ -835,7 +836,11 @@ export const getDeliveryPartnerStatement = async (deliveryPartnerId, query = {})
         FoodDeliveryCashDeposit.find({ deliveryPartnerId: partnerId, status: 'Completed', ...inRange }).select('amount').lean(),
         FoodDeliveryWithdrawal.find({ deliveryPartnerId: partnerId, ...inRange }).select('amount status').lean()
     ]);
-    return buildRiderStatement(byKind, bonuses, deposits, withdrawals);
+    return {
+        ...buildRiderStatement(byKind, bonuses, deposits, withdrawals),
+        name: partner?.name || '',
+        subtitle: `For Delivery Partner | ID : ${String(partnerId).slice(-6).toUpperCase()}`
+    };
 };
 
 const normalizeStatusFilter = (status) => {

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildRestaurantStatement, buildRiderStatement, istRange } from '../src/modules/common/statement/statement.js';
+import { periodText, renderStatement } from '../src/modules/common/statement/statementPdf.js';
 
 const by = (st, title) => st.sections.find((s) => s.title === title);
 const amt = (sec, label) => sec.lines.find((l) => l.label === label)?.amount;
@@ -25,12 +26,35 @@ test('restaurant: sales + deductions = earning, and customer lines add up to the
     ],
     [{ status: 'approved', amount: 60 }, { status: 'pending', amount: 10 }, { status: 'rejected', amount: 99 }],
   );
-  assert.equal(st.net, 115);
-  assert.equal(by(st, 'Your sales').amount + by(st, 'Deductions').amount, st.net);
-  assert.equal(amt(by(st, 'Deductions'), 'Other adjustments'), -5);
-  assert.equal(by(st, 'Total customer paid').amount, 184);
-  assert.equal(amt(by(st, 'Total customer paid'), 'Tip & other charges'), 5);
+  assert.equal(st.net, 115); // exactly what is paid out: 75 + 40
+  assert.equal(st.netLabel, 'Net earning (A + B + C)');
+  assert.equal(st.sections.filter((s) => s.inNet).reduce((n, s) => n + s.amount, 0), st.net);
+  const paid = by(st, '(A) Total Customer Paid');
+  assert.equal(paid.amount, 184); // the two bills: 134 + 50
+  assert.equal(amt(paid, 'Vendor Discounts (Coupon based)'), -20);
+  assert.equal(amt(paid, 'Buddy Discounts'), undefined);
+  assert.equal(amt(paid, 'Tip & Other Charges'), 5);
+  assert.equal(amt(by(st, '(B) Total Fees'), 'Commission'), -20);
+  assert.equal(amt(by(st, '(C) Adjustments'), 'Other adjustments'), -5);
   assert.equal(by(st, 'Withdrawals').amount, 70);
+});
+
+test('restaurant: a Buddy coupon and a shared order still end at the payout', () => {
+  const st = buildRestaurantStatement([
+    {
+      order: { pricing: { subtotal: 300, discount: 50, total: 250 } },
+      settlement: { foodAmount: 100, commission: 10, restaurantPayout: 90 },
+    },
+  ]);
+  assert.equal(st.net, 90);
+  assert.equal(amt(by(st, '(C) Adjustments'), 'Discounts paid by Buddy'), 50);
+  assert.equal(amt(by(st, '(C) Adjustments'), 'Items of other restaurants'), -200);
+});
+
+test('nothing in the period: zeros, no empty Adjustments', () => {
+  const st = buildRestaurantStatement([]);
+  assert.equal(st.net, 0);
+  assert.equal(st.netLabel, 'Net earning (A + B)');
 });
 
 test('rider: trips by service plus extras = earning, cash stays apart', () => {
@@ -41,7 +65,12 @@ test('rider: trips by service plus extras = earning, cash stays apart', () => {
   );
   assert.equal(st.net, 191);
   assert.equal(st.orders, 4);
-  assert.equal(amt(by(st, 'Trip earnings'), 'Marketplace (1)'), 20);
-  assert.equal(amt(by(st, 'Extra earnings'), 'Gig extra'), 10);
-  assert.equal(by(st, 'Cash collected from customers').amount, 290);
+  assert.equal(amt(by(st, '(A) Trip Earnings'), 'Marketplace (1)'), 20);
+  assert.equal(amt(by(st, '(B) Extra Earnings'), 'Gig Extra'), 10);
+  assert.equal(by(st, 'Cash Collected from Customers').amount, 290);
+});
+
+test('the PDF renders', async () => {
+  const pdf = await renderStatement(buildRiderStatement([{ _id: 'taxi', trips: 1, earning: 46.12, cash: 54 }]), { name: 'Test', period: periodText({}) });
+  assert.equal(pdf.subarray(0, 4).toString(), '%PDF');
 });
