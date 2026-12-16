@@ -38,6 +38,7 @@ import quickCommerceChatRoutes from '../modules/quick-commerce/chat/routes/chat.
 import supportChatRoutes from '../core/supportChat/supportChat.routes.js';
 import { authMiddleware, optionalAuthMiddleware } from '../core/auth/auth.middleware.js';
 import { launchingSoonPublicController } from '../modules/common/launchingSoon/launchingSoon.service.js';
+import { crashReportIngest, crashReportLimiter } from '../modules/common/crashReport/crashReport.service.js';
 import * as businessSettingsController from '../modules/food/admin/controllers/businessSettings.controller.js';
 import { getTipsConfig as getFoodTipsConfig, getOfferBannersPublic } from '../modules/food/admin/controllers/admin.controller.js';
 import { requireRoles } from '../core/roles/role.middleware.js';
@@ -57,6 +58,8 @@ const router = express.Router();
 // ... (previous routes)
 
 router.get('/v1/launching-soon', optionalAuthMiddleware, launchingSoonPublicController);
+// Mobile apps report crashes here (also before login, hence optional auth)
+router.post('/v1/crash-reports', crashReportLimiter, optionalAuthMiddleware, crashReportIngest);
 
 router.get('/v1/health', (req, res) => {
     res.status(200).json({ status: 'UP', message: 'Server is healthy' });

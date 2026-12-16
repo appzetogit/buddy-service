@@ -16,6 +16,7 @@ import { upload } from '../../../../middleware/upload.js';
 import { bulkUpload } from '../../../../middleware/bulkUpload.js';
 import { bulkJobStatus } from '../../../common/bulkJob/bulkJob.js';
 import { launchingSoonAdminGet, launchingSoonAdminSave } from '../../../common/launchingSoon/launchingSoon.service.js';
+import { crashReportAdminList, crashReportAdminGet } from '../../../common/crashReport/crashReport.service.js';
 import {
     bulkUploadFoodsAdmin,
     bulkUploadAddonsAdmin,
@@ -160,6 +161,9 @@ router.get('/foods/bulk-template', downloadFoodTemplateAdmin);
 // Customer-app "Launching soon" gate (admin switch)
 router.get('/launching-soon', launchingSoonAdminGet);
 router.put('/launching-soon', launchingSoonAdminSave);
+// Mobile app crash monitoring (reports auto-delete after 30 days)
+router.get('/crash-reports', crashReportAdminList);
+router.get('/crash-reports/:id', crashReportAdminGet);
 router.get('/foods/bulk-upload/:jobId', bulkJobStatus);
 router.post('/foods/bulk-upload', invFood, bulkUpload.fields([{ name: 'file', maxCount: 1 }, { name: 'images', maxCount: 300 }]), bulkUploadFoodsAdmin);
 router.get('/addons/bulk-template', downloadAddonTemplateAdmin);

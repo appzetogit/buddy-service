@@ -161,6 +161,7 @@ export const adminSidebarMenu = [
       { type: "link", label: "Chattings", path: "/admin/food/chattings", icon: "MessageSquare" },
       { type: "link", label: "Deleted Accounts", path: "/admin/food/deleted-accounts", icon: "Users" },
       { type: "link", label: "Launching Soon", path: "/admin/food/launching-soon", icon: "Settings" },
+      { type: "link", label: "Crash Reports", path: "/admin/food/crash-reports", icon: "AlertTriangle" },
       { type: "link", label: "Item Ratings", path: "/admin/food/item-ratings", icon: "MessageSquare" },
     ],
   },

@@ -84,6 +84,7 @@ const RiderCashLimit = lazy(() => import("@food/pages/admin/RiderCashLimit"));
 const CashDeposits = lazy(() => import("@food/pages/admin/CashDeposits"));
 const DeletedAccounts = lazy(() => import("@food/pages/admin/DeletedAccounts"));
 const LaunchingSoonSettings = lazy(() => import("@food/pages/admin/LaunchingSoonSettings"));
+const CrashReports = lazy(() => import("@food/pages/admin/CrashReports"));
 const ItemRatings = lazy(() => import("@food/pages/admin/ItemRatings"));
 // Disbursement Management
 // Report Management
@@ -276,6 +277,7 @@ export default function AdminRouter() {
             <Route path="cash-deposits" element={<CashDeposits />} />
             <Route path="deleted-accounts" element={<DeletedAccounts />} />
             <Route path="launching-soon" element={<LaunchingSoonSettings />} />
+            <Route path="crash-reports" element={<CrashReports />} />
             <Route path="item-ratings" element={<ItemRatings />} />
 
 
