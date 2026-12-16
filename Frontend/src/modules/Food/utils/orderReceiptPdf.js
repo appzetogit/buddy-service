@@ -91,13 +91,13 @@ export function buildOrderReceipt(jsPDF, autoTable, order, { brand = "Buddy", lo
   const details = [
     ["Order ID", order.orderId || "N/A"],
     ["Date", when(order.createdAt)],
-    ["Type", order.fulfillment === "pickup" ? "Pickup" : "Home Delivery"],
+    ["Type", order.fulfillment === "pickup" ? "Customer Self Pickup" : "Home Delivery"],
     ["Payment", receiptPaymentLabel(order)],
   ]
   details.forEach(([label, value]) => {
     y += 6
     text(label, L, y, { color: GREY })
-    text(String(value), L + 22, y, { bold: true })
+    text(String(value), L + 22, y, { bold: true, size: 10 })
   })
   codLines.forEach((line) => {
     y += 6

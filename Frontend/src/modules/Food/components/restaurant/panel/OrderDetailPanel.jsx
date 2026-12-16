@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { prepEta } from "@food/utils/orderLiveConfig";
+import PickupVerify from "@food/components/restaurant/PickupVerify";
 import ResendNotificationButton from "@food/components/restaurant/ResendNotificationButton";
 import CodPaymentNote from "@food/components/restaurant/CodPaymentNote";
 
@@ -190,6 +191,8 @@ export default function OrderDetailPanel({ order, onClose, className = "" }) {
           </div>
         )}
 
+        {order.fulfillment === "pickup" && isReady && <PickupVerify orderRef={order.mongoId || order.orderId} />}
+
         {/* Restaurant Note */}
         {order.restaurantNote && (
           <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3">
@@ -206,7 +209,7 @@ export default function OrderDetailPanel({ order, onClose, className = "" }) {
         )}
 
         {/* Resend Notification Button */}
-        {(isPreparing || isReady) && !order.deliveryPartnerId && (
+        {(isPreparing || isReady) && order.fulfillment !== "pickup" && !order.deliveryPartnerId && (
           <div className="pt-1">
             <ResendNotificationButton
               orderId={order.orderId}

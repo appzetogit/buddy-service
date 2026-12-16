@@ -1507,6 +1507,12 @@ export const restaurantAPI = {
       params: { limit: 50, page: 1, ...params },
       contextModule: "restaurant",
     }),
+  completePickup: (orderId, code) =>
+    apiClient.post(
+      `/food/restaurant/orders/${String(orderId)}/pickup-complete`,
+      { code },
+      { contextModule: "restaurant" },
+    ),
   getOrderById: (orderId) =>
     apiClient.get(`/food/restaurant/orders/${String(orderId)}`, {
       contextModule: "restaurant",

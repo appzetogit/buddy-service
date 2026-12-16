@@ -3105,7 +3105,7 @@ export async function updateOrderStatusRestaurant(
       // else in this function only ever gets the sanitized `publicPickups` above.
       io.to(restRoom).emit("order_status_update", {
         ...payload,
-        pickups: actingScoped.pickups || publicPickups,
+        pickups: order.fulfillment === "pickup" ? publicPickups : actingScoped.pickups || publicPickups,
       });
       // User/DP keep aggregate status
       io.to(userRoom).emit("order_status_update", {
@@ -3126,7 +3126,7 @@ export async function updateOrderStatusRestaurant(
             status: otherScoped.status,
             myPickupStatus: otherScoped.myPickupStatus,
             // This restaurant gets its OWN unsanitized pickup too.
-            pickups: otherScoped.pickups || publicPickups,
+            pickups: order.fulfillment === "pickup" ? publicPickups : otherScoped.pickups || publicPickups,
             restaurantId: rid,
             title: 'Multi-restaurant order update',
             message: 'Another restaurant updated this shared order. Your items still need your action.',
@@ -3202,7 +3202,8 @@ export async function updateOrderStatusRestaurant(
 
     // Pickup OTP — restaurant-only, never folded into the shared push above (that one also
     // reaches the customer and rider).
-    if (generatedPickupOtp) {
+    // Self pickup: the customer holds the code and says it at the counter; the restaurant must not get it.
+    if (generatedPickupOtp && order.fulfillment !== "pickup") {
       await notifyOwnerSafely(
         { ownerType: "RESTAURANT", ownerId: restaurantId },
         {

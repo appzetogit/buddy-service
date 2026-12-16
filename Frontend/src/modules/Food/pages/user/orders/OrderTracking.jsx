@@ -529,6 +529,8 @@ const transformOrderForTracking = (apiOrder, previousOrder = null, explicitResta
       }
       return merged
     })(),
+    fulfillment: apiOrder?.fulfillment || previousOrder?.fulfillment || "delivery",
+    pickupCode: apiOrder?.pickupCode || null,
     isMultiRestaurant: apiOrder?.isMultiRestaurant || (apiOrder?.pickups?.length > 1) || previousOrder?.isMultiRestaurant || false,
     pickups: apiOrder?.pickups || previousOrder?.pickups || [],
     // Rider's photo(s) of the delivered parcel (one per rider drop), shown before the OTP is shared.
@@ -2188,6 +2190,14 @@ export default function OrderTracking() {
                 </a>
               ))}
             </div>
+          </div>
+        )}
+
+        {order?.fulfillment === "pickup" && order?.pickupCode && orderStatus !== 'delivered' && orderStatus !== 'cancelled' && (
+          <div className="bg-blue-50 dark:bg-blue-900/10 rounded-xl p-4 shadow-sm border border-blue-100 dark:border-blue-900/30 text-center">
+            <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 uppercase tracking-wide">Pickup code</p>
+            <p className="mt-1 text-3xl font-black tracking-[0.3em] text-blue-900 dark:text-blue-200">{order.pickupCode}</p>
+            <p className="mt-1 text-xs text-blue-700 dark:text-blue-400">Say this code at the restaurant counter to collect your order.</p>
           </div>
         )}
 

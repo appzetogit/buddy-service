@@ -288,6 +288,11 @@ export default function NewOrderAcceptCard({
       </div>
 
       <div className="px-4 py-3 flex flex-col gap-3">
+        {order?.fulfillment === "pickup" && (
+          <p className="rounded-lg border border-orange-200 bg-orange-50 px-3 py-1.5 text-center text-xs font-black uppercase tracking-wide text-orange-700">
+            Customer Self Pickup
+          </p>
+        )}
         <div className="border-b border-gray-100 pb-3">
           <p className="text-[11px] text-gray-400 font-bold uppercase tracking-widest mb-2">
             Order Details

@@ -36,7 +36,8 @@ export const transformOrderForList = (order) => ({
   mongoId: order._id,
   status: order.status || "pending",
   customerName: order.userId?.name || order.customerName || "Customer",
-  type: "Home Delivery",
+  fulfillment: order.fulfillment || "delivery",
+  type: order.fulfillment === "pickup" ? "Customer Self Pickup" : "Home Delivery",
   tableOrToken: null,
   timePlaced: new Date(getAllOrdersTimestamp(order)).toLocaleDateString("en-US", {
     month: "short",

@@ -1,4 +1,5 @@
 import PrepTimeExtend from "@food/components/restaurant/PrepTimeExtend";
+import PickupVerify from "@food/components/restaurant/PickupVerify";
 import { KotButton, KotWidthSelect } from "@food/components/restaurant/Kot";
 import { useState, useEffect, useRef, createContext, useContext } from "react";
 import { useNavigate } from "react-router-dom";
@@ -155,7 +156,8 @@ function CompletedOrders({ onSelectOrder, refreshToken = 0 }) {
             mongoId: order._id,
             status: order.status || "delivered",
             customerName: order.userId?.name || order.customerName || "Customer",
-            type: "Home Delivery",
+            fulfillment: order.fulfillment || "delivery",
+            type: order.fulfillment === "pickup" ? "Customer Self Pickup" : "Home Delivery",
             tableOrToken: null,
             timePlaced: new Date(order.createdAt).toLocaleTimeString("en-US", {
               hour: "2-digit",
@@ -365,7 +367,8 @@ function CancelledOrders({ onSelectOrder, refreshToken = 0 }) {
             mongoId: order._id,
             status: order.status || "cancelled",
             customerName: order.userId?.name || order.customerName || "Customer",
-            type: "Home Delivery",
+            fulfillment: order.fulfillment || "delivery",
+            type: order.fulfillment === "pickup" ? "Customer Self Pickup" : "Home Delivery",
             tableOrToken: null,
             timePlaced: new Date(order.createdAt).toLocaleTimeString("en-US", {
               hour: "2-digit",
@@ -1809,6 +1812,7 @@ export default function OrdersLive({ initialFilter = "new" }) {
               order.status || order.orderStatus || "",
             ).toLowerCase();
             const dispatchAccepted =
+              order.fulfillment === "pickup" ||
               String(
                 order.dispatch?.status || order.dispatchStatus || "",
               ).toLowerCase() === "accepted";
@@ -2856,6 +2860,7 @@ function OrderCard({
   restaurantNote = null,
   pickupOtp = null,
   pickupOtpVerified = false,
+  fulfillment = "delivery",
 }) {
   const selectedOrderId = useContext(SelectedOrderContext);
   const printOrder = useContext(PrintOrderContext);
@@ -2863,6 +2868,7 @@ function OrderCard({
   const normalizedStatus = String(status || "").toLowerCase();
   const isReady = normalizedStatus === "ready";
   const isPreparing = normalizedStatus === "preparing";
+  const isSelfPickup = fulfillment === "pickup";
   const brandColor = "#16A34A";
 
   const statusLabel = String(status || "")
@@ -2896,6 +2902,7 @@ function OrderCard({
           restaurantNote,
           pickupOtp,
           pickupOtpVerified,
+          fulfillment,
         })}
         className="flex gap-3 sm:gap-4 items-start cursor-pointer pl-1"
       >
@@ -2976,7 +2983,7 @@ function OrderCard({
           {/* Customer & Type */}
           <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-semibold uppercase tracking-wide mb-1">
             <span className="truncate max-w-[60%]">{customerName}</span>
-            <span className="whitespace-nowrap text-slate-500">{type}</span>
+            <span className={`whitespace-nowrap ${isSelfPickup ? "rounded-md bg-orange-100 px-2 py-0.5 text-[10px] font-black text-orange-700" : "text-slate-500"}`}>{type}</span>
           </div>
 
           {/* Items Summary */}
@@ -2998,6 +3005,8 @@ function OrderCard({
               <span className="text-base font-black tracking-widest text-orange-700">{pickupOtp}</span>
             </div>
           )}
+
+          {isSelfPickup && isReady && <PickupVerify orderRef={mongoId || orderId} className="mb-2" />}
 
           {(isPreparing || normalizedStatus === "confirmed") && !scheduledAt && (
             <PrepTimeExtend orderRef={mongoId || orderId} className="mb-2" />
@@ -3031,7 +3040,7 @@ function OrderCard({
             )}
 
             <div className="flex items-center gap-1.5 flex-shrink-0">
-              {(isPreparing || isReady || normalizedStatus === "confirmed") && (
+              {!isSelfPickup && (isPreparing || isReady || normalizedStatus === "confirmed") && (
                 <>
                   {deliveryPartnerId && (
                     <div className="h-6 w-6 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600" title="Driver Assigned">
@@ -3128,10 +3137,11 @@ function PreparingOrders({
               mongoId: order._id,
               status: order.status || "preparing",
               customerName: order.userId?.name || "Customer",
+              fulfillment: order.fulfillment || "delivery",
               type:
-                order.deliveryFleet === "standard"
-                  ? "Home Delivery"
-                  : "Express Delivery",
+                order.fulfillment === "pickup"
+                  ? "Customer Self Pickup"
+                  : order.deliveryFleet === "standard" ? "Home Delivery" : "Express Delivery",
               tableOrToken: null,
               timePlaced: new Date(order.createdAt).toLocaleTimeString(
                 "en-US",
@@ -3394,6 +3404,7 @@ function PreparingOrders({
                 mongoId={order.mongoId}
                 status={order.status}
                 customerName={order.customerName}
+                fulfillment={order.fulfillment}
                 type={order.type}
                 tableOrToken={order.tableOrToken}
                 timePlaced={order.timePlaced}
@@ -3449,10 +3460,11 @@ function ReadyOrders({ onSelectOrder, refreshToken = 0 }) {
             mongoId: order._id,
             status: order.status || "ready",
             customerName: order.userId?.name || "Customer",
+            fulfillment: order.fulfillment || "delivery",
             type:
-              order.deliveryFleet === "standard"
-                ? "Home Delivery"
-                : "Express Delivery",
+              order.fulfillment === "pickup"
+                ? "Customer Self Pickup"
+                : order.deliveryFleet === "standard" ? "Home Delivery" : "Express Delivery",
             tableOrToken: null,
             timePlaced: new Date(order.createdAt).toLocaleTimeString("en-US", {
               hour: "2-digit",
@@ -3570,10 +3582,11 @@ const OutForDeliveryOrders = ({ onSelectOrder, refreshToken = 0 }) => {
             mongoId: order._id,
             status: order.status || "out_for_delivery",
             customerName: order.userId?.name || "Customer",
+            fulfillment: order.fulfillment || "delivery",
             type:
-              order.deliveryFleet === "standard"
-                ? "Home Delivery"
-                : "Express Delivery",
+              order.fulfillment === "pickup"
+                ? "Customer Self Pickup"
+                : order.deliveryFleet === "standard" ? "Home Delivery" : "Express Delivery",
             tableOrToken: null,
             timePlaced: new Date(order.createdAt).toLocaleTimeString("en-US", {
               hour: "2-digit",
