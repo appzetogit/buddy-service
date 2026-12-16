@@ -75,9 +75,7 @@ export default function OrdersPage({ statusKey = "all" }) {
   const [selectedOrderForReassign, setSelectedOrderForReassign] = useState(null)
   const showLoadingSkeleton = useDelayedLoading(isLoading, { delay: 120, minDuration: 360 })
   const currentPageRef = useRef(1)
-  const fallbackAudioRef = useRef(null)
   const notificationAudioRef = useRef(null)
-  const audioContextRef = useRef(null)
   const audioUnlockedRef = useRef(false)
   const socketRef = useRef(null)
   const recentRealtimeOrderRef = useRef(new Map())
@@ -129,70 +127,11 @@ export default function OrdersPage({ statusKey = "all" }) {
     }
   }, [resolveAudioSource])
 
+  // One <audio> element only: a WebAudio beep fallback that resumed/suspended the audio engine
+  // made Mac browsers crackle.
   const playDefaultRing = useCallback(() => {
     playDeliveryStyleBuzz().then((played) => {
-      if (played) return
-
-      try {
-        if (!fallbackAudioRef.current) {
-          fallbackAudioRef.current = new Audio(alertSound)
-          fallbackAudioRef.current.preload = "auto"
-          fallbackAudioRef.current.volume = 1
-        }
-
-        fallbackAudioRef.current.muted = false
-        fallbackAudioRef.current.volume = 1
-        fallbackAudioRef.current.currentTime = 0
-        fallbackAudioRef.current.play().catch(() => {})
-      } catch (_) {}
-
-      const AudioCtx = window.AudioContext || window.webkitAudioContext
-      if (AudioCtx) {
-        if (!audioContextRef.current) {
-          audioContextRef.current = new AudioCtx()
-        }
-        const ctx = audioContextRef.current
-        const playWithContext = async () => {
-          if (ctx.state === "suspended") {
-            await ctx.resume()
-          }
-
-          const beep = (startAt, frequency = 880, duration = 0.2) => {
-            const osc = ctx.createOscillator()
-            const gain = ctx.createGain()
-            osc.type = "sine"
-            osc.frequency.value = frequency
-            gain.gain.value = 0.0001
-            osc.connect(gain)
-            gain.connect(ctx.destination)
-
-            const start = ctx.currentTime + startAt
-            osc.start(start)
-            gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02)
-            gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
-            osc.stop(start + duration + 0.02)
-          }
-
-          beep(0, 880, 0.2)
-          beep(0.26, 880, 0.2)
-          beep(0.52, 988, 0.26)
-
-          setTimeout(() => {
-            if (ctx.state === "running") {
-              ctx.suspend().catch(() => {})
-            }
-          }, 1200)
-        }
-        playWithContext().catch(async () => {
-          if (fallbackAudioRef.current) {
-            fallbackAudioRef.current.currentTime = 0
-            await fallbackAudioRef.current.play()
-          }
-        })
-        return
-      }
-    }).catch((error) => {
-      debugWarn("Ring sound could not be played:", error)
+      if (!played) debugWarn("Ring sound was blocked by the browser")
     })
   }, [playDeliveryStyleBuzz])
 
@@ -255,23 +194,12 @@ export default function OrdersPage({ statusKey = "all" }) {
 
   // Unlock audio on first user gesture so rings can play reliably later
   useEffect(() => {
+    let unlocking = false // one gesture must not start several overlapping play/pause calls
     const unlockAudio = async () => {
-      if (audioUnlockedRef.current) return
+      if (audioUnlockedRef.current || unlocking) return
+      unlocking = true
 
       try {
-        if (!fallbackAudioRef.current) {
-          fallbackAudioRef.current = new Audio(alertSound)
-          fallbackAudioRef.current.preload = "auto"
-          fallbackAudioRef.current.volume = 1
-        }
-
-        // Prime media element playback permission
-        fallbackAudioRef.current.muted = true
-        await fallbackAudioRef.current.play()
-        fallbackAudioRef.current.pause()
-        fallbackAudioRef.current.currentTime = 0
-        fallbackAudioRef.current.muted = false
-
         if (!notificationAudioRef.current) {
           const selectedSound = localStorage.getItem("delivery_alert_sound") || "zomato_tone"
           const soundFile = selectedSound === "original"
@@ -281,51 +209,34 @@ export default function OrdersPage({ statusKey = "all" }) {
           notificationAudioRef.current.preload = "auto"
           notificationAudioRef.current.volume = 1
         }
-        notificationAudioRef.current.muted = true
-        await notificationAudioRef.current.play()
-        notificationAudioRef.current.pause()
-        notificationAudioRef.current.currentTime = 0
-        notificationAudioRef.current.muted = false
-
-        // Prime WebAudio permission
-        const AudioCtx = window.AudioContext || window.webkitAudioContext
-        if (AudioCtx && !audioContextRef.current) {
-          audioContextRef.current = new AudioCtx()
+        const audio = notificationAudioRef.current
+        if (audio.paused) { // never cut a ring that is already playing
+          audio.muted = true
+          await audio.play()
+          audio.pause()
+          audio.currentTime = 0
+          audio.muted = false
         }
-        if (audioContextRef.current?.state === "suspended") {
-          await audioContextRef.current.resume()
-        }
-        if (audioContextRef.current?.state === "running") {
-          await audioContextRef.current.suspend()
-        }
-
         audioUnlockedRef.current = true
       } catch {
-        // Ignore unlock errors; we'll retry on next gesture implicitly
+        // Ignore unlock errors; we'll retry on the next gesture
+      } finally {
+        unlocking = false
       }
     }
 
     window.addEventListener("pointerdown", unlockAudio, { passive: true })
     window.addEventListener("keydown", unlockAudio)
-    window.addEventListener("touchstart", unlockAudio, { passive: true })
-    document.addEventListener("click", unlockAudio, { passive: true })
-    document.addEventListener("touchstart", unlockAudio, { passive: true })
 
     return () => {
       window.removeEventListener("pointerdown", unlockAudio)
       window.removeEventListener("keydown", unlockAudio)
-      window.removeEventListener("touchstart", unlockAudio)
-      document.removeEventListener("click", unlockAudio)
-      document.removeEventListener("touchstart", unlockAudio)
     }
-  }, [])
+  }, [resolveAudioSource])
 
   useEffect(() => {
     return () => {
       stopAlertLoop()
-      if (audioContextRef.current && audioContextRef.current.state !== "closed") {
-        audioContextRef.current.close().catch(() => {})
-      }
       if (notificationAudioRef.current) {
         notificationAudioRef.current.pause()
         notificationAudioRef.current = null
