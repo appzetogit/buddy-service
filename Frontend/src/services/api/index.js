@@ -1762,6 +1762,8 @@ export const restaurantAPI = {
    * Get a single order by id for restaurant screens.
    * Prefer direct endpoint; fallback to list+filter for backward compatibility.
    */
+  getOrderKot: (orderId, width) =>
+    apiClient.post(`/food/restaurant/orders/${String(orderId)}/kot`, { width }, { contextModule: "restaurant" }),
   getOrderById: async (orderId) => {
     return await apiClient.get(`/food/restaurant/orders/${String(orderId)}`, {
       contextModule: "restaurant",

@@ -1,3 +1,5 @@
+import { buildKot, printsBy } from '../services/kot.service.js';
+import { FoodOrder } from '../models/order.model.js';
 import { assertRiderInJobZone } from '../../../common/jobArea.js';
 import { getDispatchWaitSettings } from '../services/dispatchWait.service.js';
 import { listNearbyOnlineDeliveryPartners } from '../services/order-dispatch.service.js';
@@ -257,6 +259,25 @@ export async function getOrderInvoiceRestaurantController(req, res, next) {
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', `attachment; filename="Invoice-${invoice.number}.pdf"`);
         return res.send(invoice.pdf);
+    } catch (err) {
+        next(err);
+    }
+}
+
+/** Prints a kitchen ticket for 58mm / 80mm paper ({ width }) and records that it was printed. */
+export async function printOrderKotRestaurantController(req, res, next) {
+    try {
+        const restaurantId = req.user?.userId;
+        // Same ownership and visibility rules as the order detail screen.
+        const order = await orderService.getOrderById(req.params.orderId, { restaurantId });
+        // atomic: two tills printing at once get "original" and "reprint", never two originals
+        const before = await FoodOrder.findOneAndUpdate(
+            { _id: order._id },
+            { $push: { kotPrints: { $each: [{ restaurantId, at: new Date() }], $slice: -50 } } },
+            { projection: { kotPrints: 1 }, timestamps: false },
+        ).lean();
+        const kot = buildKot(order, restaurantId, req.body?.width, new Date(), printsBy(before, restaurantId));
+        return sendResponse(res, 200, 'KOT ready', { kot });
     } catch (err) {
         next(err);
     }

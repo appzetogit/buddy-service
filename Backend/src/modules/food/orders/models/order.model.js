@@ -554,6 +554,8 @@ const orderSchema = new mongoose.Schema(
             default: () => ({})
         },
         restaurantNote: { type: String, default: '', trim: true },
+        /** Every kitchen-ticket print, per restaurant: a later print is labelled REPRINT. */
+        kotPrints: { type: [{ _id: false, restaurantId: mongoose.Schema.Types.ObjectId, at: Date }], default: undefined },
         /** delivery = a rider brings it; pickup = the customer collects it at the restaurant. */
         fulfillment: { type: String, enum: ['delivery', 'pickup'], default: 'delivery', index: true },
         deliveryInstructions: { type: String, default: '', trim: true, maxlength: 240 },

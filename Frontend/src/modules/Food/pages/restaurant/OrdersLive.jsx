@@ -1,3 +1,4 @@
+import { KotButton, KotWidthSelect } from "@food/components/restaurant/Kot";
 import { useState, useEffect, useRef, createContext, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -2428,6 +2429,7 @@ export default function OrdersLive({ initialFilter = "new" }) {
 
         {/* Top Filter Bar - Sticky below navbar */}
         <div className="sticky top-[50px] z-40 bg-white/80 backdrop-blur-md border-b border-[var(--rt-border)] lg:top-0 lg:px-6 lg:pt-3 lg:pb-0">
+          <KotWidthSelect className="justify-end px-3 pt-2 lg:px-0" />
           <div
             ref={filterBarRef}
             className="flex gap-1.5 overflow-x-auto scrollbar-hide px-3 py-2.5 lg:px-0 lg:py-3"
@@ -3064,6 +3066,11 @@ function OrderCard({
                   <Printer className="w-3 h-3" />
                 </button>
               )}
+
+              <KotButton
+                orderRef={mongoId || orderId}
+                className="px-1.5 py-0.5 rounded-full bg-slate-900 text-white text-[8px] font-bold tracking-wider hover:bg-slate-700 disabled:opacity-50"
+              />
 
               {isPreparing && onCancel && (
                 <button

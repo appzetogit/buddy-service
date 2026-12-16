@@ -7,6 +7,7 @@ import Lenis from "lenis"
 import { jsPDF } from "jspdf"
 import autoTable from "jspdf-autotable"
 import { restaurantAPI } from "@food/api"
+import { KotButton, KotWidthSelect } from "@food/components/restaurant/Kot"
 import {
   ArrowLeft,
   Printer,
@@ -800,6 +801,11 @@ export default function OrderDetails() {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <KotWidthSelect className="hidden sm:flex" />
+            <KotButton
+              orderRef={orderId}
+              className="px-3 py-1.5 text-xs font-bold text-white bg-gray-900 hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-50"
+            />
             <button
               onClick={handleDownloadInvoice}
               className="px-3 py-1.5 text-xs font-semibold text-gray-900 border border-gray-200 hover:bg-gray-100 rounded-lg transition-colors"

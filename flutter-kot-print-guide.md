@@ -1,0 +1,56 @@
+# Flutter (Restaurant app): KOT print on 58mm and 80mm thermal printers
+
+KOT = Kitchen Order Ticket. It has the dishes, quantities and notes; no prices, phone or address.
+The server formats the ticket, so the app only sends the lines to the printer.
+
+## API
+`POST https://sooperbuddy.in/api/v1/food/restaurant/orders/{orderIdOrMongoId}/kot`
+Body: `{ "width": 58 }` (`58` or `80`, default `80`)
+
+Every call **records a print**: from the second time the slip says `*** REPRINT n ***` and `reprint` is `true`.
+So call it only when you are really printing, and keep the returned lines if you need to retry a failed printer.
+
+Header: `Authorization: Bearer <restaurant access token>`
+
+```json
+{ "success": true, "data": { "kot": {
+  "orderId": "FOD-123", "width": 58, "columns": 32, "itemCount": 6, "reprint": false,
+  "lines": [ { "text": "      KITCHEN ORDER TICKET", "style": "bold" },
+             { "text": "--------------------------------", "style": "normal" } ],
+  "text": "the same lines joined with \n"
+} } }
+```
+Errors: `403` not this restaurant's order (or rider not yet confirmed), `404` order not found. Show `message`.
+
+For a multi-restaurant order each restaurant gets only its own dishes. A cancelled order prints "DO NOT COOK".
+
+## Printing
+Packages: `print_bluetooth_thermal` (or your printer's SDK) + `esc_pos_utils_plus`.
+
+```dart
+Future<void> printKot(String orderId, int width) async { // width: 58 or 80, saved in settings
+  final res = await dio.post('/food/restaurant/orders/$orderId/kot', data: {'width': width});
+  final lines = res.data['data']['kot']['lines'] as List;
+
+  final profile = await CapabilityProfile.load();
+  final gen = Generator(width == 58 ? PaperSize.mm58 : PaperSize.mm80, profile);
+  final bytes = <int>[...gen.reset()];
+  for (final l in lines) {
+    // lines are already wrapped and centred for this paper: print them left aligned, as they are
+    bytes.addAll(gen.text(_latin(l['text']), styles: PosStyles(bold: l['style'] == 'bold')));
+  }
+  bytes.addAll([...gen.feed(2), ...gen.cut()]);
+  await PrintBluetoothThermal.writeBytes(bytes);
+}
+
+// ESC/POS text is Latin-1 only; replace anything else so printing never throws.
+String _latin(String s) => String.fromCharCodes(s.runes.map((c) => c < 256 ? c : 63));
+```
+
+**Hindi dish names:** ESC/POS text mode cannot print Devanagari (it shows `?`). If menus are in Hindi,
+render the lines to an image (Canvas, width 384 px for 58mm, 576 px for 80mm) and print it with `gen.imageRaster`.
+
+## UI
+- A "KOT" button on every order card (Preparing, Ready, History) and on the order detail screen.
+- A settings option "KOT paper size: 58 mm / 80 mm", saved on the device.
+- Disable the button while printing; if no printer is paired, open the printer picker.
