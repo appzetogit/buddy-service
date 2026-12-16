@@ -6,6 +6,9 @@ import useRestaurantBackNavigation from "@food/hooks/useRestaurantBackNavigation
 import Lenis from "lenis"
 import { jsPDF } from "jspdf"
 import autoTable from "jspdf-autotable"
+import { buildOrderReceipt } from "@food/utils/orderReceiptPdf"
+import { codPaymentLines, imageUrlToDataUrl } from "@food/utils/printOrderInvoice"
+import { getCachedSettings } from "@common/utils/businessSettings"
 import { restaurantAPI } from "@food/api"
 import PrepTimeExtend from "@food/components/restaurant/PrepTimeExtend"
 import { KotButton, KotWidthSelect } from "@food/components/restaurant/Kot"
@@ -294,6 +297,7 @@ export default function OrderDetails() {
 
           // Transform API order data to match component structure
           const transformedOrder = {
+            raw: order,
             id: order.orderId || order._id,
             status: orderStatusRaw.toUpperCase() || 'PENDING',
             date: new Date(order.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
@@ -400,263 +404,26 @@ export default function OrderDetails() {
         throw new Error("Order data not found")
       }
       
-      // the PDF font has no rupee glyph (it prints as "¹" with spaced letters)
-      const pdfText = (text) => text.replace("₹", "Rs. ")
-      const doc = new jsPDF()
-    const pageWidth = doc.internal.pageSize.getWidth()
-    const pageHeight = doc.internal.pageSize.getHeight()
-    const leftMargin = 15
-    const rightMargin = 15
-    const bottomMargin = 20
-    let yPosition = 20
+      const settings = getCachedSettings() || {}
+      const logo = await imageUrlToDataUrl(settings.logo?.url || settings.userLogo?.url)
+      const raw = orderData.raw
+      const { itemSubtotal, packagingFee, commission, discount, total } = orderData.billing
+      const doc = buildOrderReceipt(
+        jsPDF,
+        autoTable,
+        {
+          ...raw,
+          orderId: orderData.id,
+          restaurantName: orderData.restaurant,
+          customerName: orderData.customer.name,
+          customerAddress: raw.deliveryAddress || raw.address,
+          // restaurant's own figures, the same ones this page shows
+          pricing: { subtotal: itemSubtotal, packagingFee, restaurantCommission: commission, discount, total },
+        },
+        { brand: settings.companyName || "Buddy", logo, codLines: codPaymentLines(raw) },
+      )
+      doc.save(`Order_Receipt_${orderData.id}.pdf`)
 
-    const ensureSpace = (requiredHeight = 0, resetY = 20) => {
-      if (yPosition + requiredHeight > pageHeight - bottomMargin) {
-        doc.addPage()
-        yPosition = resetY
-      }
-    }
-
-    // Header - Restaurant Name
-    doc.setFontSize(18)
-    doc.setFont("helvetica", "bold")
-    doc.text(orderData.restaurant, pageWidth / 2, yPosition, { align: "center" })
-    yPosition += 7
-
-    doc.setFontSize(10)
-    doc.setFont("helvetica", "normal")
-    doc.text(orderData.address, pageWidth / 2, yPosition, { align: "center" })
-    yPosition += 15
-
-    // Order Receipt Title
-    doc.setFontSize(16)
-    doc.setFont("helvetica", "bold")
-    doc.text("ORDER RECEIPT", pageWidth / 2, yPosition, { align: "center" })
-    yPosition += 10
-
-    // Horizontal line
-    doc.setLineWidth(0.5)
-    doc.line(leftMargin, yPosition, pageWidth - rightMargin, yPosition)
-    yPosition += 10
-
-    // Order Information
-    doc.setFontSize(11)
-    doc.setFont("helvetica", "bold")
-    doc.text("Order ID:", leftMargin, yPosition)
-    doc.setFont("helvetica", "normal")
-    doc.text(orderData.id, 50, yPosition)
-    yPosition += 7
-
-    doc.setFont("helvetica", "bold")
-    doc.text("Date & Time:", leftMargin, yPosition)
-    doc.setFont("helvetica", "normal")
-    doc.text(`${orderData.date}, ${orderData.time}`, 50, yPosition)
-    yPosition += 7
-
-    doc.setFont("helvetica", "bold")
-    doc.text("Status:", leftMargin, yPosition)
-    doc.setFont("helvetica", "normal")
-    // Set color based on status
-    if (orderData.status === "REJECTED" || orderData.status === "CANCELLED") {
-      doc.setTextColor(220, 38, 38) // Red
-    } else if (orderData.status === "DELIVERED") {
-      doc.setTextColor(22, 163, 74) // Green
-    }
-    doc.text(orderData.status, 50, yPosition)
-    doc.setTextColor(0, 0, 0) // Reset to black
-    yPosition += 10
-
-    // Customer Details Section
-    doc.setLineWidth(0.5)
-    ensureSpace(35)
-    doc.line(leftMargin, yPosition, pageWidth - rightMargin, yPosition)
-    yPosition += 8
-
-    doc.setFontSize(12)
-    doc.setFont("helvetica", "bold")
-    doc.text("CUSTOMER DETAILS", leftMargin, yPosition)
-    yPosition += 8
-
-    doc.setFontSize(10)
-    doc.setFont("helvetica", "bold")
-    doc.text("Name:", leftMargin, yPosition)
-    doc.setFont("helvetica", "normal")
-    doc.text(orderData.customer.name, 50, yPosition)
-    yPosition += 6
-
-    doc.setFont("helvetica", "bold")
-    doc.text("Location:", leftMargin, yPosition)
-    doc.setFont("helvetica", "normal")
-    const locationLines = doc.splitTextToSize(orderData.customer.location || "-", pageWidth - 65)
-    doc.text(locationLines, 50, yPosition)
-    yPosition += locationLines.length * 5
-
-    doc.setFont("helvetica", "bold")
-    doc.text("Distance:", leftMargin, yPosition)
-    doc.setFont("helvetica", "normal")
-    doc.text(orderData.customer.distance || "-", 50, yPosition)
-    yPosition += 10
-
-    // Items Section
-    doc.setLineWidth(0.5)
-    ensureSpace(20)
-    doc.line(leftMargin, yPosition, pageWidth - rightMargin, yPosition)
-    yPosition += 8
-
-    doc.setFontSize(12)
-    doc.setFont("helvetica", "bold")
-    doc.text("ITEM DETAILS", 15, yPosition)
-    yPosition += 5
-
-    // Items Table
-    const itemsTableData = orderData.items.map(item => [
-      `${item.quantity}x`,
-      item.name,
-      item.type || "-",
-      pdfText(formatMoney(item.price))
-    ])
-
-    // Use autoTable with the doc instance
-    autoTable(doc, {
-      startY: yPosition,
-      head: [["Qty", "Item Name", "Type", "Price"]],
-      body: itemsTableData,
-      theme: "grid",
-      headStyles: {
-        fillColor: [55, 65, 81],
-        textColor: [255, 255, 255],
-        fontSize: 10,
-        fontStyle: "bold"
-      },
-      bodyStyles: {
-        fontSize: 9
-      },
-      margin: { left: leftMargin, right: rightMargin }
-    })
-
-    yPosition = doc.lastAutoTable.finalY + 10
-
-    // Bill Details Section
-    doc.setLineWidth(0.5)
-    ensureSpace(50)
-    doc.line(leftMargin, yPosition, pageWidth - rightMargin, yPosition)
-    yPosition += 8
-
-    doc.setFontSize(12)
-    doc.setFont("helvetica", "bold")
-    doc.text("BILL DETAILS", 15, yPosition)
-    yPosition += 8
-
-    doc.setFontSize(10)
-    doc.setFont("helvetica", "normal")
-    const billRows = [
-      ["Item Subtotal:", pdfText(formatMoney(orderData.billing.itemSubtotal))],
-    ]
-    if (Number(orderData.billing.packagingFee) > 0) {
-      billRows.push(["Packaging Fee:", pdfText(formatMoney(orderData.billing.packagingFee))])
-    }
-    if (Number(orderData.billing.commission) > 0) {
-      billRows.push(["Commission:", pdfText(formatDiscount(orderData.billing.commission))])
-    }
-    if (Number(orderData.billing.discount) > 0) {
-      billRows.push(["Discount:", pdfText(formatDiscount(orderData.billing.discount))])
-    }
-    billRows.forEach(([label, value]) => {
-      doc.text(label, 15, yPosition)
-      doc.text(value, pageWidth - rightMargin, yPosition, { align: "right" })
-      yPosition += 6
-    })
-
-    // Dashed line for total
-    doc.setLineDash([2, 2])
-    doc.line(leftMargin, yPosition, pageWidth - rightMargin, yPosition)
-    yPosition += 6
-    doc.setLineDash([]) // Reset to solid line
-
-    doc.setFont("helvetica", "bold")
-    doc.setFontSize(11)
-    doc.text("You Get:", leftMargin, yPosition)
-    doc.text(pdfText(formatMoney(orderData.billing.total)), pageWidth - rightMargin, yPosition, { align: "right" })
-    yPosition += 6
-
-    doc.setFontSize(9)
-    doc.setFont("helvetica", "normal")
-    doc.text(`Payment Status: ${orderData.billing.paymentStatus}`, leftMargin, yPosition)
-    yPosition += 10
-
-    // Rejection/Cancellation Reason (if exists)
-    if (orderData.reason) {
-      doc.setLineWidth(0.5)
-      ensureSpace(25)
-      doc.line(leftMargin, yPosition, pageWidth - rightMargin, yPosition)
-      yPosition += 8
-
-      doc.setFontSize(11)
-      doc.setFont("helvetica", "bold")
-      doc.setTextColor(220, 38, 38)
-      doc.text("REASON:", leftMargin, yPosition)
-      yPosition += 6
-
-      doc.setFontSize(9)
-      doc.setFont("helvetica", "normal")
-      const reasonLines = doc.splitTextToSize(orderData.reason, pageWidth - (leftMargin + rightMargin))
-      doc.text(reasonLines, leftMargin, yPosition)
-      yPosition += (reasonLines.length * 5) + 5
-      doc.setTextColor(0, 0, 0)
-    }
-
-    // Order Timeline
-    ensureSpace(40)
-
-    doc.setLineWidth(0.5)
-    doc.line(leftMargin, yPosition, pageWidth - rightMargin, yPosition)
-    yPosition += 8
-
-    doc.setFontSize(12)
-    doc.setFont("helvetica", "bold")
-    doc.text("ORDER TIMELINE", leftMargin, yPosition)
-    yPosition += 8
-
-    orderData.timeline.forEach((event) => {
-      ensureSpace(15)
-      doc.setFontSize(10)
-      doc.setFont("helvetica", "bold")
-      
-      // Add status indicator
-      if (event.status === "completed") {
-        doc.setFillColor(22, 163, 74)
-      } else if (event.status === "rejected") {
-        doc.setFillColor(220, 38, 38)
-      } else {
-        doc.setFillColor(156, 163, 175)
-      }
-      doc.circle(18, yPosition - 1, 2, "F")
-      
-      doc.setTextColor(0, 0, 0)
-      doc.text(event.event, 25, yPosition)
-      yPosition += 5
-      
-      doc.setFontSize(8)
-      doc.setFont("helvetica", "normal")
-      doc.setTextColor(100, 100, 100)
-      doc.text(event.timestamp || "-", 25, yPosition)
-      yPosition += 8
-      doc.setTextColor(0, 0, 0)
-    })
-
-    ensureSpace(15)
-    // Footer
-    yPosition = pageHeight - bottomMargin
-    doc.setFontSize(8)
-    doc.setFont("helvetica", "italic")
-    doc.setTextColor(100, 100, 100)
-    doc.text("Thank you for your business!", pageWidth / 2, yPosition, { align: "center" })
-    yPosition += 5
-    doc.text(`Generated on: ${new Date().toLocaleString()}`, pageWidth / 2, yPosition, { align: "center" })
-
-    // Save the PDF
-    doc.save(`Order_Receipt_${orderData.id}.pdf`)
-    
     // Show success message
     setToastMessage("Receipt downloaded successfully!")
     setShowToast(true)
@@ -876,7 +643,7 @@ export default function OrderDetails() {
 
           {/* Restaurant Info */}
           <p className="text-sm text-gray-900 mb-3">
-            {orderData.restaurant}, {orderData.address}
+            {orderData.restaurant}
           </p>
 
           {/* Divider */}
@@ -920,7 +687,7 @@ export default function OrderDetails() {
                <div className="flex items-center gap-3">
               <MapPin className="w-5 h-5 text-gray-600" />
               <div className="flex-1">
-                <p className="text-sm text-gray-900">{orderData.customer.location}</p>
+                <p className="text-sm text-gray-900">{orderData.raw.fulfillment === "pickup" ? "Customer Self Pickup" : orderData.customer.location}</p>
               </div>
               <p className="text-sm text-gray-600">{orderData.customer.distance}</p>
             </div>

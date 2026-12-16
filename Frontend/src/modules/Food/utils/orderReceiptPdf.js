@@ -12,7 +12,7 @@ const when = (d) =>
 
 export const receiptPaymentLabel = (order) => {
   const method = String(order.paymentMethod || order.payment?.method || "").toLowerCase()
-  if (method === "cash" || method === "cod") return "Cash on Delivery"
+  if (method === "cash" || method === "cod") return order.fulfillment === "pickup" ? "Cash at Counter" : "Cash on Delivery"
   const status = String(order.payment?.status || "").toLowerCase()
   if (["paid", "captured", "success"].includes(status)) return "Paid Online"
   return method ? "Online Payment" : "Pending"
@@ -29,6 +29,7 @@ export const receiptBillRows = (order) => {
   add("Delivery fee", p.deliveryFee)
   add("Platform fee", p.platformFee)
   add("Taxes (GST)", p.tax)
+  add("Commission", p.restaurantCommission, "- ")
   add("Discount", p.discount, "- ")
   return rows
 }
@@ -94,6 +95,8 @@ export function buildOrderReceipt(jsPDF, autoTable, order, { brand = "Buddy", lo
     ["Type", order.fulfillment === "pickup" ? "Customer Self Pickup" : "Home Delivery"],
     ["Payment", receiptPaymentLabel(order)],
   ]
+  const status = String(order.orderStatus || order.status || "").replace(/_/g, " ").toLowerCase()
+  if (status) details.push(["Status", status.replace(/\b\w/g, (c) => c.toUpperCase())])
   details.forEach(([label, value]) => {
     y += 6
     text(label, L, y, { color: GREY })
@@ -107,7 +110,10 @@ export function buildOrderReceipt(jsPDF, autoTable, order, { brand = "Buddy", lo
 
   y = top
   const a = order.customerAddress || {}
-  const address = [a.street, a.additionalDetails, a.city, a.state, a.zipCode].filter(Boolean).join(", ")
+  // nothing is delivered in self pickup, so no address belongs on that receipt
+  const address = order.fulfillment === "pickup"
+    ? ""
+    : [a.street, a.additionalDetails, a.city, a.state, a.zipCode].filter(Boolean).join(", ") || a.formattedAddress || a.address || ""
   if (order.customerName || address) {
     text("CUSTOMER", 115, y, { size: 9, bold: true, color: GREEN })
     if (order.customerName) {

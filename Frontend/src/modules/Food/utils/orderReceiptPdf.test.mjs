@@ -20,3 +20,10 @@ const long = buildOrderReceipt(jsPDF, autoTable, { ...order, items: Array(60).fi
 assert.ok(long.getNumberOfPages() > 1)
 if (process.argv[2]) (await import("node:fs")).writeFileSync(process.argv[2], Buffer.from(doc.output("arraybuffer")))
 console.log("receipt tests ok")
+assert.equal(receiptPaymentLabel({ paymentMethod: "cash", fulfillment: "pickup" }), "Cash at Counter")
+// restaurant figures: commission is shown so the rows add up to the total
+assert.deepEqual(receiptBillRows({ pricing: { subtotal: 100, restaurantCommission: 10, total: 90 } }),
+  [["Item total", "Rs. 100.00"], ["Commission", "- Rs. 10.00"]])
+const pickup = buildOrderReceipt(jsPDF, autoTable, { ...order, fulfillment: "pickup", status: "DELIVERED" }).output()
+assert.ok(pickup.includes("Customer Self Pickup") && pickup.includes("Delivered") && !pickup.includes("Ring Road"))
+console.log("receipt detail tests ok")
