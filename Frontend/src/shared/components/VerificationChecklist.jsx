@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { uploadAPI } from "@food/api";
 import apiClient from "@food/api/axios";
 
-const NUMBER_LABEL = { fssai: "FSSAI number", shopLicense: "Licence number", medicalLicense: "Licence number", pan: "PAN number", gst: "GSTIN", aadhaar: "Aadhaar number", drivingLicense: "Licence number" };
+const NUMBER_LABEL = { fssai: "FSSAI number", shopLicense: "Licence number", pan: "PAN number", gst: "GSTIN", aadhaar: "Aadhaar number", drivingLicense: "Licence number" };
 
 /**
  * Document checklist for a restaurant / seller / driver.

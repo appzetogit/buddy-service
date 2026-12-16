@@ -54,12 +54,16 @@ Base: `/api/v1`, with the app's usual Bearer token.
 }
 ```
 
-Keys: restaurant `fssai`, `pan`, `gst`; seller `shopLicense`, `fssai`, `medicalLicense`, `pan`, `gst`;
+Keys: restaurant `fssai`, `pan`, `gst`; seller `shopLicense`, `fssai`, `pan`, `gst`;
 driver `aadhaar`, `drivingLicense`, `rc`, `pan`, `insurance`.
+
+There is no medical licence in the seller checklist (Quick Commerce has no medical sellers). Draw the
+list from `items` as returned; do not hard-code the rows. Seller `pan` and `gst` are number only
+(`needsImage: false`), driver `rc` and `insurance` are photo only (`needsNumber: false`).
 
 ### Upload
 
-1. Upload the image with the existing `POST /uploads/image` and take the returned URL.
+1. Upload the image with the existing `POST /uploads/image` (multipart field `file`) and take `data.url`.
 2. Send it:
 
 ```json

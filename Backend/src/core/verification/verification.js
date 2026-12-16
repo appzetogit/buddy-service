@@ -10,7 +10,6 @@
 const RULES = {
     fssai: { number: /^\d{14}$/, hint: '14 digit FSSAI number' },
     shopLicense: { number: /^[A-Za-z0-9/\-\s]{3,30}$/, hint: '3-30 letters or digits' },
-    medicalLicense: { number: /^[A-Za-z0-9/\-\s]{5,20}$/, hint: '5-20 letters or digits' },
     pan: { number: /^[A-Z]{5}\d{4}[A-Z]$/, hint: 'ABCDE1234F' },
     gst: { number: /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/, hint: '15 character GSTIN' },
     aadhaar: { number: /^\d{12}$/, hint: '12 digit Aadhaar number' },
@@ -33,7 +32,6 @@ const DOCS = {
     seller: [
         { key: 'shopLicense', label: 'Shop licence', required: true, number: 'documents.shopLicenseNumber', image: 'documents.shopLicenseImage' },
         { key: 'fssai', label: 'FSSAI licence', required: (s) => (s.businessCategoryNames || []).some((n) => FOOD_CATEGORY.test(n)), number: 'documents.fssaiNumber', image: 'documents.fssaiImage' },
-        { key: 'medicalLicense', label: 'Medical licence', number: 'documents.medicalLicenseNumber', image: 'documents.medicalLicenseImage' },
         { key: 'pan', label: 'PAN card', number: 'documents.panNumber' },
         { key: 'gst', label: 'GST number', number: 'documents.gstNumber' },
     ],
