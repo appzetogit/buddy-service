@@ -11,10 +11,10 @@ export default function PrepTimeExtend({ orderRef, className = "" }) {
     if (busy) return
     setBusy(true)
     try {
-      await restaurantAPI.extendPrepTime(orderRef, minutes)
+      const res = await restaurantAPI.extendPrepTime(orderRef, minutes)
       toast.success(`${minutes} more minutes added`)
       // Order lists refetch on this, so the countdown moves even if the socket is down.
-      window.dispatchEvent(new CustomEvent("restaurantOrderStatusUpdate", { detail: {} }))
+      window.dispatchEvent(new CustomEvent("restaurantOrderStatusUpdate", { detail: { prepOrderRef: orderRef, prepDueAt: res?.data?.data?.prepDueAt } }))
     } catch (error) {
       toast.error(error?.response?.data?.message || "Could not add time")
     } finally {

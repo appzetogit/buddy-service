@@ -1,12 +1,21 @@
+import { useEffect, useState } from "react";
+import { prepEta } from "@food/utils/orderLiveConfig";
 import ResendNotificationButton from "@food/components/restaurant/ResendNotificationButton";
 import CodPaymentNote from "@food/components/restaurant/CodPaymentNote";
 
 export default function OrderDetailPanel({ order, onClose, className = "" }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
   if (!order) return null;
 
   const status = String(order.status || "").toLowerCase();
   const isReady = status === "ready";
   const isPreparing = status === "preparing";
+  const prep = isPreparing ? prepEta(order, now) : null;
 
   const rawPayment = order.paymentMethod;
   const normalizedPayment =
@@ -108,13 +117,13 @@ export default function OrderDetailPanel({ order, onClose, className = "" }) {
               </p>
             </div>
           ) : null}
-          {!isReady && order.eta ? (
+          {!isReady && (prep || order.eta) ? (
             <div className="rounded-xl border border-[var(--rt-border)] px-3.5 py-2.5 bg-white shadow-sm">
               <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
                 ETA
               </p>
-              <p className="mt-1 font-bold text-gray-900 text-base">
-                {order.eta}
+              <p className={`mt-1 text-xl font-black tabular-nums ${prep?.urgent ? "text-red-600" : "text-gray-900"}`}>
+                {prep ? prep.text : order.eta}
               </p>
             </div>
           ) : null}

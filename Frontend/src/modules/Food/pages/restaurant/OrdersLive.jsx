@@ -950,7 +950,7 @@ function AllOrders({ onSelectOrder, onCancel }) {
                 key={order.orderId || order.mongoId}
                 {...order}
                 eta={etaDisplay}
-                etaLate={Boolean(prepEta(order, currentTime)?.late)}
+                etaLate={Boolean(prepEta(order, currentTime)?.urgent)}
                 onSelect={onSelectOrder}
                 onCancel={
                   normalizedStatus === "preparing" ? onCancel : undefined
@@ -1630,6 +1630,15 @@ export default function OrdersLive({ initialFilter = "new" }) {
       const payloadStatus = payload?.orderStatus || payload?.status;
 
       requestOrdersRefresh();
+
+      // "+5 min" pressed: the open detail panel's countdown moves too
+      if (payload.prepDueAt) {
+        setSelectedOrder((prev) =>
+          prev && (prev.mongoId || prev.orderId) === payload.prepOrderRef
+            ? { ...prev, prepDueAt: payload.prepDueAt }
+            : prev,
+        );
+      }
 
       // accepted/handled elsewhere (other tab, phone, admin) must also silence the ring
       const handledNorm = normalizeOrderStatusValue(payloadStatus);
@@ -2971,6 +2980,7 @@ function OrderCard({
   timePlaced,
   eta,
   etaLate,
+  prepDueAt,
   itemsSummary,
   paymentMethod,
   photoUrl,
@@ -2999,12 +3009,12 @@ function OrderCard({
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
   return (
-    <div className={`w-full rounded-xl p-3 mb-3 border shadow-sm relative overflow-hidden transition-colors ${isSelected
+    <div className={`w-full max-w-xl rounded-2xl p-4 mb-3 border shadow-sm relative overflow-hidden transition-colors ${isSelected
         ? "border-[var(--rt-primary-strong)] bg-[var(--rt-primary-soft)] ring-2 ring-[var(--rt-primary-strong)]/20"
         : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-md"
       }`}>
       <div
-        className="absolute top-0 left-0 w-1 h-full"
+        className="absolute top-0 left-0 w-1.5 h-full"
         style={{ backgroundColor: brandColor }}
       />
 
@@ -3017,6 +3027,8 @@ function OrderCard({
           tableOrToken,
           timePlaced,
           eta,
+          mongoId,
+          prepDueAt,
           itemsSummary,
           paymentMethod,
           scheduledAt,
@@ -3024,10 +3036,10 @@ function OrderCard({
           pickupOtp,
           pickupOtpVerified,
         })}
-        className="flex gap-3 items-start cursor-pointer pl-1"
+        className="flex gap-3 sm:gap-4 items-start cursor-pointer pl-1"
       >
         {/* Photo Container */}
-        <div className="h-14 w-14 rounded-lg overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200 mt-0.5">
+        <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200 mt-0.5">
           {photoUrl ? (
             <img src={photoUrl} alt={photoAlt} className="h-full w-full object-cover" />
           ) : (
@@ -3042,19 +3054,19 @@ function OrderCard({
         {/* Content Area */}
         <div className="flex-1 min-w-0 flex flex-col">
           {/* Top Row: ID & Status Badge */}
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <h3 className="text-[13px] font-black text-slate-900 truncate">
-              #<span style={{ color: brandColor }}>{orderId}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <h3 className="text-xl sm:text-2xl font-black truncate" style={{ color: brandColor }}>
+              #{orderId}
             </h3>
 
             <div className="flex items-center gap-1.5 flex-shrink-0">
               {scheduledAt && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 border border-green-200 text-[8px] font-bold uppercase">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 border border-green-200 text-[11px] font-bold uppercase">
                   <Calendar className="w-2.5 h-2.5" />
                   Scheduled
                 </span>
               )}
-              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-wider ${isReady
+              <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border uppercase tracking-wider ${isReady
                   ? "bg-emerald-100 text-emerald-700 border-emerald-200"
                   : normalizedStatus === "confirmed" || normalizedStatus === "created"
                     ? "bg-amber-100 text-amber-700 border-amber-200"
@@ -3074,15 +3086,15 @@ function OrderCard({
                     e.stopPropagation();
                     printOrder({ orderId, mongoId });
                   }}
-                  className="p-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                  className="p-2 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
                 >
-                  <Printer className="w-3 h-3" />
+                  <Printer className="w-5 h-5" />
                 </button>
               )}
 
               <KotButton
                 orderRef={mongoId || orderId}
-                className="px-1.5 py-0.5 rounded-full bg-slate-900 text-white text-[8px] font-bold tracking-wider hover:bg-slate-700 disabled:opacity-50"
+                className="px-3.5 py-2 rounded-full bg-slate-900 text-white text-xs font-bold tracking-wider hover:bg-slate-700 disabled:opacity-50"
               />
 
               {isPreparing && onCancel && (
@@ -3092,28 +3104,28 @@ function OrderCard({
                     e.stopPropagation();
                     onCancel({ orderId, mongoId, customerName });
                   }}
-                  className="p-1 rounded-full bg-rose-100 text-rose-600 hover:bg-rose-200 transition-colors"
+                  className="p-2 rounded-full bg-rose-100 text-rose-600 hover:bg-rose-200 transition-colors"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>
           </div>
 
           {/* Customer & Type */}
-          <div className="flex items-center justify-between text-[10px] text-slate-600 font-semibold uppercase tracking-wide mb-1">
+          <div className="flex items-center justify-between gap-2 text-sm sm:text-base text-slate-700 font-semibold uppercase tracking-wide mb-1">
             <span className="truncate max-w-[60%]">{customerName}</span>
             <span className="whitespace-nowrap text-slate-500">{type}</span>
           </div>
 
           {/* Items Summary */}
-          <p className="text-[11px] text-slate-700 font-medium truncate mb-1">
+          <p className="text-base text-slate-800 font-medium break-words mb-2">
             {itemsSummary}
           </p>
 
           {restaurantNote && (
             <div className="mb-2 px-2.5 py-1.5 bg-blue-50 border border-blue-200 rounded-lg">
-              <p className="text-[10px] text-blue-700 font-semibold line-clamp-1">
+              <p className="text-sm text-blue-700 font-semibold">
                 📝 Note: {restaurantNote}
               </p>
             </div>
@@ -3121,8 +3133,8 @@ function OrderCard({
 
           {pickupOtp && !pickupOtpVerified && (
             <div className="mb-2 px-2.5 py-1.5 bg-orange-50 border border-orange-200 rounded-lg flex items-center justify-between">
-              <span className="text-[10px] text-orange-700 font-semibold">Pickup OTP — give to rider</span>
-              <span className="text-sm font-black tracking-widest text-orange-700">{pickupOtp}</span>
+              <span className="text-sm text-orange-700 font-semibold">Pickup OTP — give to rider</span>
+              <span className="text-xl font-black tracking-widest text-orange-700">{pickupOtp}</span>
             </div>
           )}
 
@@ -3131,11 +3143,11 @@ function OrderCard({
           )}
 
           {/* Bottom Actions Row */}
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 mt-auto">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 mt-auto">
             {scheduledAt ? (
               <div className="flex flex-col gap-0.5">
-                <span className="text-[8px] font-bold text-green-600 uppercase tracking-wider">Scheduled For</span>
-                <span className="text-[10px] font-bold text-green-700">
+                <span className="text-xs font-bold text-green-600 uppercase tracking-wider">Scheduled For</span>
+                <span className="text-sm font-bold text-green-700">
                   {new Date(scheduledAt).toLocaleString("en-US", {
                     day: "numeric",
                     month: "short",
@@ -3148,12 +3160,12 @@ function OrderCard({
             ) : (
               <div className="flex flex-col gap-0.5">
                 {!isReady && eta && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[8px] font-bold text-slate-500 uppercase tracking-wider">{etaLate ? "Prep" : "ETA"}</span>
-                    <span className={`text-[12px] font-bold ${etaLate ? "text-red-600" : "text-slate-800"}`}>{eta}</span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{etaLate ? "Prep" : "ETA"}</span>
+                    <span className={`text-xl sm:text-2xl font-black tabular-nums ${etaLate ? "rounded-md bg-red-50 px-1.5 text-red-600" : "text-green-700"}`}>{eta}</span>
                   </div>
                 )}
-                <span className="text-[8px] text-slate-400 font-semibold uppercase">{timePlaced}</span>
+                <span className="text-xs text-slate-500 font-semibold uppercase">{timePlaced}</span>
               </div>
             )}
 
@@ -3161,15 +3173,15 @@ function OrderCard({
               {(isPreparing || isReady || normalizedStatus === "confirmed") && (
                 <>
                   {deliveryPartnerId && (
-                    <div className="h-5 w-5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600" title="Driver Assigned">
-                      <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                    <div className="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600" title="Driver Assigned">
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                         <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </div>
                   )}
 
                   {!deliveryPartnerId && isPreparing && (
-                    <div className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-600 text-[7px] font-bold border border-amber-200 uppercase tracking-tighter">
+                    <div className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-600 text-[11px] font-bold border border-amber-200 uppercase tracking-tighter">
                       No Rider
                     </div>
                   )}
@@ -3192,7 +3204,7 @@ function OrderCard({
                     onMarkReady({ orderId, mongoId, customerName });
                   }}
                   disabled={isMarkingReady}
-                  className="px-3 py-1.5 rounded-lg text-[9px] font-bold text-white shadow-sm transition-all hover:shadow-md active:scale-95 disabled:opacity-50"
+                  className="px-6 py-3 rounded-xl text-sm font-black tracking-wide text-white shadow-sm transition-all hover:shadow-md active:scale-95 disabled:opacity-50"
                   style={{ backgroundColor: brandColor }}
                 >
                   {isMarkingReady ? (
@@ -3525,7 +3537,8 @@ function PreparingOrders({
                 tableOrToken={order.tableOrToken}
                 timePlaced={order.timePlaced}
                 eta={etaDisplay}
-                etaLate={Boolean(prepEta(order, currentTime)?.late)}
+                etaLate={Boolean(prepEta(order, currentTime)?.urgent)}
+                prepDueAt={order.prepDueAt}
                 itemsSummary={order.itemsSummary}
                 photoUrl={order.photoUrl}
                 photoAlt={order.photoAlt}

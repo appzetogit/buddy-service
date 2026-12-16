@@ -73,6 +73,8 @@ export const prepEta = (order, nowMs = Date.now()) => {
   if (!order?.prepDueAt) return null
   const diff = new Date(order.prepDueAt).getTime() - new Date(nowMs).getTime()
   if (Number.isNaN(diff)) return null
-  if (diff > 0) return { text: `${Math.ceil(diff / 60000)} min left`, late: false }
-  return { text: `Late by ${Math.max(1, Math.ceil(-diff / 60000))} min`, late: true }
+  const secs = Math.ceil(Math.abs(diff) / 1000)
+  const clock = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`
+  // urgent = the card turns red: last 5 minutes, and after the time is over
+  return { text: diff > 0 ? `${clock} min left` : `Late by ${clock}`, late: diff <= 0, urgent: diff <= 5 * 60000 }
 }

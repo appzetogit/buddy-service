@@ -57,7 +57,9 @@ void markHandled(String orderKey) {
 ## 3. Order popups
 - Accept, reject, cancel and order detail sheets: up to **94% of screen height** (`isScrollControlled: true`).
 - Show every item: the list scrolls, buttons stay fixed at the bottom. Item text at least 16 sp.
-- Prep-time timer and "+5/+10/+15 min": see `flutter-prep-time-extend-guide.md`.
+- **Prep timer** on every `preparing` order (card and detail): count down to `prepDueAt` every second as
+  `MM:SS min left` (green), then `Late by MM:SS`. **Red** in the last 5 minutes and after time is over.
+- "+5/+10/+15 min" buttons: see `flutter-prep-time-extend-guide.md`.
 
 ## 4. KOT print: bigger, darker
 The server now wraps lines at **24 (58mm) / 36 (80mm)** characters. Print every line bold and double height.
