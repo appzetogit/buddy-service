@@ -1068,6 +1068,7 @@ const toSellerRequest = (seller, extras = {}) => ({
   id: seller._id,
   _id: seller._id,
   shopName: seller.shopName || seller.name || 'Store',
+  docsHold: seller.docsHold === true,
   ownerName: seller.name || 'Seller',
   email: seller.email || '',
   phone: seller.phoneLast10 || seller.phone || '',

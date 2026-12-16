@@ -26,6 +26,7 @@ import { getCurrentUser } from "@food/utils/auth";
 import { canPerformAdminPermissionAction, extractAdminPermissions, extractAdminRoleId, fetchAdminRolePermissions } from "@food/utils/adminPermissions";
 import { refreshAdminAlerts } from "@food/hooks/useAdminNotifications";
 import PartnerAgreement from "@food/components/admin/PartnerAgreement"
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 const buildDocs = (seller) => {
   const docs = [];
@@ -699,6 +700,8 @@ const PendingSellers = () => {
                           No verification documents were uploaded with this application.
                         </div>
                       )}
+
+                      <VerificationChecklist key={`docs-${viewingSeller._id}`} admin module="admin" url={`/quick-commerce/admin/sellers/${viewingSeller._id}`} />
 
                       <PartnerAgreement key={viewingSeller._id} audience="seller" acceptance={viewingSeller.partnerPolicyAcceptance} />
 

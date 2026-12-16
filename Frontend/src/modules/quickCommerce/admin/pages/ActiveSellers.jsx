@@ -221,6 +221,7 @@ const ActiveSellers = () => {
                           </div>
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold text-slate-900" title={seller.shopName || 'Store'}>{seller.shopName || 'Store'}</p>
+                            {seller.docsHold && <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Docs pending</span>}
                             <p className="truncate text-xs font-medium text-slate-500">{seller.ownerName || 'Seller'}</p>
                             <p className="mt-1 line-clamp-2 break-words text-xs text-slate-400" title={seller.location || ''}>
                               {seller.location || 'Location not added yet'}

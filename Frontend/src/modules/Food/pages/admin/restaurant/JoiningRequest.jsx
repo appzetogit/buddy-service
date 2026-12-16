@@ -16,6 +16,7 @@ import { fetchPendingRestaurantsCached, invalidateApprovedRestaurantsCache, inva
 import ProfileChangeReviewPanel from "@food/components/admin/restaurant/ProfileChangeReviewPanel"
 import { DAY_NAMES, formatTime12Hour as formatOutletTime12Hour } from "@food/utils/outletTimingsUtils"
 import PartnerAgreement from "@food/components/admin/PartnerAgreement"
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
@@ -1440,6 +1441,8 @@ export default function JoiningRequest() {
                         </div>
                       </div>
                     )}
+
+                    {r._id && <VerificationChecklist key={`docs-${r._id}`} admin module="admin" url={`/food/admin/restaurants/${r._id}`} />}
 
                     <PartnerAgreement key={r._id} audience="restaurant" acceptance={r.partnerPolicyAcceptance} />
 

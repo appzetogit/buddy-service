@@ -4592,6 +4592,7 @@ export async function getDeliveryPartners(query) {
         zone: doc.city || doc.state || doc.address || '',
         vehicleType: doc.vehicleType || '',
         status: doc.status,
+        docsHold: doc.docsHold === true,
         availabilityStatus: doc.availabilityStatus || 'offline',
         lastLocation: doc.lastLocation,
         lastLat: doc.lastLat,
