@@ -1728,10 +1728,13 @@ export const restaurantAPI = {
    * UI expects this to move order into "preparing" bucket.
    * Backend supports PATCH /food/restaurant/orders/:orderId/status with { orderStatus }.
    */
-  acceptOrder: async (orderId, _prepTimeMins = null) => {
+  acceptOrder: async (orderId, prepTimeMins = null) => {
+    // The prep time picked for this order; left out, the server uses the restaurant's own.
+    const extra = Number(prepTimeMins) > 0 ? { packingMinutes: Math.round(Number(prepTimeMins)) } : {};
     try {
       return await restaurantAPI.updateOrderStatus(orderId, {
         orderStatus: "preparing",
+        ...extra,
       });
     } catch (error) {
       const statusCode = Number(error?.response?.status || 0);
@@ -1739,6 +1742,7 @@ export const restaurantAPI = {
         // Compatibility fallback: some backends treat "confirmed" as accept action.
         return restaurantAPI.updateOrderStatus(orderId, {
           orderStatus: "confirmed",
+          ...extra,
         });
       }
       throw error;
@@ -1762,6 +1766,8 @@ export const restaurantAPI = {
    * Get a single order by id for restaurant screens.
    * Prefer direct endpoint; fallback to list+filter for backward compatibility.
    */
+  extendPrepTime: (orderId, addMinutes) =>
+    apiClient.post(`/food/restaurant/orders/${String(orderId)}/prep-time`, { addMinutes }, { contextModule: "restaurant" }),
   getOrderKot: (orderId, width) =>
     apiClient.post(`/food/restaurant/orders/${String(orderId)}/kot`, { width }, { contextModule: "restaurant" }),
   getOrderById: async (orderId) => {

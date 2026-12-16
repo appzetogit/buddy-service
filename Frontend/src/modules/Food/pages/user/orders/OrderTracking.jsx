@@ -1566,6 +1566,10 @@ export default function OrderTracking() {
           payment: payload.payment ?? prev?.payment,
           pricing: payload.pricing ?? prev?.pricing,
           pickups: payload.pickups ?? prev?.pickups,
+          // The kitchen asked for more time: move the promised time with it.
+          deliveryTime: payload.deliveryTime || prev?.deliveryTime,
+          estimatedTime: payload.estimatedTime || prev?.estimatedTime,
+          estimatedDeliveryTime: payload.estimatedTime || prev?.estimatedDeliveryTime,
           partialRefunds: payload.partialRefunds ?? prev?.partialRefunds,
           items: payload.items ?? prev?.items,
         }

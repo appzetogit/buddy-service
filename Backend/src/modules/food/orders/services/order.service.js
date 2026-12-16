@@ -101,6 +101,11 @@ import {
   computeRestaurantPrepMinutes,
   restaurantPrepForOrder,
   startPrepTimer,
+  DEFAULT_PREP_MINUTES,
+  extendPrepTimer,
+  shiftCustomerEta,
+  MAX_EXTRA_PREP_MINUTES,
+  MAX_EXTRA_PREP_STEP,
   computeCombinedPrepMinutes,
   computeOrderEtaMinutes,
   assignPickupSequence,
@@ -2976,7 +2981,17 @@ export async function updateOrderStatusRestaurant(
   // Prep clock: starts when the restaurant accepts, stops when everything is ready.
   {
     const acceptedNow = ['confirmed', 'preparing', 'ready', 'ready_for_pickup'].includes(finalStatus) || pickup?.status === 'accepted' || pickup?.status === 'preparing' || pickup?.status === 'ready';
-    if (!isReject && acceptedNow) startPrepTimer(order, pickup, packingMinutes);
+    if (!isReject && acceptedNow) {
+      // A longer time chosen for this order moves the customer's promised time too (first accept only).
+      const firstStart = pickup ? !pickup.prepStartedAt : !order.prepStartedAt;
+      if (firstStart && Number(packingMinutes) > 0) {
+        const before = Number(order.prepMinutes) || DEFAULT_PREP_MINUTES;
+        if (pickup) pickup.prepMinutes = packingMinutes;
+        order.prepMinutes = pickup ? computeCombinedPrepMinutes(order) : packingMinutes;
+        shiftCustomerEta(order, order.prepMinutes - before);
+      }
+      startPrepTimer(order, pickup, packingMinutes);
+    }
     const active = (order.pickups || []).filter((p) => p.status !== 'cancelled');
     const allReady = active.length > 0
       ? active.every((p) => p.readyAt || ['ready', 'picked_up'].includes(p.status))
@@ -3079,6 +3094,8 @@ export async function updateOrderStatusRestaurant(
         deliveryState: order.deliveryState || null,
         isMultiRestaurant: Boolean(order.isMultiRestaurant),
         restaurantId: String(restaurantId),
+        estimatedTime: order.estimatedTime,
+        deliveryTime: order.deliveryTime,
       };
 
       const restRoom = rooms.restaurant(restaurantId);
@@ -4591,6 +4608,119 @@ export async function getMultiOrderSettlementReport(query = {}) {
 // permanently drops that restaurant (multi) or cancels the order (single) with refund — there
 // is nothing to resend. The legitimate "re-search for a driver" action lives in
 // resendDeliveryNotificationRestaurant and is unaffected.
+
+/** The kitchen asks for more time on one accepted order; every panel and the customer see it. */
+export async function extendPrepTimeRestaurant(orderId, restaurantId, addMinutes) {
+  const add = Number(addMinutes);
+  if (!Number.isInteger(add) || add < 1 || add > MAX_EXTRA_PREP_STEP) {
+    throw new ValidationError(`addMinutes must be a whole number from 1 to ${MAX_EXTRA_PREP_STEP}`);
+  }
+  const rid = new mongoose.Types.ObjectId(restaurantId);
+  const order = await FoodOrder.findOne({
+    ...buildOrderIdentityFilter(orderId),
+    $or: [{ restaurantId: rid }, { 'pickups.restaurantId': rid }],
+  });
+  if (!order) throw new NotFoundError("Order not found");
+
+  const pickup = (order.pickups || []).find((p) => String(p.restaurantId || '') === String(restaurantId));
+  if (order.isMultiRestaurant && !pickup) throw new ForbiddenError("Not your restaurant order");
+  const orderStatus = String(order.orderStatus || '');
+  const myStatus = pickup ? String(pickup.status || '') : orderStatus;
+  const cooking =
+    ['accepted', 'confirmed', 'preparing'].includes(myStatus) &&
+    !pickup?.readyAt &&
+    !/cancel|reject|deliver|picked_up|reached_drop/.test(orderStatus);
+  if (!cooking) {
+    throw new ValidationError('Time can be added only while the order is being prepared');
+  }
+  const already = Number((pickup || order).prepExtraMinutes) || 0;
+  if (already + add > MAX_EXTRA_PREP_MINUTES) {
+    throw new ValidationError(
+      `Only ${MAX_EXTRA_PREP_MINUTES - already} more minutes can be added to this order`,
+    );
+  }
+
+  const previousDue = order.prepDueAt || null;
+  const delta = extendPrepTimer(order, pickup, add);
+  shiftCustomerEta(order, delta);
+  // No statusHistory entry: the latest "preparing" entry is read as the accept time by the customer countdown.
+  // Two taps (or two devices) at once must not overwrite each other.
+  order.$where = { prepDueAt: previousDue };
+  try {
+    await order.save();
+  } catch (err) {
+    if (err?.name === 'DocumentNotFoundError') {
+      throw new ValidationError('The order just changed. Please try again.');
+    }
+    throw err;
+  }
+
+  const myDue = (pickup || order).prepDueAt;
+  const title = 'Preparation needs a little longer ⏱️';
+  const message = delta > 0
+    ? `Your order will take about ${delta} more minutes.`
+    : 'One of the restaurants needs a little more time.';
+  const base = {
+    type: 'prep_time_update',
+    orderMongoId: order._id.toString(),
+    orderId: order._id.toString(),
+    addedMinutes: add,
+    delayMinutes: delta,
+    estimatedTime: order.estimatedTime,
+    deliveryTime: order.deliveryTime,
+    prepDueAt: order.prepDueAt,
+  };
+  try {
+    const io = getIO();
+    if (io) {
+      io.to(rooms.restaurant(restaurantId)).emit("order_status_update", {
+        ...base,
+        orderStatus: myStatus === 'accepted' ? 'confirmed' : myStatus,
+        status: myStatus === 'accepted' ? 'confirmed' : myStatus,
+        prepDueAt: myDue,
+        title: 'Preparation time updated',
+        message: `${add} minutes added`,
+      });
+      const shared = { ...base, orderStatus, status: orderStatus, title, message };
+      // The customer is only told when their own time actually moved.
+      if (delta > 0) io.to(rooms.user(order.userId)).emit("order_status_update", shared);
+      for (const riderId of [order.dispatch?.deliveryPartnerId, order.dispatch?.sharedPartnerId]) {
+        if (riderId) io.to(rooms.delivery(riderId)).emit("order_status_update", shared);
+      }
+    }
+  } catch (err) {
+    logger.warn(`prep time socket failed: ${err?.message || err}`);
+  }
+
+  if (delta > 0) {
+    const notifyList = [{ ownerType: "USER", ownerId: order.userId }];
+    if (order.dispatch?.deliveryPartnerId) {
+      notifyList.push({ ownerType: "DELIVERY_PARTNER", ownerId: order.dispatch.deliveryPartnerId });
+    }
+    await notifyOwnersSafely(notifyList, {
+      title,
+      body: message,
+      data: {
+        type: "order_status_update",
+        orderId: order._id.toString(),
+        orderMongoId: order._id.toString(),
+        orderStatus,
+        link: `/food/user/orders/${order._id.toString()}`,
+      },
+    });
+  }
+
+  return {
+    orderId: order._id.toString(),
+    addedMinutes: add,
+    totalExtraMinutes: already + add,
+    remainingExtraMinutes: MAX_EXTRA_PREP_MINUTES - already - add,
+    prepDueAt: myDue,
+    delayMinutes: delta,
+    estimatedTime: order.estimatedTime,
+    deliveryTime: order.deliveryTime,
+  };
+}
 
 export async function reportOrderDelay(orderId, userId, role, reason) {
   const identity = buildOrderIdentityFilter(orderId);

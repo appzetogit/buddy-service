@@ -925,6 +925,45 @@ export function startPrepTimer(order, pickup, packingMinutes, now = new Date()) 
   else if (!order.prepDueAt) order.prepDueAt = new Date(now.getTime() + minutes * 60000);
 }
 
+/** Most extra time one kitchen may add to one order. */
+export const MAX_EXTRA_PREP_MINUTES = 60;
+export const MAX_EXTRA_PREP_STEP = 30;
+
+/**
+ * Gives a kitchen `add` more minutes on an accepted order. A late kitchen gets them from now.
+ * Returns how many minutes later the whole order's food is now due (0 when another kitchen
+ * of a multi-restaurant order is still the slower one). Mutates order + pickup.
+ */
+export function extendPrepTimer(order, pickup, add, now = new Date()) {
+  const oldDue = order.prepDueAt ? new Date(order.prepDueAt).getTime() : now.getTime();
+  const target = pickup || order;
+  const from = Math.max(target.prepDueAt ? new Date(target.prepDueAt).getTime() : now.getTime(), now.getTime());
+  if (!target.prepStartedAt) target.prepStartedAt = now;
+  if (!order.prepStartedAt) order.prepStartedAt = now;
+  target.prepDueAt = new Date(from + add * 60000);
+  target.prepExtraMinutes = (Number(target.prepExtraMinutes) || 0) + add;
+  if (pickup) {
+    const dues = (order.pickups || [])
+      .filter((p) => p.status !== 'cancelled' && p.prepDueAt)
+      .map((p) => new Date(p.prepDueAt).getTime());
+    order.prepDueAt = new Date(Math.max(...dues));
+    order.prepExtraMinutes = Math.max(...(order.pickups || []).map((p) => Number(p.prepExtraMinutes) || 0));
+  }
+  return Math.max(0, Math.ceil((new Date(order.prepDueAt).getTime() - oldDue) / 60000));
+}
+
+/** Pushes the customer's promised time out by `delta` minutes ("25–35 mins" → "35–45 mins"). */
+export function shiftCustomerEta(order, delta, now = new Date()) {
+  if (!(delta > 0)) return;
+  // A future scheduled order is promised at its slot, not "N minutes from now".
+  if (order.scheduledAt && new Date(order.scheduledAt) > now) return;
+  order.estimatedTime = (Number(order.estimatedTime) || 30) + delta;
+  const label = String(order.deliveryTime || '').trim();
+  order.deliveryTime = /^\d+(\s*[-–]\s*\d+)?\s*(min|mins|minutes)?$/i.test(label)
+    ? label.replace(/\d+/g, (n) => String(Number(n) + delta))
+    : `${order.estimatedTime} mins`;
+}
+
 /** Minutes the kitchen is (or was) late: until `now` while not ready, until readyAt once ready. 0 = on time. */
 export function prepDelayMinutes(order, now = new Date()) {
   if (!order?.prepDueAt) return 0;

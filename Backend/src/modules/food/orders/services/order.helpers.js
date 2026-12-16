@@ -1897,6 +1897,7 @@ export function toRestaurantOrderResponse(orderDoc) {
     estimatedDeliveryTime: order.estimatedDeliveryTime || undefined,
     // This restaurant's prep clock (its pickup row; falls back to the order for single-restaurant orders).
     prepMinutes: myPrep.prepMinutes ?? order.prepMinutes ?? null,
+    prepExtraMinutes: Number(myPrep.prepExtraMinutes ?? order.prepExtraMinutes) || 0,
     prepStartedAt: myPrep.prepStartedAt || order.prepStartedAt || null,
     prepDueAt: myPrep.prepDueAt || order.prepDueAt || null,
     prepReadyAt: myPrep.readyAt || order.prepReadyAt || null,

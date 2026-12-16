@@ -139,6 +139,8 @@ export const useUserNotifications = () => {
           deliveryVerification: data.deliveryVerification,
           pricing: data.pricing,
           pickups: data.pickups,
+          estimatedTime: data.estimatedTime,
+          deliveryTime: data.deliveryTime,
           timestamp: new Date().toISOString()
         }
       });

@@ -7,6 +7,7 @@ import Lenis from "lenis"
 import { jsPDF } from "jspdf"
 import autoTable from "jspdf-autotable"
 import { restaurantAPI } from "@food/api"
+import PrepTimeExtend from "@food/components/restaurant/PrepTimeExtend"
 import { KotButton, KotWidthSelect } from "@food/components/restaurant/Kot"
 import {
   ArrowLeft,
@@ -854,6 +855,10 @@ export default function OrderDetails() {
               )}
             </div>
           </div>
+
+          {(orderData.status === "PREPARING" || orderData.status === "CONFIRMED") && (
+            <PrepTimeExtend orderRef={orderId} className="mb-3" />
+          )}
 
           {/* Order ID */}
           <div className="flex items-center gap-2 mb-2">

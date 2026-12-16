@@ -459,6 +459,11 @@ export default function OrdersTable({
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(order.orderStatus)}`}>
                       {order.orderStatus}
                     </span>
+                    {order.prepExtraMinutes > 0 && (
+                      <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+                        +{order.prepExtraMinutes} min added
+                      </span>
+                    )}
                     {(() => {
                       // Kitchen late: accepted, not ready, past the restaurant's prep time (or late when it finally got ready).
                       if (!order.prepDueAt) return null

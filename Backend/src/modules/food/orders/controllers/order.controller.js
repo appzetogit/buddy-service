@@ -299,6 +299,20 @@ export async function updateOrderStatusRestaurantController(req, res, next) {
     }
 }
 
+/** Kitchen adds time to one accepted order: body `{ addMinutes }`. */
+export async function extendPrepTimeRestaurantController(req, res, next) {
+    try {
+        const result = await orderService.extendPrepTimeRestaurant(
+            req.params.orderId,
+            req.user?.userId,
+            req.body?.addMinutes,
+        );
+        return sendResponse(res, 200, 'Preparation time updated', result);
+    } catch (err) {
+        next(err);
+    }
+}
+
 /** Self pickup handed over: body `{ code }` (the code the customer shows). */
 export async function completePickupRestaurantController(req, res, next) {
     try {

@@ -1,3 +1,4 @@
+import PrepTimeExtend from "@food/components/restaurant/PrepTimeExtend";
 import { KotButton, KotWidthSelect } from "@food/components/restaurant/Kot";
 import { useState, useEffect, useRef, createContext, useContext } from "react";
 import { useNavigate } from "react-router-dom";
@@ -3111,6 +3112,10 @@ function OrderCard({
               <span className="text-[10px] text-orange-700 font-semibold">Pickup OTP — give to rider</span>
               <span className="text-sm font-black tracking-widest text-orange-700">{pickupOtp}</span>
             </div>
+          )}
+
+          {(isPreparing || normalizedStatus === "confirmed") && !scheduledAt && (
+            <PrepTimeExtend orderRef={mongoId || orderId} className="mb-2" />
           )}
 
           {/* Bottom Actions Row */}

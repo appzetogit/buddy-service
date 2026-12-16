@@ -383,13 +383,13 @@ export default function NewOrderAcceptCard({
               className="text-[10px] font-black uppercase tracking-widest"
               style={{ color: BRAND }}
             >
-              Prep Time{Number(order?.prepMinutes) > 0 ? " (from your profile)" : ""}
+              Prep time for this order
             </span>
             <div className="flex items-center gap-4">
               <button
                 type="button"
                 onClick={() => setPrepTime(Math.max(1, prepTime - 1))}
-                disabled={isAcceptingOrder || isExpired || Number(order?.prepMinutes) > 0}
+                disabled={isAcceptingOrder || isExpired}
                 className="w-8 h-8 flex items-center justify-center bg-white shadow-sm border rounded-full transition-all active:scale-90 disabled:opacity-50"
                 style={{ borderColor: `rgba(${BRAND_RGB}, 0.25)`, color: BRAND }}
               >
@@ -403,8 +403,8 @@ export default function NewOrderAcceptCard({
               </span>
               <button
                 type="button"
-                onClick={() => setPrepTime(prepTime + 1)}
-                disabled={isAcceptingOrder || isExpired || Number(order?.prepMinutes) > 0}
+                onClick={() => setPrepTime(Math.min(120, prepTime + 1))}
+                disabled={isAcceptingOrder || isExpired}
                 className="w-8 h-8 flex items-center justify-center bg-white shadow-sm border rounded-full transition-all active:scale-90 disabled:opacity-50"
                 style={{ borderColor: `rgba(${BRAND_RGB}, 0.25)`, color: BRAND }}
               >

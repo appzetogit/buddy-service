@@ -505,6 +505,7 @@ export default function OrdersPage({ statusKey = "all" }) {
         prepDueAt: order.prepDueAt || null,
         prepReadyAt: order.prepReadyAt || null,
         prepMinutes: order.prepMinutes ?? null,
+        prepExtraMinutes: order.prepExtraMinutes || 0,
         deliveryPartnerName,
         deliveryPartnerPhone,
         deliveryPartnerId: dp?._id || dp || order.dispatch?.deliveryPartnerId,
