@@ -73,7 +73,7 @@ export const searchUnified = async (query = {}) => {
     const term = String(q || '').trim();
     const nameMatcher = buildNameMatcher(term);
 
-    const restaurantFilter = { status: 'approved' };
+    const restaurantFilter = { status: 'approved', docsHold: { $ne: true } };
 
     // Only this zone's restaurants and their dishes; nothing from other zones when it has none.
     const inZone = await zoneRestaurantIds(zoneId);

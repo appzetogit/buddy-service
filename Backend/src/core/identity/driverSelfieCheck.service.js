@@ -46,7 +46,22 @@ export const getDriverSelfieCheckStatus = async (driverOrIdentityId) => {
   };
 };
 
+/** A driver approved with documents missing takes no work until the admin's Full Approve. */
+export const assertDriverNotOnHold = async (driverOrIdentityId) => {
+  const id = String(driverOrIdentityId || '');
+  if (!/^[a-f0-9]{24}$/i.test(id)) return;
+  const held = await FoodDeliveryPartner.exists({ $or: [{ _id: id }, { identityId: id }], docsHold: true });
+  if (held) {
+    const err = new ForbiddenError(
+      'Your documents are not verified yet. Upload the pending documents and wait for admin approval to take orders.',
+    );
+    err.code = 'DOCUMENTS_PENDING';
+    throw err;
+  }
+};
+
 export const assertDriverSelfieNotRequired = async (driverOrIdentityId) => {
+  await assertDriverNotOnHold(driverOrIdentityId);
   const status = await getDriverSelfieCheckStatus(driverOrIdentityId);
   if (status.required) {
     const err = new ForbiddenError(

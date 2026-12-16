@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { exportDeliverymenToExcel, exportDeliverymenToPDF } from "@food/components/admin/deliveryman/deliverymanExportUtils"
 import { extractPagination } from "@food/utils/pagination"
 import { toast } from "sonner"
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 const debugError = () => {}
 
 const PAGE_SIZE = 30
@@ -838,6 +839,7 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
           <div className="px-6 pb-6">
             {viewDetails ? (
               <div className="space-y-6 mt-4">
+                <VerificationChecklist admin module="admin" url={`/food/admin/delivery/${viewDetails._id}`} />
                 {/* Profile Image & Basic Info */}
                 <div className="flex items-start gap-6 pb-6 border-b border-slate-200">
                   <div className="flex-shrink-0">

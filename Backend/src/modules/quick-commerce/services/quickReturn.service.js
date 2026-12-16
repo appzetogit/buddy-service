@@ -874,6 +874,7 @@ const isReturnDispatchRetryable = (dispatch = {}) => {
 const countOnlineDeliveryPartners = async () =>
   FoodDeliveryPartner.countDocuments({
     availabilityStatus: 'online',
+    docsHold: { $ne: true },
     status: {
       $in: process.env.NODE_ENV === 'production' ? ['approved'] : ['approved', 'pending'],
     },

@@ -75,7 +75,7 @@ export const getRestaurantAvailabilityStatus = (restaurant, now = new Date()) =>
     return { isOpen: false, isAcceptingOrders: false, reason: 'missing-restaurant' };
   }
 
-  if (restaurant.status && restaurant.status !== 'approved') {
+  if ((restaurant.status && restaurant.status !== 'approved') || restaurant.docsHold) {
     return { isOpen: false, isAcceptingOrders: false, reason: 'not-approved' };
   }
 

@@ -3931,8 +3931,14 @@ export async function checkRestaurantEmailForAdmin(email) {
 export async function approveRestaurant(id) {
     if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
 
-    const existing = await FoodRestaurant.findById(id).select('status pendingProfile profileReviewStatus').lean();
+    const existing = await FoodRestaurant.findById(id).select('status pendingProfile profileReviewStatus approvedAt').lean();
     if (!existing) return null;
+    const isFirstApproval = !existing.approvedAt && existing.status !== 'approved';
+    // Held before the status flips, so an incomplete restaurant is never visible even briefly.
+    if (isFirstApproval) {
+        const { holdIfIncomplete } = await import('../../../../core/verification/verification.service.js');
+        await holdIfIncomplete('restaurant', id);
+    }
 
     const now = new Date();
     const pendingMerge = mergePendingProfileIntoSet(existing.pendingProfile || {});
@@ -3971,6 +3977,8 @@ export async function approveRestaurant(id) {
                     title: isProfileReviewOnly ? 'Profile Update Approved' : 'Congratulations! 🎉',
                     body: isProfileReviewOnly
                         ? `Your profile changes for "${updated.restaurantName}" have been approved and are now live.`
+                        : updated.docsHold
+                        ? `"${updated.restaurantName}" is approved. You can log in and add items; customers will see you once your pending documents are uploaded and verified.`
                         : `Your restaurant "${updated.restaurantName}" has been approved. You can now start receiving orders!`,
                     image: updated.profileImage || 'https://i.ibb.co/3m2Yh7r/Appzeto-Brand-Image.png',
                     data: {
@@ -6144,7 +6152,9 @@ export async function approveDeliveryPartner(id, service = 'food') {
             { ownerType: 'DELIVERY_PARTNER', ownerId: partner._id },
             {
                 title: 'Welcome Aboard!',
-                body: 'Your driver application has been approved. You can now go online and start earning!',
+                body: partner.docsHold
+                    ? 'Your driver application is approved. Upload your pending documents to start taking orders.'
+                    : 'Your driver application has been approved. You can now go online and start earning!',
                 image: 'https://i.ibb.co/3m2Yh7r/Appzeto-Brand-Image.png',
                 data: {
                     type: 'onboarding_approved',

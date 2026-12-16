@@ -396,6 +396,7 @@ export async function listAssignableQuickRiders(orderId) {
   const distance = new Map(nearby.map((p) => [String(p.partnerId), p.distanceKm]));
   const ids = nearby.map((p) => p.partnerId);
   const riders = await FoodDeliveryPartner.find({
+    docsHold: { $ne: true },
     $or: [{ _id: { $in: ids } }, { availabilityStatus: 'online', $or: [{ status: 'approved' }, { isVerified: true }] }],
   })
     .select(`name phone status availabilityStatus vehicleType vehicleNumber ${RIDER_AREA_FIELDS}`)

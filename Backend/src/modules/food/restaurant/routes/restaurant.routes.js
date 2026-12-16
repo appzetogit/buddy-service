@@ -91,6 +91,7 @@ import {
     invalidateAfterRestaurantCategoryMutation,
 } from '../../utils/foodCacheInvalidation.js';
 import diningRestaurantRoutes from '../../dining/routes/dining.routes.restaurant.js';
+import { verificationHandlers } from '../../../../core/verification/verification.service.js';
 
 const router = express.Router();
 
@@ -125,6 +126,9 @@ const onboardingUploadFields = upload.fields([
 router.post('/register', uploadFields, registerRestaurantController);
 
 router.get('/onboarding', authMiddleware, requireRestaurant, getOnboardingProgressController);
+const ownDocs = verificationHandlers('restaurant', (req) => req.user.userId);
+router.get('/verification', authMiddleware, requireRestaurant, ownDocs.get);
+router.put('/verification/:key', authMiddleware, requireRestaurant, ownDocs.save);
 router.put(
     '/onboarding/step/:step',
     authMiddleware,

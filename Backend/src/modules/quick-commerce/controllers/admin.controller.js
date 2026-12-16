@@ -2878,6 +2878,10 @@ export const approveAdminSellerRequest = async (req, res) => {
     });
   }
 
+  if (!seller.wasEverApproved && !seller.approvedAt && seller.approvalStatus !== 'approved') {
+    const { holdIfIncomplete } = await import('../../../core/verification/verification.service.js');
+    seller.docsHold = await holdIfIncomplete('seller', seller._id);
+  }
   seller.approved = true;
   seller.approvalStatus = 'approved';
   seller.onboardingSubmitted = true;
@@ -2891,7 +2895,9 @@ export const approveAdminSellerRequest = async (req, res) => {
     key: `onboarding:${String(seller._id)}:decision`,
     type: 'system',
     title: 'Your store is approved',
-    message: seller.approvalNotes
+    message: seller.docsHold
+      ? 'Your seller account is approved. You can add categories and products; customers will see your store once your pending documents are uploaded and verified.'
+      : seller.approvalNotes
       ? `Your seller account is approved and live. Note from our team: ${seller.approvalNotes}`
       : 'Your seller account is approved. You can start adding products and taking orders.',
     link: '/seller',

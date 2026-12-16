@@ -1588,7 +1588,7 @@ export const listApprovedRestaurants = async (query = {}) => {
         }
     }
 
-    const filter = { status: 'approved' };
+    const filter = { status: 'approved', docsHold: { $ne: true } };
 
     const cityFilter = buildRestaurantCityFilter(query.city);
     if (cityFilter) {
@@ -1852,7 +1852,7 @@ export const listApprovedRestaurants = async (query = {}) => {
 export const listPublicFoods = async (query = {}) => {
     const limit = Math.min(Math.max(parseInt(query.limit, 10) || 200, 1), 1000);
 
-    const restaurantFilter = { status: 'approved' };
+    const restaurantFilter = { status: 'approved', docsHold: { $ne: true } };
     const inZone = await zoneRestaurantIds(query.zoneId);
     if (inZone) restaurantFilter._id = { $in: inZone };
 
@@ -1922,13 +1922,14 @@ export const getApprovedRestaurantByIdOrSlug = async (idOrSlug, origin = {}) => 
     let doc;
     if (/^[0-9a-fA-F]{24}$/.test(value)) {
         // ObjectId path
-        doc = await FoodRestaurant.findOne({ _id: value, status: 'approved' }).lean();
+        doc = await FoodRestaurant.findOne({ _id: value, status: 'approved', docsHold: { $ne: true } }).lean();
     } else {
         // Slug path: use normalized field for index-friendly exact match.
         const restaurantNameNormalized = normalizeName(value);
         if (!restaurantNameNormalized) return null;
         doc = await FoodRestaurant.findOne({
             status: 'approved',
+            docsHold: { $ne: true },
             restaurantNameNormalized
         }).lean();
     }

@@ -34,6 +34,7 @@ import {
     invalidateAfterDiningAdminMutation,
     invalidateAfterDeliveryBoySettingsMutation,
 } from '../../utils/foodCacheInvalidation.js';
+import { verificationHandlers } from '../../../../core/verification/verification.service.js';
 
 const router = express.Router();
 
@@ -118,6 +119,10 @@ router.patch('/restaurants/:id/location', invRestaurant, adminController.updateR
 router.patch('/restaurants/:id/menu', invRestaurant, adminController.updateRestaurantMenuById);
 router.patch('/restaurants/:id/approve', invRestaurant, adminController.approveRestaurant);
 router.patch('/restaurants/:id/reject', invRestaurant, adminController.rejectRestaurant);
+const restaurantDocs = verificationHandlers('restaurant');
+router.get('/restaurants/:id/verification', restaurantDocs.get);
+router.put('/restaurants/:id/verification/:key', invRestaurant, restaurantDocs.save);
+router.post('/restaurants/:id/full-approve', invRestaurant, restaurantDocs.fullApprove);
 router.delete('/restaurants/:id', invRestaurant, adminController.deleteRestaurant);
 
 // ----- Restaurant Commission -----
@@ -224,6 +229,11 @@ router.get('/delivery/selfie-checks', async (req, res, next) => {
     next(err);
   }
 });
+const driverDocs = verificationHandlers('driver');
+router.get('/delivery/:id/verification', driverDocs.get);
+router.put('/delivery/:id/verification/:key', driverDocs.save);
+router.post('/delivery/:id/full-approve', driverDocs.fullApprove);
+
 router.get('/delivery/join-requests', adminController.getDeliveryJoinRequests);
 router.get('/delivery/join-requests/:identityId', adminController.getDeliveryJoinRequestDetail);
 router.get('/delivery/wallets', adminController.getDeliveryWallets);

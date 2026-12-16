@@ -21,6 +21,7 @@ import { adminApi } from '../services/adminApi';
 import BusinessCategoriesEditor from '../components/BusinessCategoriesEditor';
 import { formatOpeningHoursAMPM } from '@shared/utils/timeFormat';
 import PartnerAgreement from "@food/components/admin/PartnerAgreement"
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 const formatDate = (value) => {
   if (!value) return 'N/A';
@@ -421,6 +422,8 @@ const SellerDetail = () => {
                     </div>
                   </div>
                 </div>
+
+                <VerificationChecklist admin module="admin" url={`/quick-commerce/admin/sellers/${seller._id}`} />
 
                 <PartnerAgreement key={seller._id} audience="seller" acceptance={seller.partnerPolicyAcceptance} />
 

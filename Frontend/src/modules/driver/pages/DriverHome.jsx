@@ -17,6 +17,7 @@ import {
   getApiErrorMessage,
 } from "@food/api";
 import { clearModuleAuth } from "@food/utils/auth";
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 const OFF_VALUES = new Set(["off", "none", "offline", "", null, undefined]);
 const normalizeMode = (raw) => (OFF_VALUES.has(raw) ? "off" : raw);
@@ -188,6 +189,8 @@ export default function DriverHome() {
             <LogOut className="w-4 h-4" />
           </button>
         </div>
+
+        <VerificationChecklist url="/food/delivery" module="driver" className="mb-5" />
 
         <div className="rounded-3xl bg-white border border-gray-100 shadow-sm p-5 mb-5">
           <p className="text-[12px] uppercase tracking-widest font-bold text-green-600 mb-3">

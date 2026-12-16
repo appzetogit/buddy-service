@@ -25,7 +25,7 @@ const vehicleClause = (regexes) => ({
 
 /// A rider is approved for taxi work by the Food approval (`status`) OR by the admin approving their
 /// Taxi service (`taxiApproved`): a taxi-only driver never has a Food approval.
-const approvedClause = { $or: [{ status: 'approved' }, { taxiApproved: true }] };
+const approvedClause = { docsHold: { $ne: true }, $or: [{ status: 'approved' }, { taxiApproved: true }] };
 
 const categoryClause = (category) => ({
   $or: [

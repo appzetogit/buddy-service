@@ -193,6 +193,7 @@ export async function listPublicCategories(query = {}) {
     // Active, approved restaurants (in caller's zone when zoneId is passed)
     const restaurantFilter = {
         status: 'approved',
+        docsHold: { $ne: true },
         isActive: { $ne: false },
         isDeleted: { $ne: true }
     };

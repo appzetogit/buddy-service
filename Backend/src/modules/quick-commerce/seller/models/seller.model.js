@@ -141,6 +141,8 @@ const sellerSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    /** Approved with legal documents still missing: hidden from customers / no jobs until admin's Full Approve. */
+    docsHold: { type: Boolean, default: false },
     approvalStatus: {
       type: String,
       enum: ["draft", "pending", "approved", "rejected"],

@@ -301,6 +301,17 @@ export const syncLegacyTaxiApproveFlag = async (identityId, approved) => {
   }
 };
 
+/** True when this driver has never been approved for any service (only then can they be held). */
+const isFirstDriverApproval = async (identityId) => {
+  const { partner } = await findProfilesForIdentity(identityId);
+  return !(partner?.approvedAt || partner?.status === 'approved' || partner?.taxiApproved || partner?.isVerified);
+};
+
+const holdDriver = async (identityId) => {
+  const { holdIfIncomplete } = await import('../verification/verification.service.js');
+  await holdIfIncomplete('driver', identityId);
+};
+
 export async function approveDriverService(requestId, service) {
   const svc = normalizeService(service);
   const identity = await resolveIdentityFromRequestId(requestId);
@@ -311,6 +322,7 @@ export async function approveDriverService(requestId, service) {
     throw new ValidationError(`Driver did not apply for ${SERVICE_LABELS[svc] === 'Food' ? 'delivery' : SERVICE_LABELS[svc]}`);
   }
 
+  const firstApproval = await isFirstDriverApproval(identity._id);
   const approvedAt = new Date();
   setServiceStatusOnIdentity(identity, svc, {
     status: 'approved',
@@ -327,6 +339,7 @@ export async function approveDriverService(requestId, service) {
     await syncLegacyTaxiApproveFlag(identity._id, true);
   }
   if (svc === 'taxi') await setTaxiApprovedOnPartner(identity._id, true);
+  if (firstApproval) await holdDriver(identity._id);
 
   const { partner } = await findProfilesForIdentity(identity._id);
   return buildJoinRequestRow(identity.toObject(), svc, partner);
@@ -388,6 +401,7 @@ export async function approveDriverAllServices(requestId) {
     throw new ValidationError('Driver did not select any service to approve');
   }
 
+  const firstApproval = await isFirstDriverApproval(identity._id);
   const approvedAt = new Date();
   for (const svc of applicable) {
     setServiceStatusOnIdentity(identity, svc, {
@@ -403,6 +417,7 @@ export async function approveDriverAllServices(requestId) {
     await syncFoodPartnerForService(identity, 'food', { status: 'approved', approvedAt });
   }
   if (applicable.includes('taxi')) await setTaxiApprovedOnPartner(identity._id, true);
+  if (firstApproval) await holdDriver(identity._id);
   await syncLegacyTaxiApproveFlag(identity._id, true);
 
   const { partner } = await findProfilesForIdentity(identity._id);

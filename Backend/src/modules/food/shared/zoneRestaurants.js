@@ -27,7 +27,7 @@ export const zoneRestaurantIds = async (zoneIdRaw) => {
     if (!zoneId || !mongoose.Types.ObjectId.isValid(zoneId)) return null;
     const [zone, restaurants] = await Promise.all([
         FoodZone.findOne({ _id: zoneId, isActive: true }).select('coordinates').lean(),
-        FoodRestaurant.find({ status: 'approved' }).select('zoneId location').lean(),
+        FoodRestaurant.find({ status: 'approved', docsHold: { $ne: true } }).select('zoneId location').lean(),
     ]);
     return restaurants
         .filter((r) => isRestaurantInZone(r, zoneId, zone?.coordinates))

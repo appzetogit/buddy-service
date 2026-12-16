@@ -39,7 +39,7 @@ export const validateCartRestaurants = async ({ restaurants, force = false }) =>
 
   const restaurantDocs = objectIds.length
     ? await FoodRestaurant.find({ _id: { $in: objectIds } })
-      .select('restaurantName status isAcceptingOrders')
+      .select('restaurantName status isAcceptingOrders docsHold')
       .lean()
     : [];
 

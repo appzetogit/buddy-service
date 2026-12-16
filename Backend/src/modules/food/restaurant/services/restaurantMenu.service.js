@@ -212,12 +212,12 @@ export async function getPublicApprovedRestaurantMenu(restaurantIdOrSlug, query 
 
     let restaurant = null;
     if (/^[0-9a-fA-F]{24}$/.test(value)) {
-        restaurant = await FoodRestaurant.findOne({ _id: value, status: 'approved' })
+        restaurant = await FoodRestaurant.findOne({ _id: value, status: 'approved', docsHold: { $ne: true } })
             .select('_id status')
             .lean();
     } else {
         const normalized = value.trim().toLowerCase().replace(/-/g, ' ').replace(/\s+/g, ' ');
-        restaurant = await FoodRestaurant.findOne({ restaurantNameNormalized: normalized, status: 'approved' })
+        restaurant = await FoodRestaurant.findOne({ restaurantNameNormalized: normalized, status: 'approved', docsHold: { $ne: true } })
             .select('_id status')
             .lean();
     }

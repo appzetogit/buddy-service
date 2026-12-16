@@ -109,6 +109,8 @@ const deliveryPartnerSchema = new mongoose.Schema(
         drivingLicensePhoto: {
             type: String
         },
+        /** Approved with legal documents still missing: hidden from customers / no jobs until admin's Full Approve. */
+        docsHold: { type: Boolean, default: false },
         status: {
             type: String,
             enum: ['pending', 'approved', 'rejected'],

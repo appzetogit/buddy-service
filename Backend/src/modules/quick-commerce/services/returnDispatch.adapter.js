@@ -34,6 +34,7 @@ const loadOnlinePartnersByIds = async (partnerIds = []) => {
   const rows = await FoodDeliveryPartner.find({
     _id: { $in: uniqueIds },
     availabilityStatus: 'online',
+    docsHold: { $ne: true },
     status: { $in: allowedStatuses },
   })
     .select('_id status')

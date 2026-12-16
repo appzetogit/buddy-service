@@ -374,6 +374,11 @@ export const updateDeliveryAvailability = async (userId, payload) => {
     if (status === 'online' || status === true) validStatus = 'online';
     else if (status === 'offline' || status === false) validStatus = 'offline';
 
+    if (validStatus === 'online') {
+        const { assertDriverNotOnHold } = await import('../../../../core/identity/driverSelfieCheck.service.js');
+        await assertDriverNotOnHold(partner._id);
+    }
+
     // Same rule as the driver-mode switch: a rider carrying a food order cannot go
     // offline, or dispatch and the customer's tracking lose them mid-trip.
     if (validStatus === 'offline') {

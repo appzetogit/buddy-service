@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Outlet, useLocation } from "react-router-dom"
 import RestaurantSidebar from "./RestaurantSidebar"
 import RestaurantNavbar from "./RestaurantNavbar"
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 export default function RestaurantPanelLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -22,6 +23,8 @@ export default function RestaurantPanelLayout() {
             onMenuClick={() => setSidebarOpen(true)}
           />
         </div>
+
+        <VerificationChecklist url="/food/restaurant" module="restaurant" className="m-3" />
 
         <main key={location.pathname} className="min-h-screen">
           <Outlet

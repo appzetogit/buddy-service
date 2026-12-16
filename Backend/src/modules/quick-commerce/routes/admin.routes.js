@@ -119,6 +119,7 @@ import {
 } from "../seller/controllers/bulkImport.controller.js";
 import { bulkUpload } from "../../../middleware/bulkUpload.js";
 import { bulkJobStatus } from "../../common/bulkJob/bulkJob.js";
+import { verificationHandlers } from "../../../core/verification/verification.service.js";
 
 // Mounted behind `authMiddleware, requireRoles('ADMIN')` at the router.use() call site
 // (routes/index.js) — Buddy only has one admin role (superadmin), so there's no
@@ -224,6 +225,10 @@ router.patch("/support-tickets/:id", updateAdminSupportTicketController);
 router.get("/seller-requests", getAdminSellerRequests);
 router.put("/seller-requests/:sellerId/approve", approveAdminSellerRequest);
 router.put("/seller-requests/:sellerId/reject", rejectAdminSellerRequest);
+const sellerDocs = verificationHandlers("seller");
+router.get("/sellers/:id/verification", sellerDocs.get);
+router.put("/sellers/:id/verification/:key", sellerDocs.save);
+router.post("/sellers/:id/full-approve", sellerDocs.fullApprove);
 router.put("/seller-requests/:sellerId/business-categories", setAdminSellerBusinessCategories);
 router.get("/notifications/license-expired", getExpiredSellerLicenses);
 

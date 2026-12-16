@@ -229,7 +229,7 @@ export async function createOrder(userId, dto, options = {}) {
   const scheduledAtDate = assertValidScheduledAt(dto.scheduledAt, now);
 
   const restaurants = await FoodRestaurant.find({ _id: { $in: restaurantIds } })
-    .select("status restaurantName zoneId location isAcceptingOrders name profileReviewStatus prepTimeMinutes")
+    .select("status restaurantName zoneId location isAcceptingOrders name profileReviewStatus prepTimeMinutes docsHold")
     .lean();
 
   if (restaurants.length === 0) throw new ValidationError("Restaurants not found");
@@ -249,6 +249,7 @@ export async function createOrder(userId, dto, options = {}) {
       !scheduledAtDate &&
       dto.waitForShop === true &&
       r.status === "approved" &&
+      !r.docsHold &&
       r.profileReviewStatus !== "pending" &&
       r.isAcceptingOrders === false &&
       getRestaurantOrderableStatus({ ...r, isAcceptingOrders: true }, now).isOrderable
@@ -258,6 +259,7 @@ export async function createOrder(userId, dto, options = {}) {
     }
     if (
       r.status !== "approved" ||
+      r.docsHold ||
       r.profileReviewStatus === "pending" ||
       // A scheduled order is for a later time, so a restaurant that is switched off / closed right
       // now may still take it; only its opening hours at the scheduled time decide (checked below).
@@ -5069,7 +5071,7 @@ export async function activateFoodOrdersWaitingForRestaurant({ restaurantId = nu
   const ids = [...new Set(orders.flatMap((o) => o.awaitingRestaurantIds || []))];
   const restaurants = await attachOutletTimingsToRestaurants(
     await FoodRestaurant.find({ _id: { $in: ids } })
-      .select('status restaurantName zoneId location isAcceptingOrders name profileReviewStatus')
+      .select('status restaurantName zoneId location isAcceptingOrders name profileReviewStatus docsHold')
       .lean(),
   );
   const byId = new Map(restaurants.map((r) => [String(r._id), r]));

@@ -68,6 +68,7 @@ export const setSellerBusinessCategories = async (sellerId, categoryIds = []) =>
 
 /** Public filter: approved, active, not deleted sellers. */
 export const PUBLIC_SELLER_FILTER = {
+  docsHold: { $ne: true },
   approvalStatus: 'approved',
   isActive: true,
   accountStatus: 'active',

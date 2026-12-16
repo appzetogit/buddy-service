@@ -221,6 +221,8 @@ const restaurantSchema = new mongoose.Schema(
     menu: {
       sections: { type: Array, default: [] },
     },
+    /** Approved with legal documents still missing: hidden from customers / no jobs until admin's Full Approve. */
+    docsHold: { type: Boolean, default: false },
     status: {
       type: String,
       enum: ["pending", "approved", "rejected", "banned"],

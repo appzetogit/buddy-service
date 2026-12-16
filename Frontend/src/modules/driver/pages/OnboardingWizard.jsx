@@ -361,6 +361,7 @@ export default function OnboardingWizard() {
         number: finalState.foodVehicle.number,
         make: finalState.foodVehicle.make,
         model: finalState.foodVehicle.model,
+        rcUrl: finalState.foodVehicle.rcUrl,
         pucUrl: finalState.foodVehicle.pucUrl,
         commercialPermitUrl: finalState.foodVehicle.commercialPermitUrl,
       });
@@ -603,6 +604,15 @@ export default function OnboardingWizard() {
                     error={showErr("foodVehicle.model")}
                     placeholder="e.g. Activa, Splendor"
                   />
+                  <SectionCard title="Vehicle RC" optional>
+                    <DocumentUpload
+                      label="RC photo"
+                      hint="Needed for final approval"
+                      value={state.foodVehicle.rcUrl}
+                      onChange={(url, file) => handleUploadChange("foodVehicle.rcUrl", url, file)}
+                      optional
+                    />
+                  </SectionCard>
                   <SectionCard title="PUC Certificate" optional>
                     <DocumentUpload
                       label="PUC certificate photo"

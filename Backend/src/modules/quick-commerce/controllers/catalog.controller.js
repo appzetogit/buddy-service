@@ -1460,7 +1460,7 @@ export const getStores = async (req, res) => {
     const zoneScope = await resolveZoneCatalogScope(coords);
     const zoneMeta = toZoneServiceMeta(zoneScope);
 
-    let query = { approvalStatus: 'approved', isActive: true, accountStatus: 'active' };
+    let query = { approvalStatus: 'approved', isActive: true, accountStatus: 'active', docsHold: { $ne: true } };
 
     if (zoneScope.serviceAvailable && zoneScope.sellerIds.length > 0) {
       query._id = { $in: zoneScope.sellerIds };

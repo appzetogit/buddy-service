@@ -9,6 +9,7 @@ export const ZONE_CATALOG_MESSAGES = {
 };
 
 const APPROVED_SELLER_FILTER = {
+  docsHold: { $ne: true },
   approvalStatus: 'approved',
   approved: { $ne: false },
   isDeleted: { $ne: true },

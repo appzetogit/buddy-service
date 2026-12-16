@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@food/components/ui/dialog"
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 const formatDate = (value) => {
   if (!value) return "N/A"
@@ -268,6 +269,8 @@ export default function DeliveryPartnerJoinDetailModal({
                   <p className="text-sm text-slate-500">No documents uploaded.</p>
                 ) : null}
               </Section>
+
+              <VerificationChecklist admin module="admin" url={`/food/admin/delivery/${details.identityId || details.partnerId || details._id}`} />
 
               <Section title="Payout details" icon={CreditCard}>
                 {bank ? (

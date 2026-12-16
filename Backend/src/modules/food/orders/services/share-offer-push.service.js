@@ -48,7 +48,7 @@ export async function pushShareableOrder(order, sharedFromId) {
   excluded.add(String(sharedFromId));
 
   const zoneId = order.zoneId?._id || order.zoneId;
-  const online = await FoodDeliveryPartner.find({ status: 'approved', availabilityStatus: 'online', ...takesDeliveryService('food') })
+  const online = await FoodDeliveryPartner.find({ status: 'approved', availabilityStatus: 'online', docsHold: { $ne: true }, ...takesDeliveryService('food') })
     .select('_id lastLat lastLng')
     .lean();
   // Riders standing inside the order's zone only; no zone or no position = nobody.

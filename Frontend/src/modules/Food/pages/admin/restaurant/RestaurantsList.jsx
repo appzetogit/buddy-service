@@ -22,6 +22,7 @@ import { DAY_NAMES, getDefaultDays } from "@food/utils/outletTimingsUtils"
 import { fetchOutletTimingsCached, clearOutletTimingsCache } from "@food/utils/outletTimingsCache"
 import { clearRestaurantListCache } from "@food/utils/restaurantListCache"
 import PartnerAgreement from "@food/components/admin/PartnerAgreement"
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
@@ -2313,6 +2314,8 @@ export default function RestaurantsList() {
                       </div>
                     </div>
                   )}
+
+                  {restaurantDetails && <VerificationChecklist key={`docs-${restaurantDetails._id}`} admin module="admin" url={`/food/admin/restaurants/${restaurantDetails._id}`} />}
 
                   {restaurantDetails && <PartnerAgreement key={restaurantDetails._id} audience="restaurant" acceptance={restaurantDetails.partnerPolicyAcceptance} />}
 

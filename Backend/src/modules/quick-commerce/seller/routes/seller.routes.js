@@ -55,6 +55,7 @@ import {
   getSellerBusinessCategoriesController,
   updateSellerBusinessCategoriesController,
 } from "../controllers/businessCategory.controller.js";
+import { verificationHandlers } from "../../../../core/verification/verification.service.js";
 
 const router = express.Router();
 const sellerOnly = [authMiddleware, requireRoles("SELLER")];
@@ -138,6 +139,9 @@ router.get("/business-categories", ...sellerProfileOnly, getSellerBusinessCatego
 router.put("/business-categories", ...sellerProfileOnly, updateSellerBusinessCategoriesController);
 
 router.get("/profile", ...sellerProfileOnly, getSellerProfileController);
+const ownDocs = verificationHandlers("seller", (req) => req.user.userId);
+router.get("/verification", ...sellerProfileOnly, ownDocs.get);
+router.put("/verification/:key", ...sellerProfileOnly, ownDocs.save);
 router.put(
   "/profile",
   ...sellerProfileOnly,

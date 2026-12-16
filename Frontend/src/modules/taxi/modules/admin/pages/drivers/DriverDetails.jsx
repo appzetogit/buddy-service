@@ -29,6 +29,7 @@ import LuxuryIcon from '@taxi/assets/icons/Luxury.png';
 import PremiumIcon from '@taxi/assets/icons/Premium.png';
 import SuvIcon from '@taxi/assets/icons/SUV.png';
 import { TAXI_API_BASE, BACKEND_ORIGIN, getAdminToken } from '@taxi/shared/api/session';
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 const mapContainerStyle = { width: '100%', height: '100%' };
 
@@ -791,6 +792,7 @@ const DriverDetails = () => {
 
   return (
     <div className="space-y-5 text-slate-900">
+      <VerificationChecklist admin module="admin" url={`/food/admin/delivery/${id}`} />
       <div className="mb-6">
         <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2">
           <span>Drivers</span>

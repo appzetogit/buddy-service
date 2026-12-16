@@ -283,7 +283,7 @@ export async function calculateOrderPricing(userId, dto) {
 
   const restaurantsRaw = await FoodRestaurant.find({ _id: { $in: restaurantIds } })
     .select(
-      'status location name restaurantName packagingFee profileImage coverImages isAcceptingOrders profileReviewStatus',
+      'status location name restaurantName packagingFee profileImage coverImages isAcceptingOrders profileReviewStatus docsHold',
     )
     .lean();
 
@@ -299,6 +299,7 @@ export async function calculateOrderPricing(userId, dto) {
   for (const r of restaurants) {
     if (
       r.status !== 'approved' ||
+      r.docsHold ||
       r.profileReviewStatus === 'pending' ||
       // The bill quote does not know the chosen slot; a switched-off restaurant may still take a
       // scheduled order. createOrder re-checks this strictly (instant orders stay blocked there).

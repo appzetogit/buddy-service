@@ -87,7 +87,7 @@ export const getPublicLandingSettingsController = async (req, res, next) => {
         const ids = settings?.recommendedRestaurantIds || [];
         let recommendedRestaurants = [];
         if (Array.isArray(ids) && ids.length > 0) {
-            const docs = await FoodRestaurant.find({ _id: { $in: ids }, status: 'approved' })
+            const docs = await FoodRestaurant.find({ _id: { $in: ids }, status: 'approved', docsHold: { $ne: true } })
                 .select('restaurantName restaurantId area city location profileImage coverImages menuImages slug rating totalRatings cuisines pureVegRestaurant isAcceptingOrders isActive estimatedDeliveryTime')
                 .lean();
             const timingsMap = await getOutletTimingsMapForRestaurants(docs.map((r) => r._id));

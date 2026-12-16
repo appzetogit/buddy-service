@@ -265,8 +265,8 @@ export const updateFoodVehicle = async (identity, body) => {
     number: normalizeVehicleNumber(vehicleNumber),
     color: assertOptionalString(color, 'Vehicle color', { max: 30 }) || '',
     photoUrl: assertOptionalHttpUrl(photoUrl, 'Vehicle photo') || '',
-    rcUrl: assertOptionalHttpUrl(rcUrl, 'RC document') || '',
-    insuranceUrl: assertOptionalHttpUrl(insuranceUrl, 'Insurance document') || '',
+    rcUrl: assertOptionalHttpUrl(rcUrl ?? identity.foodVehicle?.rcUrl, 'RC document') || '',
+    insuranceUrl: assertOptionalHttpUrl(insuranceUrl ?? identity.foodVehicle?.insuranceUrl, 'Insurance document') || '',
     // Not sent (older app) keeps what is saved; an empty string removes it.
     commercialPermitUrl: assertOptionalHttpUrl(commercialPermitUrl ?? identity.foodVehicle?.commercialPermitUrl, 'Commercial permit') || '',
     pucUrl: assertOptionalHttpUrl(pucUrl ?? identity.foodVehicle?.pucUrl, 'PUC certificate') || '',
@@ -308,8 +308,8 @@ export const updateTaxiVehicle = async (identity, body) => {
     number: normalizeVehicleNumber(vehicleNumber),
     color: assertOptionalString(color, 'Vehicle color', { max: 30 }) || '',
     photoUrl: assertOptionalHttpUrl(photoUrl, 'Vehicle photo') || '',
-    rcUrl: assertOptionalHttpUrl(rcUrl, 'RC document') || '',
-    insuranceUrl: assertOptionalHttpUrl(insuranceUrl, 'Insurance document') || '',
+    rcUrl: assertOptionalHttpUrl(rcUrl ?? identity.taxiVehicle?.rcUrl, 'RC document') || '',
+    insuranceUrl: assertOptionalHttpUrl(insuranceUrl ?? identity.taxiVehicle?.insuranceUrl, 'Insurance document') || '',
     commercialPermitUrl: assertOptionalHttpUrl(commercialPermitUrl, 'Commercial permit') || '',
     pucUrl: assertOptionalHttpUrl(pucUrl, 'PUC certificate') || '',
   };

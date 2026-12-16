@@ -12,6 +12,7 @@ import {
 } from '../../../../core/identity/driverSelfieCheck.service.js';
 import { sendResponse } from '../../../../utils/response.js';
 import { fetchPolyline } from '../../orders/utils/googleMaps.js';
+import { verificationHandlers } from '../../../../core/verification/verification.service.js';
 
 const router = express.Router();
 
@@ -36,6 +37,9 @@ router.post('/profile/photo-base64', authMiddleware, requireRoles('DELIVERY_PART
 router.patch('/profile/bank-details', authMiddleware, requireRoles('DELIVERY_PARTNER', 'DRIVER'), uploadFields, updateDeliveryPartnerBankDetailsController);
 
 router.patch('/availability', authMiddleware, requireRoles('DELIVERY_PARTNER', 'DRIVER'), updateAvailabilityController);
+const ownDocs = verificationHandlers('driver', (req) => req.user.userId);
+router.get('/verification', authMiddleware, requireRoles('DELIVERY_PARTNER', 'DRIVER'), ownDocs.get);
+router.put('/verification/:key', authMiddleware, requireRoles('DELIVERY_PARTNER', 'DRIVER'), ownDocs.save);
 
 router.get('/selfie-check/status', authMiddleware, requireRoles('DELIVERY_PARTNER', 'DRIVER'), async (req, res, next) => {
     try {

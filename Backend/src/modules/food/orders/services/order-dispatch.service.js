@@ -141,6 +141,7 @@ function loadOnlineRiders(serviceFilter, onlyIds) {
   const promise = FoodDeliveryPartner.find({
     availabilityStatus: "online",
     'selfieCheck.required': { $ne: true },
+    docsHold: { $ne: true },
     ...serviceFilter,
     ...(onlyIds ? { _id: { $in: onlyIds } } : {}),
   })

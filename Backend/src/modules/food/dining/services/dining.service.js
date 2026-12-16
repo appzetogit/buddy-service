@@ -386,7 +386,7 @@ export async function listDiningRestaurantsPublic(query = {}) {
         filter.categoryIds = category._id;
     }
 
-    const restaurantAndConditions = [];
+    const restaurantAndConditions = [{ docsHold: { $ne: true } }];
 
     if (cityValue) {
         restaurantAndConditions.push({

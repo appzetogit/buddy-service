@@ -21,7 +21,7 @@ export const getUserFavorites = async (userId) => {
         .map((id) => new mongoose.Types.ObjectId(id));
 
     const [restaurants, foods] = await Promise.all([
-        rObjectIds.length ? FoodRestaurant.find({ _id: { $in: rObjectIds } }).lean() : [],
+        rObjectIds.length ? FoodRestaurant.find({ _id: { $in: rObjectIds }, docsHold: { $ne: true } }).lean() : [],
         fObjectIds.length ? FoodItem.find({ _id: { $in: fObjectIds } }).lean() : []
     ]);
 
