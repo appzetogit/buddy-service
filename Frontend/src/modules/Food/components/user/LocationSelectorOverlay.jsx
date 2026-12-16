@@ -2218,7 +2218,7 @@ export default function LocationSelectorOverlay({ isOpen, onClose }) {
 
           {/* Loading State */}
           {mapLoading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-900 bg-opacity-75 z-20">
+            <div className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-900/75 z-20">
               <div className="text-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto mb-2"></div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Loading map...</p>
