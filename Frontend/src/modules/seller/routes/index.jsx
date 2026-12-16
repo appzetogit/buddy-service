@@ -10,6 +10,7 @@ import {
 } from "../utils/sellerSession";
 import SellerLiveUpdates from "../components/SellerLiveUpdates";
 import Orders from "../pages/Orders";
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 import {
   HiOutlineSquares2X2,
   HiOutlineCube,
@@ -93,6 +94,7 @@ const Loader = () => (
 
 const SellerWorkspace = () => (
   <DashboardLayout navItems={navItems} title="Seller Panel">
+    <VerificationChecklist url="/seller" module="seller" className="m-3" />
     <Routes>
       <Route index element={<Dashboard />} />
       <Route path="products" element={<ProductManagement />} />

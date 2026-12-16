@@ -45,7 +45,6 @@ import { cn } from "@/lib/utils";
 import { sellerApi } from "../services/sellerApi";
 import { toast } from "sonner";
 import { useSellerOrders } from "../context/SellerOrdersContext";
-import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -350,8 +349,6 @@ const Dashboard = () => {
 
   return (
     <div className="flex flex-col gap-5 px-3 md:px-4 pb-24 max-w-7xl md:max-w-none mx-auto w-full relative">
-      <VerificationChecklist url="/seller" module="seller" className="mt-3" />
-
       {/* Custom Header - Non-sticky */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/60 mb-1">
         <div>

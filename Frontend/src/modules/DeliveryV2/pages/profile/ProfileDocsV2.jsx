@@ -5,6 +5,7 @@ import { deliveryAPI } from '@food/api';
 import { toast } from 'sonner';
 import { openCamera } from "@food/utils/imageUploadUtils";
 import useDeliveryBackNavigation from '../../hooks/useDeliveryBackNavigation';
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 /**
  * ProfileDocsV2 - Restored Old UI for Registration Documents & Vehicle Info.
@@ -78,6 +79,8 @@ export const ProfileDocsV2 = () => {
        </div>
 
        <div className="pt-24 px-4 space-y-8">
+          <VerificationChecklist url="/food/delivery" module="delivery" />
+
           {/* 1. Vehicle Card */}
           <div className="bg-[#ff8100] rounded-2xl p-6 text-white shadow-xl shadow-orange-500/20 flex flex-col gap-2 relative overflow-hidden">
              <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full translate-x-20 -translate-y-20" />

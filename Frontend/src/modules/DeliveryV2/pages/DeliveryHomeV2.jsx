@@ -53,6 +53,7 @@ import { useCompanyName } from "@food/hooks/useCompanyName";
 import { useNavigate } from 'react-router-dom';
 import { DepositSheet } from '../components/CashCard';
 import useNotificationInbox from "@food/hooks/useNotificationInbox";
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 /** Minimal bottom-sheet popup (Restored from legacy FeedNavbar) */
 function BottomPopup({ isOpen, onClose, title, children }) {
@@ -824,7 +825,14 @@ export default function DeliveryHomeV2({ tab = 'feed' }) {
 
   // 2. Online/Offline Status Sync (Low Frequency)
   useEffect(() => {
-    deliveryAPI.updateOnlineStatus(isOnline).catch(() => { });
+    deliveryAPI.updateOnlineStatus(isOnline).catch((error) => {
+      // Server refuses "online" while documents are unverified; do not keep showing Online.
+      const message = error?.response?.data?.message || '';
+      if (isOnline && error?.response?.status === 403 && /documents/i.test(message)) {
+        toast.error(message);
+        useDeliveryStore.setState({ isOnline: false });
+      }
+    });
   }, [isOnline]);
 
   // 3. Location logic (Smart Frequency Tracking)
@@ -1387,6 +1395,12 @@ export default function DeliveryHomeV2({ tab = 'feed' }) {
               </button>
             </div>
           </div>
+
+          {currentTab === 'feed' && (
+            <div className="px-3">
+              <VerificationChecklist url="/food/delivery" module="delivery" onOpen={() => navigate('/food/delivery/profile/documents')} />
+            </div>
+          )}
 
           {/* ─── LIVE STATUS / PROGRESS BADGE (MATCHED PRO) ─── */}
           <AnimatePresence>

@@ -11,7 +11,7 @@ const NUMBER_LABEL = { fssai: "FSSAI number", shopLicense: "Licence number", med
  * Admin views pass `admin` and `url` = ".../<id>" and get the Full Approve button.
  * Partner panels pass their own `url`; the card only appears while something legal is pending.
  */
-export default function VerificationChecklist({ url, fullApproveUrl, admin = false, client = apiClient, module, className = "" }) {
+export default function VerificationChecklist({ url, fullApproveUrl, admin = false, client = apiClient, module, className = "", onOpen }) {
   const [data, setData] = useState(null);
   const [openKey, setOpenKey] = useState("");
   const [number, setNumber] = useState("");
@@ -38,6 +38,15 @@ export default function VerificationChecklist({ url, fullApproveUrl, admin = fal
   const held = data.docsHold;
   const pending = data.pending || [];
   if (!admin && !held && pending.length === 0) return null;
+
+  // Small one-line version for screens with no room (driver home): tap to open the full list.
+  if (onOpen) {
+    return (
+      <button type="button" onClick={onOpen} className={`w-full rounded-xl bg-amber-100 px-3 py-2 text-left text-xs font-semibold text-amber-900 ${className}`}>
+        {held ? "Documents pending. You cannot take orders until admin's final approval." : "Some documents are pending."} Tap to upload.
+      </button>
+    );
+  }
 
   const fail = (error) => toast.error(error?.response?.data?.message || error?.message || "Something went wrong");
 

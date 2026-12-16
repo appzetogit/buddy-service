@@ -46,6 +46,7 @@ import {
   driverOnboardingAPI,
 } from "@food/api";
 import { clearModuleAuth } from "@food/utils/auth";
+import VerificationChecklist from "@shared/components/VerificationChecklist"
 
 const OFF_VALUES = new Set(["off", "none", "offline", "", null, undefined]);
 const normalizeMode = (raw) => (OFF_VALUES.has(raw) ? "off" : raw);
@@ -804,6 +805,8 @@ export default function DriverProfile() {
           </div>
         </section>
       )}
+
+      <VerificationChecklist url="/food/delivery" module="driver" className="mx-5 mt-6" />
 
       {/* Service capability + switch */}
       <section className="px-5 pt-6">
