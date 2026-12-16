@@ -17,7 +17,7 @@ import {
   Layers,
   ShieldCheck,
   Activity,
-  DollarSign,
+  IndianRupee,
   Tag,
   Clock,
   ChevronLeft,
@@ -1056,7 +1056,7 @@ const SetPrices = ({ mode }) => {
                          <p className="leading-snug text-gray-500 pl-4.5">Allowed payment methods for this ride type.</p>
                        </div>
                        <div>
-                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><DollarSign size={12} className="text-blue-600"/> Commission</p>
+                         <p className="font-bold text-gray-800 mb-0.5 flex items-center gap-1.5"><IndianRupee size={12} className="text-blue-600"/> Commission</p>
                          <p className="leading-snug text-gray-500 pl-4.5">Platform earnings rules for drivers.</p>
                        </div>
                        <div>

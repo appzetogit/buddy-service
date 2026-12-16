@@ -4,7 +4,7 @@ export const exportDisbursementsToCSV = (disbursements, filename = "disbursement
   const rows = disbursements.map((disbursement) => [
     disbursement.id,
     disbursement.status,
-    `$${disbursement.totalAmount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+    `₹${disbursement.totalAmount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
     disbursement.createdAt
   ])
   
@@ -13,7 +13,7 @@ export const exportDisbursementsToCSV = (disbursements, filename = "disbursement
     ...rows.map(row => row.map(cell => `"${cell}"`).join(","))
   ].join("\n")
   
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+  const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" })
   const link = document.createElement("a")
   const url = URL.createObjectURL(blob)
   link.setAttribute("href", url)
@@ -29,7 +29,7 @@ export const exportDisbursementsToExcel = (disbursements, filename = "disburseme
   const rows = disbursements.map((disbursement) => [
     disbursement.id,
     disbursement.status,
-    `$${disbursement.totalAmount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+    `₹${disbursement.totalAmount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
     disbursement.createdAt
   ])
   
@@ -38,7 +38,7 @@ export const exportDisbursementsToExcel = (disbursements, filename = "disburseme
     ...rows.map(row => row.join("\t"))
   ].join("\n")
   
-  const blob = new Blob([csvContent], { type: "application/vnd.ms-excel" })
+  const blob = new Blob(["\uFEFF" + csvContent], { type: "application/vnd.ms-excel" })
   const link = document.createElement("a")
   const url = URL.createObjectURL(blob)
   link.setAttribute("href", url)
@@ -80,7 +80,7 @@ export const exportDisbursementsToPDF = (disbursements, filename = "disbursement
             <tr>
               <td>${disbursement.id}</td>
               <td>${disbursement.status}</td>
-              <td>$${disbursement.totalAmount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td>₹${disbursement.totalAmount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
               <td>${disbursement.createdAt}</td>
             </tr>
           `).join("")}

@@ -21,7 +21,7 @@ import {
     HiOutlineExclamationCircle,
     HiOutlineFolderOpen,
     HiOutlineSwatch,
-    HiOutlineCurrencyDollar,
+    HiOutlineCurrencyRupee,
     HiOutlineArrowUpTray,
 } from 'react-icons/hi2';
 import Modal from '@shared/components/ui/Modal';

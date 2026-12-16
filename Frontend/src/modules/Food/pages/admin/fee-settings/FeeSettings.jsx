@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { useSearchParams } from "react-router-dom"
 import {
-  Save, Loader2, DollarSign, Plus, Trash2,
+  Save, Loader2, IndianRupee, Plus, Trash2,
   Bike, Leaf, Zap, Truck, Clock, ChevronUp, ChevronDown, Eye, Gauge, ImagePlus, X,
 } from "lucide-react"
 import { Button } from "@food/components/ui/button"
@@ -358,7 +358,7 @@ export default function FeeSettings() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-4">
             <div className="flex items-center gap-3 min-w-0">
               <div className="p-2 rounded-lg bg-gradient-to-br from-green-400 to-green-600 shrink-0">
-                <DollarSign className="w-5 h-5 text-white" />
+                <IndianRupee className="w-5 h-5 text-white" />
               </div>
               <div className="min-w-0">
                 <h1 className="text-xl font-bold text-slate-900 truncate">Delivery & Platform Fee</h1>

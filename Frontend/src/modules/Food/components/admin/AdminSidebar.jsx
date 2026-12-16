@@ -22,7 +22,7 @@ import {
   X,
   LayoutDashboard,
   Gift,
-  DollarSign,
+  IndianRupee as DollarSign,
   Image,
   Bell,
   MessageSquare,

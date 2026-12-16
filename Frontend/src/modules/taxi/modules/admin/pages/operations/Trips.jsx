@@ -24,7 +24,7 @@ import {
   Compass,
   ArrowRight,
   User,
-  DollarSign,
+  IndianRupee,
   Star,
   Copy,
   ExternalLink,

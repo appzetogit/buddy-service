@@ -1,4 +1,4 @@
-import { Plus, Pencil, Calendar, Clock, DollarSign } from "lucide-react"
+import { Plus, Pencil, Calendar, Clock, IndianRupee } from "lucide-react"
 import { useState, useEffect } from "react"
 import {
   Dialog,
@@ -216,7 +216,7 @@ export default function AddEditFoodCampaignDialog({ isOpen, onOpenChange, campai
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">
-                Price ($) <span className="text-red-500">*</span>
+                Price (₹) <span className="text-red-500">*</span>
               </label>
               <div className="relative">
                 <input
@@ -231,7 +231,7 @@ export default function AddEditFoodCampaignDialog({ isOpen, onOpenChange, campai
                   }`}
                   required
                 />
-                <DollarSign className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                <IndianRupee className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
               </div>
               {errors.price && (
                 <p className="text-xs text-red-500 mt-1">{errors.price}</p>

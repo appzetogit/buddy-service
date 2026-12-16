@@ -13,7 +13,7 @@ import {
   Tag, 
   MapPin, 
   Clock, 
-  DollarSign,
+  IndianRupee,
   Activity,
   Info,
   ChevronLeft,
@@ -520,7 +520,7 @@ const ServiceLocation = ({ mode }) => {
             {[
               { label: 'Market Jurisdictions', value: Array.isArray(locations) ? [...new Set(locations.map(l => typeof l.country === 'object' ? l.country?.name : l.country))].filter(Boolean).length : 0, icon: Globe, color: 'indigo' },
               { label: 'Operational Hubs', value: Array.isArray(locations) ? locations.length : 0, icon: MapPin, color: 'emerald' },
-              { label: 'Active Currencies', value: Array.isArray(locations) ? [...new Set(locations.map(l => l.currency_code))].filter(Boolean).length : 0, icon: DollarSign, color: 'blue' }
+              { label: 'Active Currencies', value: Array.isArray(locations) ? [...new Set(locations.map(l => l.currency_code))].filter(Boolean).length : 0, icon: IndianRupee, color: 'blue' }
             ].map((stat, i) => (
               <button
                 key={i}
