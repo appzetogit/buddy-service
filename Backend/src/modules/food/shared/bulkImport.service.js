@@ -285,13 +285,15 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
     return { dryRun, ok, created, updated, failed, rows: preview, newCategories, totalRows: rows.length };
 }
 
-export async function bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId, folder = 'appzeto/bulk/addons' }) {
+export async function bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId, folder = 'appzeto/bulk/addons', onProgress }) {
     const { createRestaurantAddon } = await import('../restaurant/services/restaurantAddon.service.js');
 
     const created = [];
     const failed = [];
 
+    let rowsDone = 0;
     for (const row of rows) {
+        onProgress?.(rowsDone++);
         const name = row.addonname || row.name || '';
         try {
             if (!name) throw new ValidationError('Addon Name is required');

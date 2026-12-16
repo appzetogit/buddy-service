@@ -21,7 +21,7 @@ async function runBulkImport(req, res, next, { kind, isAdmin, restaurantId }) {
         if (restaurantId) await assertTemplateOwner(file.buffer, restaurantId, { required: isAdmin });
         const run = (tick) => (kind === 'food'
             ? bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, dryRun: req.body?.dryRun === 'true', onProgress: tick })
-            : bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId }));
+            : bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId, onProgress: tick }));
         return await respondBulk(req, res, { message: 'Bulk upload processed', total: rows.length, run });
     } catch (error) {
         next(error);

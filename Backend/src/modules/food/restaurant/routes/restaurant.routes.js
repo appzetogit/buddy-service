@@ -227,6 +227,7 @@ router.delete('/foods/:id', authMiddleware, requireRestaurant, invMenu, deleteRe
 router.get('/addons', authMiddleware, requireRestaurant, listAddonsController);
 router.post('/addons', authMiddleware, requireRestaurant, invMenu, createAddonController);
 router.get('/addons/bulk-template', authMiddleware, requireRestaurant, downloadAddonTemplateRestaurant);
+router.get('/addons/bulk-upload/:jobId', authMiddleware, requireRestaurant, bulkJobStatus);
 router.post('/addons/bulk-upload', authMiddleware, requireRestaurant, invMenu, bulkUpload.fields([{ name: 'file', maxCount: 1 }, { name: 'images', maxCount: 300 }]), bulkUploadAddonsRestaurant);
 router.patch('/addons/:id', authMiddleware, requireRestaurant, invMenu, updateAddonController);
 router.delete('/addons/:id', authMiddleware, requireRestaurant, invMenu, deleteAddonController);
