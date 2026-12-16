@@ -424,3 +424,7 @@ html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.
 html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) .ds-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #6b7280; }
 html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) :is(div, span)[class*="rounded"]:has(> svg) { background-color: color-mix(in srgb, var(--mc, #16a34a) 12%, #fff) !important; color: var(--mc, #16a34a) !important; }
 html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) :is(div, span)[class*="rounded"] > svg { color: var(--mc, #16a34a) !important; }
+
+/* Sortable table headers (shared/utils/tableSort.js): the active column's arrows turn green */
+html.admin-brand-theme table:not([data-own-sort]) th:has(svg.lucide-arrow-up-down, svg.lucide-arrow-down-up) { cursor: pointer; user-select: none; }
+html.admin-brand-theme th[aria-sort] svg:is(.lucide-arrow-up-down, .lucide-arrow-down-up) { color: #16a34a !important; stroke-width: 3; }

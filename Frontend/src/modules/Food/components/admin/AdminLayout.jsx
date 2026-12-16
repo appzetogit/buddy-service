@@ -9,6 +9,7 @@ import "@/shared/styles/admin-food-look.css"
 import "@/shared/styles/admin-brand-theme.css"
 // Manager-panel look (white sidebar, light-green page, soft cards) - loaded last so it wins.
 import "@/shared/styles/admin-manager-look.css"
+import { installTableSort } from "@/shared/utils/tableSort"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
 const debugError = (...args) => {}
@@ -41,6 +42,9 @@ export default function AdminLayout() {
       debugError('Error loading sidebar collapsed state:', e)
     }
   }, [])
+
+  // sort arrows in every admin table header
+  useEffect(() => installTableSort(document), [])
 
   const handleCollapseChange = (collapsed) => {
     setIsSidebarCollapsed(collapsed)

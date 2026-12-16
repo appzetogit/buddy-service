@@ -406,7 +406,7 @@ export default function SellerCouponRequest() {
         {/* Requests Table Block */}
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px]">
+            <table data-own-sort className="w-full min-w-[900px]">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider w-16">Sl</th>

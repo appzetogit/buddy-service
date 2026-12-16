@@ -513,7 +513,7 @@ export default function JoiningRequest() {
 
           {/* Table Layout */}
           <div className="overflow-x-auto rounded-xl border border-slate-150">
-            <table className="w-full border-collapse">
+            <table data-own-sort className="w-full border-collapse">
               <thead className="bg-slate-50/80 border-b border-slate-150 sticky top-0 backdrop-blur-md z-10">
                 <tr>
                   <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider cursor-pointer hover:text-slate-800 transition-colors" onClick={() => handleSort("sl")}>
