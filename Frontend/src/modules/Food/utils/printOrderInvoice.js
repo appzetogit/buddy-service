@@ -27,7 +27,7 @@ const formatReceiptDateTime = (value) => {
   })
 }
 // COD with an advance: what was paid up front and what is (or was) paid in cash.
-const codPaymentLines = (order) => {
+export const codPaymentLines = (order) => {
   const c = order?.payment?.cod
   if (!c?.enabled) return []
   const money = (n) => `Rs ${Number(n || 0).toFixed(2)}`
@@ -191,7 +191,7 @@ const blobToDataUrl = (blob) =>
     reader.readAsDataURL(blob)
   })
 
-const imageUrlToDataUrl = async (url) => {
+export const imageUrlToDataUrl = async (url) => {
   if (!url) return null
   if (url.startsWith("data:")) return url
 

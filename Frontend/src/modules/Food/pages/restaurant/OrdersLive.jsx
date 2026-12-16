@@ -51,6 +51,9 @@ import { restaurantAPI, diningAPI } from "@food/api";
 import { useRestaurantNotifications } from "@food/hooks/useRestaurantNotifications";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { buildOrderReceipt } from "@food/utils/orderReceiptPdf";
+import { codPaymentLines, imageUrlToDataUrl } from "@food/utils/printOrderInvoice";
+import { getCachedSettings } from "@common/utils/businessSettings";
 import ResendNotificationButton from "@food/components/restaurant/ResendNotificationButton";
 import NewOrderAcceptCard from "@food/components/restaurant/NewOrderAcceptCard";
 const debugLog = (...args) => {};
@@ -1765,7 +1768,9 @@ export default function OrdersLive({ initialFilter = "new" }) {
     restaurantName: orderToPopup.restaurantName,
     items: orderToPopup.items || [],
     total: orderToPopup.pricing?.total || 0,
-    customerAddress: orderToPopup.address,
+    customerAddress: orderToPopup.address || orderToPopup.deliveryAddress,
+    customerName: orderToPopup.userId?.name || orderToPopup.customerName || "",
+    fulfillment: orderToPopup.fulfillment,
     status: orderToPopup.status,
     orderStatus: orderToPopup.orderStatus || orderToPopup.status,
     createdAt: orderToPopup.createdAt,
@@ -2013,157 +2018,13 @@ export default function OrdersLive({ initialFilter = "new" }) {
     }
 
     try {
-      const doc = new jsPDF();
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(20);
-      doc.text("Order Receipt", 105, 20, { align: "center" });
-
-      doc.setFontSize(14);
-      doc.setFont("helvetica", "normal");
-      doc.text(orderToPrint.restaurantName || "Restaurant", 105, 30, {
-        align: "center",
+      const settings = getCachedSettings() || {};
+      const logo = await imageUrlToDataUrl(settings.logo?.url || settings.userLogo?.url);
+      const doc = buildOrderReceipt(jsPDF, autoTable, orderToPrint, {
+        brand: settings.companyName || "Buddy",
+        logo,
+        codLines: codPaymentLines(orderToPrint),
       });
-
-      // Order details
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "bold");
-      doc.text(`Order ID: ${orderToPrint.orderId || "N/A"}`, 20, 45);
-      doc.setFont("helvetica", "normal");
-
-      const orderDate = orderToPrint.createdAt
-        ? new Date(orderToPrint.createdAt).toLocaleString("en-GB", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-          })
-        : new Date().toLocaleString("en-GB");
-
-      doc.text(`Date: ${orderDate}`, 20, 52);
-
-      // Customer address
-      if (orderToPrint.customerAddress) {
-        doc.setFont("helvetica", "bold");
-        doc.text("Delivery Address:", 20, 62);
-        doc.setFont("helvetica", "normal");
-        const addressText =
-          [
-            orderToPrint.customerAddress.street,
-            orderToPrint.customerAddress.city,
-            orderToPrint.customerAddress.state,
-          ]
-            .filter(Boolean)
-            .join(", ") || "Address not available";
-        const addressLines = doc.splitTextToSize(addressText, 170);
-        doc.text(addressLines, 20, 69);
-      }
-
-      // Items table
-      let yPos = 85;
-      if (orderToPrint.items && orderToPrint.items.length > 0) {
-        doc.setFont("helvetica", "bold");
-        doc.text("Items:", 20, yPos);
-        yPos += 8;
-
-        // Prepare table data
-        const tableData = orderToPrint.items.map((item) => [
-          item.name || "Item",
-          item.quantity || 1,
-          `₹${(item.price || 0).toFixed(2)}`,
-          `₹${((item.price || 0) * (item.quantity || 1)).toFixed(2)}`,
-        ]);
-
-        autoTable(doc, {
-          startY: yPos,
-          head: [["Item", "Qty", "Price", "Total"]],
-          body: tableData,
-          theme: "striped",
-          headStyles: {
-            fillColor: [0, 0, 0],
-            textColor: 255,
-            fontStyle: "bold",
-          },
-          styles: { fontSize: 9 },
-          columnStyles: {
-            0: { cellWidth: 80 },
-            1: { cellWidth: 30, halign: "center" },
-            2: { cellWidth: 35, halign: "right" },
-            3: { cellWidth: 35, halign: "right" },
-          },
-        });
-
-        yPos = doc.lastAutoTable.finalY + 10;
-      }
-
-      // Total
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.text(`Total: ₹${(orderToPrint.total || 0).toFixed(2)}`, 20, yPos);
-
-      // Payment status
-      yPos += 10;
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      doc.text(
-        `Payment Status: ${orderToPrint.status === "confirmed" ? "Paid" : "Pending"}`,
-        20,
-        yPos,
-      );
-
-      // Estimated delivery time
-      if (orderToPrint.estimatedDeliveryTime) {
-        yPos += 8;
-        doc.text(
-          `Estimated Delivery: ${orderToPrint.estimatedDeliveryTime} minutes`,
-          20,
-          yPos,
-        );
-      }
-
-      // Delivery Note
-      if (orderToPrint.note) {
-        yPos += 10;
-        doc.setFont("helvetica", "bold");
-        doc.text("Note for Delivery:", 20, yPos);
-        doc.setFont("helvetica", "normal");
-        const noteLines = doc.splitTextToSize(orderToPrint.note, 170);
-        doc.text(noteLines, 20, yPos + 7);
-        yPos += (noteLines.length * 7);
-      }
-
-      // Restaurant Note
-      if (orderToPrint.restaurantNote) {
-        yPos += 10;
-        doc.setFont("helvetica", "bold");
-        doc.text("Note for Restaurant:", 20, yPos);
-        doc.setFont("helvetica", "normal");
-        const restaurantNoteLines = doc.splitTextToSize(orderToPrint.restaurantNote, 170);
-        doc.text(restaurantNoteLines, 20, yPos + 7);
-      }
-
-      // Cutlery preference
-      yPos += 15;
-      doc.setFont("helvetica", "normal");
-      doc.text(
-        orderToPrint.sendCutlery === false
-          ? "? Don't send cutlery"
-          : "? Send cutlery requested",
-        20,
-        yPos,
-      );
-
-      // Footer
-      const pageHeight = doc.internal.pageSize.height;
-      doc.setFontSize(8);
-      doc.setFont("helvetica");
-      doc.text(
-        `Generated on ${new Date().toLocaleString("en-GB")}`,
-        105,
-        pageHeight - 10,
-        { align: "center" },
-      );
 
       // Download PDF
       const fileName = `Order-${orderToPrint.orderId || "Receipt"}-${Date.now()}.pdf`;

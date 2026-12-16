@@ -400,6 +400,8 @@ export default function OrderDetails() {
         throw new Error("Order data not found")
       }
       
+      // the PDF font has no rupee glyph (it prints as "¹" with spaced letters)
+      const pdfText = (text) => text.replace("₹", "Rs. ")
       const doc = new jsPDF()
     const pageWidth = doc.internal.pageSize.getWidth()
     const pageHeight = doc.internal.pageSize.getHeight()
@@ -511,7 +513,7 @@ export default function OrderDetails() {
       `${item.quantity}x`,
       item.name,
       item.type || "-",
-      formatMoney(item.price)
+      pdfText(formatMoney(item.price))
     ])
 
     // Use autoTable with the doc instance
@@ -548,16 +550,16 @@ export default function OrderDetails() {
     doc.setFontSize(10)
     doc.setFont("helvetica", "normal")
     const billRows = [
-      ["Item Subtotal:", formatMoney(orderData.billing.itemSubtotal)],
+      ["Item Subtotal:", pdfText(formatMoney(orderData.billing.itemSubtotal))],
     ]
     if (Number(orderData.billing.packagingFee) > 0) {
-      billRows.push(["Packaging Fee:", formatMoney(orderData.billing.packagingFee)])
+      billRows.push(["Packaging Fee:", pdfText(formatMoney(orderData.billing.packagingFee))])
     }
     if (Number(orderData.billing.commission) > 0) {
-      billRows.push(["Commission:", formatDiscount(orderData.billing.commission)])
+      billRows.push(["Commission:", pdfText(formatDiscount(orderData.billing.commission))])
     }
     if (Number(orderData.billing.discount) > 0) {
-      billRows.push(["Discount:", formatDiscount(orderData.billing.discount)])
+      billRows.push(["Discount:", pdfText(formatDiscount(orderData.billing.discount))])
     }
     billRows.forEach(([label, value]) => {
       doc.text(label, 15, yPosition)
@@ -574,7 +576,7 @@ export default function OrderDetails() {
     doc.setFont("helvetica", "bold")
     doc.setFontSize(11)
     doc.text("You Get:", leftMargin, yPosition)
-    doc.text(formatMoney(orderData.billing.total), pageWidth - rightMargin, yPosition, { align: "right" })
+    doc.text(pdfText(formatMoney(orderData.billing.total)), pageWidth - rightMargin, yPosition, { align: "right" })
     yPosition += 6
 
     doc.setFontSize(9)
