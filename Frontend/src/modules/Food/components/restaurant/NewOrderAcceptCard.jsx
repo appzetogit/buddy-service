@@ -207,7 +207,7 @@ export default function NewOrderAcceptCard({
       initial={{ opacity: 0, y: -12, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8, height: 0 }}
-      className="w-full bg-white rounded-[24px] overflow-hidden mb-3 relative"
+      className="w-full max-w-xl bg-white rounded-[20px] overflow-hidden mb-3 relative"
       style={{
         borderStyle: "solid",
         borderColor: BRAND,
@@ -218,7 +218,7 @@ export default function NewOrderAcceptCard({
       }}
     >
       <div
-        className="px-5 py-4 border-b flex items-center justify-between gap-3"
+        className="px-4 py-2.5 border-b flex items-center justify-between gap-3"
         style={{
           borderColor: `rgba(${BRAND_RGB}, 0.18)`,
           backgroundColor: `rgba(${BRAND_RGB}, 0.08)`,
@@ -243,14 +243,14 @@ export default function NewOrderAcceptCard({
               New Order
             </h3>
           </div>
-          <p className="text-xl font-black text-gray-900 tracking-tight truncate">
+          <p className="text-base font-black text-gray-900 tracking-tight truncate">
             {order?.orderId || order?.order_id || "#Order"}
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <div
-            className="hidden md:flex flex-col items-end px-3 py-1.5 rounded-xl border mr-1"
+            className="flex flex-col items-end px-3 py-1.5 rounded-xl border mr-1"
             style={{
               borderColor: `rgba(${BRAND_RGB}, 0.25)`,
               backgroundColor: `rgba(${BRAND_RGB}, 0.08)`,
@@ -287,12 +287,12 @@ export default function NewOrderAcceptCard({
         </div>
       </div>
 
-      <div className="px-5 py-4 flex flex-col gap-4 md:grid md:grid-cols-12 md:gap-5 md:items-stretch">
-        <div className="md:col-span-7 md:pr-2 md:border-r md:border-gray-100">
-          <p className="text-[11px] text-gray-400 font-bold uppercase tracking-widest mb-3">
+      <div className="px-4 py-3 flex flex-col gap-3">
+        <div className="border-b border-gray-100 pb-3">
+          <p className="text-[11px] text-gray-400 font-bold uppercase tracking-widest mb-2">
             Order Details
           </p>
-          <div className="space-y-2 max-h-[45vh] md:max-h-[55vh] overflow-y-auto pr-1">
+          <div className="space-y-2 max-h-[30vh] overflow-y-auto pr-1">
             {order?.items?.length ? (
               order.items.map((item, idx) => (
                 <div
@@ -301,16 +301,16 @@ export default function NewOrderAcceptCard({
                 >
                   <div className="flex gap-2.5 min-w-0">
                     <span
-                      className="text-base font-black w-7 h-7 rounded-md flex items-center justify-center shrink-0"
+                      className="text-sm font-black w-6 h-6 rounded-md flex items-center justify-center shrink-0"
                       style={{ color: BRAND, backgroundColor: `rgba(${BRAND_RGB}, 0.1)` }}
                     >
                       {item.quantity}
                     </span>
-                    <span className="text-base font-bold text-gray-900 leading-snug">
+                    <span className="text-sm font-bold text-gray-900 leading-snug pt-0.5">
                       {item.name}
                     </span>
                   </div>
-                  <span className="text-base font-semibold text-gray-600 shrink-0">
+                  <span className="text-sm font-semibold text-gray-600 shrink-0">
                     ₹{(Number(item.price) || 0) * (Number(item.quantity) || 0)}
                   </span>
                 </div>
@@ -349,17 +349,17 @@ export default function NewOrderAcceptCard({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-3 md:col-span-5 md:pl-1">
+        <div className="flex flex-col gap-2.5">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-gray-50 p-4 rounded-[20px] border border-gray-100">
+            <div className="bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
               <p className="text-[9px] text-gray-400 font-black uppercase tracking-widest mb-1">
                 You Get
               </p>
-              <p className="text-xl font-black text-gray-900">
+              <p className="text-base font-black text-gray-900">
                 ₹{getOrderTotal(order)}
               </p>
             </div>
-            <div className="bg-gray-50 p-4 rounded-[20px] border border-gray-100">
+            <div className="bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
               <p className="text-[9px] text-gray-400 font-black uppercase tracking-widest mb-1">
                 Payment
               </p>
@@ -373,7 +373,7 @@ export default function NewOrderAcceptCard({
           </div>
 
           <div
-            className="flex items-center justify-between p-4 rounded-[20px] border"
+            className="flex items-center justify-between px-3 py-2 rounded-xl border"
             style={{
               backgroundColor: `rgba(${BRAND_RGB}, 0.08)`,
               borderColor: `rgba(${BRAND_RGB}, 0.2)`,
@@ -413,7 +413,7 @@ export default function NewOrderAcceptCard({
             </div>
           </div>
 
-          <div className="hidden md:flex flex-col gap-2 mt-auto pt-1">
+          <div className="hidden md:flex flex-col gap-1">
             {isExpired ? (
               <div className="w-full h-12 rounded-2xl bg-gray-100 text-gray-500 font-bold text-sm flex items-center justify-center">
                 Acceptance window expired
@@ -423,7 +423,7 @@ export default function NewOrderAcceptCard({
                 type="button"
                 onClick={() => void handleAccept()}
                 disabled={isAcceptingOrder}
-                className="w-full h-12 rounded-2xl text-white font-black text-[14px] uppercase tracking-widest active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center"
+                className="w-full h-11 rounded-xl text-white font-black text-[13px] uppercase tracking-widest active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center"
                 style={{
                   backgroundColor: BRAND,
                   boxShadow: `0 8px 20px rgba(${BRAND_RGB}, 0.3)`,
@@ -438,7 +438,7 @@ export default function NewOrderAcceptCard({
               type="button"
               onClick={() => onReject?.(order)}
               disabled={isAcceptingOrder}
-              className="w-full py-2.5 rounded-2xl font-bold text-[12px] text-gray-400 hover:text-red-500 transition-colors uppercase tracking-widest disabled:opacity-50"
+              className="w-full py-1.5 rounded-xl font-bold text-[12px] text-gray-400 hover:text-red-500 transition-colors uppercase tracking-widest disabled:opacity-50"
             >
               Decline Order
             </button>
@@ -446,7 +446,7 @@ export default function NewOrderAcceptCard({
         </div>
       </div>
 
-      <div className="px-5 pb-5 flex flex-col gap-3 md:hidden">
+      <div className="px-4 pb-3 flex flex-col gap-2 md:hidden">
         {isExpired ? (
           <div className="w-full h-14 rounded-2xl bg-gray-100 text-gray-500 font-bold text-sm flex items-center justify-center">
             Acceptance window expired
