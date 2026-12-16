@@ -409,23 +409,21 @@ export const updateBasics = async (identity, body) => {
 export const updateKyc = async (identity, body) => {
   const { aadhaar, pan, drivingLicense } = body || {};
   identity.kyc = identity.kyc || {};
+  // Every document is optional; whatever is filled in must still be well formed.
   if (aadhaar) {
-    const aadhaarNumber = assertString(aadhaar.number, 'Aadhaar number', {
-      pattern: RE_AADHAAR,
-      patternMessage: 'Aadhaar must be a 12-digit number',
-    });
-    const aadhaarFront = assertHttpUrl(
-      aadhaar.documentUrl || identity.kyc.aadhaar?.documentUrl,
-      'Aadhaar front photo',
-    );
     identity.kyc.aadhaar = {
-      number: aadhaarNumber,
-      documentUrl: aadhaarFront,
-      backDocumentUrl:
-        assertOptionalHttpUrl(
-          aadhaar.backDocumentUrl || identity.kyc.aadhaar?.backDocumentUrl,
-          'Aadhaar back photo',
-        ) || '',
+      number: assertOptionalString(aadhaar.number, 'Aadhaar number', {
+        pattern: RE_AADHAAR,
+        patternMessage: 'Aadhaar must be a 12-digit number',
+      }),
+      documentUrl: assertOptionalHttpUrl(
+        aadhaar.documentUrl || identity.kyc.aadhaar?.documentUrl,
+        'Aadhaar front photo',
+      ),
+      backDocumentUrl: assertOptionalHttpUrl(
+        aadhaar.backDocumentUrl || identity.kyc.aadhaar?.backDocumentUrl,
+        'Aadhaar back photo',
+      ),
       uploadedAt: new Date(),
     };
   }
@@ -435,40 +433,28 @@ export const updateKyc = async (identity, body) => {
       pattern: RE_PAN,
       patternMessage: 'PAN must look like ABCDE1234F',
     });
-    if (panNumber) {
-      identity.kyc.pan = {
-        number: panNumber,
-        documentUrl:
-          assertHttpUrl(pan.documentUrl || identity.kyc.pan?.documentUrl, 'PAN photo'),
-        uploadedAt: new Date(),
-      };
-    } else {
-      identity.kyc.pan = {
-        number: '',
-        documentUrl: '',
-        uploadedAt: new Date(),
-      };
-    }
-  }
-  // Driving licence is optional; when a number is given it must be valid.
-  if (drivingLicense?.number) {
-    const dlNumber = assertString(drivingLicense.number, 'Driving licence number', {
-      max: 20,
-      pattern: RE_DL,
-      patternMessage: 'Enter a valid driving licence number',
-    });
-    identity.kyc.drivingLicense = {
-      number: dlNumber.toUpperCase(),
+    identity.kyc.pan = {
+      number: panNumber,
       documentUrl: assertOptionalHttpUrl(
-        drivingLicense.documentUrl || identity.kyc.drivingLicense?.documentUrl,
-        'Driving licence photo',
-      ) || '',
+        pan.documentUrl || (panNumber ? identity.kyc.pan?.documentUrl : ''),
+        'PAN photo',
+      ),
       uploadedAt: new Date(),
     };
   }
-
-  if (!identity.kyc.aadhaar?.number || !identity.kyc.aadhaar?.documentUrl) {
-    throw new ValidationError('Aadhaar details with photo are required');
+  if (drivingLicense && (drivingLicense.number || drivingLicense.documentUrl)) {
+    identity.kyc.drivingLicense = {
+      number: assertOptionalString(drivingLicense.number, 'Driving licence number', {
+        max: 20,
+        pattern: RE_DL,
+        patternMessage: 'Enter a valid driving licence number',
+      }).toUpperCase(),
+      documentUrl: assertOptionalHttpUrl(
+        drivingLicense.documentUrl || identity.kyc.drivingLicense?.documentUrl,
+        'Driving licence photo',
+      ),
+      uploadedAt: new Date(),
+    };
   }
 
   identity.markModified('kyc');
@@ -590,12 +576,6 @@ const hasPayoutDetails = (bank = {}) => {
 const assertOnboardingDataComplete = (identityDoc, services = []) => {
   if (!identityDoc.name) {
     throw new ValidationError('Complete your profile details before submitting');
-  }
-  if (!identityDoc.kyc?.aadhaar?.number || !identityDoc.kyc?.aadhaar?.documentUrl) {
-    throw new ValidationError('Aadhaar details with photo are required');
-  }
-  if (identityDoc.kyc?.pan?.number && !identityDoc.kyc?.pan?.documentUrl) {
-    throw new ValidationError('PAN photo is required when PAN number is provided');
   }
   if (!hasPayoutDetails(identityDoc.bank)) {
     throw new ValidationError('Add bank account or UPI payout details');

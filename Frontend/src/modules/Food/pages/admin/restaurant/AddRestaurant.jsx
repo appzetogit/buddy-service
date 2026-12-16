@@ -523,23 +523,16 @@ export default function AddRestaurant() {
     if (step3.nameOnPan?.trim() && (!NAME_REGEX.test(step3.nameOnPan.trim()) || !hasLetters(step3.nameOnPan))) {
       errors.push("Name on PAN must contain characters only")
     }
-    if (!step3.fssaiNumber?.trim()) errors.push("FSSAI number is required")
     if (step3.fssaiNumber?.trim() && !FSSAI_REGEX.test(step3.fssaiNumber.trim())) errors.push("FSSAI number must be 14 digits")
-    if (!step3.fssaiExpiry?.trim()) errors.push("FSSAI expiry date is required")
     if (step3.fssaiExpiry?.trim() && step3.fssaiExpiry < getTodayLocalYMD()) errors.push("FSSAI expiry date cannot be in the past")
-    if (!step3.fssaiImage) errors.push("FSSAI image is required")
     if (step3.gstRegistered) {
-      if (!step3.gstNumber?.trim()) errors.push("GST number is required when GST registered")
       if (step3.gstNumber?.trim() && !GST_REGEX.test(step3.gstNumber.trim())) errors.push("GST number must be in valid format")
-      if (!step3.gstLegalName?.trim()) errors.push("GST legal name is required when GST registered")
       if (step3.gstLegalName?.trim() && (!NAME_REGEX.test(step3.gstLegalName.trim()) || !hasLetters(step3.gstLegalName))) {
         errors.push("GST legal name must contain characters only")
       }
-      if (!step3.gstAddress?.trim()) errors.push("GST registered address is required when GST registered")
       if (step3.gstAddress?.trim() && /^\d+$/.test(step3.gstAddress.trim())) {
         errors.push("GST registered address cannot contain only numbers")
       }
-      if (!step3.gstImage) errors.push("GST image is required when GST registered")
     }
     if (!step3.accountNumber?.trim()) errors.push("Account number is required")
     if (step3.accountNumber?.trim() && !ACCOUNT_NUMBER_REGEX.test(step3.accountNumber.trim())) {
@@ -1201,7 +1194,7 @@ export default function AddRestaurant() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input value={step3.fssaiNumber || ""} onChange={(e) => setStep3({ ...step3, fssaiNumber: sanitizeFssai(e.target.value) })} className="bg-white text-sm" placeholder="FSSAI number*" inputMode="numeric" maxLength={14} />
           <div>
-            <Label className="text-xs text-gray-700 mb-1 block">FSSAI expiry date*</Label>
+            <Label className="text-xs text-gray-700 mb-1 block">FSSAI expiry date (Optional)</Label>
             <Input
               type="date"
               value={step3.fssaiExpiry || ""}

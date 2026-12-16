@@ -816,67 +816,32 @@ export default function SellerOnboarding() {
         return;
       }
 
+      // Documents are optional; whatever is filled in must still be well formed.
       if (form.gstRegistered) {
-        if (!form.gstNumber?.trim()) {
-          toast.error("GST number is required");
-          return;
-        }
-        if (!GST_NUMBER_REGEX.test(form.gstNumber)) {
+        if (form.gstNumber?.trim() && !GST_NUMBER_REGEX.test(form.gstNumber)) {
           toast.error("Invalid GST format");
           return;
         }
-        if (!form.gstLegalName?.trim()) {
-          toast.error("GST legal name is required");
-          return;
-        }
-        if (!GST_LEGAL_NAME_REGEX.test(form.gstLegalName.trim())) {
+        if (form.gstLegalName?.trim() && !GST_LEGAL_NAME_REGEX.test(form.gstLegalName.trim())) {
           toast.error("GST legal name must contain only letters");
           return;
         }
       }
-
-      if (!form.shopLicenseNumber?.trim()) {
-        toast.error("Shop license number is required");
-        return;
-      }
-      if (!SHOP_LICENSE_REGEX.test(form.shopLicenseNumber)) {
+      if (form.shopLicenseNumber?.trim() && !SHOP_LICENSE_REGEX.test(form.shopLicenseNumber)) {
         toast.error("Invalid shop license number");
         return;
       }
-      if (!form.shopLicenseExpiry) {
-        toast.error("Shop license expiry date is required");
-        return;
-      }
-      if (form.shopLicenseExpiry < today) {
+      if (form.shopLicenseExpiry && form.shopLicenseExpiry < today) {
         toast.error("Shop license expiry cannot be a past date");
         return;
       }
-      if (!licenseFile && !form.shopLicenseImage) {
-        toast.error("Shop license image is required");
+      if (form.fssaiNumber?.trim() && !FSSAI_NUMBER_REGEX.test(form.fssaiNumber)) {
+        toast.error("FSSAI number must be exactly 14 digits");
         return;
       }
-
-      {
-        if (!form.fssaiNumber?.trim()) {
-          toast.error("FSSAI number is required");
-          return;
-        }
-        if (!FSSAI_NUMBER_REGEX.test(form.fssaiNumber)) {
-          toast.error("FSSAI number must be exactly 14 digits");
-          return;
-        }
-        if (!form.fssaiExpiry) {
-          toast.error("FSSAI expiry date is required");
-          return;
-        }
-        if (form.fssaiExpiry < today) {
-          toast.error("FSSAI expiry cannot be a past date");
-          return;
-        }
-        if (!fssaiFile && !form.fssaiImage) {
-          toast.error("FSSAI Image is required");
-          return;
-        }
+      if (form.fssaiExpiry && form.fssaiExpiry < today) {
+        toast.error("FSSAI expiry cannot be a past date");
+        return;
       }
       try {
         setIsAdvancing(true);
@@ -1673,7 +1638,7 @@ export default function SellerOnboarding() {
                 {form.gstRegistered ? (
                   <div ref={gstSectionRef} className="md:col-span-2 grid gap-4 md:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">GST number <span className="text-green-600">*</span></label>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">GST number (Optional)</label>
                       <input
                         required
                         className={`${ONBOARDING_INPUT} uppercase ${form.gstNumber && !GST_NUMBER_REGEX.test(form.gstNumber) ? "border-red-400 bg-red-50" : ""}`}
@@ -1688,7 +1653,7 @@ export default function SellerOnboarding() {
                       )}
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">GST legal name <span className="text-green-600">*</span></label>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">GST legal name (Optional)</label>
                       <input
                         required
                         className={`${ONBOARDING_INPUT} ${form.gstLegalName && !GST_LEGAL_NAME_REGEX.test(form.gstLegalName.trim()) ? "border-red-400 bg-red-50" : ""}`}
@@ -1705,7 +1670,7 @@ export default function SellerOnboarding() {
                 ) : null}
                 {(<>
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">FSSAI number <span className="text-green-600">*</span></label>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">FSSAI number (Optional)</label>
                       <input
                         required
                         className={`${ONBOARDING_INPUT} ${form.fssaiNumber && !FSSAI_NUMBER_REGEX.test(form.fssaiNumber) ? "border-red-400 bg-red-50" : ""}`}
@@ -1719,7 +1684,7 @@ export default function SellerOnboarding() {
                       )}
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">FSSAI expiry date <span className="text-green-600">*</span></label>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">FSSAI expiry date (Optional)</label>
                       <OnboardingDatePicker
                         value={form.fssaiExpiry}
                         onChange={(next) => updateField("fssaiExpiry", next)}
@@ -1730,8 +1695,7 @@ export default function SellerOnboarding() {
                       )}
                     </div>
                     <ImageUploadField
-                      label="FSSAI Image"
-                      required
+                      label="FSSAI Image (Optional)"
                       imageUrl={form.fssaiImage}
                       uploading={uploadingImageKey === "fssaiImage"}
                       emptyText="Upload FSSAI image"
@@ -1741,7 +1705,7 @@ export default function SellerOnboarding() {
                     />
                   </>)}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Shop license number <span className="text-green-600">*</span></label>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Shop license number (Optional)</label>
                   <input
                     required
                     className={`${ONBOARDING_INPUT} ${form.shopLicenseNumber && !SHOP_LICENSE_REGEX.test(form.shopLicenseNumber) ? "border-red-400 bg-red-50" : ""}`}
@@ -1755,7 +1719,7 @@ export default function SellerOnboarding() {
                   )}
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Shop license expiry date <span className="text-green-600">*</span></label>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Shop license expiry date (Optional)</label>
                   <OnboardingDatePicker
                     value={form.shopLicenseExpiry}
                     onChange={(next) => updateField("shopLicenseExpiry", next)}
@@ -1766,8 +1730,7 @@ export default function SellerOnboarding() {
                   )}
                 </div>
                 <ImageUploadField
-                  label="Shop license image"
-                  required
+                  label="Shop license image (Optional)"
                   imageUrl={form.shopLicenseImage}
                   uploading={uploadingImageKey === "shopLicenseImage"}
                   emptyText="Upload shop license image"

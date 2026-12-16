@@ -77,33 +77,19 @@ export const buildValidators = () => ({
     },
   },
   kyc: {
-    "kyc.aadhaar.number": compose(
-      required("Aadhaar number"),
-      matches(RE_AADHAAR, "Aadhaar must be a 12-digit number"),
-    ),
-    "kyc.aadhaar.documentUrl": compose(
-      required("Aadhaar front photo"),
-      matches(RE_URL, "Please upload your Aadhaar front photo"),
-    ),
+    "kyc.aadhaar.number": optionalMatches(RE_AADHAAR, "Aadhaar must be a 12-digit number"),
+    "kyc.aadhaar.documentUrl": optionalMatches(RE_URL, "Please upload your Aadhaar front photo"),
     "kyc.aadhaar.backDocumentUrl": optionalMatches(RE_URL, "Please upload a valid Aadhaar back photo"),
     "kyc.pan.number": compose(
       optionalMatches(RE_PAN, "PAN must look like ABCDE1234F"),
       maxLen("PAN number", FIELD_LIMITS.pan),
     ),
-    "kyc.pan.documentUrl": (val, ctx) => {
-      const panNum = String(ctx?.pan?.number || "").trim();
-      if (!panNum) return optionalMatches(RE_URL, "Please upload your PAN photo")(val);
-      return compose(required("PAN photo"), matches(RE_URL, "Please upload your PAN photo"))(val);
-    },
+    "kyc.pan.documentUrl": optionalMatches(RE_URL, "Please upload your PAN photo"),
     "kyc.drivingLicense.number": compose(
-      required("Driving licence number"),
       maxLen("Driving licence number", FIELD_LIMITS.dl),
-      matches(RE_DL, "Enter a valid driving licence number"),
+      optionalMatches(RE_DL, "Enter a valid driving licence number"),
     ),
-    "kyc.drivingLicense.documentUrl": compose(
-      required("Driving licence photo"),
-      matches(RE_URL, "Please upload your driving licence photo"),
-    ),
+    "kyc.drivingLicense.documentUrl": optionalMatches(RE_URL, "Please upload your driving licence photo"),
   },
   bank: {
     "bank.mode": (_v, ctx) => {

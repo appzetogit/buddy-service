@@ -522,9 +522,6 @@ export const submitOnboarding = async (restaurantId, payload, files) => {
   if (!Array.isArray(restaurant.menuImages) || !restaurant.menuImages.length) {
     throw new ValidationError("At least one menu image is required");
   }
-  if (!restaurant.fssaiImage) {
-    throw new ValidationError("Compliance documents are required");
-  }
 
   if (policyAcceptance) restaurant.partnerPolicyAcceptance = policyAcceptance;
   restaurant.onboardingStatus = "SUBMITTED";

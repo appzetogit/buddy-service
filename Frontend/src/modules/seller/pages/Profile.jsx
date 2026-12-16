@@ -389,19 +389,11 @@ const SellerProfile = () => {
       return;
     }
     if (formData.gstRegistered) {
-      if (!String(formData.gstNumber || "").trim()) {
-        toast.error("GST number is required");
-        return;
-      }
-      if (!GST_NUMBER_REGEX.test(String(formData.gstNumber).toUpperCase())) {
+      if (formData.gstNumber && !GST_NUMBER_REGEX.test(String(formData.gstNumber).toUpperCase())) {
         toast.error("Invalid GST format");
         return;
       }
-      if (!String(formData.gstLegalName || "").trim()) {
-        toast.error("GST legal name is required");
-        return;
-      }
-      if (!GST_LEGAL_NAME_REGEX.test(String(formData.gstLegalName).trim())) {
+      if (formData.gstLegalName && !GST_LEGAL_NAME_REGEX.test(String(formData.gstLegalName).trim())) {
         toast.error("GST legal name must contain only letters");
         return;
       }

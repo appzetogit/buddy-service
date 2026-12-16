@@ -373,7 +373,7 @@ export default function OnboardingWizard() {
           documentUrl: finalState.kyc.aadhaar.documentUrl,
           backDocumentUrl: finalState.kyc.aadhaar.backDocumentUrl || "",
         },
-        pan: finalState.kyc.pan.number
+        pan: finalState.kyc.pan.number || finalState.kyc.pan.documentUrl
           ? {
             number: finalState.kyc.pan.number,
             documentUrl: finalState.kyc.pan.documentUrl,
@@ -675,10 +675,9 @@ export default function OnboardingWizard() {
 
               {current.key === "kyc" && (
                 <>
-                  <SectionCard title="Aadhaar" required>
+                  <SectionCard title="Aadhaar" optional>
                     <Field
                       label="Aadhaar Number"
-                      required
                       value={formatAadhaar(state.kyc.aadhaar.number)}
                       onChange={(v) => setField("kyc.aadhaar.number", v.replace(/\D/g, "").slice(0, 12))}
                       onBlur={() => markTouched("kyc.aadhaar.number")}
@@ -692,6 +691,7 @@ export default function OnboardingWizard() {
                       value={state.kyc.aadhaar.documentUrl}
                       onChange={(url, file) => handleUploadChange("kyc.aadhaar.documentUrl", url, file)}
                       error={showErr("kyc.aadhaar.documentUrl")}
+                      optional
                     />
                     <DocumentUpload
                       label="Aadhaar back photo"
@@ -702,10 +702,9 @@ export default function OnboardingWizard() {
                     />
                   </SectionCard>
 
-                  <SectionCard title="Driving Licence" required>
+                  <SectionCard title="Driving Licence" optional>
                     <Field
                       label="Licence Number"
-                      required
                       value={state.kyc.drivingLicense.number}
                       onChange={(v) => setField("kyc.drivingLicense.number", v.toUpperCase().slice(0, FIELD_LIMITS.dl))}
                       onBlur={() => markTouched("kyc.drivingLicense.number")}
@@ -718,6 +717,7 @@ export default function OnboardingWizard() {
                       value={state.kyc.drivingLicense.documentUrl}
                       onChange={(url, file) => handleUploadChange("kyc.drivingLicense.documentUrl", url, file)}
                       error={showErr("kyc.drivingLicense.documentUrl")}
+                      optional
                     />
                   </SectionCard>
 
