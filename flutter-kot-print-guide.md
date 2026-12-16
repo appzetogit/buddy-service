@@ -14,9 +14,9 @@ Header: `Authorization: Bearer <restaurant access token>`
 
 ```json
 { "success": true, "data": { "kot": {
-  "orderId": "FOD-123", "width": 58, "columns": 32, "itemCount": 6, "reprint": false,
-  "lines": [ { "text": "      KITCHEN ORDER TICKET", "style": "bold" },
-             { "text": "--------------------------------", "style": "normal" } ],
+  "orderId": "FOD-123", "width": 58, "columns": 24, "itemCount": 6, "reprint": false,
+  "lines": [ { "text": "  KITCHEN ORDER TICKET", "style": "bold" },
+             { "text": "------------------------", "style": "normal" } ],
   "text": "the same lines joined with \n"
 } } }
 ```
@@ -25,6 +25,9 @@ Errors: `403` not this restaurant's order (or rider not yet confirmed), `404` or
 For a multi-restaurant order each restaurant gets only its own dishes. A cancelled order prints "DO NOT COOK".
 
 ## Printing
+Lines are at most **24 characters (58mm) / 36 (80mm)** (was 32/48) so the text can be big and dark.
+Print every line emphasised (`ESC E 1`) and double height (`GS ! 0x01`); if the printer is still faint, add
+double-strike (`ESC G 1`). If you draw the ticket as an image, use a bold font of about 26 px (both sizes).
 Packages: `print_bluetooth_thermal` (or your printer's SDK) + `esc_pos_utils_plus`.
 
 ```dart
@@ -37,7 +40,9 @@ Future<void> printKot(String orderId, int width) async { // width: 58 or 80, sav
   final bytes = <int>[...gen.reset()];
   for (final l in lines) {
     // lines are already wrapped and centred for this paper: print them left aligned, as they are
-    bytes.addAll(gen.text(_latin(l['text']), styles: PosStyles(bold: l['style'] == 'bold')));
+    // Big dark text: every line double HEIGHT and bold (width stays normal, so no line wraps).
+    bytes.addAll(gen.text(_latin(l['text']),
+        styles: const PosStyles(bold: true, height: PosTextSize.size2, width: PosTextSize.size1)));
   }
   bytes.addAll([...gen.feed(2), ...gen.cut()]);
   await PrintBluetoothThermal.writeBytes(bytes);

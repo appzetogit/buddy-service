@@ -196,7 +196,6 @@ function CompletedOrders({ onSelectOrder, refreshToken = 0 }) {
         }
 
         if (isMounted) {
-          setOrders([]);
           setLoading(false);
         }
       }
@@ -411,7 +410,6 @@ function CancelledOrders({ onSelectOrder, refreshToken = 0 }) {
         }
 
         if (isMounted) {
-          setOrders([]);
           setLoading(false);
         }
       }
@@ -1025,21 +1023,18 @@ function ScheduledOrders({ onSelectOrder, refreshToken }) {
   useEffect(() => {
     const fetchScheduledOrders = async () => {
       try {
-        setLoading(true);
         const response = await restaurantAPI.getOrders({ page: 1, limit: 100 });
         const list = response?.data?.data?.orders || [];
 
-        // Filter for scheduled orders that are NOT yet out for delivery/delivered
-        // And match 'created' or 'confirmed' status with scheduledAt
+        // Scheduled orders the kitchen has not started yet
         const scheduled = list
           .filter((o) => {
             const hasScheduledDate = o.scheduledAt || o.isScheduled;
             const status = String(o.orderStatus || o.status || "").toLowerCase();
-            // In Scheduled tab, show anything that is scheduled and not yet finished
-            // regardless of whether the kitchen has already started "preparing" it.
+            // Once preparing/ready it shows in that tab instead, never in both.
             return (
               hasScheduledDate &&
-              ["created", "confirmed", "preparing", "ready"].includes(status) &&
+              ["scheduled", "created", "confirmed"].includes(status) &&
               (o.items && o.items.length > 0)
             );
           })
@@ -1172,6 +1167,20 @@ export default function OrdersLive({ initialFilter = "new" }) {
   const pendingNewOrdersRef = useRef([]);
   const [ordersRefreshToken, setOrdersRefreshToken] = useState(0);
   const requestOrdersRefresh = () => setOrdersRefreshToken((t) => t + 1);
+
+  // Safety net for status changes the socket missed (sleeping tab, dropped connection),
+  // so an order moves to its new tab without a reload.
+  useEffect(() => {
+    const refreshIfVisible = () => {
+      if (document.visibilityState === "visible") requestOrdersRefresh();
+    };
+    const id = setInterval(refreshIfVisible, 15000);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
+  }, []);
   const [restaurantStatus, setRestaurantStatus] = useState({
     isActive: null,
     rejectionReason: null,
@@ -1187,6 +1196,7 @@ export default function OrdersLive({ initialFilter = "new" }) {
   const [pendingBookingsCount, setPendingBookingsCount] = useState(0);
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
   const [pendingDiningRequest, setPendingDiningRequest] = useState(null);
+  const seenBookingsRef = useRef(0);
 
   // Fetch pending counts and settings
   useEffect(() => {
@@ -1204,7 +1214,9 @@ export default function OrdersLive({ initialFilter = "new" }) {
             const pending = bookings.filter(b => String(b.status).toLowerCase() === 'pending').length;
             
             // If new pending booking found, maybe show toast
-            if (pending > pendingBookingsCount) {
+            const moreThanBefore = pending > seenBookingsRef.current;
+            seenBookingsRef.current = pending;
+            if (moreThanBefore) {
               toast.info(`New table booking request! Check the "Table Booking" tab.`);
               // Optional: Play sound
               if (audioRef.current && !isMutedRef.current) {
@@ -2807,10 +2819,10 @@ export default function OrdersLive({ initialFilter = "new" }) {
         onClose={handleRejectCancel}
         title={`Reject Order ${orderToReject?.orderId || "#Order"}`}
         description="Please select a reason for rejecting this order"
-        size="md"
-        mobileMaxHeight="tall"
+        size="lg"
+        mobileMaxHeight="full"
         zIndex={70}
-        bodyClassName="max-h-[60vh] space-y-2 overflow-y-auto px-4 py-4 lg:px-5 lg:py-5"
+        bodyClassName="space-y-2 px-4 py-4 lg:px-5 lg:py-5"
         footer={
           <div className="flex gap-3">
             <button
@@ -2845,7 +2857,7 @@ export default function OrdersLive({ initialFilter = "new" }) {
           >
             <div className="flex items-center justify-between">
               <span
-                className={`text-sm font-medium ${
+                className={`text-base font-semibold ${
                   rejectReason === reason ? "text-primary-orange" : "text-gray-900"
                 }`}
               >
@@ -2868,8 +2880,8 @@ export default function OrdersLive({ initialFilter = "new" }) {
         onClose={handleCancelPopupClose}
         title={`Cancel Order ${orderToCancel?.orderId || "#Order"}`}
         description="Please provide a reason for cancelling this order"
-        size="md"
-        mobileMaxHeight="auto"
+        size="lg"
+        mobileMaxHeight="full"
         zIndex={70}
         bodyClassName="space-y-3 px-4 py-4 lg:px-5 lg:py-5"
         footer={
@@ -2917,7 +2929,7 @@ export default function OrdersLive({ initialFilter = "new" }) {
                   </svg>
                 )}
               </div>
-              <span className={`text-sm font-medium ${cancelReason === reason ? "text-red-700" : "text-gray-700"}`}>
+              <span className={`text-base font-semibold ${cancelReason === reason ? "text-red-700" : "text-gray-700"}`}>
                 {reason}
               </span>
             </div>
@@ -2936,7 +2948,7 @@ export default function OrdersLive({ initialFilter = "new" }) {
           <OrderDetailPanel
             order={selectedOrder}
             onClose={() => setIsSheetOpen(false)}
-            className="max-h-[calc(90vh-2rem)]"
+            className="max-h-[94vh]"
           />
         </RestaurantPanelModal>
       )}
@@ -3278,7 +3290,6 @@ function PreparingOrders({
           }
         } else {
           if (isMounted) {
-            setOrders([]);
             setLoading(false);
           }
         }
@@ -3298,7 +3309,6 @@ function PreparingOrders({
         }
 
         if (isMounted) {
-          setOrders([]);
           setLoading(false);
         }
       }
@@ -3597,7 +3607,6 @@ function ReadyOrders({ onSelectOrder, refreshToken = 0 }) {
           }
         } else {
           if (isMounted) {
-            setOrders([]);
             setLoading(false);
           }
         }
@@ -3610,7 +3619,6 @@ function ReadyOrders({ onSelectOrder, refreshToken = 0 }) {
         }
 
         if (isMounted) {
-          setOrders([]);
           setLoading(false);
         }
       }
@@ -3731,7 +3739,6 @@ const OutForDeliveryOrders = ({ onSelectOrder, refreshToken = 0 }) => {
         }
 
         if (isMounted) {
-          setOrders([]);
           setLoading(false);
         }
       }

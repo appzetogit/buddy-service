@@ -19,10 +19,10 @@ export default function OrderDetailPanel({ order, onClose, className = "" }) {
       <div className="border-b border-[var(--rt-border)] px-5 py-3 bg-gradient-to-b from-gray-50/30 to-white flex-shrink-0">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-gray-900 tracking-tight">
+            <p className="text-lg font-bold text-gray-900 tracking-tight">
               Order #{order.orderId}
             </p>
-            <p className="mt-0.5 text-xs font-medium text-gray-700">
+            <p className="mt-0.5 text-sm font-medium text-gray-700">
               {order.customerName}
             </p>
             <p className="text-[10px] text-gray-500">
@@ -68,7 +68,7 @@ export default function OrderDetailPanel({ order, onClose, className = "" }) {
       </div>
 
       {/* Content - Scrollable with hidden scrollbar */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 scrollbar-hide">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 space-y-4">
         {/* Items Section */}
         <section>
           <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">
@@ -77,7 +77,7 @@ export default function OrderDetailPanel({ order, onClose, className = "" }) {
             </svg>
             Items
           </p>
-          <div className="rounded-xl bg-[var(--rt-surface-muted)] px-4 py-3 text-xs text-gray-700 border border-[var(--rt-border)]">
+          <div className="rounded-xl bg-[var(--rt-surface-muted)] px-4 py-3 text-base text-gray-800 border border-[var(--rt-border)]">
             {order.items && order.items.length > 0 ? (
               <div className="space-y-3">
                 {order.items.map((item, index) => (

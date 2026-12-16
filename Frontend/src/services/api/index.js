@@ -1591,6 +1591,17 @@ export const restaurantAPI = {
     let cacheAt = 0;
     const CACHE_MS = 800;
 
+    // An order just changed: a cached or already running list is stale. Registered at
+    // module load, so it runs before the screens' own listeners refetch.
+    if (typeof window !== "undefined") {
+      const drop = () => {
+        cache = null;
+        inFlight = null;
+      };
+      window.addEventListener("restaurantOrderStatusUpdate", drop);
+      window.addEventListener("restaurant:new_order", drop);
+    }
+
     const buildKey = (p = {}) => JSON.stringify({ limit: 50, page: 1, ...p });
 
     return (params = {}) => {

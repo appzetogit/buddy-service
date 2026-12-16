@@ -26,7 +26,7 @@ test('paper width is 58 or 80, anything else means 80', () => {
 });
 
 test('no line is wider than the paper, on both sizes', () => {
-    for (const [width, columns] of [[58, 32], [80, 48]]) {
+    for (const [width, columns] of [[58, 24], [80, 36]]) {
         const kot = buildKot(order, 'r1', width);
         assert.equal(kot.columns, columns);
         assert.ok(kot.lines.every((l) => l.text.length <= columns), kot.text);
@@ -69,5 +69,5 @@ test('item note is printed indented under its dish and fits the paper', () => {
     const at = lines.findIndex((l) => l.text.startsWith('  * no onion'));
     assert.ok(at > 0);
     assert.ok(lines[at + 1].text.startsWith('    '));
-    assert.ok(lines.every((l) => l.text.length <= 32));
+    assert.ok(lines.every((l) => l.text.length <= 24));
 });

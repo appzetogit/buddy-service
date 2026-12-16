@@ -1,3 +1,4 @@
+import { isRingingPush } from "./restaurantRing.js";
 import { toast } from "sonner";
 import { userAPI, restaurantAPI, deliveryAPI, adminAPI } from "@food/api";
 import { sellerApi } from "@/modules/seller/services/sellerApi";
@@ -250,6 +251,8 @@ async function triggerWebViewNativeNotification(payload = {}) {
 
 async function playPushSound(payload = {}) {
   try {
+    // Restaurant: only a new order or booking rings. Status, OTP and rider pushes stay quiet.
+    if (normalizeModuleFromPath() === "restaurant" && !isRingingPush(payload)) return;
     pushDebugLog(PUSH_DEBUG_PREFIX, "playPushSound called", {
       notificationKey: getNotificationKey(payload),
       pushSoundUnlocked,

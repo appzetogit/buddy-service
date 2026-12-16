@@ -292,7 +292,7 @@ export default function NewOrderAcceptCard({
           <p className="text-[11px] text-gray-400 font-bold uppercase tracking-widest mb-3">
             Order Details
           </p>
-          <div className="space-y-2 max-h-[140px] md:max-h-[220px] overflow-y-auto no-scrollbar">
+          <div className="space-y-2 max-h-[45vh] md:max-h-[55vh] overflow-y-auto pr-1">
             {order?.items?.length ? (
               order.items.map((item, idx) => (
                 <div
@@ -301,16 +301,16 @@ export default function NewOrderAcceptCard({
                 >
                   <div className="flex gap-2.5 min-w-0">
                     <span
-                      className="text-sm font-black w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                      className="text-base font-black w-7 h-7 rounded-md flex items-center justify-center shrink-0"
                       style={{ color: BRAND, backgroundColor: `rgba(${BRAND_RGB}, 0.1)` }}
                     >
                       {item.quantity}
                     </span>
-                    <span className="text-sm font-bold text-gray-800 leading-tight">
+                    <span className="text-base font-bold text-gray-900 leading-snug">
                       {item.name}
                     </span>
                   </div>
-                  <span className="text-sm font-medium text-gray-400 shrink-0">
+                  <span className="text-base font-semibold text-gray-600 shrink-0">
                     ₹{(Number(item.price) || 0) * (Number(item.quantity) || 0)}
                   </span>
                 </div>

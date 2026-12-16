@@ -15,7 +15,7 @@ const MOBILE_HEIGHT_CLASSES = {
   auto: "max-h-[min(85vh,fit-content)]",
   medium: "max-h-[70vh]",
   tall: "max-h-[85vh]",
-  full: "max-h-[90vh]",
+  full: "max-h-[94vh]",
 }
 
 export default function RestaurantPanelModal({
@@ -83,7 +83,7 @@ export default function RestaurantPanelModal({
               inset-x-0 bottom-0 rounded-t-2xl ${mobileHeightClass}
               lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-1/2
               lg:h-auto lg:w-[calc(100%-2rem)] ${SIZE_CLASSES[size] || SIZE_CLASSES.md}
-              lg:max-h-[90vh] lg:rounded-2xl lg:border lg:border-gray-200
+              lg:max-h-[94vh] lg:rounded-2xl lg:border lg:border-gray-200
               ${className}
             `}
             style={{ zIndex: zIndex + 1 }}
@@ -126,7 +126,7 @@ export default function RestaurantPanelModal({
             ) : null}
 
             <div
-              className={`flex-1 overflow-y-auto overscroll-contain ${
+              className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${
                 bodyClassName ||
                 `px-4 py-4 lg:px-5 lg:py-5 ${
                   footer

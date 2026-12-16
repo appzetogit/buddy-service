@@ -4,8 +4,8 @@
  * Deliberately carries no prices, phone numbers or addresses. No I/O here.
  */
 
-/** Characters per line in a thermal printer's normal font. */
-export const KOT_COLUMNS = { 58: 32, 80: 48 };
+/** Characters per line: fewer than the printer's normal 32/48, so the kitchen gets a bigger font. */
+export const KOT_COLUMNS = { 58: 24, 80: 36 };
 
 export const kotWidth = (value) => (Number(value) === 58 ? 58 : 80);
 

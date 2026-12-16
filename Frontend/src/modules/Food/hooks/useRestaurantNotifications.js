@@ -5,6 +5,7 @@ import { createSyncEngine } from '@/services/socket/syncEngine';
 import { restaurantAPI } from '@food/api';
 const alertSound = '/food/new-order.mpeg'; // was /zomato_sms.mp3
 import { dispatchNotificationInboxRefresh } from '@food/hooks/useNotificationInbox';
+import { ALERT_CLEAR_EVENT, orderKeys, isHandledStatus, isHandledOrder, markOrderHandled } from '@food/utils/restaurantRing';
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
 // Errors stay visible: a silenced debugError is how an unrecoverable auth failure would look
@@ -94,6 +95,7 @@ export const useRestaurantNotifications = () => {
   const activeOrderRef = useRef(null);
   const alertLoopTimerRef = useRef(null);
   const alertLoopStartedAtRef = useRef(0);
+  const activeSinceRef = useRef(0); // when the order now ringing arrived
   const userInteractedRef = useRef(false); // Track user interaction for autoplay policy
   const audioUnlockAttemptedRef = useRef(false);
   const [restaurantId, setRestaurantId] = useState(null);
@@ -215,6 +217,7 @@ export const useRestaurantNotifications = () => {
 
   const handleIncomingOrderAlert = (orderData, source = 'unknown') => {
     const isSocket = source === 'socket';
+    if (isHandledOrder(orderData)) return; // already accepted / finished
     
     // For scheduled orders, don't alert at all if they are far away (more than 15 mins)
     if (orderData?.scheduledAt) {
@@ -237,6 +240,7 @@ export const useRestaurantNotifications = () => {
     }
 
     activeOrderRef.current = orderData || { id: Date.now() };
+    activeSinceRef.current = Date.now();
 
     // Play sound immediately if:
     // 1. It's a real-time socket event (we want to know even if on the page)
@@ -334,6 +338,11 @@ export const useRestaurantNotifications = () => {
         // Stop any repeating alert loops once the user "sees" the page
         stopAlertLoop();
       } else if (document.visibilityState === 'hidden' && activeOrderRef.current) {
+        // An old alert must not ring again every time the tab is left.
+        if (Date.now() - activeSinceRef.current > ALERT_LOOP_MAX_MS) {
+          activeOrderRef.current = null;
+          return;
+        }
         // Trigger one-shot alert when tab is hidden to ensure user didn't miss it
         playNotificationSound(activeOrderRef.current);
         showBackgroundOrderNotification(activeOrderRef.current);
@@ -459,7 +468,7 @@ export const useRestaurantNotifications = () => {
      * that was disconnected lands in the same state as one that was connected. Idempotent —
      * the same order legitimately arrives both ways.
      */
-    const applyNewOrder = (orderData, { replayed = false } = {}) => {
+    const applyNewOrder = async (orderData, { replayed = false } = {}) => {
       const normalizedOrder = {
         ...orderData,
         orderMongoId: orderData?.orderMongoId || orderData?._id || orderData?.order_mongo_id,
@@ -473,6 +482,21 @@ export const useRestaurantNotifications = () => {
         if (scheduledTime > now + 15 * 60000) {
           debugLog('Ignoring far-away scheduled order:', normalizedOrder.orderId);
           return;
+        }
+      }
+
+      if (isHandledOrder(normalizedOrder)) return;
+      // A replayed event carries the old status; ask whether the order still waits for us.
+      if (replayed) {
+        try {
+          const res = await restaurantAPI.getOrderById(normalizedOrder.orderMongoId || normalizedOrder.orderId);
+          const current = res?.data?.data?.order || res?.data?.order;
+          if (current && isHandledStatus(current)) {
+            markOrderHandled(normalizedOrder);
+            return;
+          }
+        } catch {
+          // Cannot tell: better to ring than to miss an order.
         }
       }
 
@@ -517,6 +541,10 @@ export const useRestaurantNotifications = () => {
     // Listen for order status updates
     socketRef.current.on('order_status_update', (data) => {
       debugLog('?? Order status update:', data);
+      if (isHandledStatus(data)) {
+        markOrderHandled(data);
+        window.dispatchEvent(new CustomEvent(ALERT_CLEAR_EVENT, { detail: orderKeys(data) }));
+      }
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
           new CustomEvent('restaurantOrderStatusUpdate', {
@@ -650,7 +678,7 @@ export const useRestaurantNotifications = () => {
     }
   };
 
-  const clearNewOrder = () => {
+  const silence = () => {
     stopAlertLoop();
     // the hook's own audio element may still be mid-ring
     if (audioRef.current) {
@@ -660,6 +688,25 @@ export const useRestaurantNotifications = () => {
     activeOrderRef.current = null;
     setNewOrder(null);
   };
+
+  // Accept / reject on one screen silences every copy of this hook.
+  const clearNewOrder = () => {
+    const keys = orderKeys(activeOrderRef.current || {});
+    silence();
+    window.dispatchEvent(new CustomEvent(ALERT_CLEAR_EVENT, { detail: keys }));
+  };
+  const silenceRef = useRef(silence);
+  silenceRef.current = silence;
+
+  useEffect(() => {
+    const onClear = (event) => {
+      const keys = event.detail || [];
+      const mine = orderKeys(activeOrderRef.current || {});
+      if (mine.some((k) => keys.includes(k))) silenceRef.current();
+    };
+    window.addEventListener(ALERT_CLEAR_EVENT, onClear);
+    return () => window.removeEventListener(ALERT_CLEAR_EVENT, onClear);
+  }, []);
 
   return {
     newOrder,
