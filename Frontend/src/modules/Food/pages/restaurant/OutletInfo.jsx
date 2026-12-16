@@ -194,6 +194,14 @@ export default function OutletInfo() {
     fetchRestaurantData()
   }, [])
 
+  // The Manage outlet dialog saves online/offline itself; keep the Overview card in step.
+  useEffect(() => {
+    const onStatus = (e) =>
+      setRestaurantData((prev) => prev && { ...prev, isAcceptingOrders: Boolean(e.detail?.isOnline) })
+    window.addEventListener("restaurantStatusChanged", onStatus)
+    return () => window.removeEventListener("restaurantStatusChanged", onStatus)
+  }, [])
+
   const startEditing = (section) => {
     if (editingSection && editingSection !== section) return
     snapshotRef.current = {
