@@ -25,9 +25,20 @@ test('paper width is 58 or 80, anything else means 80', () => {
     assert.equal(kotWidth('999'), 80);
 });
 
-test('the slip starts with the Buddy order header and the order number', () => {
+test('the slip starts with the SooperBuddy header', () => {
     const { lines } = buildKot(order, 'r1', 58);
-    assert.deepEqual(lines.slice(0, 2).map((l) => l.text.trim()), ['BUDDY ORDER', 'FOD-123']);
+    assert.deepEqual(lines.slice(0, 2).map((l) => l.text.trim()), ['SOOPERBUDDY ORDER', '='.repeat(24)]);
+});
+
+test('rider pickup OTP and customer name are printed; self pickup and cancelled get no code', () => {
+    const withOtp = { ...order, customerName: 'Praneeti', pickupOtp: '4821' };
+    const { text } = buildKot(withOtp, 'r1', 58);
+    assert.match(text, /Order ID: SB123/);
+    assert.match(text, /Name: Praneeti/);
+    assert.match(text, /PICKUP OTP: 4821/);
+    assert.match(text, /Share OTP with Rider/);
+    assert.doesNotMatch(buildKot({ ...withOtp, fulfillment: 'pickup' }, 'r1').text, /4821/);
+    assert.doesNotMatch(buildKot({ ...withOtp, orderStatus: 'cancelled_by_user' }, 'r1').text, /4821/);
 });
 
 test('no line is wider than the paper, on both sizes', () => {

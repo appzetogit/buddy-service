@@ -1483,6 +1483,24 @@ export async function listOrdersUser(userId, query) {
   });
 }
 
+/**
+ * The rider's pickup OTP for this kitchen. It is normally made when the restaurant marks Ready; the
+ * KOT prints earlier, so make it then (once) so the slip and the order screen show the same code.
+ */
+export async function ensurePickupOtp(order, restaurantId) {
+  if (order.fulfillment === 'pickup') return '';
+  if (order.pickupOtp) return order.pickupOtp;
+  if (/cancel|reject|deliver|picked/i.test(String(order.orderStatus || ''))) return '';
+  await FoodOrder.updateOne(
+    { _id: order._id, pickups: { $elemMatch: { restaurantId, pickupOtp: { $in: ['', null] } } } },
+    { $set: { 'pickups.$.pickupOtp': generateFourDigitDeliveryOtp(), 'pickups.$.pickupOtpVerified': false } },
+    { timestamps: false },
+  );
+  // Read back: another till may have made it a moment earlier.
+  const fresh = await FoodOrder.findById(order._id).select('pickups').lean();
+  return fresh?.pickups?.find((p) => String(p.restaurantId) === String(restaurantId))?.pickupOtp || '';
+}
+
 export async function getOrderById(
   orderId,
   { userId, restaurantId, deliveryPartnerId, admin } = {},

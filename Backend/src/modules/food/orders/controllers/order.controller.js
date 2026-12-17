@@ -276,6 +276,7 @@ export async function printOrderKotRestaurantController(req, res, next) {
             { $push: { kotPrints: { $each: [{ restaurantId, at: new Date() }], $slice: -50 } } },
             { projection: { kotPrints: 1 }, timestamps: false },
         ).lean();
+        order.pickupOtp = await orderService.ensurePickupOtp(order, restaurantId);
         const kot = buildKot(order, restaurantId, req.body?.width, new Date(), printsBy(before, restaurantId));
         return sendResponse(res, 200, 'KOT ready', { kot });
     } catch (err) {

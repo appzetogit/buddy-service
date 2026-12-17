@@ -1,7 +1,7 @@
 /**
  * KOT (Kitchen Order Ticket): what the kitchen must cook, on 58mm or 80mm thermal paper.
  * One formatter for the web panel and the Flutter app, so both print the same slip.
- * Deliberately carries no prices, phone numbers or addresses. No I/O here.
+ * Carries the customer's name and the rider's pickup OTP; no prices, phone numbers or addresses. No I/O here.
  */
 
 /** Characters per line: fewer than the printer's normal 32/48, so the kitchen gets a bigger font. */
@@ -33,10 +33,10 @@ export function wrap(text, columns, indent = '') {
     return out;
 }
 
+const part = (date, options) =>
+    new Date(date).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', ...options }).replace(/\u202f/g, ' ');
 const when = (date) =>
-    new Date(date).toLocaleString('en-IN', {
-        timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true,
-    }).replace(/ /g, ' ');
+    `${part(date, { day: '2-digit', month: 'short', year: 'numeric' })} at ${part(date, { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase()}`;
 
 /** A multi-restaurant order: each kitchen only gets its own dishes. */
 export function itemsFor(order, restaurantId) {
@@ -58,48 +58,61 @@ export function buildKot(order, restaurantId, width = 80, now = new Date(), earl
     const addWrapped = (text, style, indent) => wrap(text, columns, indent).forEach((l) => add(l, style));
     const center = (text, style) =>
         wrap(text, columns).forEach((l) => add(' '.repeat(Math.max(0, Math.floor((columns - l.length) / 2))) + l, style));
-    const rule = () => add('-'.repeat(columns));
+    const rule = (mark = '-') => add(mark.repeat(columns));
+    const gap = () => add('');
 
     const mine = String(restaurantId || '');
     const pickup = (order.pickups || []).find((p) => String(p.restaurantId || '') === mine);
     const orderId = clean(order.order_id || order.orderId || order._id);
     const status = clean(order.orderStatus || order.status).toLowerCase();
+    const cancelled = status.includes('cancel') || status.includes('reject');
+    const selfPickup = order.fulfillment === 'pickup';
 
-    // Laid out like aggregator slips: brand, order number and time first, then the dishes.
-    center('BUDDY ORDER', 'bold');
-    center(orderId, 'bold');
+    // SooperBuddy KOT format: centred header, left aligned items, rider's pickup OTP at the end.
+    center('SOOPERBUDDY ORDER', 'bold');
+    rule('=');
+    center(`Order ID: SB${orderId.replace(/^FOD-/i, '')}`, 'bold');
     center(when(order.createdAt || now));
-    const restaurantName = clean(pickup?.restaurantName || order.restaurantId?.restaurantName || order.restaurantName);
-    if (restaurantName) center(restaurantName);
-    if (status.includes('cancel') || status.includes('reject')) center('*** CANCELLED - DO NOT COOK ***', 'bold');
+    if (cancelled) center('*** CANCELLED - DO NOT COOK ***', 'bold');
     if (earlierPrints > 0) center(`*** REPRINT ${earlierPrints} ***`, 'bold');
-    rule();
-    addWrapped(`Type : ${order.fulfillment === 'pickup' ? 'PICKUP' : 'DELIVERY'}`);
     if (order.scheduledAt) addWrapped(`SCHEDULED FOR: ${when(order.scheduledAt)}`, 'bold');
-    rule();
+    gap();
+    const customer = clean(order.customerName);
+    if (customer) {
+        addWrapped(`Name: ${customer}`, 'bold');
+        gap();
+    }
 
     const items = itemsFor(order, restaurantId);
-    let count = 0;
+    const count = items.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+    add(`Total Items: ${count}`, 'bold');
+    rule();
     for (const item of items) {
-        const qty = Number(item.quantity) || 1;
-        count += qty;
-        const prefix = `${qty} x `;
+        const prefix = `${Number(item.quantity) || 1} x `;
         const variant = clean(item.variantName);
         addWrapped(`${prefix}${clean(item.name)}${variant ? ` (${variant})` : ''}`, 'bold', ' '.repeat(prefix.length));
         // wrap() trims leading spaces, so the note's indent is added after wrapping.
         if (clean(item.notes)) wrap(`* ${clean(item.notes)}`, columns - 2, '  ').forEach((l) => add(`  ${l}`));
     }
     rule();
-    add(`Total items: ${count}`, 'bold');
-
     const notes = [...new Set([order.restaurantNote, order.note].map(clean).filter(Boolean))];
-    if (notes.length) {
-        rule();
-        addWrapped(`NOTE: ${notes.join(' | ')}`, 'bold');
-    }
+    if (notes.length) addWrapped(`Notes: ${notes.join(' | ')}`, 'bold');
     addWrapped(`Cutlery: ${order.sendCutlery === false ? 'NO' : 'YES'}`);
     rule();
-    center(`Printed ${when(now)}`);
+
+    // A self-pickup customer holds the code; the kitchen must never see it.
+    const otp = selfPickup || cancelled ? '' : clean(order.pickupOtp || pickup?.pickupOtp);
+    if (selfPickup) {
+        gap();
+        center('SELF PICKUP', 'bold');
+        center('Ask customer for the code');
+    } else if (otp) {
+        gap();
+        center(`PICKUP OTP: ${otp}`, 'bold');
+        gap();
+        center('Share OTP with Rider');
+        center('to verify pickup');
+    }
 
     return { orderId, width: paper, columns, itemCount: count, reprint: earlierPrints > 0, lines, text: lines.map((l) => l.text).join('\n') };
 }

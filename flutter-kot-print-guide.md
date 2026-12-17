@@ -1,6 +1,6 @@
 # Flutter (Restaurant app): KOT print on 58mm and 80mm thermal printers
 
-KOT = Kitchen Order Ticket. It has the dishes, quantities and notes; no prices, phone or address.
+KOT = Kitchen Order Ticket. It has the dishes, quantities and notes; the customer's name and the rider's pickup OTP; no prices, phone or address.
 The server formats the ticket, so the app only sends the lines to the printer.
 
 ## API
@@ -15,8 +15,8 @@ Header: `Authorization: Bearer <restaurant access token>`
 ```json
 { "success": true, "data": { "kot": {
   "orderId": "FOD-123", "width": 58, "columns": 24, "itemCount": 6, "reprint": false,
-  "lines": [ { "text": "      BUDDY ORDER", "style": "bold" },
-             { "text": "------------------------", "style": "normal" } ],
+  "lines": [ { "text": "   SOOPERBUDDY ORDER", "style": "bold" },
+             { "text": "========================", "style": "normal" } ],
   "text": "the same lines joined with \n"
 } } }
 ```
@@ -26,23 +26,38 @@ For a multi-restaurant order each restaurant gets only its own dishes. A cancell
 
 ## Slip layout
 
-The server sends it ready made; print `lines` in order and add no title of your own.
+The server sends it ready made; print `lines` in order (empty strings are blank lines, keep them) and
+add no title, OTP or QR of your own.
 
 ```
-      BUDDY ORDER
-     FOD-9484985863
-    17 Dec, 02:38 pm
-Kundan's Kaleva Pvt Ltd
-------------------------
-Type : DELIVERY
+   SOOPERBUDDY ORDER
+========================
+ Order ID: SB9484985863
+17 Dec 2026 at 02:38 PM
+
+Name: Praneeti
+
+Total Items: 1
 ------------------------
 1 x Rasgulla Tin
 ------------------------
-Total items: 1
+Notes: less sweet
 Cutlery: YES
 ------------------------
-Printed 17 Dec, 02:38 pm
+
+    PICKUP OTP: 4821
+
+  Share OTP with Rider
+    to verify pickup
 ```
+
+- `PICKUP OTP` is the code the rider types to confirm pickup. The server creates it on the first KOT
+  print if "Ready" has not been pressed yet, so refresh the order after printing; the order screen
+  shows the same code.
+- A self-pickup order prints `SELF PICKUP` / `Ask customer for the code` and no OTP.
+- A cancelled order prints no OTP.
+- Rider app: show the pickup OTP box whenever the pickup has `hasPickupOtp: true`, and re-fetch the
+  order before the pickup screen.
 
 No QR code and no logo image.
 
