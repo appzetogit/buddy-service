@@ -12,6 +12,10 @@ When the admin approves a partner whose legally required document is missing, th
 | Driver | Log in, see the app | Go online, receive or accept orders and rides |
 
 Only the admin lifts the hold. Uploading the document does **not** lift it automatically.
+
+The admin can also put a fully approved partner **back on hold** at any time, even with every
+document present. Running orders continue; only new orders stop. So `docsHold` can become true later,
+and `pending` can be empty while `docsHold` is true.
 Partners approved before this change are not affected.
 
 Required documents: Restaurant: FSSAI. Seller: shop licence (plus FSSAI for food categories).
@@ -80,10 +84,13 @@ Errors:
 ## What the app should do
 
 1. Call the checklist on app start and on the home screen (and on pull to refresh).
-2. If `docsHold` is true, show a banner: "Upload pending documents. Customers cannot see you until admin gives final approval." (Driver: "You cannot take orders until admin gives final approval.")
+2. If `docsHold` is true, show a banner. With items in `pending`: "Upload pending documents. Customers cannot see you until admin gives final approval." With `pending` empty: "Your account is on hold by admin." (Driver: say "You cannot take new orders".)
+   If `docsHold` is false but `pending` has items, only remind them to upload; do not block anything.
 3. List `items` with a tick for `done`, and an Upload button for the others.
 4. Driver app: going online or accepting an order now returns `403` with a message about pending
    documents. Show that message and open the checklist.
-5. Push notification with `data.type = "full_approved"`: reload the checklist and remove the banner.
+5. Push notifications: `data.type = "full_approved"` (remove the banner) and
+   `data.type = "account_on_hold"` (show it). Reload the checklist on both.
+   Driver app: on hold, keep any running order on screen; do not force the driver offline.
 6. Driver onboarding (`PATCH /driver/onboarding/vehicle-food` and `vehicle-taxi`): send `rcUrl` when
    the driver has an RC photo. Leaving the field out keeps the saved one.

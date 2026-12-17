@@ -43,7 +43,7 @@ export default function VerificationChecklist({ url, fullApproveUrl, admin = fal
   if (onOpen) {
     return (
       <button type="button" onClick={onOpen} className={`w-full rounded-xl bg-amber-100 px-3 py-2 text-left text-xs font-semibold text-amber-900 ${className}`}>
-        {held ? "Documents pending. You cannot take orders until admin's final approval." : "Some documents are pending."} Tap to upload.
+        {held ? "Account on hold. You cannot take new orders until admin's final approval." : "Some documents are pending."} Tap to view.
       </button>
     );
   }
@@ -85,6 +85,20 @@ export default function VerificationChecklist({ url, fullApproveUrl, admin = fal
     }
   };
 
+  const holdAccount = async () => {
+    if (!window.confirm("Put on hold? Customers stop seeing them and no new orders will come. Running orders continue; orders waiting for a switched-off restaurant are cancelled and refunded.")) return;
+    setBusy(true);
+    try {
+      const res = await client.post(`${url}/hold`, {}, config);
+      setData(res.data?.data || data);
+      toast.success("Put on hold");
+    } catch (error) {
+      fail(error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const full = data.approved && !held;
 
   return (
@@ -93,7 +107,7 @@ export default function VerificationChecklist({ url, fullApproveUrl, admin = fal
         <h3 className="text-sm font-bold">Document verification</h3>
         <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
           <span className={`rounded-full px-2.5 py-1 ${full ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-800"}`}>
-            {full ? "Full approved" : data.approved ? "Limited approval" : "Not approved yet"}
+            {full ? "Full approved" : data.approved ? "On hold" : "Not approved yet"}
           </span>
           <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">{data.percent}% complete</span>
         </div>
@@ -101,7 +115,9 @@ export default function VerificationChecklist({ url, fullApproveUrl, admin = fal
 
       {!admin && (
         <p className="mt-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900">
-          {held
+          {held && pending.length === 0
+            ? "Your account is on hold. Customers cannot see you and no new orders will come until admin approves it again."
+            : held
             ? "You can set up your account, but customers cannot see you and no orders will come until the pending documents are uploaded and admin gives final approval."
             : "Please upload the pending documents."}
         </p>
@@ -164,6 +180,11 @@ export default function VerificationChecklist({ url, fullApproveUrl, admin = fal
       {admin && data.approved && held && (
         <button type="button" disabled={busy} onClick={fullApprove} className="mt-3 w-full rounded-lg bg-green-600 py-2 text-sm font-bold text-white hover:bg-green-700 disabled:opacity-50">
           Full Approve
+        </button>
+      )}
+      {admin && full && (
+        <button type="button" disabled={busy} onClick={holdAccount} className="mt-3 w-full rounded-lg border border-red-200 py-2 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50">
+          Put on hold
         </button>
       )}
       {admin && !data.approved && (

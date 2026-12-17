@@ -229,6 +229,7 @@ const sellerDocs = verificationHandlers("seller");
 router.get("/sellers/:id/verification", sellerDocs.get);
 router.put("/sellers/:id/verification/:key", sellerDocs.save);
 router.post("/sellers/:id/full-approve", sellerDocs.fullApprove);
+router.post("/sellers/:id/hold", sellerDocs.hold);
 router.put("/seller-requests/:sellerId/business-categories", setAdminSellerBusinessCategories);
 router.get("/notifications/license-expired", getExpiredSellerLicenses);
 

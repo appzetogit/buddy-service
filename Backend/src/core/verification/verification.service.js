@@ -129,6 +129,30 @@ export async function fullApprove(role, id) {
     return getVerification(role, id);
 }
 
+/** Admin puts a live partner back on hold: hidden from customers / no new jobs. Running orders go on. */
+export async function hold(role, id) {
+    const subject = await loadSubject(role, id);
+    if (!subject.id || !subject.approved) throw fail('Only an approved partner can be put on hold');
+    await MODELS[role].updateOne({ _id: subject.id }, { $set: { docsHold: true } });
+
+    try {
+        const { notifyOwnerSafely } = await import('../notifications/firebase.service.js');
+        await notifyOwnerSafely(
+            { ownerType: OWNER_TYPES[role], ownerId: subject.id },
+            {
+                title: 'Account on hold',
+                body: role === 'driver'
+                    ? 'Your account is on hold. You will not get new orders until admin approves it again.'
+                    : 'Your account is on hold. Customers cannot see you until admin approves it again.',
+                data: { type: 'account_on_hold' },
+            },
+        );
+    } catch (e) {
+        console.error('Hold notification failed:', e?.message || e);
+    }
+    return getVerification(role, id);
+}
+
 /**
  * Express handlers. `selfId(req)` is given on partner routes (they act on their own record);
  * admin routes take the id from the URL.
@@ -147,5 +171,6 @@ export function verificationHandlers(role, selfId) {
         get: wrap((req, id) => getVerification(role, id)),
         save: wrap((req, id) => saveDocument(role, id, req.params.key, req.body, { byAdmin: !selfId })),
         fullApprove: wrap((req, id) => fullApprove(role, id)),
+        hold: wrap((req, id) => hold(role, id)),
     };
 }

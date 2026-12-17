@@ -46,3 +46,15 @@ test('an incomplete restaurant is held, and only full approve lifts it', async (
     Object.assign(doc, { docsHold: false, fssaiNumber: '12345678901234', fssaiImage: '/uploads/f.jpg' });
     await assert.rejects(saveDocument('restaurant', doc._id, 'fssai', { url: '/uploads/g.jpg' }), /already uploaded/);
 });
+
+test('admin can hold only an approved partner', async (t) => {
+    const { FoodRestaurant } = await import('../src/modules/food/restaurant/models/restaurant.model.js');
+    const { hold } = await import('../src/core/verification/verification.service.js');
+    const writes = [];
+    const doc = { _id: 'b'.repeat(24), status: 'pending' };
+    t.mock.method(FoodRestaurant, 'findById', () => ({ lean: async () => doc }));
+    t.mock.method(FoodRestaurant, 'updateOne', async (_f, u) => writes.push(u.$set));
+
+    await assert.rejects(hold('restaurant', doc._id), /Only an approved/);
+    assert.equal(writes.length, 0);
+});

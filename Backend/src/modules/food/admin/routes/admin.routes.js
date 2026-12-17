@@ -123,6 +123,7 @@ const restaurantDocs = verificationHandlers('restaurant');
 router.get('/restaurants/:id/verification', restaurantDocs.get);
 router.put('/restaurants/:id/verification/:key', invRestaurant, restaurantDocs.save);
 router.post('/restaurants/:id/full-approve', invRestaurant, restaurantDocs.fullApprove);
+router.post('/restaurants/:id/hold', invRestaurant, restaurantDocs.hold);
 router.delete('/restaurants/:id', invRestaurant, adminController.deleteRestaurant);
 
 // ----- Restaurant Commission -----
@@ -233,6 +234,7 @@ const driverDocs = verificationHandlers('driver');
 router.get('/delivery/:id/verification', driverDocs.get);
 router.put('/delivery/:id/verification/:key', driverDocs.save);
 router.post('/delivery/:id/full-approve', driverDocs.fullApprove);
+router.post('/delivery/:id/hold', driverDocs.hold);
 
 router.get('/delivery/join-requests', adminController.getDeliveryJoinRequests);
 router.get('/delivery/join-requests/:identityId', adminController.getDeliveryJoinRequestDetail);

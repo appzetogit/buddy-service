@@ -53,7 +53,7 @@ export const assertDriverNotOnHold = async (driverOrIdentityId) => {
   const held = await FoodDeliveryPartner.exists({ $or: [{ _id: id }, { identityId: id }], docsHold: true });
   if (held) {
     const err = new ForbiddenError(
-      'Your documents are not verified yet. Upload the pending documents and wait for admin approval to take orders.',
+      'Your account is on hold until admin verifies your documents and gives final approval.',
     );
     err.code = 'DOCUMENTS_PENDING';
     throw err;

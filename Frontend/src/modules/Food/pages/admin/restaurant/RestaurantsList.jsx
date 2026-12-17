@@ -1494,7 +1494,7 @@ export default function RestaurantsList() {
                                     onClick={() => handleViewDetails(restaurant)}
                                   >
                                     {restaurant.name}
-                                    {restaurant.originalData?.docsHold && <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Docs pending</span>}
+                                    {restaurant.originalData?.docsHold && <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">On hold</span>}
                                   </span>
                                   <span className="text-xs text-slate-400 font-mono mt-0.5">
                                     ID #{formatRestaurantId(restaurant.originalData?.restaurantId || restaurant.originalData?._id || restaurant._id || restaurant.id)}
@@ -1653,7 +1653,7 @@ export default function RestaurantsList() {
                                     className="text-left font-semibold text-slate-900 truncate max-w-[120px] block"
                                   >
                                     {restaurant.name}
-                                    {restaurant.originalData?.docsHold && <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Docs pending</span>}
+                                    {restaurant.originalData?.docsHold && <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">On hold</span>}
                                   </button>
                                   <span className="text-[10px] text-slate-400 font-mono">
                                     #{formatRestaurantId(restaurant.originalData?.restaurantId || restaurant.originalData?._id || restaurant._id || restaurant.id)}

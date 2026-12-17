@@ -637,7 +637,7 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
                                 >
                                   {dm.name}
                                 </span>
-                                {dm.docsHold && <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Docs pending</span>}
+                                {dm.docsHold && <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">On hold</span>}
                                 {dm.rating > 0 && (
                                   <div className="flex items-center gap-1">
                                     <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />

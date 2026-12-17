@@ -374,7 +374,7 @@ export const updateDeliveryAvailability = async (userId, payload) => {
     if (status === 'online' || status === true) validStatus = 'online';
     else if (status === 'offline' || status === false) validStatus = 'offline';
 
-    if (validStatus === 'online') {
+    if (validStatus === 'online' && partner.availabilityStatus !== 'online') {
         const { assertDriverNotOnHold } = await import('../../../../core/identity/driverSelfieCheck.service.js');
         await assertDriverNotOnHold(partner._id);
     }
