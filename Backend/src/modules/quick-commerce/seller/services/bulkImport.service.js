@@ -350,14 +350,15 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
         for (const p of products) {
             const vs = p.variants || [];
             const multi = vs.length > 1;
-            const one = vs[0] || {};
+            // Older products keep price / stock / image on the product itself, with no variants.
+            const one = vs[0] || { price: p.price, salePrice: p.salePrice, stock: p.stock };
             const cell = (v) => [v.name, v.price, v.salePrice || '', v.stock ?? 0].join(':');
             sheet.addRow([
                 p.name, p.description || '', p.brand || '',
                 [p.headerId, p.categoryId, p.subcategoryId].filter(Boolean).map((id) => catName.get(String(id))).filter(Boolean).join(' > '),
                 (p.tags || []).join(', '),
                 multi ? '' : one.price ?? '', multi ? '' : one.salePrice || '', multi ? '' : one.stock ?? '', multi ? '' : (one.name === 'Default' ? '' : one.name || ''),
-                multi ? '' : (one.images?.length ? one.images : p.images || []).join(', '),
+                multi ? '' : (one.images?.length ? one.images : [p.mainImage || p.image, ...(p.galleryImages || p.images || [])].filter(Boolean)).join(', '),
                 multi ? vs.map(cell).join(';') : '',
                 multi ? vs.map((v) => (v.images || []).join(',')).join('|') : '',
                 String(p._id),
