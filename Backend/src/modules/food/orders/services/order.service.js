@@ -2911,6 +2911,7 @@ export async function updateOrderStatusRestaurant(
     throw new ValidationError('This restaurant has already been removed from the order');
   }
 
+  const pickupStatusBefore = pickup?.status || '';
   const isMulti = Boolean(order.isMultiRestaurant && pickup);
   let finalStatus = orderStatus;
   let skipRefund = false;
@@ -3026,12 +3027,17 @@ export async function updateOrderStatusRestaurant(
   // so the restaurant can show it immediately rather than waiting for the rider to request it
   // (the drop-off OTP is rider-triggered; this one is restaurant-triggered, by design, since the
   // restaurant is the party that needs to display it before the rider even arrives).
-  let generatedPickupOtp = null;
-  if (pickup && pickup.status === 'ready' && !pickup.pickupOtp) {
+  // Rider orders: made at accept, so the kitchen shows it while preparing too. Self pickup keeps
+  // it until ready (the customer holds that code). The "Pickup OTP" push still goes once, at ready.
+  const otpStages = order.fulfillment === 'pickup' ? ['ready'] : ['accepted', 'preparing', 'ready'];
+  if (pickup && otpStages.includes(pickup.status) && !pickup.pickupOtp) {
     pickup.pickupOtp = generateFourDigitDeliveryOtp();
     pickup.pickupOtpVerified = false;
-    generatedPickupOtp = pickup.pickupOtp;
   }
+  const generatedPickupOtp =
+    pickup?.status === 'ready' && pickupStatusBefore !== 'ready' && pickup.pickupOtp && !pickup.pickupOtpVerified
+      ? pickup.pickupOtp
+      : null;
 
   pushStatusHistory(order, {
     byRole: "RESTAURANT",
