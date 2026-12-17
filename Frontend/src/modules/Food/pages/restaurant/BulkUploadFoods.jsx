@@ -17,7 +17,7 @@ export default function BulkUploadFoods() {
 
   const downloadTemplate = async (existing = false) => {
     try {
-      setDownloadingTemplate(true);
+      setDownloadingTemplate(existing ? 'existing' : 'template');
       const response = await (existing ? restaurantAPI.getFoodBulkExport() : restaurantAPI.getFoodBulkTemplate());
       const blob = new Blob([response.data], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -107,7 +107,7 @@ export default function BulkUploadFoods() {
             disabled={downloadingTemplate}
             className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700 transition-all disabled:opacity-50"
           >
-            {downloadingTemplate ? "Downloading…" : "Download Excel Template"}
+            {downloadingTemplate === 'template' ? "Downloading…" : "Download Excel Template"}
           </button>
 
           <button
@@ -116,7 +116,7 @@ export default function BulkUploadFoods() {
             disabled={downloadingTemplate}
             className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 transition-all disabled:opacity-50"
           >
-            {downloadingTemplate ? "Downloading…" : "Download Existing Items (to update)"}
+            {downloadingTemplate === 'existing' ? "Downloading…" : "Download Existing Items (to update)"}
           </button>
 
           <div>

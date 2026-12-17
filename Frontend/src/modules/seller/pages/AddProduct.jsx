@@ -509,7 +509,7 @@ const AddProduct = () => {
 
   const downloadTemplate = async (existing = false) => {
     try {
-      setDownloadingTemplate(true);
+      setDownloadingTemplate(existing ? 'existing' : 'template');
       const response = await (existing ? sellerApi.getProductBulkExport() : sellerApi.getProductBulkTemplate());
       const blob = new Blob([response.data], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -677,7 +677,7 @@ const AddProduct = () => {
               disabled={downloadingTemplate}
               className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
             >
-              {downloadingTemplate ? (
+              {downloadingTemplate === 'template' ? (
                 <HiOutlineArrowPath className="h-4 w-4 animate-spin" />
               ) : (
                 <HiOutlineSquaresPlus className="h-4 w-4" />
@@ -691,7 +691,7 @@ const AddProduct = () => {
               disabled={downloadingTemplate}
               className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
             >
-              {downloadingTemplate ? (
+              {downloadingTemplate === 'existing' ? (
                 <HiOutlineArrowPath className="h-4 w-4 animate-spin" />
               ) : (
                 <HiOutlineSquaresPlus className="h-4 w-4" />
