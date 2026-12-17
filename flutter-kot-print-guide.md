@@ -15,7 +15,7 @@ Header: `Authorization: Bearer <restaurant access token>`
 ```json
 { "success": true, "data": { "kot": {
   "orderId": "FOD-123", "width": 58, "columns": 24, "itemCount": 6, "reprint": false,
-  "lines": [ { "text": "  KITCHEN ORDER TICKET", "style": "bold" },
+  "lines": [ { "text": "      BUDDY ORDER", "style": "bold" },
              { "text": "------------------------", "style": "normal" } ],
   "text": "the same lines joined with \n"
 } } }
@@ -23,6 +23,32 @@ Header: `Authorization: Bearer <restaurant access token>`
 Errors: `403` not this restaurant's order (or rider not yet confirmed), `404` order not found. Show `message`.
 
 For a multi-restaurant order each restaurant gets only its own dishes. A cancelled order prints "DO NOT COOK".
+
+## Slip layout
+
+The server sends it ready made; print `lines` in order and add no title of your own.
+
+```
+      BUDDY ORDER
+     FOD-9484985863
+    17 Dec, 02:38 pm
+Kundan's Kaleva Pvt Ltd
+------------------------
+Type : DELIVERY
+------------------------
+1 x Rasgulla Tin
+------------------------
+Total items: 1
+Cutlery: YES
+------------------------
+Printed 17 Dec, 02:38 pm
+```
+
+No QR code and no logo image.
+
+**No blank space at the top:** start with `gen.reset()` and the first line. Do not send `feed`, empty
+lines or a fixed page height before the ticket. Feed only after the last line, then cut. If you print
+it as an image, make the image exactly as tall as the text.
 
 ## Printing
 Lines are at most **24 characters (58mm) / 36 (80mm)** (was 32/48) so the text can be big and dark.

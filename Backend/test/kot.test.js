@@ -25,6 +25,11 @@ test('paper width is 58 or 80, anything else means 80', () => {
     assert.equal(kotWidth('999'), 80);
 });
 
+test('the slip starts with the Buddy order header and the order number', () => {
+    const { lines } = buildKot(order, 'r1', 58);
+    assert.deepEqual(lines.slice(0, 2).map((l) => l.text.trim()), ['BUDDY ORDER', 'FOD-123']);
+});
+
 test('no line is wider than the paper, on both sizes', () => {
     for (const [width, columns] of [[58, 24], [80, 36]]) {
         const kot = buildKot(order, 'r1', width);

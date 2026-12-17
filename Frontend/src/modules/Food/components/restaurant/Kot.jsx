@@ -21,11 +21,8 @@ async function printKot(orderRef) {
   doc.open()
   doc.write(kotHtml(kot))
   doc.close()
-  // cut the page to the ticket's length, so the roll does not feed a whole A4 sheet
-  const style = doc.createElement("style")
-  const heightMm = Math.ceil((doc.getElementById("kot").offsetHeight * 25.4) / 96) + 2
-  style.textContent = `@page { size: ${kot.width}mm ${Math.max(heightMm, kot.width + 1)}mm; margin: 0; }`
-  doc.head.appendChild(style)
+  // No @page size on purpose: a custom length smaller than the printer's paper gets centred on it,
+  // which feeds a long blank strip above the ticket. The roll driver ends the page after the text.
   frame.contentWindow.onafterprint = () => frame.remove()
   setTimeout(() => frame.remove(), 5 * 60 * 1000)
   frame.contentWindow.focus()

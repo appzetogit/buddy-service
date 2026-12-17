@@ -65,14 +65,15 @@ export function buildKot(order, restaurantId, width = 80, now = new Date(), earl
     const orderId = clean(order.order_id || order.orderId || order._id);
     const status = clean(order.orderStatus || order.status).toLowerCase();
 
-    center('KITCHEN ORDER TICKET', 'bold');
+    // Laid out like aggregator slips: brand, order number and time first, then the dishes.
+    center('BUDDY ORDER', 'bold');
+    center(orderId, 'bold');
+    center(when(order.createdAt || now));
     const restaurantName = clean(pickup?.restaurantName || order.restaurantId?.restaurantName || order.restaurantName);
     if (restaurantName) center(restaurantName);
     if (status.includes('cancel') || status.includes('reject')) center('*** CANCELLED - DO NOT COOK ***', 'bold');
     if (earlierPrints > 0) center(`*** REPRINT ${earlierPrints} ***`, 'bold');
     rule();
-    addWrapped(`Order: ${orderId}`, 'bold');
-    addWrapped(`Time : ${when(order.createdAt || now)}`);
     addWrapped(`Type : ${order.fulfillment === 'pickup' ? 'PICKUP' : 'DELIVERY'}`);
     if (order.scheduledAt) addWrapped(`SCHEDULED FOR: ${when(order.scheduledAt)}`, 'bold');
     rule();
