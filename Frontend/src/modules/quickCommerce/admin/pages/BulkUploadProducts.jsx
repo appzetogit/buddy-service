@@ -46,6 +46,7 @@ export default function BulkUploadProducts() {
   }, []);
 
   const downloadTemplate = async (existing = false) => {
+    if (downloadingTemplate) return;
     if (!sellerId) {
       toast.error('Please select a seller first');
       return;
@@ -160,7 +161,7 @@ export default function BulkUploadProducts() {
           <button
             type="button"
             onClick={() => downloadTemplate()}
-            disabled={downloadingTemplate}
+            disabled={downloadingTemplate === 'template'}
             className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700 transition-all disabled:opacity-50"
           >
             {downloadingTemplate === 'template' ? 'Downloading…' : 'Download Excel Template'}
@@ -169,7 +170,7 @@ export default function BulkUploadProducts() {
           <button
             type="button"
             onClick={() => downloadTemplate(true)}
-            disabled={downloadingTemplate}
+            disabled={downloadingTemplate === 'existing'}
             className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 transition-all disabled:opacity-50"
           >
             {downloadingTemplate === 'existing' ? 'Downloading…' : 'Download Existing Items (to update)'}
