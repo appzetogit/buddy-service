@@ -24,6 +24,7 @@ import {
     exportFoodsAdmin,
     downloadAddonTemplateAdmin,
 } from '../../shared/bulkImport.controller.js';
+import { quickUpdateFoods } from '../../shared/quickUpdate.controller.js';
 import {
     withFoodCacheInvalidation,
     invalidateAfterAdminRestaurantMutation,
@@ -155,6 +156,7 @@ router.patch('/addons/:id/reject', invAddon, addonsApprovalController.rejectRest
 // ----- Foods -----
 router.get('/foods', adminController.getFoods);
 router.post('/foods', invFood, adminController.createFood);
+router.patch('/foods/quick-update', invFood, quickUpdateFoods);
 router.patch('/foods/:id', invFood, adminController.updateFood);
 router.delete('/foods/:id', invFood, adminController.deleteFood);
 router.delete('/foods', invFood, adminController.bulkDeleteFoods);

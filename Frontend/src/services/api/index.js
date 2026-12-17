@@ -639,6 +639,8 @@ export const adminAPI = {
       responseType: "blob",
       contextModule: "admin",
     }),
+  quickUpdateFoods: (body) =>
+    apiClient.patch("/food/admin/foods/quick-update", body ?? {}, { contextModule: "admin" }),
   getFoodBulkExport: (restaurantId) =>
     apiClient.get("/food/admin/foods/bulk-export", {
       params: { restaurantId },

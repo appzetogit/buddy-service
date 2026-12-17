@@ -24,6 +24,7 @@ export const quickAdminSidebarMenu = [
           { label: "Sub-Categories", path: "/admin/quick-commerce/categories/sub", permissionKey: "sub" },
         ],
       },
+      { type: "link", label: "Menu Manager", permissionKey: "products", path: "/admin/quick-commerce/menu-manager", icon: "Package" },
       { type: "link", label: "Products", permissionKey: "products", path: "/admin/quick-commerce/products", icon: "Package" },
       // Moved into Fee Settings.
       // { type: "link", label: "Driver Search Time", permissionKey: "products", path: "/admin/quick-commerce/driver-search-time", icon: "CheckCircle2" },

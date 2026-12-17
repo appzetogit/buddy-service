@@ -113,6 +113,7 @@ import {
   updateFaq,
   deleteFaq,
 } from "../controllers/faq.controller.js";
+import { quickUpdateProducts } from "../controllers/quickUpdate.controller.js";
 import {
   downloadProductBulkTemplateAdmin,
   exportProductsAdmin,
@@ -149,6 +150,7 @@ router.get("/products", getAdminProducts);
 // Must stay above /products/:productId, which would otherwise read "bulk-template" as a product id.
 router.get("/products/bulk-template", downloadProductBulkTemplateAdmin);
 router.get("/products/bulk-export", exportProductsAdmin);
+router.patch("/products/quick-update", quickUpdateProducts);
 router.get("/products/:productId", getAdminProductById);
 router.post(
   "/products",

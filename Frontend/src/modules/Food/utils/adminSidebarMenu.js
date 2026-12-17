@@ -29,6 +29,7 @@ export const adminSidebarMenu = [
         label: "Foods",
         icon: "Utensils",
         subItems: [
+          { label: "Menu Manager", path: "/admin/food/menu-manager" },
           { label: "Restaurant Foods List", path: "/admin/food/foods" },
           { label: "Restaurant Addons List", path: "/admin/food/addons" },
         ],

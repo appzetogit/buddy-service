@@ -283,6 +283,8 @@ export const adminApi = {
     responseType: 'blob',
   }),
 
+  quickUpdateProducts: (body) => axiosInstance.patch('/quick-commerce/admin/products/quick-update', body),
+
   getProductBulkExport: (sellerId) => axiosInstance.get('/quick-commerce/admin/products/bulk-export', {
     params: { sellerId },
     responseType: 'blob',
