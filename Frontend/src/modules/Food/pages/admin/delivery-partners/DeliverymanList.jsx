@@ -8,6 +8,7 @@ import { exportDeliverymenToExcel, exportDeliverymenToPDF } from "@food/componen
 import { extractPagination } from "@food/utils/pagination"
 import { toast } from "sonner"
 import VerificationChecklist from "@shared/components/VerificationChecklist"
+import { DocStatusFilter, DocStatusTag, useVerificationChanged } from "@shared/components/DocStatus"
 const debugError = () => {}
 
 const PAGE_SIZE = 30
@@ -84,6 +85,9 @@ export default function DeliverymanList() {
     return () => clearTimeout(timer)
   }, [searchQuery])
 
+  const [docsFilter, setDocsFilter] = useState("")
+  const [docCounts, setDocCounts] = useState({})
+
   const fetchDeliverymen = useCallback(async () => {
     try {
       setLoading(true)
@@ -94,6 +98,7 @@ export default function DeliverymanList() {
         limit: PAGE_SIZE,
         ...(debouncedSearch ? { search: debouncedSearch } : {}),
         ...(serviceFilter !== "all" ? { service: serviceFilter } : {}),
+        ...(docsFilter ? { docs: docsFilter } : {}),
       }
 
       const [partnersResponse, walletsResponse] = await Promise.allSettled([
@@ -112,6 +117,7 @@ export default function DeliverymanList() {
 
         setDeliverymen(mergePartnersWithWallets(partners, walletRows))
         setTotalPartners(pagination.total || 0)
+        setDocCounts(data.docCounts || {})
         setTotalPages(
           pagination.totalPages ||
             Math.ceil((pagination.total || 0) / PAGE_SIZE) ||
@@ -147,11 +153,13 @@ export default function DeliverymanList() {
     } finally {
       setLoading(false)
     }
-  }, [currentPage, debouncedSearch, serviceFilter])
+  }, [currentPage, debouncedSearch, serviceFilter, docsFilter])
 
   useEffect(() => {
     fetchDeliverymen()
   }, [fetchDeliverymen])
+
+  useVerificationChanged(() => fetchDeliverymen())
 
   const zonesList = useMemo(() => {
     const list = []
@@ -521,6 +529,8 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
             </div>
           )}
 
+          <DocStatusFilter className="mb-3" value={docsFilter} counts={docCounts} onChange={(v) => { setDocsFilter(v); setCurrentPage(1) }} />
+
           {/* Table */}
           <div className="overflow-x-auto">
             {loading ? (
@@ -637,7 +647,7 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
                                 >
                                   {dm.name}
                                 </span>
-                                {dm.docsHold && <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">On hold</span>}
+                                <DocStatusTag status={dm.docStatus} missing={dm.missingDocs} />
                                 {dm.rating > 0 && (
                                   <div className="flex items-center gap-1">
                                     <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />

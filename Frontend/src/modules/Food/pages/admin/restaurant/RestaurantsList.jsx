@@ -23,6 +23,7 @@ import { fetchOutletTimingsCached, clearOutletTimingsCache } from "@food/utils/o
 import { clearRestaurantListCache } from "@food/utils/restaurantListCache"
 import PartnerAgreement from "@food/components/admin/PartnerAgreement"
 import VerificationChecklist from "@shared/components/VerificationChecklist"
+import { DocStatusFilter, DocStatusTag, useVerificationChanged } from "@shared/components/DocStatus"
 
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
@@ -294,12 +295,17 @@ export default function RestaurantsList() {
       .catch(() => setZones([]))
   }, [])
 
+  const [docsFilter, setDocsFilter] = useState("")
+  const [docCounts, setDocCounts] = useState({})
+  useVerificationChanged(() => setRefreshKey((k) => k + 1))
+
   const buildListParams = () => {
     const params = { page, limit: PAGE_SIZE }
     if (debouncedSearch.trim()) params.search = debouncedSearch.trim()
     if (filters.all === "Active") params.isActive = "true"
     if (filters.all === "Inactive") params.isActive = "false"
     if (filters.zoneId) params.zoneId = filters.zoneId
+    if (docsFilter) params.docs = docsFilter
     return params
   }
 
@@ -327,6 +333,7 @@ export default function RestaurantsList() {
         setTotalCount(parsed.total)
         setActiveCount(parsed.activeCount)
         setInactiveCount(parsed.inactiveCount)
+        setDocCounts((response?.data?.data || response?.data || {}).docCounts || {})
       } catch (err) {
         if (cancelled) return
         debugError("Error fetching restaurants:", err)
@@ -350,7 +357,7 @@ export default function RestaurantsList() {
 
     fetchRestaurants()
     return () => { cancelled = true }
-  }, [page, debouncedSearch, filters.all, filters.zoneId, zones.length, navigate, refreshKey])
+  }, [page, debouncedSearch, filters.all, filters.zoneId, docsFilter, zones.length, navigate, refreshKey])
 
   const [searchParams] = useSearchParams()
   const restaurantIdFromUrl = searchParams.get("restaurantId")
@@ -1353,6 +1360,7 @@ export default function RestaurantsList() {
 
           {/* List Area */}
           <div className="w-full">
+            <DocStatusFilter className="mb-3" value={docsFilter} counts={docCounts} onChange={(v) => { setDocsFilter(v); setPage(1) }} />
             {loading ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
                 <Loader2 className="w-10 h-10 animate-spin text-blue-600 mb-3" />
@@ -1388,6 +1396,7 @@ export default function RestaurantsList() {
                   onClick={() => {
                     setSearchQuery("")
                     setFilters({ all: "All", businessModel: "", zoneId: "" })
+                    setDocsFilter("")
                     setPage(1)
                   }}
                   className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-all shadow-sm"
@@ -1494,7 +1503,7 @@ export default function RestaurantsList() {
                                     onClick={() => handleViewDetails(restaurant)}
                                   >
                                     {restaurant.name}
-                                    {restaurant.originalData?.docsHold && <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">On hold</span>}
+                                    <DocStatusTag status={restaurant.originalData?.docStatus} missing={restaurant.originalData?.missingDocs} />
                                   </span>
                                   <span className="text-xs text-slate-400 font-mono mt-0.5">
                                     ID #{formatRestaurantId(restaurant.originalData?.restaurantId || restaurant.originalData?._id || restaurant._id || restaurant.id)}
@@ -1653,7 +1662,7 @@ export default function RestaurantsList() {
                                     className="text-left font-semibold text-slate-900 truncate max-w-[120px] block"
                                   >
                                     {restaurant.name}
-                                    {restaurant.originalData?.docsHold && <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">On hold</span>}
+                                    <DocStatusTag status={restaurant.originalData?.docStatus} missing={restaurant.originalData?.missingDocs} />
                                   </button>
                                   <span className="text-[10px] text-slate-400 font-mono">
                                     #{formatRestaurantId(restaurant.originalData?.restaurantId || restaurant.originalData?._id || restaurant._id || restaurant.id)}

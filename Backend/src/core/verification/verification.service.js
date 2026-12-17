@@ -5,7 +5,7 @@ import '../../modules/quick-commerce/models/homeTile.model.js';
 import { FoodDeliveryPartner } from '../../modules/food/delivery/models/deliveryPartner.model.js';
 import { BuddyIdentity } from '../identity/buddyIdentity.model.js';
 import { sendResponse } from '../../utils/response.js';
-import { checklist, documentUpdate, missingRequired, summarize } from './verification.js';
+import { checklist, docStatus, documentUpdate, missingRequired, summarize } from './verification.js';
 
 const MODELS = { restaurant: FoodRestaurant, seller: Seller, driver: FoodDeliveryPartner };
 const OWNER_TYPES = { restaurant: 'RESTAURANT', seller: 'SELLER', driver: 'DELIVERY_PARTNER' };
@@ -21,6 +21,49 @@ const DRIVER_PATHS = {
 };
 
 const fail = (message, status = 400) => Object.assign(new Error(message), { statusCode: status });
+
+/** Driver documents as one flat record; the identity is the source, the delivery profile the fallback. */
+function driverView(partner, identity) {
+    const doc = { docsHold: partner?.docsHold };
+    for (const [field, path] of Object.entries(DRIVER_PATHS)) {
+        doc[field] = path.split('.').reduce((o, k) => o?.[k], identity) || partner?.[field] || '';
+    }
+    for (const field of ['rcUrl', 'insuranceUrl']) {
+        doc[field] = identity?.foodVehicle?.[field] || identity?.taxiVehicle?.[field] || '';
+    }
+    return doc;
+}
+
+/**
+ * Document status of every record matching `filter`, for the admin lists' tags, filter and counts.
+ * shortcut: reads all matching records on each list call; store the status on save if lists reach tens of thousands.
+ */
+export async function classifyDocs(role, filter) {
+    let rows;
+    if (role === 'restaurant') {
+        rows = await FoodRestaurant.find(filter).select('fssaiNumber fssaiImage docsHold').lean();
+    } else if (role === 'seller') {
+        rows = await Seller.find(filter).select('documents docsHold businessCategoryIds').populate('businessCategoryIds', 'label').lean();
+        for (const row of rows) row.businessCategoryNames = (row.businessCategoryIds || []).map((c) => c?.label).filter(Boolean);
+    } else {
+        const partners = await FoodDeliveryPartner.find(filter)
+            .select(`identityId docsHold ${Object.keys(DRIVER_PATHS).join(' ')}`).lean();
+        const identities = await BuddyIdentity.find({ _id: { $in: partners.map((p) => p.identityId).filter(Boolean) } })
+            .select('kyc foodVehicle taxiVehicle').lean();
+        const byId = new Map(identities.map((i) => [String(i._id), i]));
+        rows = partners.map((p) => ({ _id: p._id, ...driverView(p, byId.get(String(p.identityId))) }));
+    }
+
+    const byId = new Map();
+    const counts = { complete: 0, pending: 0, hold: 0 };
+    for (const row of rows) {
+        const result = docStatus(role, row);
+        counts[result.status] += 1;
+        byId.set(String(row._id), result);
+    }
+    const idsWith = (status) => rows.filter((r) => byId.get(String(r._id)).status === status).map((r) => r._id);
+    return { byId, counts, idsWith };
+}
 
 /** `id` is the record id; for a driver it may also be the identity id. */
 export async function loadSubject(role, id) {
@@ -44,13 +87,7 @@ export async function loadSubject(role, id) {
         : await BuddyIdentity.findById(id).lean();
     if (!partner && !identity) throw fail('Driver not found', 404);
 
-    const doc = { docsHold: partner?.docsHold };
-    for (const [field, path] of Object.entries(DRIVER_PATHS)) {
-        doc[field] = path.split('.').reduce((o, k) => o?.[k], identity) || partner?.[field] || '';
-    }
-    for (const field of ['rcUrl', 'insuranceUrl']) {
-        doc[field] = identity?.foodVehicle?.[field] || identity?.taxiVehicle?.[field] || '';
-    }
+    const doc = driverView(partner, identity);
     const approved = Boolean(partner && (partner.status === 'approved' || partner.taxiApproved || partner.isVerified));
     return { id: partner?._id, doc, approved, partner, identity };
 }

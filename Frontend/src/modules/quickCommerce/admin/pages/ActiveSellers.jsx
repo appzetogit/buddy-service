@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import Card from '@shared/components/ui/Card';
 import Badge from '@shared/components/ui/Badge';
 import { adminApi } from '../services/adminApi';
+import { DocStatusFilter, DocStatusTag, useVerificationChanged } from "@shared/components/DocStatus"
 
 const formatDate = (value) => {
   if (!value) return 'N/A';
@@ -69,10 +70,15 @@ const ActiveSellers = () => {
     loadActiveSellers();
   }, []);
 
+  const [docsFilter, setDocsFilter] = useState('');
+  useVerificationChanged(loadActiveSellers);
+  const docCounts = sellers.reduce((acc, s) => ({ ...acc, [s.docStatus]: (acc[s.docStatus] || 0) + 1 }), {});
+
   const filteredSellers = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
-    if (!query) return sellers;
-    return sellers.filter((seller) =>
+    const byDocs = docsFilter ? sellers.filter((seller) => seller.docStatus === docsFilter) : sellers;
+    if (!query) return byDocs;
+    return byDocs.filter((seller) =>
       [
         seller.shopName,
         seller.ownerName,
@@ -85,7 +91,7 @@ const ActiveSellers = () => {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(query)),
     );
-  }, [searchTerm, sellers]);
+  }, [searchTerm, sellers, docsFilter]);
 
   const stats = useMemo(
     () => ({
@@ -181,6 +187,8 @@ const ActiveSellers = () => {
           </div>
         </div>
 
+        <DocStatusFilter className="px-4 py-3" value={docsFilter} counts={docCounts} onChange={setDocsFilter} />
+
         <div className="overflow-x-auto">
           <table className="w-full table-fixed text-left border-collapse">
             <colgroup>
@@ -221,7 +229,7 @@ const ActiveSellers = () => {
                           </div>
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold text-slate-900" title={seller.shopName || 'Store'}>{seller.shopName || 'Store'}</p>
-                            {seller.docsHold && <span className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">On hold</span>}
+                            <DocStatusTag status={seller.docStatus} missing={seller.missingDocs} />
                             <p className="truncate text-xs font-medium text-slate-500">{seller.ownerName || 'Seller'}</p>
                             <p className="mt-1 line-clamp-2 break-words text-xs text-slate-400" title={seller.location || ''}>
                               {seller.location || 'Location not added yet'}

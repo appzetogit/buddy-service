@@ -371,6 +371,14 @@ export async function getRestaurants(query) {
         filter.zoneId = new mongoose.Types.ObjectId(query.zoneId);
     }
 
+    // Approved list only: document status tags, counts and the ?docs= filter.
+    let docs = null;
+    if (status === 'approved') {
+        const { classifyDocs } = await import('../../../../core/verification/verification.service.js');
+        docs = await classifyDocs('restaurant', { ...filter });
+        if (['complete', 'pending', 'hold'].includes(query.docs)) filter._id = { $in: docs.idsWith(query.docs) };
+    }
+
     const statsFilter = { ...filter };
     delete statsFilter.isActive;
 
@@ -386,7 +394,11 @@ export async function getRestaurants(query) {
         FoodRestaurant.countDocuments({ ...statsFilter, isActive: true }),
         FoodRestaurant.countDocuments({ ...statsFilter, isActive: false }),
     ]);
-    return { restaurants, total, page, limit, activeCount, inactiveCount };
+    for (const r of restaurants) {
+        const result = docs?.byId.get(String(r._id));
+        if (result) Object.assign(r, { docStatus: result.status, missingDocs: result.missing });
+    }
+    return { restaurants, total, page, limit, activeCount, inactiveCount, docCounts: docs?.counts };
 }
 
 export async function getRestaurantMenuPdfDownloadUrl(restaurantId) {
@@ -4535,6 +4547,10 @@ export async function getDeliveryPartners(query) {
         ];
     }
 
+    const { classifyDocs } = await import('../../../../core/verification/verification.service.js');
+    const docs = await classifyDocs('driver', { ...filter });
+    if (['complete', 'pending', 'hold'].includes(String(query.docs))) filter._id = { $in: docs.idsWith(String(query.docs)) };
+
     const skip = Math.max(0, (Number(page) || 1) - 1) * Math.max(1, Math.min(100, Number(limit) || 30));
     const limitNum = Math.max(1, Math.min(100, Number(limit) || 30));
 
@@ -4592,7 +4608,8 @@ export async function getDeliveryPartners(query) {
         zone: doc.city || doc.state || doc.address || '',
         vehicleType: doc.vehicleType || '',
         status: doc.status,
-        docsHold: doc.docsHold === true,
+        docStatus: docs.byId.get(String(doc._id))?.status,
+        missingDocs: docs.byId.get(String(doc._id))?.missing,
         availabilityStatus: doc.availabilityStatus || 'offline',
         lastLocation: doc.lastLocation,
         lastLat: doc.lastLat,
@@ -4605,6 +4622,7 @@ export async function getDeliveryPartners(query) {
 
     return {
         deliveryPartners,
+        docCounts: docs.counts,
         pagination: {
             page: Number(page) || 1,
             limit: limitNum,

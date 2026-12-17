@@ -1112,6 +1112,8 @@ const toSellerRequest = (seller, extras = {}) => ({
       }
     : null,
   profileUpdateRequestedAt: seller.pendingProfileChanges?.requestedAt || null,
+  docStatus: extras.docStatus,
+  missingDocs: extras.missingDocs,
 });
 
 export const getAdminStats = async (req, res) => {
@@ -2826,11 +2828,16 @@ export const getAdminSellerRequests = async (req, res) => {
 
   const businessCategoryMap = await loadBusinessCategoryMap(items.flatMap((seller) => seller.businessCategoryIds || []));
 
+  const { classifyDocs } = await import('../../../core/verification/verification.service.js');
+  const docs = await classifyDocs('seller', { _id: { $in: items.map((seller) => seller._id) } });
+
   return res.json({
     success: true,
     result: {
       items: items.map((seller) =>
         toSellerRequest(seller, {
+          docStatus: docs.byId.get(String(seller._id))?.status,
+          missingDocs: docs.byId.get(String(seller._id))?.missing,
           productCount: productCountBySeller[String(seller._id)] || 0,
           businessCategories: (seller.businessCategoryIds || [])
             .map((id) => businessCategoryMap.get(String(id)))

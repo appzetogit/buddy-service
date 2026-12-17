@@ -63,6 +63,7 @@ export default function VerificationChecklist({ url, fullApproveUrl, admin = fal
       setData(res.data?.data || data);
       setOpenKey("");
       toast.success(`${item.label} saved`);
+      window.dispatchEvent(new Event("verification-changed"));
     } catch (error) {
       fail(error);
     } finally {
@@ -78,6 +79,7 @@ export default function VerificationChecklist({ url, fullApproveUrl, admin = fal
       const res = await client.post(fullApproveUrl || `${url}/full-approve`, {}, config);
       setData(res.data?.data || data);
       toast.success("Fully approved");
+      window.dispatchEvent(new Event("verification-changed"));
     } catch (error) {
       fail(error);
     } finally {
@@ -92,6 +94,7 @@ export default function VerificationChecklist({ url, fullApproveUrl, admin = fal
       const res = await client.post(`${url}/hold`, {}, config);
       setData(res.data?.data || data);
       toast.success("Put on hold");
+      window.dispatchEvent(new Event("verification-changed"));
     } catch (error) {
       fail(error);
     } finally {

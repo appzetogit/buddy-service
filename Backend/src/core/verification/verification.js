@@ -62,6 +62,12 @@ export function checklist(role, doc = {}) {
 
 export const missingRequired = (role, doc) => checklist(role, doc).filter((i) => i.required && !i.done);
 
+/** How an approved partner shows in admin lists. */
+export function docStatus(role, doc) {
+    const missing = missingRequired(role, doc).map((i) => i.label);
+    return { status: doc?.docsHold === true ? 'hold' : missing.length ? 'pending' : 'complete', missing };
+}
+
 export function summarize(role, doc) {
     const items = checklist(role, doc);
     const required = items.filter((i) => i.required);

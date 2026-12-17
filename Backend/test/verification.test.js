@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { documentUpdate, missingRequired, summarize } from '../src/core/verification/verification.js';
+import { docStatus, documentUpdate, missingRequired, summarize } from '../src/core/verification/verification.js';
 
 const keys = (role, doc) => missingRequired(role, doc).map((i) => i.key);
 
@@ -17,6 +17,13 @@ test('summary reports the pending list and the hold flag', () => {
     assert.equal(s.docsHold, true);
     assert.deepEqual(s.pending, ['FSSAI licence']);
     assert.equal(s.percent, 0);
+});
+
+test('admin lists sort partners into complete, pending and on hold', () => {
+    const full = { fssaiNumber: '12345678901234', fssaiImage: 'https://x/a.jpg' };
+    assert.equal(docStatus('restaurant', full).status, 'complete');
+    assert.deepEqual(docStatus('restaurant', {}), { status: 'pending', missing: ['FSSAI licence'] });
+    assert.equal(docStatus('restaurant', { ...full, docsHold: true }).status, 'hold');
 });
 
 test('uploads are validated before they are saved', () => {
