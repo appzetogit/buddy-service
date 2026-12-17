@@ -9,9 +9,8 @@ export default function FoodMenuManager() {
       title="Menu Manager"
       subtitle="Organize a restaurant's food items by category, change prices and switch items on or off."
       sourceLabel="Restaurant"
-      fileBase="food"
-      uploadPath="/admin/food/foods/bulk-upload"
-      addPath="/admin/food/foods"
+      editPath={(item) => `/admin/food/foods?edit=${item.id}`}
+      deleteItem={(item) => adminAPI.deleteFood(item.id)}
       loadSources={async () => {
         const list = unwrap(await adminAPI.getRestaurants({ status: "approved" }));
         return (Array.isArray(list) ? list : list.restaurants || [])
@@ -29,7 +28,6 @@ export default function FoodMenuManager() {
         restaurantId,
         items: changes.map(({ id, price, active }) => ({ id, ...(price !== undefined ? { price } : {}), ...(active !== undefined ? { isAvailable: active } : {}) })),
       }))}
-      fetchFile={(restaurantId, existing) => (existing ? adminAPI.getFoodBulkExport(restaurantId) : adminAPI.getFoodBulkTemplate(restaurantId))}
     />
   );
 }

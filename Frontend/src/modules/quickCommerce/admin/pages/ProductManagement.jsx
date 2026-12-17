@@ -342,6 +342,15 @@ const ProductManagement = () => {
         fetchSellerOptions();
     }, []);
 
+    // Menu Manager's Edit button lands here with ?edit=<id>.
+    useEffect(() => {
+        const id = new URLSearchParams(window.location.search).get('edit');
+        if (!id) return;
+        adminApi.getProductById(id)
+            .then((res) => { if (res.data?.result) openEditModal(res.data.result, false); })
+            .catch(() => {});
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
     useEffect(() => {
         const timer = setTimeout(() => {
             fetchProducts(1);

@@ -1,5 +1,5 @@
 import TimeSlotFields from "@/shared/components/TimeSlotFields"
-import { useState, useMemo, useEffect, useCallback } from "react"
+import { useState, useMemo, useEffect, useCallback, useRef } from "react"
 import { useSearchParams, useNavigate } from "react-router-dom"
 import { Search, Trash2, Loader2, Eye, Pencil, Plus, Save, ChevronDown, ChevronLeft, ChevronRight, Utensils, CheckCircle2, XCircle, RotateCw, MoreVertical, UploadCloud } from "lucide-react"
 import { adminAPI, uploadAPI } from "@food/api"
@@ -186,6 +186,15 @@ export default function FoodsList() {
       }
     }
   }, [productIdFromUrl, foods])
+
+  // Menu Manager's Edit button lands here with ?edit=<id>.
+  const editIdFromUrl = searchParams.get("edit")
+  const editOpened = useRef(false)
+  useEffect(() => {
+    if (!editIdFromUrl || editOpened.current || foods.length === 0) return
+    const food = foods.find((f) => f.id === editIdFromUrl || f._id === editIdFromUrl)
+    if (food) { editOpened.current = true; openEditFoodModal(food) }
+  }, [editIdFromUrl, foods])
 
   // Format ID to FOOD format (e.g., FOOD519399)
   const formatFoodId = (id) => {

@@ -7,8 +7,8 @@ export default function QuickMenuManager() {
       title="Menu Manager"
       subtitle="Organize a seller's products by category, change price, sale price and stock, and switch products on or off."
       sourceLabel="Seller"
-      fileBase="products"
-      uploadPath="/admin/quick-commerce/products/bulk-upload"
+      editPath={(item) => `/admin/quick-commerce/products?edit=${item.id}`}
+      deleteItem={(item) => adminApi.deleteProduct(item.id)}
       showSalePrice
       showStock
       loadSources={async () => {
@@ -36,7 +36,6 @@ export default function QuickMenuManager() {
         }));
       }}
       saveChanges={async (sellerId, changes) => (await adminApi.quickUpdateProducts({ sellerId, items: changes })).data?.result || {}}
-      fetchFile={(sellerId, existing) => (existing ? adminApi.getProductBulkExport(sellerId) : adminApi.getProductBulkTemplate(sellerId))}
     />
   );
 }

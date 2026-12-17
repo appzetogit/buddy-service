@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const same = (a, b) => String(a ?? "") === String(b ?? "");
 
 /**
@@ -12,8 +11,8 @@ const same = (a, b) => String(a ?? "") === String(b ?? "");
  * Page-specific bits come in as props, so both modules share this screen.
  */
 export default function MenuManager({
-  title, subtitle, sourceLabel, loadSources, loadItems, saveChanges, fetchFile,
-  fileBase, uploadPath, addPath, showSalePrice = false, showStock = false,
+  title, subtitle, sourceLabel, loadSources, loadItems, saveChanges, editPath, deleteItem,
+  showSalePrice = false, showStock = false,
 }) {
   const navigate = useNavigate();
   const [sources, setSources] = useState([]);
@@ -25,18 +24,13 @@ export default function MenuManager({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({});
   const [saving, setSaving] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef(null);
 
   useEffect(() => {
-    loadSources().then(setSources).catch(() => toast.error(`Failed to load ${sourceLabel.toLowerCase()}s`));
+    // The first one in the list is opened by default.
+    loadSources()
+      .then((list) => { setSources(list); if (list[0]) pickSource(list[0].id); })
+      .catch(() => toast.error(`Failed to load ${sourceLabel.toLowerCase()}s`));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    const close = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false); };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
 
   const reload = async (id = sourceId) => {
     if (!id) { setItems([]); return; }
@@ -109,21 +103,19 @@ export default function MenuManager({
     }
   };
 
-  const download = async (existing) => {
-    setMenuOpen(false);
-    if (!sourceId) return toast.error(`Select a ${sourceLabel.toLowerCase()} first`);
+  const remove = async (item) => {
+    if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return;
     try {
-      const res = await fetchFile(sourceId, existing);
-      const url = URL.createObjectURL(new Blob([res.data], { type: XLSX }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${existing ? "current-" : ""}${fileBase}-${sources.find((s) => s.id === sourceId)?.label || "list"}.xlsx`;
-      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-    } catch { toast.error("Download failed"); }
+      await deleteItem(item);
+      setItems((list) => list.filter((i) => i.id !== item.id));
+      toast.success("Deleted");
+    } catch (e) {
+      toast.error(e?.response?.data?.message || "Failed to delete");
+    }
   };
 
   const money = (v) => (v === "" || v == null ? "-" : `₹${v}`);
-  const gridCols = showSalePrice || showStock ? "grid-cols-[1fr_90px_90px_80px_70px]" : "grid-cols-[1fr_110px_70px]";
+  const gridCols = showSalePrice || showStock ? "grid-cols-[1fr_90px_90px_80px_60px_90px]" : "grid-cols-[1fr_110px_60px_90px]";
 
   return (
     <div className="p-4 lg:p-6 space-y-4">
@@ -132,23 +124,6 @@ export default function MenuManager({
           <div>
             <h1 className="text-xl font-bold text-gray-900">{title}</h1>
             <p className="text-sm text-gray-500">{subtitle}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="relative" ref={menuRef}>
-              <button type="button" onClick={() => setMenuOpen((o) => !o)} className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium hover:bg-gray-50">
-                Bulk Import ▾
-              </button>
-              {menuOpen && (
-                <div className="absolute right-0 mt-1 w-60 bg-white border border-gray-200 rounded-lg shadow-lg z-20 text-sm">
-                  <button type="button" className="block w-full text-left px-4 py-2.5 hover:bg-gray-50" onClick={() => download(false)}>Download empty template</button>
-                  <button type="button" className="block w-full text-left px-4 py-2.5 hover:bg-gray-50" onClick={() => download(true)}>Download existing items (to update)</button>
-                  <button type="button" className="block w-full text-left px-4 py-2.5 hover:bg-gray-50" onClick={() => navigate(uploadPath)}>Upload Excel</button>
-                </div>
-              )}
-            </div>
-            {addPath && (
-              <button type="button" onClick={() => navigate(addPath)} className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700">+ Add Item</button>
-            )}
           </div>
         </div>
         <select value={sourceId} onChange={(e) => pickSource(e.target.value)} className="mt-4 w-full max-w-sm border border-gray-300 rounded-lg px-3 py-2.5 text-sm">
@@ -193,7 +168,7 @@ export default function MenuManager({
               <span>ITEM NAME</span><span>PRICE</span>
               {showSalePrice && <span>SALE</span>}
               {showStock ? <span>STOCK</span> : null}
-              <span>STATUS</span>
+              <span>STATUS</span><span>ACTIONS</span>
             </div>
             {loading ? <p className="p-6 text-sm text-gray-500">Loading…</p> : visible.length === 0 ? (
               <p className="p-6 text-sm text-gray-500">No items.</p>
@@ -215,6 +190,10 @@ export default function MenuManager({
                 <button type="button" onClick={() => toggle(item)} aria-label="toggle status" className={`w-11 h-6 rounded-full relative transition-colors ${item.active ? "bg-green-700" : "bg-gray-300"}`}>
                   <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${item.active ? "left-[22px]" : "left-0.5"}`} />
                 </button>
+                <div className="flex gap-1">
+                  <button type="button" onClick={() => navigate(editPath(item))} className="px-2 py-1 rounded-md border border-gray-300 text-xs hover:bg-gray-50">Edit</button>
+                  <button type="button" onClick={() => remove(item)} className="px-2 py-1 rounded-md border border-red-200 text-red-600 text-xs hover:bg-red-50">Delete</button>
+                </div>
               </div>
             ))}
           </div>
