@@ -39,20 +39,24 @@ export const whatsappOrderStatusPlugin = (schema, { statusPath, delivered, cance
         const key = `${doc._id}:${event}`;
         if (recent.has(key)) return;
         recent.set(key, setTimeout(() => recent.delete(key), 600000).unref());
-        // Fire and forget: a WhatsApp problem must never fail or slow the order itself.
-        (async () => {
-            const User = mongoose.models.FoodUser;
-            if (!User || !doc?.userId) return;
-            const user = await User.findById(doc.userId).select('name phone').lean();
-            if (!user?.phone) return;
-            await sendWhatsappOrderStatus({
-                phone: user.phone,
-                name: user.name,
-                orderId: orderIdOf(doc),
-                status: labelFor(doc, event),
-                template: kindOf?.(doc) === 'parcel' ? config.whatsapp.parcelTemplate || undefined : undefined,
-            });
-        })().catch((error) => logger.error(`[WhatsApp] order status failed: ${error.message}`));
+        // Status messages (Placed / Delivered / Cancelled / Refunded) are no longer sent on WhatsApp: only
+        // the OTP and the "rider is 5 minutes away" message are (see arrivingSoon.service.js).
+        // Set WHATSAPP_ORDER_STATUS=on to bring the old messages back.
+        if (process.env.WHATSAPP_ORDER_STATUS === 'on') {
+            (async () => {
+                const User = mongoose.models.FoodUser;
+                if (!User || !doc?.userId) return;
+                const user = await User.findById(doc.userId).select('name phone').lean();
+                if (!user?.phone) return;
+                await sendWhatsappOrderStatus({
+                    phone: user.phone,
+                    name: user.name,
+                    orderId: orderIdOf(doc),
+                    status: labelFor(doc, event),
+                    template: kindOf?.(doc) === 'parcel' ? config.whatsapp.parcelTemplate || undefined : undefined,
+                });
+            })().catch((error) => logger.error(`[WhatsApp] order status failed: ${error.message}`));
+        }
         if (event === 'Refunded' && pushRefund && doc?.userId) {
             const refund = doc.payment?.refund || {};
             const amount = Number(refund.amount || 0);

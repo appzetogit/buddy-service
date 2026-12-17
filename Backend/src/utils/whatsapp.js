@@ -111,6 +111,15 @@ export const warmWhatsappConnection = () => {
 export const sendWhatsappOtp = (phone, otp) =>
     callBhash({ phone, template: config.whatsapp.otpTemplate, params: [otp], stype: 'auth' });
 
+/** "Rider is 5 minutes away" template: {{1}} customer, {{2}} rider, {{3}} order id, {{4}} vehicle number. */
+export const sendWhatsappArriving = ({ phone, name, riderName, orderId, vehicle, template }) =>
+    callBhash({
+        phone,
+        template,
+        params: [name || 'Customer', riderName || 'your rider', orderId, vehicle || '-'],
+        stype: 'normal',
+    });
+
 /** order_status template: "Hello {{1}}, Your order #{{2}} has been updated. Current Order Status: {{3}} ..." */
 export const sendWhatsappOrderStatus = ({ phone, name, orderId, status, template }) =>
     callBhash({

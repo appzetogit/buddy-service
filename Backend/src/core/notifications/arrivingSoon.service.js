@@ -2,6 +2,9 @@ import { notifyOwnerSafely } from './firebase.service.js';
 import { getRedisClient } from '../../config/redis.js';
 import { haversineMeters } from '../location/haversine.util.js';
 import { logger } from '../../utils/logger.js';
+import mongoose from 'mongoose';
+import { config } from '../../config/env.js';
+import { sendWhatsappArriving } from '../../utils/whatsapp.js';
 
 const ARRIVING_SOON_THRESHOLD_MINUTES = 5;
 const DEDUP_TTL_SECONDS = 24 * 60 * 60;
@@ -48,6 +51,44 @@ export const estimateEtaMinutes = ({ fromLat, fromLng, toLat, toLng, speedMps, c
     return Math.max(1, Math.ceil(clientMins));
   }
   return serverMins;
+};
+
+const WA_TEMPLATE = {
+  food: () => config.whatsapp.arrivingFoodTemplate,
+  quick_commerce: () => config.whatsapp.arrivingMarketTemplate,
+  taxi_ride: () => config.whatsapp.arrivingRideTemplate,
+  taxi_parcel_pickup: () => config.whatsapp.arrivingRideTemplate,
+};
+
+// The order number customers see: SB + digits (same as the KOT), taxi keeps its short booking code.
+const shownId = (id) => String(id || '').replace(/^FOD-/i, 'SB');
+
+/** WhatsApp "rider is 5 minutes away", once per trip. Never throws, never delays the push. */
+const sendArrivingWhatsapp = async ({ moduleKey, dedupKey, userId, orderCode, partnerId }) => {
+  try {
+    const template = WA_TEMPLATE[moduleKey]?.();
+    if (!template || !partnerId) return;
+    if (!(await claimOnce(`wa:${dedupKey}`))) return;
+    const FoodUser = mongoose.models.FoodUser;
+    if (!FoodUser) return;
+    const { FoodDeliveryPartner } = await import('../../modules/food/delivery/models/deliveryPartner.model.js');
+    const [user, rider] = await Promise.all([
+      FoodUser.findById(userId).select('name phone').lean(),
+      FoodDeliveryPartner.findById(partnerId).select('name vehicleNumber taxiVehicleNumber').lean(),
+    ]);
+    if (!user?.phone) return;
+    const taxi = moduleKey.startsWith('taxi');
+    await sendWhatsappArriving({
+      phone: user.phone,
+      name: user.name,
+      riderName: rider?.name,
+      vehicle: (taxi ? rider?.taxiVehicleNumber : '') || rider?.vehicleNumber || rider?.taxiVehicleNumber,
+      orderId: orderCode,
+      template,
+    });
+  } catch (err) {
+    logger.warn(`[ArrivingSoon] WhatsApp failed for ${dedupKey}: ${err?.message || err}`);
+  }
 };
 
 const buildArrivingSoonCopy = (moduleKey, etaMinutes) => {
@@ -104,6 +145,7 @@ export const maybeNotifyArrivingSoon = async ({
   speedMps,
   clientEtaMinutes,
   emitInApp,
+  whatsapp,
 } = {}) => {
   try {
     if (!userId || !orderId || !dedupKey) return false;
@@ -156,6 +198,10 @@ export const maybeNotifyArrivingSoon = async ({
       },
     );
 
+    if (whatsapp?.partnerId) {
+      void sendArrivingWhatsapp({ moduleKey, dedupKey, userId, orderCode: whatsapp.orderCode, partnerId: whatsapp.partnerId });
+    }
+
     logger.info(`[ArrivingSoon] Sent ${moduleKey} notification for ${orderId} (eta=${etaMinutes}m)`);
     return true;
   } catch (err) {
@@ -203,7 +249,7 @@ export const checkFoodOrQuickArrivingSoon = async ({
       const foodOrder = await FoodOrder.findOne(
         isObjId ? { _id: rawId } : { $or: [{ orderId: rawId }, { order_id: rawId }] },
       )
-        .select('_id userId orderStatus deliveryAddress')
+        .select('_id userId orderStatus deliveryAddress order_id orderId dispatch.deliveryPartnerId')
         .lean();
 
       if (foodOrder) {
@@ -212,6 +258,8 @@ export const checkFoodOrQuickArrivingSoon = async ({
           moduleKey: 'food',
           orderId: String(foodOrder._id),
           userId: foodOrder.userId ? String(foodOrder.userId) : '',
+          partnerId: foodOrder.dispatch?.deliveryPartnerId ? String(foodOrder.dispatch.deliveryPartnerId) : '',
+          orderCode: shownId(foodOrder.order_id || foodOrder.orderId || foodOrder._id),
           isDropLeg: ['picked_up', 'reached_drop'].includes(String(foodOrder.orderStatus || '').toLowerCase()),
           toLat: pt?.lat,
           toLng: pt?.lng,
@@ -222,7 +270,7 @@ export const checkFoodOrQuickArrivingSoon = async ({
         const quickOrder = await QuickOrder.findOne(
           isObjId ? { _id: rawId } : { orderId: rawId },
         )
-          .select('_id userId status deliveryAddress')
+          .select('_id userId orderStatus deliveryAddress orderId dispatch.deliveryPartnerId')
           .lean();
         if (quickOrder) {
           const pt = extractPointLatLng(quickOrder.deliveryAddress?.location || quickOrder.deliveryAddress);
@@ -230,7 +278,9 @@ export const checkFoodOrQuickArrivingSoon = async ({
             moduleKey: 'quick_commerce',
             orderId: String(quickOrder._id),
             userId: quickOrder.userId ? String(quickOrder.userId) : '',
-            isDropLeg: ['picked_up', 'out_for_delivery', 'reached_drop'].includes(String(quickOrder.status || '').toLowerCase()),
+            partnerId: quickOrder.dispatch?.deliveryPartnerId ? String(quickOrder.dispatch.deliveryPartnerId) : '',
+            orderCode: shownId(quickOrder.orderId || quickOrder._id),
+            isDropLeg: ['picked_up', 'out_for_delivery', 'reached_drop'].includes(String(quickOrder.orderStatus || '').toLowerCase()),
             toLat: pt?.lat,
             toLng: pt?.lng,
             expiresAt: now + 30_000,
@@ -258,6 +308,7 @@ export const checkFoodOrQuickArrivingSoon = async ({
       speedMps: speed,
       clientEtaMinutes,
       emitInApp,
+      whatsapp: { partnerId: target.partnerId, orderCode: target.orderCode },
     });
   } catch {
     return false;
@@ -280,7 +331,7 @@ export const checkTaxiArrivingSoon = async ({
 
     const { Ride } = await import('../../modules/taxi/user/models/Ride.js');
     const ride = await Ride.findById(rawId)
-      .select('userId serviceType liveStatus pickupLocation dropLocation parcel.pickupStops')
+      .select('userId driverId serviceType liveStatus pickupLocation dropLocation parcel.pickupStops')
       .lean();
     if (!ride?.userId) return false;
 
@@ -318,6 +369,7 @@ export const checkTaxiArrivingSoon = async ({
       toLng: targetPoint.lng,
       speedMps: speed,
       emitInApp,
+      whatsapp: { partnerId: ride.driverId ? String(ride.driverId) : '', orderCode: rawId.slice(-6).toUpperCase() },
     });
   } catch {
     return false;

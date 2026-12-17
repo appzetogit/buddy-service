@@ -41,6 +41,10 @@ export const config = {
         orderTemplate: process.env.WHATSAPP_ORDER_TEMPLATE || 'order_status',
         // Optional: a provider-approved template worded for parcels. Unset = the order template is used.
         parcelTemplate: process.env.WHATSAPP_PARCEL_TEMPLATE || '',
+        // "Rider is 5 minutes away" templates (the only order messages sent on WhatsApp besides the OTP).
+        arrivingFoodTemplate: process.env.WHATSAPP_ARRIVING_FOOD_TEMPLATE || 'buddy_food_arriving_5min',
+        arrivingMarketTemplate: process.env.WHATSAPP_ARRIVING_MARKET_TEMPLATE || 'buddy_market_arriving_5min',
+        arrivingRideTemplate: process.env.WHATSAPP_ARRIVING_RIDE_TEMPLATE || 'buddy_ride_arriving_5min',
     },
 
     // Rate limiting
