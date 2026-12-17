@@ -165,7 +165,19 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
             if (!categoryCache.has(targetId)) categoryCache.set(targetId, await loadRestaurantCategories(targetId));
             const { restaurant, byName, ownByName } = categoryCache.get(targetId);
 
-            const existing = name ? await FoodItem.findOne({ restaurantId: targetId, name: exactName(name) }).lean() : null;
+            // Item ID (from "Download existing items") wins over the name, so a row can rename its item.
+            const itemId = String(row.itemid || '').trim();
+            let existing = null;
+            if (itemId) {
+                existing = /^[a-f\d]{24}$/i.test(itemId) ? await FoodItem.findOne({ _id: itemId, restaurantId: targetId }).lean() : null;
+                if (!existing) issues.push(`Item ID "${itemId}" not found in this restaurant`);
+                else if (name && norm(name) !== norm(existing.name)
+                    && await FoodItem.exists({ restaurantId: targetId, _id: { $ne: existing._id }, name: exactName(name) })) {
+                    issues.push(`Another item is already named "${name}"`);
+                }
+            } else if (name) {
+                existing = await FoodItem.findOne({ restaurantId: targetId, name: exactName(name) }).lean();
+            }
 
             const categoryName = row.category || row.categoryname || '';
             let category = categoryName ? byName.get(norm(categoryName)) : null;
@@ -321,7 +333,7 @@ export async function bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId,
     return { created, failed, totalRows: rows.length };
 }
 
-export async function generateTemplateBuffer({ kind, includeRestaurant, restaurantId }) {
+export async function generateTemplateBuffer({ kind, includeRestaurant, restaurantId, withItems = false }) {
     const workbook = new ExcelJS.Workbook();
     const context = restaurantId ? await loadRestaurantCategories(restaurantId) : null;
     // The tab carries the restaurant's name so the file is recognisable when opened.
@@ -330,7 +342,8 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
     const baseHeaders = kind === 'food'
         ? ['Food Name', 'Description', 'Price', 'Food Type', 'Category', 'Variants', 'Image URL']
         : ['Addon Name', 'Description', 'Price', 'Food Type', 'Image URL'];
-    const headers = includeRestaurant && !restaurantId ? ['Restaurant Name', ...baseHeaders] : baseHeaders;
+    // Item ID stays the LAST column: the pure-veg formula below reads column A as the name.
+    const headers = [...(includeRestaurant && !restaurantId ? ['Restaurant Name'] : []), ...baseHeaders, ...(withItems ? ['Item ID'] : [])];
 
     sheet.addRow(headers);
     sheet.getRow(1).font = { bold: true };
@@ -350,10 +363,27 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
     ].filter(Boolean).forEach((line) => notes.addRow([line]));
     notes.getColumn(1).width = 110;
 
+    if (withItems) {
+        notes.addRow(['This file holds the current items. Change any cell and upload it back; blank cells keep the current value.']);
+        notes.addRow(['Item ID (last column) must stay as it is: it is how each row finds its item. You may rename an item by editing Food Name.']);
+        notes.addRow(['Delete the whole row to skip an item; a row without Item ID is added as a new item (or matched by name).']);
+        const items = await FoodItem.find({ restaurantId }).sort({ name: 1 }).limit(MAX_BULK_ROWS).lean();
+        for (const it of items) {
+            const variants = (it.variants || []).map((v) => `${v.name}:${v.price}:${v.unit || 'piece'}`).join(';');
+            const values = {
+                'Food Name': it.name, 'Description': it.description || '', 'Price': variants ? '' : it.price ?? '',
+                'Food Type': it.foodType || '', 'Category': it.categoryName || '', 'Variants': variants,
+                'Image URL': it.image || '', 'Item ID': String(it._id),
+            };
+            sheet.addRow(headers.map((h) => values[h] ?? ''));
+        }
+        sheet.getColumn(headers.length).width = 28;
+    }
+
     const column = (title) => headers.indexOf(title) + 1;
     addDropdown(workbook, sheet, column('Food Type'), context?.restaurant.pureVegRestaurant ? ['Veg'] : ['Veg', 'Non-Veg']);
     if (context) addDropdown(workbook, sheet, column('Category'), [...context.byName.values()].map((c) => c.name), { allowOther: true });
-    if (context?.restaurant.pureVegRestaurant) {
+    if (context?.restaurant.pureVegRestaurant && !withItems) {
         const letter = sheet.getColumn(column('Food Type')).letter;
         // Shows "Veg" as soon as the row has a name; empty rows stay empty.
         for (let r = 2; r <= MAX_BULK_ROWS + 1; r += 1) sheet.getCell(`${letter}${r}`).value = { formula: `IF(A${r}="","","Veg")`, result: '' };

@@ -283,6 +283,11 @@ export const adminApi = {
     responseType: 'blob',
   }),
 
+  getProductBulkExport: (sellerId) => axiosInstance.get('/quick-commerce/admin/products/bulk-export', {
+    params: { sellerId },
+    responseType: 'blob',
+  }),
+
   bulkUploadProductsExcel: (formData, config = {}) => {
     formData.append('async', 'true');
     return runBulkJob({

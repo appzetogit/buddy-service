@@ -10,17 +10,19 @@ import { respondBulk } from '../../../common/bulkJob/bulkJob.js';
 
 const sellerScope = (req) => req.user?.userId;
 
-export async function downloadProductBulkTemplate(req, res, next) {
+export async function downloadProductBulkTemplate(req, res, next, withItems = false) {
     try {
         // Admin route passes ?sellerId=; a seller always gets their own.
-        const buffer = await generateSellerTemplateBuffer(String(req.query?.sellerId || '').trim() || sellerScope(req));
+        const buffer = await generateSellerTemplateBuffer(String(req.query?.sellerId || '').trim() || sellerScope(req), { withItems });
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        res.setHeader('Content-Disposition', 'attachment; filename="product-bulk-upload-template.xlsx"');
+        res.setHeader('Content-Disposition', `attachment; filename="product-bulk-${withItems ? 'export' : 'upload-template'}.xlsx"`);
         res.send(Buffer.from(buffer));
     } catch (error) {
         next(error);
     }
 }
+
+export const exportProductsSeller = (req, res, next) => downloadProductBulkTemplate(req, res, next, true);
 
 export async function bulkUploadProductsExcelController(req, res, next) {
     try {
@@ -45,6 +47,11 @@ export async function bulkUploadProductsExcelController(req, res, next) {
 export async function downloadProductBulkTemplateAdmin(req, res, next) {
     if (!String(req.query?.sellerId || '').trim()) return sendError(res, 400, 'sellerId is required');
     return downloadProductBulkTemplate(req, res, next);
+}
+
+export async function exportProductsAdmin(req, res, next) {
+    if (!String(req.query?.sellerId || '').trim()) return sendError(res, 400, 'sellerId is required');
+    return downloadProductBulkTemplate(req, res, next, true);
 }
 
 export async function bulkUploadProductsExcelAdminController(req, res, next) {

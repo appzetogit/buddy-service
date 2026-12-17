@@ -6,6 +6,7 @@ import {
     bulkUploadFoodsRestaurant,
     bulkUploadAddonsRestaurant,
     downloadFoodTemplateRestaurant,
+    exportFoodsRestaurant,
     downloadAddonTemplateRestaurant,
 } from '../../shared/bulkImport.controller.js';
 import {
@@ -223,6 +224,7 @@ router.get('/restaurants/:id/addons', cacheResponse(600, 'restaurant_addons'), g
 router.post('/foods', authMiddleware, requireRestaurant, invMenu, createRestaurantFoodController);
 router.post('/foods/bulk', authMiddleware, requireRestaurant, invMenu, bulkCreateRestaurantFoodController);
 router.get('/foods/bulk-template', authMiddleware, requireRestaurant, downloadFoodTemplateRestaurant);
+router.get('/foods/bulk-export', authMiddleware, requireRestaurant, exportFoodsRestaurant);
 router.get('/foods/bulk-upload/:jobId', authMiddleware, requireRestaurant, bulkJobStatus);
 router.post('/foods/bulk-upload', authMiddleware, requireRestaurant, invMenu, bulkUpload.fields([{ name: 'file', maxCount: 1 }, { name: 'images', maxCount: 300 }]), bulkUploadFoodsRestaurant);
 router.patch('/foods/:id', authMiddleware, requireRestaurant, invMenu, updateRestaurantFoodController);

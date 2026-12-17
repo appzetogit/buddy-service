@@ -47,6 +47,7 @@ import {
 } from "../controllers/seller.controller.js";
 import {
   downloadProductBulkTemplate,
+  exportProductsSeller,
   bulkUploadProductsExcelController,
 } from "../controllers/bulkImport.controller.js";
 import { bulkUpload } from "../../../../middleware/bulkUpload.js";
@@ -112,6 +113,7 @@ router.get("/categories/tree", ...sellerOnly, getSellerCategoryTreeController);
 
 router.get("/products", ...sellerOnly, getSellerProductsController);
 router.get("/products/bulk-template", ...sellerOnly, downloadProductBulkTemplate);
+router.get("/products/bulk-export", ...sellerOnly, exportProductsSeller);
 router.get("/products/:productId", ...sellerOnly, getSellerProductByIdController);
 
 router.post("/products", ...sellerOnly, productUpload, createSellerProductController);

@@ -21,6 +21,7 @@ import {
     bulkUploadFoodsAdmin,
     bulkUploadAddonsAdmin,
     downloadFoodTemplateAdmin,
+    exportFoodsAdmin,
     downloadAddonTemplateAdmin,
 } from '../../shared/bulkImport.controller.js';
 import {
@@ -164,6 +165,7 @@ router.patch('/foods/:id/reject', invFood, foodApprovalController.rejectFoodItem
 
 // ----- Bulk Upload (Excel + images) -----
 router.get('/foods/bulk-template', downloadFoodTemplateAdmin);
+router.get('/foods/bulk-export', exportFoodsAdmin);
 // Customer-app "Launching soon" gate (admin switch)
 router.get('/launching-soon', launchingSoonAdminGet);
 router.put('/launching-soon', launchingSoonAdminSave);

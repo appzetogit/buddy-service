@@ -639,6 +639,12 @@ export const adminAPI = {
       responseType: "blob",
       contextModule: "admin",
     }),
+  getFoodBulkExport: (restaurantId) =>
+    apiClient.get("/food/admin/foods/bulk-export", {
+      params: { restaurantId },
+      responseType: "blob",
+      contextModule: "admin",
+    }),
   bulkUploadFoodsExcel: (formData, config = {}) => {
     formData.append("async", "true");
     return runBulkJob({
@@ -1567,6 +1573,11 @@ export const restaurantAPI = {
     }),
   getFoodBulkTemplate: () =>
     apiClient.get("/food/restaurant/foods/bulk-template", {
+      responseType: "blob",
+      contextModule: "restaurant",
+    }),
+  getFoodBulkExport: () =>
+    apiClient.get("/food/restaurant/foods/bulk-export", {
       responseType: "blob",
       contextModule: "restaurant",
     }),

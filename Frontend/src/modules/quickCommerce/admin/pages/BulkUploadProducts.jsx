@@ -45,21 +45,21 @@ export default function BulkUploadProducts() {
     })();
   }, []);
 
-  const downloadTemplate = async () => {
+  const downloadTemplate = async (existing = false) => {
     if (!sellerId) {
       toast.error('Please select a seller first');
       return;
     }
     try {
       setDownloadingTemplate(true);
-      const response = await adminApi.getProductBulkTemplate(sellerId);
+      const response = await (existing ? adminApi.getProductBulkExport(sellerId) : adminApi.getProductBulkTemplate(sellerId));
       const blob = new Blob([response.data], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `products-${sellerOptions.find((s) => s.id === sellerId)?.label || 'seller'}.xlsx`);
+      link.setAttribute('download', `${existing ? 'current-' : ''}products-${sellerOptions.find((s) => s.id === sellerId)?.label || 'seller'}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -154,15 +154,25 @@ export default function BulkUploadProducts() {
             <li>Download the excel template below and fill one row per product.</li>
             <li>Pick Category Path from the dropdown, and paste picture links in the Image URL columns.</li>
             <li>Upload the filled excel. Products with the same name are updated.</li>
+            <li>To change products already added (price, stock etc.), download the existing products, edit and upload it back. Rows are matched by Product ID, so keep that column.</li>
           </ol>
 
           <button
             type="button"
-            onClick={downloadTemplate}
+            onClick={() => downloadTemplate()}
             disabled={downloadingTemplate}
             className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700 transition-all disabled:opacity-50"
           >
             {downloadingTemplate ? 'Downloading…' : 'Download Excel Template'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => downloadTemplate(true)}
+            disabled={downloadingTemplate}
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 transition-all disabled:opacity-50"
+          >
+            {downloadingTemplate ? 'Downloading…' : 'Download Existing Items (to update)'}
           </button>
 
           <div>

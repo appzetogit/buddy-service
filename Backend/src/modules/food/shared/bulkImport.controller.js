@@ -28,12 +28,13 @@ async function runBulkImport(req, res, next, { kind, isAdmin, restaurantId }) {
     }
 }
 
-async function downloadTemplate(req, res, next, { kind, includeRestaurant }) {
+async function downloadTemplate(req, res, next, { kind, includeRestaurant, withItems = false }) {
     try {
         const restaurantId = includeRestaurant ? String(req.query?.restaurantId || '').trim() : req.user?.userId;
-        const buffer = await generateTemplateBuffer({ kind, includeRestaurant, restaurantId: restaurantId || undefined });
+        if (withItems && !restaurantId) return sendError(res, 400, 'Select a restaurant first');
+        const buffer = await generateTemplateBuffer({ kind, includeRestaurant, restaurantId: restaurantId || undefined, withItems });
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        res.setHeader('Content-Disposition', `attachment; filename="${kind}-bulk-upload-template.xlsx"`);
+        res.setHeader('Content-Disposition', `attachment; filename="${kind}-bulk-${withItems ? 'export' : 'upload-template'}.xlsx"`);
         res.send(Buffer.from(buffer));
     } catch (error) {
         next(error);
@@ -47,6 +48,8 @@ export const bulkUploadAddonsAdmin = (req, res, next) =>
     runBulkImport(req, res, next, { kind: 'addon', isAdmin: true });
 export const downloadFoodTemplateAdmin = (req, res, next) =>
     downloadTemplate(req, res, next, { kind: 'food', includeRestaurant: true });
+export const exportFoodsAdmin = (req, res, next) =>
+    downloadTemplate(req, res, next, { kind: 'food', includeRestaurant: true, withItems: true });
 export const downloadAddonTemplateAdmin = (req, res, next) =>
     downloadTemplate(req, res, next, { kind: 'addon', includeRestaurant: true });
 
@@ -57,5 +60,7 @@ export const bulkUploadAddonsRestaurant = (req, res, next) =>
     runBulkImport(req, res, next, { kind: 'addon', isAdmin: false, restaurantId: req.user?.userId });
 export const downloadFoodTemplateRestaurant = (req, res, next) =>
     downloadTemplate(req, res, next, { kind: 'food', includeRestaurant: false });
+export const exportFoodsRestaurant = (req, res, next) =>
+    downloadTemplate(req, res, next, { kind: 'food', includeRestaurant: false, withItems: true });
 export const downloadAddonTemplateRestaurant = (req, res, next) =>
     downloadTemplate(req, res, next, { kind: 'addon', includeRestaurant: false });

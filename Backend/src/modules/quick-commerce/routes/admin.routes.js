@@ -115,6 +115,7 @@ import {
 } from "../controllers/faq.controller.js";
 import {
   downloadProductBulkTemplateAdmin,
+  exportProductsAdmin,
   bulkUploadProductsExcelAdminController,
 } from "../seller/controllers/bulkImport.controller.js";
 import { bulkUpload } from "../../../middleware/bulkUpload.js";
@@ -147,6 +148,7 @@ router.delete("/categories/:categoryId", removeCategory);
 router.get("/products", getAdminProducts);
 // Must stay above /products/:productId, which would otherwise read "bulk-template" as a product id.
 router.get("/products/bulk-template", downloadProductBulkTemplateAdmin);
+router.get("/products/bulk-export", exportProductsAdmin);
 router.get("/products/:productId", getAdminProductById);
 router.post(
   "/products",

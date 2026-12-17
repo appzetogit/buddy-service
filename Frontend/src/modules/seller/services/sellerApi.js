@@ -73,6 +73,9 @@ export const sellerApi = {
   getProductBulkTemplate: () =>
     axiosInstance.get("/seller/products/bulk-template", { responseType: "blob" }),
 
+  getProductBulkExport: () =>
+    axiosInstance.get("/seller/products/bulk-export", { responseType: "blob" }),
+
   // Raw response (not run through call()) so callers get the same
   // { data: { created, failed, totalRows } } shape as the food module's bulk upload.
   bulkUploadProductsExcel: (formData, config = {}) => {

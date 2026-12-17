@@ -253,7 +253,19 @@ export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryR
         preview.push(view);
         try {
             if (!name) throw makeError('Product Name is required');
-            const existing = await SellerProduct.findOne({ sellerId, name: exactCi(name) }).lean();
+            // Product ID (from "Download existing items") wins over the name, so a row can rename its product.
+            const productId = String(row.productid || '').trim();
+            let existing;
+            if (productId) {
+                existing = /^[a-f\d]{24}$/i.test(productId) ? await SellerProduct.findOne({ _id: productId, sellerId }).lean() : null;
+                if (!existing) throw makeError(`Product ID "${productId}" not found for this seller`);
+                if (norm(name) !== norm(existing.name)
+                    && await SellerProduct.exists({ sellerId, _id: { $ne: existing._id }, name: exactCi(name) })) {
+                    throw makeError(`Another product is already named "${name}"`);
+                }
+            } else {
+                existing = await SellerProduct.findOne({ sellerId, name: exactCi(name) }).lean();
+            }
             const path = pathText ? resolvePath(pathText, docs, allPaths) : { issues: [], found: [], missing: [] };
             const { body, files } = await buildRowPayload(row, imagesMap, path.issues, pathText, existing, dryRun);
             const waiting = path.missing.length > 0 || path.found.some((d) => !isSelectable(d));
@@ -297,7 +309,7 @@ export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryR
     return { dryRun, ok, created, updated, failed, rows: preview, newCategories: [...newCategories], totalRows: rows.length };
 }
 
-export async function generateSellerTemplateBuffer(sellerId) {
+export async function generateSellerTemplateBuffer(sellerId, { withItems = false } = {}) {
     const seller = sellerId ? await Seller.findById(sellerId).select('shopName name').lean() : null;
     if (sellerId && !seller) throw makeError('Seller not found');
     const shopName = seller?.shopName || seller?.name || '';
@@ -307,7 +319,8 @@ export async function generateSellerTemplateBuffer(sellerId) {
     const headers = [
         'Product Name', 'Description', 'Brand', 'Category Path', 'Tags',
         'Price', 'Sale Price', 'Stock', 'Variant Label', 'Image URLs',
-        'Variants', 'Variant Image URLs'
+        'Variants', 'Variant Image URLs',
+        ...(withItems ? ['Product ID'] : []),
     ];
     sheet.addRow(headers);
     sheet.getRow(1).font = { bold: true };
@@ -327,6 +340,31 @@ export async function generateSellerTemplateBuffer(sellerId) {
     ].forEach((line) => notes.addRow([line]));
     notes.getColumn(1).width = 110;
 
+    if (withItems) {
+        notes.addRow(['This file holds the current products. Change any cell and upload it back; blank cells keep the current value.']);
+        notes.addRow(['Product ID (last column) must stay as it is: it is how each row finds its product. You may rename a product by editing Product Name.']);
+        notes.addRow(['Delete the whole row to skip a product; a row without Product ID is added as a new product (or matched by name).']);
+        const products = await SellerProduct.find({ sellerId }).sort({ name: 1 }).limit(MAX_BULK_ROWS).lean();
+        const cats = await QuickCategory.find({ _id: { $in: products.flatMap((p) => [p.headerId, p.categoryId, p.subcategoryId]).filter(Boolean) } }).select('name').lean();
+        const catName = new Map(cats.map((c) => [String(c._id), c.name]));
+        for (const p of products) {
+            const vs = p.variants || [];
+            const multi = vs.length > 1;
+            const one = vs[0] || {};
+            const cell = (v) => [v.name, v.price, v.salePrice || '', v.stock ?? 0].join(':');
+            sheet.addRow([
+                p.name, p.description || '', p.brand || '',
+                [p.headerId, p.categoryId, p.subcategoryId].filter(Boolean).map((id) => catName.get(String(id))).filter(Boolean).join(' > '),
+                (p.tags || []).join(', '),
+                multi ? '' : one.price ?? '', multi ? '' : one.salePrice || '', multi ? '' : one.stock ?? '', multi ? '' : (one.name === 'Default' ? '' : one.name || ''),
+                multi ? '' : (one.images?.length ? one.images : p.images || []).join(', '),
+                multi ? vs.map(cell).join(';') : '',
+                multi ? vs.map((v) => (v.images || []).join(',')).join('|') : '',
+                String(p._id),
+            ]);
+        }
+        sheet.getColumn(headers.length).width = 28;
+    }
     addDropdown(workbook, sheet, headers.indexOf('Category Path') + 1, [...(await listCategoryPaths()).values()].map((p) => p.label), { allowOther: true });
     if (seller) markTemplateOwner(workbook, sellerId, shopName);
 
