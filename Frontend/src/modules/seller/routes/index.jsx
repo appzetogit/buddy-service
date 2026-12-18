@@ -28,6 +28,7 @@ import {
 } from "react-icons/hi2";
 
 const Dashboard = React.lazy(() => import("../pages/Dashboard"));
+const SellerBilling = React.lazy(() => import("../pages/SellerBilling"));
 const ProductManagement = React.lazy(
   () => import("../pages/ProductManagement"),
 );
@@ -80,6 +81,11 @@ const navItems = [
     path: "/seller/earnings",
     icon: HiOutlineCurrencyDollar,
   },
+  {
+    label: "Buddy Billing",
+    path: "/seller/billing",
+    icon: HiOutlineCreditCard,
+  },
   { label: "Ratings", path: "/seller/ratings", icon: HiOutlineStar },
   { label: "Profile", path: "/seller/profile", icon: HiOutlineUser },
   { label: "Notifications", path: "/seller/notifications", icon: HiOutlineInbox },
@@ -106,6 +112,7 @@ const SellerWorkspace = () => (
       <Route path="analytics" element={<Analytics />} />
       <Route path="transactions" element={<Transactions />} />
       <Route path="earnings" element={<Earnings />} />
+      <Route path="billing" element={<SellerBilling />} />
       <Route path="withdrawals" element={<Withdrawals />} />
       <Route path="coupons" element={<Coupons />} />
       <Route path="profile" element={<Profile />} />

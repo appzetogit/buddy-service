@@ -89,6 +89,14 @@ const Earnings = () => {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
+              type="button"
+              onClick={() => navigate("/seller/billing")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm"
+            >
+              <IndianRupee className="w-3.5 h-3.5" />
+              Buddy Billing
+            </button>
+            <button
               onClick={() => {
                 try {
                   const ledger = Array.isArray(data?.ledger) ? data.ledger : [];

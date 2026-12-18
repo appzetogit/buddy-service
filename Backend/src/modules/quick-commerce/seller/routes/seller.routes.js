@@ -188,6 +188,15 @@ router.put("/returns/:orderId/reject", ...sellerOnly, rejectSellerReturnControll
 router.post("/returns/:orderId/request-pickup", ...sellerOnly, requestSellerReturnPickupController);
 
 router.get("/earnings", ...sellerOnly, getSellerEarningsController);
+router.get("/billing", ...sellerOnly, async (req, res, next) => {
+  try {
+    const { getSellerBuddyBilling } = await import("../../../common/statement/buddyBilling.service.js");
+    const data = await getSellerBuddyBilling(req.user?.userId, req.query || {});
+    return res.status(200).json({ success: true, message: "Buddy billing fetched", data });
+  } catch (err) {
+    next(err);
+  }
+});
 router.get("/withdrawal-settings", ...sellerOnly, getSellerWithdrawalSettingsController);
 router.post("/withdrawals", ...sellerOnly, requestSellerWithdrawalController);
 router.get("/stats", ...sellerOnly, getSellerStatsController);

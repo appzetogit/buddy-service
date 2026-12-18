@@ -174,6 +174,15 @@ router.get('/outlet-timings', authMiddleware, requireRestaurant, getCurrentResta
 router.put('/outlet-timings', authMiddleware, requireRestaurant, invMenu, upsertCurrentRestaurantOutletTimingsController);
 router.get('/finance/statement', authMiddleware, requireRestaurant, getRestaurantStatementController);
 router.get('/finance', authMiddleware, requireRestaurant, getRestaurantFinanceController);
+router.get('/billing', authMiddleware, requireRestaurant, async (req, res, next) => {
+    try {
+        const { getRestaurantBuddyBilling } = await import('../../../common/statement/buddyBilling.service.js');
+        const data = await getRestaurantBuddyBilling(req.user.userId, req.query || {});
+        return res.status(200).json({ success: true, message: 'Buddy billing fetched', data });
+    } catch (error) {
+        next(error);
+    }
+});
 router.get('/dashboard', authMiddleware, requireRestaurant, getRestaurantDashboardController);
 router.post('/withdraw', authMiddleware, requireRestaurant, createWithdrawalRequestController);
 router.get('/withdrawals', authMiddleware, requireRestaurant, listMyWithdrawalsController);

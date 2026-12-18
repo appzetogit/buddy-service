@@ -801,7 +801,14 @@ export default function HubFinance() {
               })()}
             </p>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => navigate(`${RESTAURANT_BASE}/billing`)}
+              className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
+            >
+              Buddy Billing
+            </button>
             <button
               type="button"
               className="rounded-xl border border-[var(--rt-border)] p-2 hover:bg-gray-50"
