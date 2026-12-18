@@ -807,7 +807,7 @@ export default function HubFinance() {
               onClick={() => navigate(`${RESTAURANT_BASE}/billing`)}
               className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
             >
-              Buddy Billing
+              Billing &amp; Settlement
             </button>
             <button
               type="button"

@@ -94,7 +94,7 @@ const Earnings = () => {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm"
             >
               <IndianRupee className="w-3.5 h-3.5" />
-              Buddy Billing
+              Billing &amp; Settlement
             </button>
             <button
               onClick={() => {

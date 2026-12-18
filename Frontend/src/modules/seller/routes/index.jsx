@@ -82,7 +82,7 @@ const navItems = [
     icon: HiOutlineCurrencyDollar,
   },
   {
-    label: "Buddy Billing",
+    label: "Billing & Settlement",
     path: "/seller/billing",
     icon: HiOutlineCreditCard,
   },

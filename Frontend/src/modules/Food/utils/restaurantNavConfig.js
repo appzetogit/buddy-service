@@ -92,6 +92,7 @@ const SIDEBAR_SECTIONS_ALL = [
     items: [
       { id: "delivery", label: "Delivery", icon: Truck, route: `${RESTAURANT_BASE}/delivery-settings` },
       { id: "finance", label: "Accounting", icon: IndianRupee, route: `${RESTAURANT_BASE}/hub-finance` },
+      { id: "billing", label: "Billing & Settlement", icon: Receipt, route: `${RESTAURANT_BASE}/billing` },
       { id: "feedback", label: "Feedback", icon: MessageSquare, route: `${RESTAURANT_BASE}/feedback` },
     ],
   },

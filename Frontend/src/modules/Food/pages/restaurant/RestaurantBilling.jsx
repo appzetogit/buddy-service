@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import apiClient from "@/services/api/axios";
+import axiosInstance from "@core/api/axios";
 import BuddyBillingView from "@/shared/components/BuddyBillingView";
 
 export default function RestaurantBilling() {
@@ -11,12 +11,12 @@ export default function RestaurantBilling() {
   const fetchBilling = useCallback(async (selectedPeriod) => {
     try {
       setLoading(true);
-      const res = await apiClient.get("/food/restaurant/billing", {
+      const res = await axiosInstance.get("/food/restaurant/billing", {
         params: { period: selectedPeriod },
       });
-      setData(res?.data?.data || null);
+      setData(res?.data?.data || res?.data?.result || null);
     } catch (err) {
-      toast.error(err?.response?.data?.message || "Failed to load Buddy Billing");
+      toast.error(err?.response?.data?.message || "Failed to load Restaurant Billing");
     } finally {
       setLoading(false);
     }
@@ -28,12 +28,13 @@ export default function RestaurantBilling() {
 
   return (
     <BuddyBillingView
+      title="Restaurant Billing & Settlement"
       data={data}
       loading={loading}
       period={period}
       onPeriodChange={setPeriod}
-      backPath="/restaurant/hub-finance"
-      supportPath="/restaurant/help-centre/support"
+      backPath="/food/restaurant/hub-finance"
+      supportPath="/food/restaurant/help-centre/support"
     />
   );
 }

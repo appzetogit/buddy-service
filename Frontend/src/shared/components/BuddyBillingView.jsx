@@ -37,6 +37,7 @@ function BreakdownRow({ label, amount, negative = false, hint = "" }) {
 }
 
 export default function BuddyBillingView({
+  title = "Billing & Settlement",
   data,
   loading,
   period,
@@ -53,7 +54,7 @@ export default function BuddyBillingView({
       let y = 18;
       doc.setFont("helvetica", "bold");
       doc.setFontSize(18);
-      doc.text("Buddy Billing Statement", 14, y);
+      doc.text(title, 14, y);
       y += 7;
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
@@ -133,9 +134,9 @@ export default function BuddyBillingView({
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-bold text-slate-900 truncate">Buddy Billing</h1>
+              <h1 className="text-base sm:text-lg font-bold text-slate-900 truncate">{title}</h1>
               <p className="text-xs text-slate-500 truncate">
-                {partnerLabel} | ID: {data?.partnerCode || "..."} ({data?.ordersCount ?? 0} delivered orders)
+                {data?.partnerName ? `${data.partnerName} | ` : `${partnerLabel} | `}ID: {data?.partnerCode || "..."} ({data?.ordersCount ?? 0} delivered orders)
               </p>
             </div>
           </div>
@@ -179,7 +180,12 @@ export default function BuddyBillingView({
         ) : (
           <>
             {/* Green Hero Card (NET SETTLEMENT) */}
-            <div className="rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-700 text-white p-5 shadow-lg">
+            <div
+              className="rounded-2xl text-white p-5 shadow-lg"
+              style={{
+                background: "linear-gradient(135deg, #059669 0%, #047857 55%, #0f766e 100%)",
+              }}
+            >
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-100">
