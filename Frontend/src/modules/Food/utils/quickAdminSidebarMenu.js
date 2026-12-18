@@ -7,6 +7,13 @@ export const quickAdminSidebarMenu = [
     icon: "LayoutDashboard",
   },
   {
+    type: "link",
+    label: "Point of Sale",
+    permissionKey: "sellers",
+    path: "/admin/quick-commerce/point-of-sale",
+    icon: "CreditCard",
+  },
+  {
     type: "section",
     label: "CORE MANAGEMENT",
     permissionKey: "core_management",

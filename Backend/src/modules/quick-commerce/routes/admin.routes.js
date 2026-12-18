@@ -113,6 +113,7 @@ import {
   updateFaq,
   deleteFaq,
 } from "../controllers/faq.controller.js";
+import { getSellerPosAnalytics } from "../controllers/sellerPos.controller.js";
 import { quickUpdateProducts } from "../controllers/quickUpdate.controller.js";
 import {
   downloadProductBulkTemplateAdmin,
@@ -229,6 +230,7 @@ router.patch("/support-tickets/:id", updateAdminSupportTicketController);
 router.get("/seller-requests", getAdminSellerRequests);
 router.put("/seller-requests/:sellerId/approve", approveAdminSellerRequest);
 router.put("/seller-requests/:sellerId/reject", rejectAdminSellerRequest);
+router.get("/sellers/:id/pos-analytics", getSellerPosAnalytics);
 const sellerDocs = verificationHandlers("seller");
 router.get("/sellers/:id/verification", sellerDocs.get);
 router.put("/sellers/:id/verification/:key", sellerDocs.save);

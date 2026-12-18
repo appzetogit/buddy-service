@@ -256,8 +256,7 @@ export default function HubFinance() {
   const invoiceSummary = useMemo(() => {
     const earnings = invoiceOrders.reduce((sum, order) => sum + (order.payout || order.restaurantEarning || 0), 0)
     const commission = invoiceOrders.reduce((sum, order) => sum + (order.commission || 0), 0)
-    const gross = invoiceOrders.reduce((sum, order) => sum + (order.totalAmount || order.orderTotal || 0), 0)
-    return { earnings, commission, gross, count: invoiceOrders.length }
+    return { earnings, commission, count: invoiceOrders.length }
   }, [invoiceOrders])
 
   const handleViewDetails = () => {
@@ -611,9 +610,8 @@ export default function HubFinance() {
                   <th style="width: 14%;">Cycle</th>
                   <th style="width: 15%;">Order ID</th>
                   <th style="width: 12%;">Date</th>
-                  <th style="width: 28%;">Items</th>
+                  <th style="width: 39%;">Items</th>
                   <th style="width: 8%;">Qty</th>
-                  <th style="width: 11%;">Amount</th>
                   <th style="width: 12%;">Earning</th>
                 </tr>
               </thead>
@@ -622,7 +620,6 @@ export default function HubFinance() {
                   const orderDate = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN') : (order.deliveredAt ? new Date(order.deliveredAt).toLocaleDateString('en-IN') : 'N/A')
                   const foodItems = order.foodNames || (order.items && order.items.map(item => item.name).join(', ')) || 'N/A'
                   const itemQuantities = order.items ? order.items.map(item => (item.quantity || 1).toString()).join(', ') : 'N/A'
-                  const orderAmount = order.totalAmount || order.orderTotal || order.amount || 0
                   const earning = order.payout || order.restaurantEarning || 0
                   
                   return `
@@ -632,7 +629,6 @@ export default function HubFinance() {
                       <td>${orderDate}</td>
                       <td>${foodItems}</td>
                       <td>${itemQuantities}</td>
-                      <td>₹${orderAmount.toFixed(2)}</td>
                       <td>₹${earning.toFixed(2)}</td>
                     </tr>
                   `
@@ -641,7 +637,7 @@ export default function HubFinance() {
               <tfoot>
                 <tr style="background-color: #e8f5e9; font-weight: bold;">
                   <td colspan="5" style="text-align: right;">Total Earnings:</td>
-                  <td colspan="2">₹${reportData.allOrders.reduce((sum, order) => sum + (order.payout || order.restaurantEarning || 0), 0).toFixed(2)}</td>
+                  <td>₹${reportData.allOrders.reduce((sum, order) => sum + (order.payout || order.restaurantEarning || 0), 0).toFixed(2)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -1247,10 +1243,6 @@ export default function HubFinance() {
                 <div className="rounded-md bg-gray-50 p-3">
                   <p className="text-xs text-gray-600">Commission</p>
                   <p className="text-base font-semibold text-gray-900">₹{invoiceSummary.commission.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-                </div>
-                <div className="rounded-md bg-gray-50 p-3">
-                  <p className="text-xs text-gray-600">Gross amount</p>
-                  <p className="text-base font-semibold text-gray-900">₹{invoiceSummary.gross.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                 </div>
               </div>
             </PanelSurface>

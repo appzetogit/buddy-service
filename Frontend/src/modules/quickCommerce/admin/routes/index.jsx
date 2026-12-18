@@ -12,6 +12,7 @@ const Level2Categories = React.lazy(() => import("../pages/categories/Level2Cate
 const SubCategories = React.lazy(() => import("../pages/categories/SubCategories"))
 const CategoryHierarchy = React.lazy(() => import("../pages/categories/CategoryHierarchy"))
 const ProductManagement = React.lazy(() => import("../pages/ProductManagement"))
+const PointOfSale = React.lazy(() => import("../pages/PointOfSale"))
 const MenuManager = React.lazy(() => import("../pages/MenuManager"))
 const BulkUploadProducts = React.lazy(() => import("../pages/BulkUploadProducts"))
 const ActiveSellers = React.lazy(() => import("../pages/ActiveSellers"))
@@ -59,6 +60,7 @@ function QuickCommerceAdminRoutesInner() {
       <Route path="/display-order" element={<DisplayOrder />} />
       <Route path="/top-riders" element={<TopRiders />} />
       <Route path="/driver-search-time" element={<DriverSearchTime />} />
+      <Route path="/point-of-sale" element={<PointOfSale />} />
       <Route path="/menu-manager" element={<MenuManager />} />
       <Route path="/products/bulk-upload" element={<BulkUploadProducts />} />
       <Route path="/zone-setup" element={<QuickZoneSetup />} />

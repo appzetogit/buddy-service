@@ -488,6 +488,7 @@ export const adminApi = {
   retryReturnDispatch: (returnId) =>
     axiosInstance.post(`/quick-commerce/admin/returns/${returnId}/dispatch`),
   getReturnFinanceReport: () => axiosInstance.get('/quick-commerce/admin/finance/returns/report'),
+  getSellerPosAnalytics: (sellerId) => axiosInstance.get(`/quick-commerce/admin/sellers/${sellerId}/pos-analytics`),
   getSellerFinanceLedger: (sellerId, params = {}) =>
     axiosInstance.get(`/quick-commerce/admin/finance/sellers/${sellerId}/ledger`, { params }),
 };
