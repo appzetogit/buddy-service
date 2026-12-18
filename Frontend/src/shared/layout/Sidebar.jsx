@@ -42,7 +42,7 @@ const SidebarItem = ({
           onMouseLeave={onMouseLeave}
           title={collapsed ? item.label : undefined}
           className={cn(
-            "w-full flex items-center rounded-lg py-2 transition-all duration-200 group relative overflow-hidden",
+            "w-full flex items-center rounded-xl py-1.5 transition-all duration-200 group relative overflow-hidden",
             collapsed ? "justify-center px-1.5" : "justify-between px-3",
             isChildActive || isOpen
               ? (isLightSidebar
@@ -63,7 +63,7 @@ const SidebarItem = ({
               {item.icon && <item.icon className="h-4 w-4" />}
             </div>
             {!collapsed && (
-              <span className="text-xs font-semibold tracking-tight">
+              <span className="text-sm font-medium">
                 {item.label}
               </span>
             )}
@@ -124,11 +124,11 @@ const SidebarItem = ({
       title={collapsed ? item.label : undefined}
       className={({ isActive }) =>
         cn(
-          "flex items-center rounded-lg py-2 transition-all duration-200 group relative overflow-hidden",
+          "flex items-center rounded-xl py-1.5 transition-all duration-200 group relative overflow-hidden",
           collapsed ? "justify-center px-1.5" : "space-x-2.5 px-3",
           isActive
             ? (isSellerPanel
-                ? cn("bg-green-50/90 text-green-600 font-semibold", !collapsed && "border-r-2 border-green-600")
+                ? cn("bg-green-50 text-green-800 font-semibold", !collapsed && "border-r-4 border-green-600")
                 : "bg-primary text-white shadow-xs")
             : (isLightSidebar ? "text-slate-700 hover:text-[#1c1c1e] hover:bg-slate-50/80" : "text-gray-400 hover:text-white"),
         )
@@ -147,7 +147,7 @@ const SidebarItem = ({
             {item.icon && <item.icon className="h-4 w-4" />}
           </div>
           {!collapsed && (
-            <span className="text-xs font-semibold tracking-tight z-10">
+            <span className="text-sm font-medium z-10">
               {item.label}
             </span>
           )}
@@ -303,7 +303,7 @@ const SidebarContent = ({
             }}
             title="Sign out"
             className={cn(
-              "w-full flex items-center rounded-lg py-2 transition-all duration-200 group",
+              "w-full flex items-center rounded-xl py-1.5 transition-all duration-200 group",
               collapsed ? "justify-center px-1.5" : "justify-start gap-2.5 px-3",
               isLightSidebar
                 ? "text-rose-600 hover:bg-rose-50 hover:text-rose-700"
@@ -321,7 +321,7 @@ const SidebarContent = ({
               <HiOutlineArrowRightOnRectangle className="h-4 w-4" />
             </div>
             {!collapsed && (
-              <span className="text-xs font-semibold tracking-tight">Sign out</span>
+              <span className="text-sm font-medium">Sign out</span>
             )}
           </button>
         </div>

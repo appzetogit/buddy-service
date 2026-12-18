@@ -121,20 +121,21 @@ export default function RestaurantSidebar({ isOpen = false, onClose }) {
                         type="button"
                         onClick={() => handleNavigate(item.route)}
                         className={`
-                          flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-medium transition
+                          flex w-full items-center gap-3 rounded-xl px-2.5 py-1.5 text-left text-sm font-medium transition
                           ${isActive ? "rt-nav-active" : "rt-nav-idle"}
                         `}
                       >
                         <span
-                          className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                             isActive
-                              ? "bg-white text-[var(--rt-primary-strong)] shadow-sm"
-                              : "bg-[var(--rt-surface-muted)] text-gray-600"
+                              ? "bg-green-600 text-white"
+                              : "bg-neutral-100 text-neutral-500"
                           }`}
                         >
-                          <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                          <Icon className="h-4 w-4" />
                         </span>
-                        <span>{item.label}</span>
+                        <span className="flex-1">{item.label}</span>
+                        {isActive && <span className="h-5 w-1 shrink-0 rounded-full bg-green-600" />}
                       </button>
                     </li>
                   )

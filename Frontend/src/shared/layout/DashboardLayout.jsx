@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import Sidebar from './Sidebar';
+import usePanelLook from '@/shared/hooks/usePanelLook';
 import Topbar from './Topbar';
 import BottomNav from './BottomNav';
 import { sellerApi } from '@/modules/seller/services/sellerApi';
@@ -552,7 +553,7 @@ const DashboardLayout = ({ children, navItems, title }) => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 relative overflow-x-hidden seller-theme-scope">
+        <div className="admin-shell min-h-screen bg-slate-50 relative overflow-x-hidden seller-theme-scope">
             {/* Premium Ambient Background Glow */}
             <div className="fixed top-[-20%] left-[-10%] w-[50%] h-[50%] bg-green-600/15 rounded-full blur-[140px] -z-10 animate-pulse pointer-events-none" style={{ animationDuration: '8s' }}></div>
             <div className="fixed bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-green-600/15 rounded-full blur-[140px] -z-10 animate-pulse pointer-events-none" style={{ animationDelay: '4s', animationDuration: '10s' }}></div>
@@ -572,7 +573,7 @@ const DashboardLayout = ({ children, navItems, title }) => {
                     : "pl-80"
             )}>
                 <Topbar onMenuClick={() => setIsSidebarOpen(true)} />
-                <main className={cn("min-h-screen", (role === "admin" || role === "seller") ? (role === "seller" ? "pt-[7.25rem] md:pt-6 pb-28 md:pb-8" : "pt-20 md:pt-6 pb-28 md:pb-8") : "pt-20")}>
+                <main className={cn("admin-food-look min-h-screen", (role === "admin" || role === "seller") ? (role === "seller" ? "pt-[7.25rem] md:pt-6 pb-28 md:pb-8" : "pt-20 md:pt-6 pb-28 md:pb-8") : "pt-20")}>
                     <div className="w-full ">
                         <SellerOrdersContext.Provider
                             value={{

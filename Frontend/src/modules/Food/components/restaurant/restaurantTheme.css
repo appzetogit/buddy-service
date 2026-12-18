@@ -35,8 +35,9 @@
 }
 
 .restaurant-theme .rt-nav-active {
-  background: var(--rt-primary-soft);
-  color: var(--rt-primary-strong);
+  background: #f0fdf4;
+  color: #166534;
+  font-weight: 600;
 }
 
 .restaurant-theme .rt-nav-idle {

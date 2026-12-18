@@ -5,13 +5,13 @@
    white rounded cards with a faint green-grey border, rounded inputs, quiet uppercase table headers.
 
    Colours only: nothing in the pages is removed or rewritten. Every rule starts with
-   `html.admin-brand-theme`, a class AdminLayout puts on <html> only while an admin screen is open
+   `html:is(.admin-brand-theme, .mgr-look)`, a class AdminLayout puts on <html> only while an admin screen is open
    (so dialogs/dropdowns in portals follow too, and the customer, restaurant, rider and seller apps
    are untouched). Load order matters: this file comes after admin-food-look and admin-brand-theme.
    Delete the import in AdminLayout to go back to the previous look.
    ========================================================================== */
 
-html.admin-brand-theme {
+html:is(.admin-brand-theme, .mgr-look) {
   --mgr-bg-top: #e4f3de;
   --mgr-bg-mid: #f0f8ec;
   --mgr-bg-bottom: #f6faf4;
@@ -20,43 +20,43 @@ html.admin-brand-theme {
 }
 
 /* ---------- Page background ---------- */
-html.admin-brand-theme .admin-shell {
+html:is(.admin-brand-theme, .mgr-look) .admin-shell {
   background: linear-gradient(180deg, var(--mgr-bg-top) 0%, var(--mgr-bg-mid) 38%, var(--mgr-bg-bottom) 100%);
 }
 /* A page's own full-height wrapper must not paint a flat grey over the gradient */
-html.admin-brand-theme main :is([class~="min-h-screen"], [class~="min-h-full"], [class~="h-full"]):is(
+html:is(.admin-brand-theme, .mgr-look) main :is([class~="min-h-screen"], [class~="min-h-full"], [class~="h-full"]):is(
   [class~="bg-slate-50"], [class~="bg-gray-50"], [class~="bg-neutral-50"], [class~="bg-slate-100"],
   [class~="bg-gray-100"], [class~="bg-neutral-100"], [class~="bg-neutral-200"], [class~="bg-stone-50"]) {
   background: transparent;
 }
 
 /* ---------- Cards ---------- */
-html.admin-brand-theme main [class~="bg-white"]:is([class~="rounded-xl"], [class~="rounded-2xl"], [class~="rounded-3xl"], [class*="rounded-[2"], [class*="rounded-[3"]) {
+html:is(.admin-brand-theme, .mgr-look) main [class~="bg-white"]:is([class~="rounded-xl"], [class~="rounded-2xl"], [class~="rounded-3xl"], [class*="rounded-[2"], [class*="rounded-[3"]) {
   border-radius: 1rem !important;
 }
-html.admin-brand-theme main [class~="bg-white"]:is([class~="rounded-xl"], [class~="rounded-2xl"], [class~="rounded-3xl"], [class*="rounded-[2"], [class*="rounded-[3"]):is([class~="border"], [class*="border-"]) {
+html:is(.admin-brand-theme, .mgr-look) main [class~="bg-white"]:is([class~="rounded-xl"], [class~="rounded-2xl"], [class~="rounded-3xl"], [class*="rounded-[2"], [class*="rounded-[3"]):is([class~="border"], [class*="border-"]) {
   border-color: var(--mgr-border);
   box-shadow: var(--mgr-card-shadow);
 }
 
 /* ---------- Form controls (pages and dialogs) ---------- */
-html.admin-brand-theme :is(main, [role="dialog"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+html:is(.admin-brand-theme, .mgr-look) :is(main, [role="dialog"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
   border-radius: 0.75rem;
   border-color: #dfe7dc;
   background-color: #ffffff;
 }
-html.admin-brand-theme :is(main, [role="dialog"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea):focus {
+html:is(.admin-brand-theme, .mgr-look) :is(main, [role="dialog"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea):focus {
   border-color: #16a34a;
   box-shadow: 0 0 0 3px rgb(22 163 74 / 0.15);
   outline: none;
 }
-html.admin-brand-theme :is(main, [role="dialog"]) :is(input[type="checkbox"], input[type="radio"]) {
+html:is(.admin-brand-theme, .mgr-look) :is(main, [role="dialog"]) :is(input[type="checkbox"], input[type="radio"]) {
   accent-color: #16a34a;
 }
 
 /* ---------- Tables: quiet uppercase headers, soft rows ---------- */
-html.admin-brand-theme main table thead th,
-html.admin-brand-theme main table th {
+html:is(.admin-brand-theme, .mgr-look) main table thead th,
+html:is(.admin-brand-theme, .mgr-look) main table th {
   background-color: transparent;
   color: #6b7280;
   font-size: 11px;
@@ -64,22 +64,22 @@ html.admin-brand-theme main table th {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-html.admin-brand-theme main table :is(td, th) { border-color: #eef3ec; }
-html.admin-brand-theme main table tbody tr:hover > td { background-color: #f7fbf5; }
+html:is(.admin-brand-theme, .mgr-look) main table :is(td, th) { border-color: #eef3ec; }
+html:is(.admin-brand-theme, .mgr-look) main table tbody tr:hover > td { background-color: #f7fbf5; }
 
 /* ---------- Primary buttons: the black "call to action" becomes brand green ---------- */
-html.admin-brand-theme :is(main, [role="dialog"]) button:is(
+html:is(.admin-brand-theme, .mgr-look) :is(main, [role="dialog"]) button:is(
   [class~="bg-slate-900"], [class~="bg-gray-900"], [class~="bg-neutral-900"], [class~="bg-zinc-900"], [class~="bg-black"]):not(:disabled) {
   background-color: #16a34a;
   color: #ffffff;
 }
-html.admin-brand-theme :is(main, [role="dialog"]) button:is(
+html:is(.admin-brand-theme, .mgr-look) :is(main, [role="dialog"]) button:is(
   [class~="bg-slate-900"], [class~="bg-gray-900"], [class~="bg-neutral-900"], [class~="bg-zinc-900"], [class~="bg-black"]):not(:disabled):hover {
   background-color: #15803d;
 }
 
 /* ---------- Tabs / pills that were black when active ---------- */
-html.admin-brand-theme main :is([class~="bg-slate-900"], [class~="bg-gray-900"], [class~="bg-neutral-900"]):is(a, span, div):is([class~="text-white"]):is([class~="rounded-full"], [class~="rounded-lg"], [class~="rounded-xl"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is([class~="bg-slate-900"], [class~="bg-gray-900"], [class~="bg-neutral-900"]):is(a, span, div):is([class~="text-white"]):is([class~="rounded-full"], [class~="rounded-lg"], [class~="rounded-xl"]) {
   background-color: #16a34a;
 }
 
@@ -88,82 +88,82 @@ html.admin-brand-theme main :is([class~="bg-slate-900"], [class~="bg-gray-900"],
    ========================================================================== */
 
 /* ---------- Font: Inter everywhere in admin (Inter is already loaded in index.html) ---------- */
-html.admin-brand-theme :is(main, header, aside, [role="dialog"], [role="menu"], [data-radix-popper-content-wrapper]),
-html.admin-brand-theme :is(main, header, aside, [role="dialog"], [role="menu"], [data-radix-popper-content-wrapper]) *:not(code, pre, kbd, [class~="font-mono"]) {
+html:is(.admin-brand-theme, .mgr-look) :is(main, header, aside, [role="dialog"], [role="menu"], [data-radix-popper-content-wrapper]),
+html:is(.admin-brand-theme, .mgr-look) :is(main, header, aside, [role="dialog"], [role="menu"], [data-radix-popper-content-wrapper]) *:not(code, pre, kbd, [class~="font-mono"]) {
   font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
 }
-html.admin-brand-theme main { color: #1f2937; letter-spacing: -0.005em; }
+html:is(.admin-brand-theme, .mgr-look) main { color: #1f2937; letter-spacing: -0.005em; }
 
 /* ---------- Headings ---------- */
-html.admin-brand-theme main :is(h1) {
+html:is(.admin-brand-theme, .mgr-look) main :is(h1) {
   font-size: 1.75rem;
   line-height: 1.2;
   font-weight: 800;
   color: #111827;
   letter-spacing: -0.02em;
 }
-html.admin-brand-theme main :is(h2, h3):not([class*="text-white"]) { color: #111827; font-weight: 700; }
-html.admin-brand-theme main :is(h1, h2) + p,
-html.admin-brand-theme main h1 ~ p:first-of-type { color: #6b7280; }
+html:is(.admin-brand-theme, .mgr-look) main :is(h2, h3):not([class*="text-white"]) { color: #111827; font-weight: 700; }
+html:is(.admin-brand-theme, .mgr-look) main :is(h1, h2) + p,
+html:is(.admin-brand-theme, .mgr-look) main h1 ~ p:first-of-type { color: #6b7280; }
 
 /* ---------- Cards: any white padded block with a border or shadow (rounded-md/lg/xl/2xl...) ---------- */
-html.admin-brand-theme main :is(div, section, article, form, li, aside)[class~="bg-white"]:is([class*="rounded-md"], [class*="rounded-lg"], [class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-["]):not([class*="rounded-full"]):is([class*="border"], [class*="shadow"]):is([class*="p-"], [class*="px-"], [class~="overflow-hidden"], [class~="overflow-x-auto"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, form, li, aside)[class~="bg-white"]:is([class*="rounded-md"], [class*="rounded-lg"], [class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-["]):not([class*="rounded-full"]):is([class*="border"], [class*="shadow"]):is([class*="p-"], [class*="px-"], [class~="overflow-hidden"], [class~="overflow-x-auto"]) {
   border-radius: 1rem !important;
   border: 1px solid var(--mgr-border) !important;
   box-shadow: var(--mgr-card-shadow) !important;
 }
 
 /* Coloured status/stat cards keep their tint but get the same shape */
-html.admin-brand-theme main :is(div, section, article)[class*="rounded-xl"]:is([class*="bg-red-50"], [class*="bg-green-50"], [class*="bg-amber-50"], [class*="bg-yellow-50"], [class*="bg-orange-50"], [class*="bg-blue-50"], [class*="bg-emerald-50"]):is([class*="border"], [class*="p-"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article)[class*="rounded-xl"]:is([class*="bg-red-50"], [class*="bg-green-50"], [class*="bg-amber-50"], [class*="bg-yellow-50"], [class*="bg-orange-50"], [class*="bg-blue-50"], [class*="bg-emerald-50"]):is([class*="border"], [class*="p-"]) {
   border-radius: 1rem !important;
 }
 
 /* ---------- Selects look like inputs ---------- */
-html.admin-brand-theme :is(main, [role="dialog"]) select { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+html:is(.admin-brand-theme, .mgr-look) :is(main, [role="dialog"]) select { padding-top: 0.6rem; padding-bottom: 0.6rem; }
 
 /* ---------- Buttons: pill-ish, medium weight ---------- */
-html.admin-brand-theme main button:not([role="tab"], [role="switch"], [role="checkbox"], [class~="rounded-full"]):is([class*="px-3"], [class*="px-4"], [class*="px-5"], [class*="px-6"]) {
+html:is(.admin-brand-theme, .mgr-look) main button:not([role="tab"], [role="switch"], [role="checkbox"], [class~="rounded-full"]):is([class*="px-3"], [class*="px-4"], [class*="px-5"], [class*="px-6"]) {
   border-radius: 0.75rem;
   font-weight: 600;
 }
 
 /* ---------- Header: user pill + sign out pill ---------- */
-html.admin-brand-theme header.mgr-header { box-shadow: none; border-bottom-color: var(--mgr-border); }
-html.admin-brand-theme .mgr-pill {
+html:is(.admin-brand-theme, .mgr-look) header.mgr-header { box-shadow: none; border-bottom-color: var(--mgr-border); }
+html:is(.admin-brand-theme, .mgr-look) .mgr-pill {
   display: inline-flex; align-items: center; gap: 0.5rem;
   padding: 0.35rem 0.8rem 0.35rem 0.4rem;
   border: 1px solid var(--mgr-border); border-radius: 9999px; background: #fff;
   font-size: 0.875rem; font-weight: 600; color: #111827;
 }
-html.admin-brand-theme .mgr-signout {
+html:is(.admin-brand-theme, .mgr-look) .mgr-signout {
   display: inline-flex; align-items: center; gap: 0.4rem;
   padding: 0.5rem 1rem; border: 1px solid var(--mgr-border); border-radius: 9999px;
   background: #fff; color: #4b5563; font-size: 0.875rem; font-weight: 600;
 }
-html.admin-brand-theme .mgr-signout:hover { background: #f3f7f1; color: #111827; }
+html:is(.admin-brand-theme, .mgr-look) .mgr-signout:hover { background: #f3f7f1; color: #111827; }
 
 /* ---------- Round 3: shared <Card> (shadcn) + dashboard stat cards + type scale ---------- */
-html.admin-brand-theme main [data-slot="card"] {
+html:is(.admin-brand-theme, .mgr-look) main [data-slot="card"] {
   background: #fff;
   border: 1px solid var(--mgr-border) !important;
   border-radius: 1rem !important;
   box-shadow: var(--mgr-card-shadow) !important;
 }
-html.admin-brand-theme main [data-slot="card-title"] {
+html:is(.admin-brand-theme, .mgr-look) main [data-slot="card-title"] {
   font-size: 1rem; font-weight: 700; color: #111827; letter-spacing: -0.01em;
 }
-html.admin-brand-theme main [data-slot="card-header"].border-b,
-html.admin-brand-theme main [data-slot="card-header"][class*="border-b"] { border-color: #eef3ec; }
+html:is(.admin-brand-theme, .mgr-look) main [data-slot="card-header"].border-b,
+html:is(.admin-brand-theme, .mgr-look) main [data-slot="card-header"][class*="border-b"] { border-color: #eef3ec; }
 
 /* Dashboard stat card: coloured top edge, icon tile, big number (same as Manager panel) */
-html.admin-brand-theme .mgr-stat { border-top: 3px solid var(--mgr-stat, #16a34a) !important; background: #fff !important; }
-html.admin-brand-theme .mgr-stat .mgr-stat-tile { background: color-mix(in srgb, var(--mgr-stat, #16a34a) 12%, #fff); }
-html.admin-brand-theme .mgr-stat .mgr-stat-val { font-size: 1.6rem; font-weight: 800; color: #111827; letter-spacing: -0.02em; }
+html:is(.admin-brand-theme, .mgr-look) .mgr-stat { border-top: 3px solid var(--mgr-stat, #16a34a) !important; background: #fff !important; }
+html:is(.admin-brand-theme, .mgr-look) .mgr-stat .mgr-stat-tile { background: color-mix(in srgb, var(--mgr-stat, #16a34a) 12%, #fff); }
+html:is(.admin-brand-theme, .mgr-look) .mgr-stat .mgr-stat-val { font-size: 1.6rem; font-weight: 800; color: #111827; letter-spacing: -0.02em; }
 
 /* Type scale: quiet uppercase micro-labels, readable body */
-html.admin-brand-theme main :is(label, [class*="tracking-[0."], [class*="uppercase"]):not(button, a, th) { letter-spacing: 0.06em; }
-html.admin-brand-theme main :is(p, span, td, li)[class~="text-xs"] { font-size: 0.8rem; }
-html.admin-brand-theme main td { font-size: 0.875rem; }
+html:is(.admin-brand-theme, .mgr-look) main :is(label, [class*="tracking-[0."], [class*="uppercase"]):not(button, a, th) { letter-spacing: 0.06em; }
+html:is(.admin-brand-theme, .mgr-look) main :is(p, span, td, li)[class~="text-xs"] { font-size: 0.8rem; }
+html:is(.admin-brand-theme, .mgr-look) main td { font-size: 0.875rem; }
 
 /* ==========================================================================
    Round 4: whole admin (Food + Marketplace + Taxi + Access). Wider selectors, headings that
@@ -172,48 +172,48 @@ html.admin-brand-theme main td { font-size: 0.875rem; }
 
 /* Every white bordered/shadowed block with a rounded corner is a card, padded or not.
    Fixed-size icon boxes (w-* and h-*) and pills are excluded. */
-html.admin-brand-theme main :is(div, section, article, form, li, aside, details)[class~="bg-white"]:is([class*="rounded-lg"], [class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-["]):not([class*="rounded-full"], [class*=" w-"][class*=" h-"], [class*="w-px"], [class*="h-px"]):is([class*="border"], [class*="shadow"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, form, li, aside, details)[class~="bg-white"]:is([class*="rounded-lg"], [class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-["]):not([class*="rounded-full"], [class*=" w-"][class*=" h-"], [class*="w-px"], [class*="h-px"]):is([class*="border"], [class*="shadow"]) {
   border-radius: 1rem !important;
   border: 1px solid var(--mgr-border) !important;
   box-shadow: var(--mgr-card-shadow) !important;
 }
 /* white cards without their own border class still get the soft edge when they look like cards */
-html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:is([class*="rounded-xl"], [class*="rounded-2xl"]):not([class*="border"], [class*="shadow"], [class*="rounded-full"], [class*=" w-"][class*=" h-"])[class*="p-"] {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article)[class~="bg-white"]:is([class*="rounded-xl"], [class*="rounded-2xl"]):not([class*="border"], [class*="shadow"], [class*="rounded-full"], [class*=" w-"][class*=" h-"])[class*="p-"] {
   border: 1px solid var(--mgr-border);
   box-shadow: var(--mgr-card-shadow);
   border-radius: 1rem;
 }
 /* tinted info cards (blue/red/amber/green-50 ...) share the card corner */
-html.admin-brand-theme main :is(div, section)[class*="rounded-xl"][class*="border"]:is([class*="bg-slate-50"], [class*="bg-gray-50"], [class*="bg-neutral-50"], [class*="bg-blue-50"], [class*="bg-green-50"], [class*="bg-red-50"], [class*="bg-amber-50"], [class*="bg-yellow-50"], [class*="bg-orange-50"]):is([class*="p-3"], [class*="p-4"], [class*="p-5"], [class*="p-6"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section)[class*="rounded-xl"][class*="border"]:is([class*="bg-slate-50"], [class*="bg-gray-50"], [class*="bg-neutral-50"], [class*="bg-blue-50"], [class*="bg-green-50"], [class*="bg-red-50"], [class*="bg-amber-50"], [class*="bg-yellow-50"], [class*="bg-orange-50"]):is([class*="p-3"], [class*="p-4"], [class*="p-5"], [class*="p-6"]) {
   border-radius: 1rem !important;
 }
 
 /* Stat cards (a card holding a big number): coloured top edge like the Manager panel, cycling colours */
-html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)) {
   border-top: 3px solid #16a34a !important;
 }
-html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+2) { border-top-color: #f59e0b !important; }
-html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+3) { border-top-color: #3b82f6 !important; }
-html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+4) { border-top-color: #a855f7 !important; }
-html.admin-brand-theme main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+5) { border-top-color: #ef4444 !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+2) { border-top-color: #f59e0b !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+3) { border-top-color: #3b82f6 !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+4) { border-top-color: #a855f7 !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article)[class~="bg-white"]:has([class*="text-2xl"], [class*="text-3xl"]):not(:has(table, canvas, svg.recharts-surface, input, select, textarea, form)):nth-child(5n+5) { border-top-color: #ef4444 !important; }
 
 /* Page titles: beat admin-food-look's 1.25rem !important */
-html.admin-brand-theme main h1,
-html.admin-brand-theme main .ds-h1,
-html.admin-brand-theme main .admin-h1 {
+html:is(.admin-brand-theme, .mgr-look) main h1,
+html:is(.admin-brand-theme, .mgr-look) main .ds-h1,
+html:is(.admin-brand-theme, .mgr-look) main .admin-h1 {
   font-size: 1.75rem !important;
   line-height: 2.1rem !important;
   font-weight: 800 !important;
   letter-spacing: -0.02em !important;
   color: #111827 !important;
 }
-html.admin-brand-theme main :is(h2, .ds-h2) { font-size: 1.125rem !important; font-weight: 700 !important; color: #111827; }
-html.admin-brand-theme main :is(h3, .ds-h3) { font-size: 1rem !important; font-weight: 700 !important; color: #111827; }
+html:is(.admin-brand-theme, .mgr-look) main :is(h2, .ds-h2) { font-size: 1.125rem !important; font-weight: 700 !important; color: #111827; }
+html:is(.admin-brand-theme, .mgr-look) main :is(h3, .ds-h3) { font-size: 1rem !important; font-weight: 700 !important; color: #111827; }
 /* Numbers in stat cards and bold values read as extra-bold like the reference */
-html.admin-brand-theme main :is([class*="text-2xl"], [class*="text-3xl"]):is(p, span, h3, h4, div) { font-weight: 800 !important; letter-spacing: -0.02em; color: #111827; }
+html:is(.admin-brand-theme, .mgr-look) main :is([class*="text-2xl"], [class*="text-3xl"]):is(p, span, h3, h4, div) { font-weight: 800 !important; letter-spacing: -0.02em; color: #111827; }
 /* The old black "ink" micro-labels become quiet gray caps */
-html.admin-brand-theme main :is(p, span, div, label)[class*="uppercase"][class*="text-["] { color: #6b7280; font-weight: 600; }
-html.admin-brand-theme main :is(.ds-card, .ds-stat-card) {
+html:is(.admin-brand-theme, .mgr-look) main :is(p, span, div, label)[class*="uppercase"][class*="text-["] { color: #6b7280; font-weight: 600; }
+html:is(.admin-brand-theme, .mgr-look) main :is(.ds-card, .ds-stat-card) {
   border: 1px solid var(--mgr-border) !important; border-radius: 1rem !important; box-shadow: var(--mgr-card-shadow) !important; background: #fff;
 }
 
@@ -224,86 +224,86 @@ html.admin-brand-theme main :is(.ds-card, .ds-stat-card) {
    The theme remaps every Tailwind hue to green/black, so the real hues are restored here.
    ========================================================================== */
 
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg)) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg)) {
   border: 1.5px solid #16a34a !important;
   border-radius: 1rem !important;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 18px -12px #16a34a !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) {
   background-color: color-mix(in srgb, #16a34a 13%, #fff) !important;
   border-radius: 0.75rem !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg { color: #16a34a !important; }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg)) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-lime-50"], [class*="bg-lime-100"]) > svg { color: #16a34a !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg)) {
   border: 1.5px solid #f59e0b !important;
   border-radius: 1rem !important;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 18px -12px #f59e0b !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) {
   background-color: color-mix(in srgb, #f59e0b 13%, #fff) !important;
   border-radius: 0.75rem !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg { color: #f59e0b !important; }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg)) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) > svg { color: #f59e0b !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg)) {
   border: 1.5px solid #f97316 !important;
   border-radius: 1rem !important;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 18px -12px #f97316 !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) {
   background-color: color-mix(in srgb, #f97316 13%, #fff) !important;
   border-radius: 0.75rem !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg { color: #f97316 !important; }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg)) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-orange-50"], [class*="bg-orange-100"]) > svg { color: #f97316 !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg)) {
   border: 1.5px solid #3b82f6 !important;
   border-radius: 1rem !important;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 18px -12px #3b82f6 !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) {
   background-color: color-mix(in srgb, #3b82f6 13%, #fff) !important;
   border-radius: 0.75rem !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg { color: #3b82f6 !important; }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg)) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) > svg { color: #3b82f6 !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg)) {
   border: 1.5px solid #06b6d4 !important;
   border-radius: 1rem !important;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 18px -12px #06b6d4 !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) {
   background-color: color-mix(in srgb, #06b6d4 13%, #fff) !important;
   border-radius: 0.75rem !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg { color: #06b6d4 !important; }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg)) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-cyan-50"], [class*="bg-cyan-100"]) > svg { color: #06b6d4 !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg)) {
   border: 1.5px solid #14b8a6 !important;
   border-radius: 1rem !important;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 18px -12px #14b8a6 !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) {
   background-color: color-mix(in srgb, #14b8a6 13%, #fff) !important;
   border-radius: 0.75rem !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg { color: #14b8a6 !important; }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg)) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-teal-50"], [class*="bg-teal-100"]) > svg { color: #14b8a6 !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg)) {
   border: 1.5px solid #a855f7 !important;
   border-radius: 1rem !important;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 18px -12px #a855f7 !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) {
   background-color: color-mix(in srgb, #a855f7 13%, #fff) !important;
   border-radius: 0.75rem !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg { color: #a855f7 !important; }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg)) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"]) > svg { color: #a855f7 !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg)) {
   border: 1.5px solid #ef4444 !important;
   border-radius: 1rem !important;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 18px -12px #ef4444 !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) {
   background-color: color-mix(in srgb, #ef4444 13%, #fff) !important;
   border-radius: 0.75rem !important;
 }
-html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg { color: #ef4444 !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, section, article, a)[class~="bg-white"][class*="rounded"]:not(.fixed *, [class*="rounded-full"], :has(table, input, select, textarea, form, canvas, ul, ol, li, tr)):is(:has(> :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg), :has(> * > * > :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg)) :is(div, span)[class*="rounded"]:is([class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-pink-50"], [class*="bg-pink-100"]) > svg { color: #ef4444 !important; }
 
 /* ==========================================================================
    Round 6 (audit): ANY stat-like card in the admin - Food, Marketplace, Taxi, Access, nested pages.
@@ -311,120 +311,126 @@ html.admin-brand-theme main :is(div, section, article, a)[class~="bg-white"][cla
    table/form/list/chart inside. Colour cycles per sibling (green, amber, blue, purple, teal, red,
    orange) through --mc; the border, glow, icon tile and icon all use it.
    ========================================================================== */
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+1) { --mc: #16a34a; }
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+2) { --mc: #f59e0b; }
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+3) { --mc: #3b82f6; }
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+4) { --mc: #a855f7; }
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+5) { --mc: #14b8a6; }
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+6) { --mc: #ef4444; }
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+7) { --mc: #f97316; }
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+1) { --mc: #16a34a; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+2) { --mc: #f59e0b; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+3) { --mc: #3b82f6; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+4) { --mc: #a855f7; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+5) { --mc: #14b8a6; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+6) { --mc: #ef4444; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])):nth-child(7n+7) { --mc: #f97316; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])) {
   background: #ffffff !important;
   border: 1.5px solid var(--mc, #16a34a) !important;
   border-radius: 1rem !important;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 20px -14px var(--mc, #16a34a) !important;
 }
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])) :is(div, span)[class*="rounded"]:has(> svg) {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])) :is(div, span)[class*="rounded"]:has(> svg) {
   background-color: color-mix(in srgb, var(--mc, #16a34a) 12%, #fff) !important;
   border-color: transparent !important;
   box-shadow: none !important;
   color: var(--mc, #16a34a) !important;
 }
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])) :is(div, span)[class*="rounded"] > svg { color: var(--mc, #16a34a) !important; }
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])) :is(p, span, div, h3)[class*="uppercase"] { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: #6b7280; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])) :is(div, span)[class*="rounded"] > svg { color: var(--mc, #16a34a) !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[18px]"], [class*="text-[20px]"], [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[28px]"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper, [class*="min-h-["], [class*="h-64"], [class*="h-72"], [class*="h-80"])) :is(p, span, div, h3)[class*="uppercase"] { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: #6b7280; }
 
 /* ==========================================================================
    Round 7: one system for every section (Food = Marketplace = Taxi = Access)
    ========================================================================== */
-html.admin-brand-theme .mgr-kpi-icon svg { color: inherit !important; }
+html:is(.admin-brand-theme, .mgr-look) .mgr-kpi-icon svg { color: inherit !important; }
 
 /* Same value + label type scale for every stat card, whichever component drew it */
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[10px]"], [class*="text-[11px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper)) :is(p, span, div, h3, h4)[class*="text-xl"],
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[10px]"], [class*="text-[11px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper)) :is(p, span, div, h3, h4)[class*="text-2xl"],
-html.admin-brand-theme main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[10px]"], [class*="text-[11px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper)) :is(p, span, div, h3, h4)[class*="text-3xl"] {
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[10px]"], [class*="text-[11px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper)) :is(p, span, div, h3, h4)[class*="text-xl"],
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[10px]"], [class*="text-[11px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper)) :is(p, span, div, h3, h4)[class*="text-2xl"],
+html:is(.admin-brand-theme, .mgr-look) main :is(div, a, article, button)[class*="rounded"][class*="border"]:not([class*="rounded-full"], [style*="border-color"], .fixed *):has([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]):has([class*="uppercase"], [class*="text-xs"], [class*="text-[10px]"], [class*="text-[11px]"]):not(:has(h1, h2, table, input, select, textarea, form, canvas, ul, ol, li, tr, img, .recharts-wrapper)) :is(p, span, div, h3, h4)[class*="text-3xl"] {
   font-size: 1.65rem !important; line-height: 1.2 !important; font-weight: 800 !important; letter-spacing: -0.02em; color: #111827;
 }
 
 /* Forms: same control height, label and helper text everywhere (page forms and dialogs) */
-html.admin-brand-theme :is(main, [role="dialog"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select):not(td *, th *) {
+html:is(.admin-brand-theme, .mgr-look) :is(main, [role="dialog"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select):not(td *, th *) {
   min-height: 2.6rem;
   font-size: 0.875rem;
   color: #111827;
 }
-html.admin-brand-theme :is(main, [role="dialog"]) textarea { font-size: 0.875rem; color: #111827; }
-html.admin-brand-theme :is(main, [role="dialog"]) :is(input, textarea)::placeholder { color: #9ca3af; }
-html.admin-brand-theme :is(main, [role="dialog"]) label:not([class*="uppercase"]):not(:has(input)) {
+html:is(.admin-brand-theme, .mgr-look) :is(main, [role="dialog"]) textarea { font-size: 0.875rem; color: #111827; }
+html:is(.admin-brand-theme, .mgr-look) :is(main, [role="dialog"]) :is(input, textarea)::placeholder { color: #9ca3af; }
+html:is(.admin-brand-theme, .mgr-look) :is(main, [role="dialog"]) label:not([class*="uppercase"]):not(:has(input)) {
   font-size: 0.8125rem; font-weight: 600; color: #374151;
 }
-html.admin-brand-theme :is(main, [role="dialog"]) label[class*="uppercase"] { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #6b7280; }
+html:is(.admin-brand-theme, .mgr-look) :is(main, [role="dialog"]) label[class*="uppercase"] { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #6b7280; }
 /* Dialogs / popovers follow the same card language */
-html.admin-brand-theme [role="dialog"]:is([class*="rounded"], [class*="bg-white"]) {
+html:is(.admin-brand-theme, .mgr-look) [role="dialog"]:is([class*="rounded"], [class*="bg-white"]) {
   border-radius: 1.25rem; border-color: var(--mgr-border);
 }
 /* Badges / status pills: pill shape, small semibold */
-html.admin-brand-theme main :is(span, div)[class*="rounded-full"][class*="text-[10px]"]:is([class*="bg-"]),
-html.admin-brand-theme main :is(span)[class*="rounded-full"][class*="text-xs"]:is([class*="bg-"]) { font-weight: 600; }
+html:is(.admin-brand-theme, .mgr-look) main :is(span, div)[class*="rounded-full"][class*="text-[10px]"]:is([class*="bg-"]),
+html:is(.admin-brand-theme, .mgr-look) main :is(span)[class*="rounded-full"][class*="text-xs"]:is([class*="bg-"]) { font-weight: 600; }
 
 /* ==========================================================================
    Round 8: the Taxi theme (taxiAdminTheme/adminTheme.css) forces every <p> to 15px / weight 400
    with !important, which flattened every Taxi card, label and number. Re-assert the Tailwind
    size and weight classes on <p> so Taxi text follows the same scale as Food and Marketplace.
    ========================================================================== */
-html.admin-brand-theme .redigo-admin-root p.text-xs { font-size: 0.75rem !important; }
-html.admin-brand-theme .redigo-admin-root p.text-sm { font-size: 0.875rem !important; }
-html.admin-brand-theme .redigo-admin-root p.text-base { font-size: 1rem !important; }
-html.admin-brand-theme .redigo-admin-root p.text-lg { font-size: 1.125rem !important; }
-html.admin-brand-theme .redigo-admin-root p.text-xl { font-size: 1.25rem !important; }
-html.admin-brand-theme .redigo-admin-root p.text-2xl { font-size: 1.5rem !important; }
-html.admin-brand-theme .redigo-admin-root p.text-3xl { font-size: 1.875rem !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[1\.65rem\] { font-size: 1.65rem !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[9px\] { font-size: 9px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[10px\] { font-size: 10px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[11px\] { font-size: 11px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[12px\] { font-size: 12px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[13px\] { font-size: 13px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[14px\] { font-size: 14px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[15px\] { font-size: 15px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[16px\] { font-size: 16px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[17px\] { font-size: 17px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[18px\] { font-size: 18px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[19px\] { font-size: 19px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[20px\] { font-size: 20px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[21px\] { font-size: 21px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[22px\] { font-size: 22px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[23px\] { font-size: 23px !important; }
-html.admin-brand-theme .redigo-admin-root p.text-\[24px\] { font-size: 24px !important; }
-html.admin-brand-theme .redigo-admin-root p.font-normal { font-weight: 400 !important; }
-html.admin-brand-theme .redigo-admin-root p.font-medium { font-weight: 500 !important; }
-html.admin-brand-theme .redigo-admin-root p.font-semibold { font-weight: 600 !important; }
-html.admin-brand-theme .redigo-admin-root p.font-bold { font-weight: 700 !important; }
-html.admin-brand-theme .redigo-admin-root p.font-extrabold { font-weight: 800 !important; }
-html.admin-brand-theme .redigo-admin-root p.font-black { font-weight: 800 !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-xs { font-size: 0.75rem !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-sm { font-size: 0.875rem !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-base { font-size: 1rem !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-lg { font-size: 1.125rem !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-xl { font-size: 1.25rem !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-2xl { font-size: 1.5rem !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-3xl { font-size: 1.875rem !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[1\.65rem\] { font-size: 1.65rem !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[9px\] { font-size: 9px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[10px\] { font-size: 10px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[11px\] { font-size: 11px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[12px\] { font-size: 12px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[13px\] { font-size: 13px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[14px\] { font-size: 14px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[15px\] { font-size: 15px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[16px\] { font-size: 16px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[17px\] { font-size: 17px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[18px\] { font-size: 18px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[19px\] { font-size: 19px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[20px\] { font-size: 20px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[21px\] { font-size: 21px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[22px\] { font-size: 22px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[23px\] { font-size: 23px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.text-\[24px\] { font-size: 24px !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.font-normal { font-weight: 400 !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.font-medium { font-weight: 500 !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.font-semibold { font-weight: 600 !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.font-bold { font-weight: 700 !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.font-extrabold { font-weight: 800 !important; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root p.font-black { font-weight: 800 !important; }
 
 /* Round 9: shadcn <Card> was gap-6 / py-6 everywhere (very tall cards) - tighter, like the reference */
-html.admin-brand-theme main [data-slot="card"] { gap: 1rem; }
-html.admin-brand-theme main [data-slot="card"][class*="py-6"] { padding-block: 1.25rem; }
-html.admin-brand-theme main [data-slot="card-header"] { padding-inline: 1.25rem; gap: 0.25rem; }
-html.admin-brand-theme main [data-slot="card-content"] { padding-inline: 1.25rem; }
+html:is(.admin-brand-theme, .mgr-look) main [data-slot="card"] { gap: 1rem; }
+html:is(.admin-brand-theme, .mgr-look) main [data-slot="card"][class*="py-6"] { padding-block: 1.25rem; }
+html:is(.admin-brand-theme, .mgr-look) main [data-slot="card-header"] { padding-inline: 1.25rem; gap: 0.25rem; }
+html:is(.admin-brand-theme, .mgr-look) main [data-slot="card-content"] { padding-inline: 1.25rem; }
 
 /* Round 9b: Marketplace cards built from ds-stat-* typography are KPI cards too */
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+1) { --mc: #16a34a; }
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+2) { --mc: #f59e0b; }
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+3) { --mc: #3b82f6; }
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+4) { --mc: #a855f7; }
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+5) { --mc: #14b8a6; }
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+6) { --mc: #ef4444; }
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+7) { --mc: #f97316; }
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) {
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+1) { --mc: #16a34a; }
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+2) { --mc: #f59e0b; }
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+3) { --mc: #3b82f6; }
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+4) { --mc: #a855f7; }
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+5) { --mc: #14b8a6; }
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+6) { --mc: #ef4444; }
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)):nth-child(7n+7) { --mc: #f97316; }
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) {
   background: #fff !important; gap: 0.5rem; padding-block: 1rem;
   border: 1.5px solid var(--mc, #16a34a) !important; border-radius: 1rem !important;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 20px -14px var(--mc, #16a34a) !important;
 }
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) :is(.ds-stat-medium, .ds-stat-large, .ds-stat-small) { font-size: 1.65rem; font-weight: 800; line-height: 1.2; color: #111827; letter-spacing: -0.02em; }
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) .ds-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #6b7280; }
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) :is(div, span)[class*="rounded"]:has(> svg) { background-color: color-mix(in srgb, var(--mc, #16a34a) 12%, #fff) !important; color: var(--mc, #16a34a) !important; }
-html.admin-brand-theme main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) :is(div, span)[class*="rounded"] > svg { color: var(--mc, #16a34a) !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) :is(.ds-stat-medium, .ds-stat-large, .ds-stat-small) { font-size: 1.65rem; font-weight: 800; line-height: 1.2; color: #111827; letter-spacing: -0.02em; }
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) .ds-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #6b7280; }
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) :is(div, span)[class*="rounded"]:has(> svg) { background-color: color-mix(in srgb, var(--mc, #16a34a) 12%, #fff) !important; color: var(--mc, #16a34a) !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is([data-slot="card"], div)[class*="rounded"]:has(.ds-stat-medium, .ds-stat-large, .ds-stat-small):not([style*="border-color"], .fixed *, :has(table, input, select, canvas, .recharts-wrapper, h1, h2)) :is(div, span)[class*="rounded"] > svg { color: var(--mc, #16a34a) !important; }
 
 /* Sortable table headers (shared/utils/tableSort.js): the active column's arrows turn green */
-html.admin-brand-theme table:not([data-own-sort]) th:has(svg.lucide-arrow-up-down, svg.lucide-arrow-down-up) { cursor: pointer; user-select: none; }
-html.admin-brand-theme th[aria-sort] svg:is(.lucide-arrow-up-down, .lucide-arrow-down-up) { color: #16a34a !important; stroke-width: 3; }
+html:is(.admin-brand-theme, .mgr-look) table:not([data-own-sort]) th:has(svg.lucide-arrow-up-down, svg.lucide-arrow-down-up) { cursor: pointer; user-select: none; }
+html:is(.admin-brand-theme, .mgr-look) th[aria-sort] svg:is(.lucide-arrow-up-down, .lucide-arrow-down-up) { color: #16a34a !important; stroke-width: 3; }
+
+/* Restaurant + Seller panels (usePanelLook) are used on phones: keep page titles compact there. */
+@media (max-width: 640px) {
+  html.mgr-look main h1,
+  html.mgr-look main .ds-h1 { font-size: 1.35rem !important; line-height: 1.75rem !important; }
+}

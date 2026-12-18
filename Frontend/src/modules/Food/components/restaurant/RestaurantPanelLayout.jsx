@@ -1,4 +1,5 @@
 import { useState } from "react"
+import usePanelLook from "@/shared/hooks/usePanelLook"
 import { Outlet, useLocation } from "react-router-dom"
 import RestaurantSidebar from "./RestaurantSidebar"
 import RestaurantNavbar from "./RestaurantNavbar"
@@ -7,9 +8,10 @@ import VerificationChecklist from "@shared/components/VerificationChecklist"
 export default function RestaurantPanelLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const location = useLocation()
+  usePanelLook()
 
   return (
-    <div className="rt-panel-bg min-h-screen">
+    <div className="rt-panel-bg admin-shell min-h-screen">
       <RestaurantSidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -26,7 +28,7 @@ export default function RestaurantPanelLayout() {
 
         <VerificationChecklist url="/food/restaurant" module="restaurant" className="m-3" />
 
-        <main key={location.pathname} className="min-h-screen">
+        <main key={location.pathname} className="admin-food-look min-h-screen">
           <Outlet
             context={{
               openSidebar: () => setSidebarOpen(true),
