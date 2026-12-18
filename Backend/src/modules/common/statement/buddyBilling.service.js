@@ -91,7 +91,7 @@ export async function getRestaurantBuddyBilling(restaurantId, query = {}) {
     })
       .select('amount type')
       .lean(),
-    getBalance({ ownerType: 'RESTAURANT', ownerId: rid }).catch(() => ({ balance: 0 })),
+    getBalance('restaurant', String(rid)).catch(() => ({ balance: 0, availableBalance: 0 })),
     FoodRestaurantWithdrawal.find({ restaurantId: rid }).select('amount status').lean(),
   ]);
 
@@ -175,7 +175,7 @@ export async function getRestaurantBuddyBilling(restaurantId, query = {}) {
       otherAdjustments: round2(otherAdjustments),
     },
     wallet: {
-      availableBalance: round2(walletSnap?.balance || 0),
+      availableBalance: round2(walletSnap?.availableBalance ?? walletSnap?.balance ?? 0),
       totalWithdrawn: round2(totalWithdrawn),
       pendingWithdrawals: round2(pendingWithdrawals),
     },
@@ -188,7 +188,7 @@ export async function getSellerBuddyBilling(sellerId, query = {}) {
 
   const dateFilter = start ? { $gte: start, $lte: end } : { $lte: end };
 
-  const [seller, orders, txs, withdrawals] = await Promise.all([
+  const [seller, orders, allDeliveredOrders, txs, allNonWithdrawDebits, withdrawals] = await Promise.all([
     Seller.findById(sid).select('shopName name sellerCode walletBalance').lean(),
     SellerOrder.find({
       sellerId: sid,
@@ -197,12 +197,28 @@ export async function getSellerBuddyBilling(sellerId, query = {}) {
     })
       .select('parentOrderId pricing createdAt')
       .lean(),
+    period === 'all'
+      ? Promise.resolve(null)
+      : SellerOrder.find({
+          sellerId: sid,
+          status: 'delivered',
+        })
+          .select('parentOrderId pricing')
+          .lean(),
     SellerTransaction.find({
       sellerId: sid,
       createdAt: dateFilter,
     })
       .select('type amount category status')
       .lean(),
+    period === 'all'
+      ? Promise.resolve(null)
+      : SellerTransaction.find({
+          sellerId: sid,
+          amount: { $lt: 0 },
+        })
+          .select('type amount category')
+          .lean(),
     SellerTransaction.find({
       sellerId: sid,
       $or: [{ type: /withdraw|payout/i }, { category: /withdraw|payout/i }],
@@ -273,6 +289,33 @@ export async function getSellerBuddyBilling(sellerId, query = {}) {
     else if (['pending', 'processing'].includes(st)) pendingWithdrawals += amt;
   }
 
+  let allTimeOrderNet = netSettlement;
+  if (allDeliveredOrders) {
+    let allOrderEarnings = 0;
+    for (const o of allDeliveredOrders) {
+      const p = o.pricing || {};
+      if (Number.isFinite(Number(p.receivable))) {
+        allOrderEarnings += Number(p.receivable);
+      } else {
+        const sub = Number(p.subtotal || 0);
+        const pack = Number(p.packingFee || 0);
+        const disc = Number(p.discount || 0);
+        const comm = Number(p.commission || p.platformCommission || 0);
+        allOrderEarnings += Math.max(0, sub + pack - disc - comm);
+      }
+    }
+    let allAdjustments = 0;
+    for (const tx of allNonWithdrawDebits || []) {
+      const amt = Number(tx.amount || 0);
+      const cat = String(tx.category || tx.type || '').toLowerCase();
+      if (amt < 0 && !cat.includes('withdraw') && !cat.includes('payout')) {
+        allAdjustments += Math.abs(amt);
+      }
+    }
+    allTimeOrderNet = Math.max(0, allOrderEarnings - allAdjustments);
+  }
+  const availableBalance = round2(Math.max(0, allTimeOrderNet - totalWithdrawn - pendingWithdrawals));
+
   return {
     partnerType: 'seller',
     partnerName: seller?.shopName || seller?.name || 'Seller',
@@ -304,7 +347,7 @@ export async function getSellerBuddyBilling(sellerId, query = {}) {
       otherAdjustments: round2(otherAdjustments),
     },
     wallet: {
-      availableBalance: round2(seller?.walletBalance || 0),
+      availableBalance,
       totalWithdrawn: round2(totalWithdrawn),
       pendingWithdrawals: round2(pendingWithdrawals),
     },
