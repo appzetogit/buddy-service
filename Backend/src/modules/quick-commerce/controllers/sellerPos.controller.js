@@ -8,6 +8,14 @@ import { QuickReview } from '../models/review.model.js';
 const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const total = (list, pick) => money(list.reduce((s, x) => s + (Number(pick(x)) || 0), 0));
 
+/** An order cancelled before it reached the seller has no seller order; it is still an order of theirs. */
+export function withUnseenCancelled(sellerOrders, parentOrders) {
+  const seen = new Set(sellerOrders.map((o) => o.orderId));
+  return [...sellerOrders, ...parentOrders
+    .filter((p) => !seen.has(p.orderId) && String(p.orderStatus || '').startsWith('cancelled'))
+    .map((p) => ({ orderId: p.orderId, status: 'cancelled', createdAt: p.createdAt }))];
+}
+
 /** Order, money and customer numbers of one seller. Pure, so it can be tested without a database. */
 export function summarizeSellerOrders(orders, now = new Date()) {
   const delivered = orders.filter((o) => o.status === 'delivered');
@@ -52,8 +60,12 @@ export async function getSellerPosAnalytics(req, res, next) {
     const seller = await Seller.findById(sellerId).lean();
     if (!seller) return res.status(404).json({ success: false, message: 'Seller not found' });
 
-    const [orders, products, withdrawals] = await Promise.all([
+    const anyId = { $in: [sellerId, String(sellerId)] };
+    const [sellerOrders, parentOrders, products, withdrawals] = await Promise.all([
       SellerOrder.find({ sellerId }).select('orderId status pricing payment customer createdAt deliveredAt').sort({ createdAt: -1 }).lean(),
+      mongoose.connection.collection('quick_orders')
+        .find({ $or: [{ 'items.sellerId': anyId }, { 'items.sourceId': anyId }] }, { projection: { orderId: 1, orderStatus: 1, createdAt: 1 } })
+        .toArray(),
       SellerProduct.find({ sellerId }).select('_id status isActive stock variants.stock').lean(),
       SellerTransaction.find({ sellerId, type: 'Withdrawal', status: { $ne: 'Rejected' } }).select('amount status').lean(),
     ]);
@@ -78,7 +90,7 @@ export async function getSellerPosAnalytics(req, res, next) {
           approvalStatus: seller.approvalStatus || '',
           joinDate: seller.createdAt,
         },
-        orders: summarizeSellerOrders(orders),
+        orders: summarizeSellerOrders(withUnseenCancelled(sellerOrders, parentOrders)),
         products: {
           total: products.length,
           active: products.filter((p) => p.status === 'active' && p.isActive !== false).length,
@@ -86,7 +98,7 @@ export async function getSellerPosAnalytics(req, res, next) {
         },
         rating: { average: reviews.length ? money(total(reviews, (r) => r.rating) / reviews.length) : 0, count: reviews.length },
         withdrawals: { paid: withdrawn(['Settled']), pending: withdrawn(['Pending', 'Processing']) },
-        payments: orders.filter((o) => o.status === 'delivered').slice(0, 100).map((o) => ({
+        payments: sellerOrders.filter((o) => o.status === 'delivered').slice(0, 100).map((o) => ({
           orderId: o.orderId,
           date: o.deliveredAt || o.createdAt,
           method: o.payment?.method || '',

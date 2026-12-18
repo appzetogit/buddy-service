@@ -363,7 +363,8 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
     const matchesPath = (candidatePath) =>
       currentPath === candidatePath || currentPath.startsWith(`${candidatePath}/`)
 
-    if (targetPath === "/admin" || targetPath === "/admin/food") {
+    // Dashboards sit at the root of their module, so they match only themselves.
+    if (targetPath === "/admin" || targetPath === "/admin/food" || targetPath === "/admin/quick-commerce") {
       return currentPath === targetPath
     }
 

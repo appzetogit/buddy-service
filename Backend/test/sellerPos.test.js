@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeSellerOrders } from '../src/modules/quick-commerce/controllers/sellerPos.controller.js';
+import { summarizeSellerOrders, withUnseenCancelled } from '../src/modules/quick-commerce/controllers/sellerPos.controller.js';
 
 test('only delivered orders count as money; cancelled and repeat customers are counted', () => {
   const now = new Date('2026-12-18T10:00:00Z');
@@ -21,4 +21,11 @@ test('only delivered orders count as money; cancelled and repeat customers are c
   assert.equal(s.commission, 30);
   assert.equal(s.totalCustomers, 3);
   assert.equal(s.repeatCustomers, 2);
+});
+
+test('cancelled-before-the-seller orders are counted once', () => {
+  const all = withUnseenCancelled([{ orderId: 'A', status: 'cancelled' }], [
+    { orderId: 'A', orderStatus: 'cancelled_by_user' }, { orderId: 'B', orderStatus: 'cancelled_by_admin' }, { orderId: 'C', orderStatus: 'placed' },
+  ]);
+  assert.deepEqual(all.map((o) => o.orderId), ['A', 'B']);
 });
