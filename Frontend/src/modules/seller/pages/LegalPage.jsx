@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import api from "@food/api";
 import SupportInfoView, { normalizeSupportPayload } from "@food/components/shared/SupportInfoView";
 
@@ -26,16 +26,6 @@ export default function SellerLegalPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <Link to="/seller/auth" className="text-sm font-semibold text-green-700">← Seller Login</Link>
-          <nav className="flex gap-4 text-sm">
-            {Object.entries(PAGES).map(([key, label]) => (
-              <Link key={key} to={`/seller/legal/${key}`} className={key === page ? "font-bold text-gray-900" : "text-gray-500"}>{label}</Link>
-            ))}
-          </nav>
-        </div>
-      </header>
       <main className="max-w-3xl mx-auto px-4 py-6">
         <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-8">
           {loading ? <p className="text-sm text-gray-500">Loading…</p>
