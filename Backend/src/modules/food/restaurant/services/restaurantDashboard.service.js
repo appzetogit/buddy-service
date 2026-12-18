@@ -6,7 +6,7 @@ import { FoodRestaurant } from '../models/restaurant.model.js';
 import { buildDashboardStats } from '../../../common/dashboard/dashboardStats.js';
 
 /** Same orders the restaurant sees in its own order history; earning = its payout, never the customer's total. */
-export async function getRestaurantDashboard(restaurantId) {
+export async function getRestaurantDashboard(restaurantId, query = {}) {
     const rid = new mongoose.Types.ObjectId(restaurantId);
     const [orders, transactions, foods, restaurant] = await Promise.all([
         FoodOrder.find({
@@ -46,7 +46,7 @@ export async function getRestaurantDashboard(restaurantId) {
     });
     const approved = foods.filter((f) => !f.approvalStatus || f.approvalStatus === 'approved');
     return {
-        ...buildDashboardStats(rows),
+        ...buildDashboardStats(rows, new Date(), query),
         menu: {
             total: foods.length,
             available: approved.filter((f) => f.isAvailable !== false).length,

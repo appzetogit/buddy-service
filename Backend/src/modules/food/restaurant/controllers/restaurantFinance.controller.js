@@ -5,7 +5,7 @@ import { getRestaurantDashboard } from '../services/restaurantDashboard.service.
 
 export const getRestaurantDashboardController = async (req, res, next) => {
     try {
-        return sendResponse(res, 200, 'Dashboard fetched successfully', await getRestaurantDashboard(req.user.userId));
+        return sendResponse(res, 200, 'Dashboard fetched successfully', await getRestaurantDashboard(req.user.userId, req.query));
     } catch (error) {
         next(error);
     }

@@ -22,53 +22,76 @@ function totals(rows) {
     };
 }
 
-export function buildDashboardStats(rows, now = new Date()) {
-    const today = dayNo(now);
-    const age = (r) => today - dayNo(r.createdAt);
-    const within = (from, to) => rows.filter((r) => age(r) >= from && age(r) <= to);
-    const month = within(0, 29);
+const dayOf = (text) => (/^\d{4}-\d{2}-\d{2}$/.test(text || '') ? Math.floor(Date.parse(`${text}T00:00:00Z`) / DAY_MS) : NaN);
+const label = (day, options) => new Date(day * DAY_MS).toLocaleDateString('en-IN', { timeZone: 'UTC', ...options });
+const full = { day: 'numeric', month: 'short', year: 'numeric' };
 
-    const series = Array.from({ length: 14 }, (_, i) => {
-        const back = 13 - i;
-        const t = totals(within(back, back));
-        const date = new Date((today - back) * DAY_MS);
-        return {
-            label: date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
-            orders: t.orders,
-            earning: t.earning,
-        };
+/** First and last IST day of the chosen filter; anything unreadable falls back to the last 30 days. */
+function chosenDays({ period, from, to } = {}, today) {
+    if (period === 'today') return [today, today];
+    if (period === 'week') return [today - 6, today];
+    if (period === 'year') {
+        const now = new Date(today * DAY_MS);
+        return [Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1) / DAY_MS, today];
+    }
+    const a = dayOf(from);
+    const b = dayOf(to);
+    if (period === 'custom' && !Number.isNaN(a) && !Number.isNaN(b)) return a <= b ? [a, b] : [b, a];
+    return [today - 29, today];
+}
+
+// one point per day; long ranges get one point per month
+function seriesOf(rows, first, last) {
+    const monthly = last - first > 62;
+    const keyOf = (day) => (monthly ? label(day, { month: 'short', year: '2-digit' }) : label(day, { day: 'numeric', month: 'short' }));
+    const points = new Map();
+    for (let day = first; day <= last; day += 1) {
+        if (!points.has(keyOf(day))) points.set(keyOf(day), { label: keyOf(day), orders: 0, earning: 0 });
+    }
+    rows.forEach((r) => {
+        const point = points.get(keyOf(dayNo(r.createdAt)));
+        point.orders += 1;
+        if (kind(r.status) === 'delivered') point.earning = money(point.earning + (Number(r.earning) || 0));
     });
+    return [...points.values()];
+}
+
+export function buildDashboardStats(rows, now = new Date(), query = {}) {
+    const today = dayNo(now);
+    const [first, last] = chosenDays(query, today);
+    const between = (a, b) => rows.filter((r) => { const day = dayNo(r.createdAt); return day >= a && day <= b; });
+    const inRange = between(first, last);
 
     const hours = Array.from({ length: 24 }, (_, hour) => ({ hour, orders: 0 }));
-    month.forEach((r) => { hours[ist(r.createdAt).getUTCHours()].orders += 1; });
+    inRange.forEach((r) => { hours[ist(r.createdAt).getUTCHours()].orders += 1; });
 
     const items = new Map();
-    month.filter((r) => kind(r.status) === 'delivered').forEach((r) => (r.items || []).forEach((it) => {
+    inRange.filter((r) => kind(r.status) === 'delivered').forEach((r) => (r.items || []).forEach((it) => {
         const name = it.name || 'Item';
         items.set(name, (items.get(name) || 0) + (Number(it.qty) || 1));
     }));
 
     const perCustomer = new Map();
-    month.forEach((r) => {
+    inRange.forEach((r) => {
         if (r.customer) perCustomer.set(r.customer, (perCustomer.get(r.customer) || 0) + 1);
     });
 
     return {
-        today: totals(within(0, 0)),
-        yesterday: totals(within(1, 1)),
-        week: totals(within(0, 6)),
-        previousWeek: totals(within(7, 13)),
-        month: totals(month),
+        range: { label: first === last ? label(first, full) : `${label(first, full)} – ${label(last, full)}` },
+        today: totals(between(today, today)),
+        yesterday: totals(between(today - 1, today - 1)),
+        period: totals(inRange),
+        previous: totals(between(first - (last - first + 1), first - 1)),
         allTime: totals(rows),
-        series,
+        series: seriesOf(inRange, first, last),
         hours,
         topItems: [...items.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, qty]) => ({ name, qty })),
         customers: { total: perCustomer.size, repeat: [...perCustomer.values()].filter((n) => n > 1).length },
         payments: {
-            cash: month.filter((r) => r.cash).length,
-            online: month.filter((r) => !r.cash).length,
+            cash: inRange.filter((r) => r.cash).length,
+            online: inRange.filter((r) => !r.cash).length,
         },
-        recent: [...rows]
+        recent: [...inRange]
             .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
             .slice(0, 8)
             .map((r) => ({

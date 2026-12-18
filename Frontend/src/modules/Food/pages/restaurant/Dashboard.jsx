@@ -27,7 +27,7 @@ import { restaurantAPI } from "@food/api"
 import { Switch } from "@food/components/ui/switch"
 import { toast } from "sonner"
 import StatCard from "@shared/components/admin/StatCard";
-import DashboardInsights, { Panel } from "@shared/components/panel/DashboardInsights";
+import DashboardInsights, { Panel, useDashboardStats } from "@shared/components/panel/DashboardInsights";
 
 const formatCurrency = (value) =>
   new Intl.NumberFormat("en-IN", {
@@ -98,12 +98,14 @@ export default function Dashboard() {
     openComplaints,
     upcomingReservations,
     averageRating,
-    stats,
     loading,
     refreshing,
     error,
     refresh,
   } = useRestaurantDashboardData()
+
+  const dashboard = useDashboardStats((params) => restaurantAPI.getDashboard(params).then((res) => res.data?.data))
+  const { stats } = dashboard
 
   const [online, setOnline] = useState(Boolean(isOnline))
   const [togglingOnline, setTogglingOnline] = useState(false)
@@ -246,7 +248,7 @@ export default function Dashboard() {
             </section>
 
             <DashboardInsights
-              stats={stats}
+              {...dashboard}
               extraPanels={stats ? (
                 <>
                   <Panel title="Menu" subtitle="Your dishes right now">

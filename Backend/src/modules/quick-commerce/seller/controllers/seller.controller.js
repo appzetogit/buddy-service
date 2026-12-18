@@ -3989,7 +3989,7 @@ export const getSellerStatsController = async (req, res) => {
         customer: o.customer?.phone || o.customer?.name || "",
         cash: ["cash", "cod"].includes(str(o.payment?.method).toLowerCase()),
         items: arr(o.items).map((item) => ({ name: item.name, qty: item.quantity })),
-      }))),
+      })), new Date(), req.query),
       products: {
         total: products.length,
         active: products.filter((p) => p.status === "active" && p.isActive !== false).length,

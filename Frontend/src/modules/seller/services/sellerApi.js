@@ -113,6 +113,7 @@ export const sellerApi = {
       }),
     ),
 
+  getDashboard: (params = {}) => call(axiosInstance.get("/seller/stats", { params })),
   getStats: (range = "daily", options = {}) =>
     call(
       getWithDedupe("/seller/stats", { range }, {

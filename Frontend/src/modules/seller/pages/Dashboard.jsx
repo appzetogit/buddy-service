@@ -5,7 +5,7 @@ import Card from "@shared/components/ui/Card";
 import PageHeader from "@shared/components/ui/PageHeader";
 import Badge from "@shared/components/ui/Badge";
 import StatCard from "@shared/components/admin/StatCard";
-import DashboardInsights, { Panel, change } from "@shared/components/panel/DashboardInsights";
+import DashboardInsights, { Panel, useDashboardStats } from "@shared/components/panel/DashboardInsights";
 import {
   IndianRupee,
   Truck,
@@ -59,72 +59,15 @@ const Dashboard = () => {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
 
-  // ── Date Range Filter State ──────────────────────────────────────────
-  const [dateRange, setDateRange] = useState("daily");
-  const [customDate, setCustomDate] = useState("");
-  const [selectedDateLabel, setSelectedDateLabel] = useState(() => {
-    return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  });
-  const [isDateMenuOpen, setIsDateMenuOpen] = useState(false);
-  const dateMenuRef = React.useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dateMenuRef.current && !dateMenuRef.current.contains(e.target)) {
-        setIsDateMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleRangeSelect = async (rangeKey, labelText) => {
-    setDateRange(rangeKey);
-    setSelectedDateLabel(labelText);
-    setIsDateMenuOpen(false);
-    try {
-      setLoading(true);
-      const statsRes = await sellerApi.getStats(rangeKey);
-      if (statsRes.data.success) {
-        setStatsData(statsRes.data.result);
-        toast.success(`Performance filter updated: ${labelText}`);
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to update date range stats");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCustomDateSelect = async (dateVal) => {
-    if (!dateVal) return;
-    setCustomDate(dateVal);
-    const formattedLabel = new Date(dateVal).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    setSelectedDateLabel(formattedLabel);
-    setDateRange("custom");
-    setIsDateMenuOpen(false);
-    try {
-      setLoading(true);
-      const statsRes = await sellerApi.getStats(`date:${dateVal}`);
-      if (statsRes.data.success) {
-        setStatsData(statsRes.data.result);
-        toast.success(`Performance filter updated: ${formattedLabel}`);
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to update custom date stats");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const dashboard = useDashboardStats((params) => sellerApi.getDashboard(params).then((res) => res.data?.result?.dashboard));
+  const dash = dashboard.stats;
 
   useEffect(() => {
     let cancelled = false;
     const fetchStats = async () => {
       try {
         setLoading(true);
-        const statsRes = await sellerApi.getStats(dateRange);
+        const statsRes = await sellerApi.getStats("daily");
         if (cancelled) return;
         if (statsRes.data.success) setStatsData(statsRes.data.result);
       } catch (error) {
@@ -145,28 +88,10 @@ const Dashboard = () => {
   const safeOrders = Array.isArray(ordersFromContext) ? ordersFromContext : [];
   const loadingOrStats = loading || ordersLoading;
 
-  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const revenueChartData = React.useMemo(() => {
-    const raw = statsData?.salesTrend ?? statsData?.chartData ?? [];
-    const arr = Array.isArray(raw) ? raw : [];
-    if (arr.length > 0) {
-      return arr.map((d) => ({
-        name: d.name ?? d.date ?? "—",
-        sales: Number(d.sales ?? d.revenue ?? d.total ?? 0) || 0,
-      }));
-    }
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (6 - i));
-      return { name: dayNames[d.getDay()], sales: 0 };
-    });
-  }, [statsData?.salesTrend, statsData?.chartData]);
+  const revenueChartData = (dash?.series || []).map((d) => ({ name: d.label, sales: d.earning }));
   const revenueMax = Math.max(1, ...revenueChartData.map((d) => d.sales));
 
-  // Real week-on-week change; no badge when there is nothing to compare with.
-  const dash = statsData?.dashboard;
-  const weekly = (key) => change(dash?.week?.[key], dash?.previousWeek?.[key]);
-
+  // Real totals are in DashboardInsights (backend); these boxes are loaded on their own.
   const [wallet, setWallet] = useState(null);
   const [returnsCount, setReturnsCount] = useState(null);
   const [rating, setRating] = useState(null);
@@ -179,48 +104,6 @@ const Dashboard = () => {
     }).catch(() => {});
     sellerApi.getRatings({ limit: 1 }).then((res) => setRating(res.data?.result?.summary || res.data?.data?.summary || null)).catch(() => {});
   }, []);
-
-  const stats = [
-    {
-      label: "Total Revenue",
-      value: statsData?.overview?.totalSales || "₹0",
-      ...weekly("earning"),
-      icon: IndianRupee,
-      iconBg: "bg-emerald-100/80",
-      iconColor: "text-emerald-700",
-      cardBg: "bg-[#F0FDF4] border-emerald-200/60 hover:border-emerald-300/80 shadow-xs",
-      description: "all time (badge: 7 days)",
-    },
-    {
-      label: "Total Orders",
-      value: statsData?.overview?.totalOrders || "0",
-      ...weekly("orders"),
-      icon: ShoppingBag,
-      iconBg: "bg-sky-100/80",
-      iconColor: "text-sky-700",
-      cardBg: "bg-[#F0F9FF] border-sky-200/60 hover:border-sky-300/80 shadow-xs",
-      description: "all time (badge: 7 days)",
-    },
-    {
-      label: "Avg Order Value",
-      value: statsData?.overview?.avgOrderValue || "₹0",
-      ...weekly("averageEarning"),
-      icon: Package,
-      iconBg: "bg-purple-100/80",
-      iconColor: "text-purple-700",
-      cardBg: "bg-[#F5F3FF] border-purple-200/60 hover:border-purple-300/80 shadow-xs",
-      description: "per order",
-    },
-    {
-      label: "Pending Orders",
-      value: safeOrders.filter((o) => o.status === "pending").length.toString(),
-      icon: Clock,
-      iconBg: "bg-amber-100/80",
-      iconColor: "text-amber-700",
-      cardBg: "bg-[#FFFBEB] border-amber-200/60 hover:border-amber-300/80 shadow-xs",
-      description: "need attention",
-    },
-  ];
 
   const quickActions = [
     {
@@ -372,73 +255,12 @@ const Dashboard = () => {
             Track and grow your business effortlessly.
           </p>
         </div>
-        <div className="relative self-start sm:self-auto" ref={dateMenuRef}>
-          <button
-            onClick={() => setIsDateMenuOpen((v) => !v)}
-            className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-700 shadow-xs hover:bg-slate-50 active:scale-[0.98] transition-all"
-          >
-            <Calendar className="h-3.5 w-3.5 text-slate-500" strokeWidth={2} />
-            {selectedDateLabel}
-            <ChevronDown className={`h-3.5 w-3.5 text-slate-400 ml-1 transition-transform duration-200 ${isDateMenuOpen ? 'rotate-180' : ''}`} strokeWidth={2} />
-          </button>
-
-          {/* Date Range Dropdown */}
-          {isDateMenuOpen && (
-            <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-56 max-w-[calc(100vw-2rem)] bg-white border border-slate-200/80 rounded-xl shadow-lg z-50 overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
-              <div className="p-1.5 space-y-0.5">
-                {[
-                  { key: "daily", label: "Today", sublabel: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) },
-                  { key: "weekly", label: "This Week", sublabel: "Last 7 days" },
-                  { key: "monthly", label: "This Month", sublabel: "Last 30 days" },
-                ].map((opt) => (
-                  <button
-                    key={opt.key}
-                    onClick={() => handleRangeSelect(opt.key, opt.key === "daily" ? opt.sublabel : opt.label)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-all ${
-                      dateRange === opt.key
-                        ? "bg-green-50 text-[#16A34A] font-semibold"
-                        : "text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    <span className="text-xs font-medium">{opt.label}</span>
-                    <span className={`text-[10px] ${dateRange === opt.key ? 'text-[#16A34A]/70' : 'text-slate-400'}`}>{opt.sublabel}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="border-t border-slate-100 p-2.5">
-                <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1.5 block">Custom Date</label>
-                <input
-                  type="date"
-                  value={customDate}
-                  onChange={(e) => handleCustomDateSelect(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-700 bg-slate-50/50 focus:outline-none focus:ring-1 focus:ring-[#16A34A]/30 focus:border-[#16A34A]/40 transition-all"
-                />
-              </div>
-            </div>
-          )}
-        </div>
       </div>
 
       <div className="max-w-7xl md:max-w-none mx-auto w-full flex flex-col gap-4 sm:gap-5">
-        {/* Stats Grid - Colored & Compact Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-          {stats.map((stat) => (
-            <StatCard
-              key={stat.label}
-              title={stat.label}
-              value={stat.value}
-              icon={<stat.icon className="h-5 w-5" />}
-              accent={stat.iconColor}
-              trend={stat.trend}
-              trendDirection={stat.trendDirection}
-              helper={stat.description}
-            />
-          ))}
-        </div>
-
       <DashboardInsights
         seller
-        stats={dash}
+        {...dashboard}
         extraPanels={dash ? (
           <>
             <Panel title="Stock" subtitle={`${dash.products.lowStock} products at 5 units or less`}>
@@ -517,7 +339,7 @@ const Dashboard = () => {
         {/* Revenue Chart */}
         <Card
           title="Revenue Overview"
-          subtitle="Last 7 days performance"
+          subtitle={dash?.range?.label || "Delivered orders"}
           compact={true}
           className="lg:col-span-2">
           <div className="h-[180px] sm:h-[280px] min-h-[170px] w-full mt-1 sm:mt-3">
