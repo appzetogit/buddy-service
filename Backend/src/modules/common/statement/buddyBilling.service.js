@@ -7,7 +7,6 @@ import { getBalance } from '../../../core/payments/transaction.service.js';
 import { Seller } from '../../quick-commerce/seller/models/seller.model.js';
 import { SellerOrder } from '../../quick-commerce/seller/models/sellerOrder.model.js';
 import { SellerTransaction } from '../../quick-commerce/seller/models/sellerTransaction.model.js';
-import { SellerWithdrawal } from '../../quick-commerce/seller/models/sellerWithdrawal.model.js';
 import { QuickOrder } from '../../quick-commerce/models/order.model.js';
 
 const round2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
@@ -202,9 +201,14 @@ export async function getSellerBuddyBilling(sellerId, query = {}) {
       sellerId: sid,
       createdAt: dateFilter,
     })
-      .select('type amount category')
+      .select('type amount category status')
       .lean(),
-    SellerWithdrawal.find({ sellerId: sid }).select('amount status').lean(),
+    SellerTransaction.find({
+      sellerId: sid,
+      $or: [{ type: /withdraw|payout/i }, { category: /withdraw|payout/i }],
+    })
+      .select('amount status')
+      .lean(),
   ]);
 
   const parentIds = orders.map((o) => o.parentOrderId).filter(Boolean);
