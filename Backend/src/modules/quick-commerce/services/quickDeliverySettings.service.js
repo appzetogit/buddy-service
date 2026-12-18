@@ -26,6 +26,7 @@ export const QUICK_DELIVERY_SETTINGS_DEFAULTS = Object.freeze({
   multiOrderAdditionalCharge: 0,
   maxSellersPerOrder: 2,
   deliverySpeedOptions: [],
+  autoSpeedByDistance: false,
 });
 
 /** When this order's rider hunt began: the order went live, not checkout (scheduled orders sit for hours). */
@@ -81,6 +82,7 @@ const normalize = (raw = {}) => {
     multiOrderAdditionalCharge: Math.max(0, Number(raw.multiOrderAdditionalCharge) || 0),
     maxSellersPerOrder: Math.round(clamp(raw.maxSellersPerOrder, 2, 3, d.maxSellersPerOrder)),
     deliverySpeedOptions: sanitizeDeliverySpeedOptions(raw.deliverySpeedOptions),
+    autoSpeedByDistance: bool(raw.autoSpeedByDistance, d.autoSpeedByDistance),
     // Peak hour rules have their own CRUD (add/update/delete/toggle below) — preserved here
     // untouched so a scalar-settings save never clobbers them.
     peakHourRules: Array.isArray(raw.peakHourRules) ? raw.peakHourRules : [],
@@ -230,6 +232,7 @@ export async function getPublicQuickDeliveryOptions() {
       maxDays: s.scheduleMaxDays,
     },
     speedOptions: options,
+    autoByDistance: s.autoSpeedByDistance && options.some((o) => o.maxDistanceKm > 0),
     defaultSpeedOptionId: defaultOption?.id || null,
     multiSeller: {
       enabled: s.multiOrderEnabled,

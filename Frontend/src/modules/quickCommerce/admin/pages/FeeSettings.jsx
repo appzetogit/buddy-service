@@ -1,3 +1,4 @@
+import { speedSlabLabel } from "@/shared/utils/speedSlab";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -237,6 +238,10 @@ export default function FeeSettings() {
         deliveryFeeRanges: feeSettings.deliveryFeeRanges,
         isActive: true,
       };
+      if (deliverySettings?.autoSpeedByDistance && !options.some((o) => o.isEnabled !== false && Number(o.maxDistanceKm) > 0)) {
+        showToast("Auto apply by distance needs a km limit on at least one enabled option", "error");
+        return;
+      }
       const deliveryPayload = {
         ...deliverySettings,
         deliverySpeedOptions: options.map((option, index) => {
@@ -245,6 +250,7 @@ export default function FeeSettings() {
           return {
             ...option,
             estimatedTime: Number(option.estimatedTime) || 30,
+            maxDistanceKm: Math.max(0, Number(option.maxDistanceKm) || 0),
             feeModifier,
             driverShareAmount: feeModifier > 0 ? Math.min(feeModifier, Math.max(0, rawDriverShare)) : 0,
             sortOrder: index,
@@ -401,6 +407,14 @@ export default function FeeSettings() {
                 </button>
               </div>
 
+<label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 cursor-pointer">
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-blue-600" checked={Boolean(deliverySettings?.autoSpeedByDistance)} onChange={(e) => updateDelivery({ autoSpeedByDistance: e.target.checked })} />
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">Auto apply by distance</span>
+                  <span className="block text-xs text-slate-500">The customer cannot choose. The option whose km slab matches the delivery distance is applied with its charge. Give each option a "Distance up to" value, then Save.</span>
+                </span>
+              </label>
+
               {options.length === 0 ? (
                 <div className="text-center py-16 rounded-xl border-2 border-dashed border-slate-200 bg-white">
                   <Gauge className="w-10 h-10 text-slate-300 mx-auto mb-3" />
@@ -451,6 +465,11 @@ export default function FeeSettings() {
                           <Field label="Est. minutes">
                             <input type="number" min="1" value={option.estimatedTime ?? 30} onChange={(e) => updateOption(index, "estimatedTime", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>
+                          {deliverySettings?.autoSpeedByDistance && (
+                            <Field label="Distance up to (km)" hint={speedSlabLabel(options, option)}>
+                              <input type="number" min="0" step="0.5" value={option.maxDistanceKm || ""} onChange={(e) => updateOption(index, "maxDistanceKm", e.target.value)} placeholder="No limit" className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
+                            </Field>
+                          )}
                           <Field label="Fee modifier (₹)" hint="Negative = admin bears · Zero = no split · Positive = configure driver/admin below">
                             <input type="number" value={option.feeModifier ?? 0} onChange={(e) => updateOption(index, "feeModifier", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>

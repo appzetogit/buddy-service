@@ -21,6 +21,7 @@ import {
   applyDeliverySurcharges,
   resolveSpeedFeeModifier,
   resolveSpeedOption,
+  isSpeedAutoByDistance,
   splitSpeedFeeShares,
   resolveActivePeakHourSurcharge,
 } from './order.helpers.js';
@@ -425,7 +426,8 @@ export async function calculateOrderPricing(userId, dto) {
   const speedOptions = Array.isArray(deliveryBoySettings?.deliverySpeedOptions)
     ? deliveryBoySettings.deliverySpeedOptions.filter((o) => o && o.isEnabled !== false)
     : [];
-  if (speedOptions.length > 0 && (dto.deliverySpeedOptionId || dto.deliveryOption)) {
+  const speedAuto = isSpeedAutoByDistance(deliveryBoySettings);
+  if (!speedAuto && speedOptions.length > 0 && (dto.deliverySpeedOptionId || dto.deliveryOption)) {
     const speedId = String(dto.deliverySpeedOptionId || '').trim();
     const speedName = String(dto.deliveryOption || '').trim().toLowerCase();
     const matched = speedOptions.find(
@@ -443,6 +445,7 @@ export async function calculateOrderPricing(userId, dto) {
       deliveryBoySettings,
       dto.deliverySpeedOptionId,
       dto.deliveryOption,
+      distanceKm,
     )
     : null;
   const rawSpeedFeeModifier = matchedSpeedOption
@@ -538,6 +541,9 @@ export async function calculateOrderPricing(userId, dto) {
     totalItems: totalItemCount,
     multiplier: isSplitOrder ? 2 : 1,
     additionalCharge: customerSurcharge,
+    speedOptionId: matchedSpeedOption?.id || null,
+    speedOptionName: matchedSpeedOption?.name || '',
+    speedAutoByDistance: speedAuto,
     speedFeeModifier,
     speedFeeModifierSelected: deliveryWaived ? rawSpeedFeeModifier : speedFeeModifier,
     speedSkippedBecauseFreeDelivery: deliveryWaived,

@@ -360,6 +360,8 @@ export async function buildQuickCheckoutPreview({
     couponCode: resolvedCouponCode,
     couponType,
     currency: 'INR',
+    // the delivery speed actually applied (decided by distance when the admin switched that on)
+    speedOption: deliveryMeta?.speedOption || null,
     source: 'server',
     deliveryFeeBreakdown: pricing?.deliveryFeeBreakdown || null,
     peakHourCharge: Number(pricing?.peakHourCharge || 0),

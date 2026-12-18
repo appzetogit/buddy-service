@@ -15,6 +15,8 @@ const deliverySpeedOptionSchema = new mongoose.Schema(
     badgeColor: { type: String, default: 'bg-slate-100 text-slate-700 border border-slate-200' },
     time: { type: String, default: '', trim: true },
     estimatedTime: { type: Number, default: 30, min: 1 },
+    // "auto apply by distance": this option is for deliveries up to this many km; 0 = no limit
+    maxDistanceKm: { type: Number, default: 0, min: 0 },
     feeModifier: { type: Number, default: 0 },
     /** Of a positive feeModifier, how much goes to the rider; admin keeps the rest. */
     driverShareAmount: { type: Number, default: 0, min: 0 },
@@ -102,6 +104,7 @@ const quickDeliverySettingsSchema = new mongoose.Schema(
 
     // ---- Cart delivery speed ----
     deliverySpeedOptions: { type: [deliverySpeedOptionSchema], default: [] },
+    autoSpeedByDistance: { type: Boolean, default: false },
 
     // ---- Peak hour / festival surcharges ----
     peakHourRules: { type: [peakHourRuleSchema], default: [] },

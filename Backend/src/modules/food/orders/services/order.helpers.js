@@ -715,12 +715,40 @@ export function resolveSpeedFeeModifier(deliveryBoySettings, deliverySpeedOption
   return matched ? Number(matched.feeModifier) || 0 : 0;
 }
 
+/** Admin switched on "auto apply by distance" and gave at least one option a km limit. */
+export function isSpeedAutoByDistance(settings) {
+  return Boolean(
+    settings?.autoSpeedByDistance &&
+      (settings.deliverySpeedOptions || []).some((o) => o && o.isEnabled !== false && Number(o.maxDistanceKm) > 0),
+  );
+}
+
+/**
+ * The option whose "up to km" slab holds this distance. An option without a limit covers everything
+ * beyond the slabs; with none, the biggest slab does. Unknown distance -> the default option.
+ */
+function speedOptionForDistance(options, distanceKm) {
+  const km = Number(distanceKm);
+  if (!Number.isFinite(km) || km <= 0) return options.find((o) => o.isDefault) || options[0];
+  const slabs = options
+    .filter((o) => Number(o.maxDistanceKm) > 0)
+    .sort((a, b) => Number(a.maxDistanceKm) - Number(b.maxDistanceKm));
+  return (
+    slabs.find((o) => km <= Number(o.maxDistanceKm)) ||
+    options.find((o) => !(Number(o.maxDistanceKm) > 0)) ||
+    slabs[slabs.length - 1]
+  );
+}
+
 /** Resolve the selected Cart Delivery Speed option document (enabled only). */
-export function resolveSpeedOption(deliveryBoySettings, deliverySpeedOptionId, deliveryOptionName) {
+export function resolveSpeedOption(deliveryBoySettings, deliverySpeedOptionId, deliveryOptionName, distanceKm) {
   const options = Array.isArray(deliveryBoySettings?.deliverySpeedOptions)
     ? deliveryBoySettings.deliverySpeedOptions.filter((o) => o && o.isEnabled !== false)
     : [];
   if (!options.length) return null;
+
+  // the distance decides; whatever the app sent is ignored
+  if (isSpeedAutoByDistance(deliveryBoySettings)) return speedOptionForDistance(options, distanceKm);
 
   const id = String(deliverySpeedOptionId || "").trim();
   if (id) {

@@ -7111,6 +7111,7 @@ export function sanitizeDeliverySpeedOptions(list) {
                 badgeColor: String(o?.badgeColor || 'bg-slate-100 text-slate-700 border border-slate-200'),
                 time: String(o?.time || '').trim(),
                 estimatedTime: Math.max(1, Number(o?.estimatedTime) || 30),
+                maxDistanceKm: Math.max(0, Number(o?.maxDistanceKm) || 0),
                 feeModifier: Number(o?.feeModifier) || 0,
                 driverShareAmount: (() => {
                     const fee = Number(o?.feeModifier) || 0;
@@ -7172,6 +7173,7 @@ export async function getDeliveryBoySettings() {
             multiOrderAdditionalCharge: 0,
             maxConcurrentOrders: DEFAULT_MAX_CONCURRENT_ORDERS,
             deliverySpeedOptions: [],
+            autoSpeedByDistance: false,
         };
     }
     return {
@@ -7202,6 +7204,7 @@ export async function upsertDeliveryBoySettings(data) {
     if (data.deliverySpeedOptions !== undefined) {
         updatePayload.deliverySpeedOptions = sanitizeDeliverySpeedOptions(data.deliverySpeedOptions);
     }
+    if (data.autoSpeedByDistance !== undefined) updatePayload.autoSpeedByDistance = Boolean(data.autoSpeedByDistance);
     if (data.isActive !== undefined) updatePayload.isActive = Boolean(data.isActive);
     if (updatePayload.isActive === undefined) updatePayload.isActive = true;
 
@@ -7232,7 +7235,7 @@ export async function getPublicDeliverySpeedOptions() {
     const settings = await getDeliveryBoySettings();
     const options = getEnabledDeliverySpeedOptions(settings.deliverySpeedOptions);
     const defaultOption = options.find((o) => o.isDefault) || options[0] || null;
-    return { options, defaultOptionId: defaultOption?.id || null };
+    return { options, defaultOptionId: defaultOption?.id || null, autoByDistance: Boolean(settings.autoSpeedByDistance) && options.some((o) => o.maxDistanceKm > 0) };
 }
 export async function bulkToggleCod(userIds, status) {
     if (!Array.isArray(userIds) || userIds.length === 0) {

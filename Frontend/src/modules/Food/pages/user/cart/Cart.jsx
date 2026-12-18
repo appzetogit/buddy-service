@@ -81,6 +81,7 @@ async function loadDeliverySpeedOptionsOnce() {
       const options = mapDeliverySpeedOptions(response?.data?.data?.options || [])
       deliverySpeedOptionsCache = {
         options,
+        autoByDistance: Boolean(response?.data?.data?.autoByDistance),
         defaultOptionId:
           response?.data?.data?.defaultOptionId ||
           options.find((o) => o.isDefault)?.id ||
@@ -294,6 +295,7 @@ function Cart() {
   const [couponCode, setCouponCode] = useState("")
   const [couponErrorPopup, setCouponErrorPopup] = useState({ open: false, message: "" })
   const [speedOptionInfo, setSpeedOptionInfo] = useState(null)
+  const [speedAutoConfigured, setSpeedAutoConfigured] = useState(false)
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("razorpay")
   const [showPaymentSheet, setShowPaymentSheet] = useState(false)
   const [walletBalance, setWalletBalance] = useState(0)
@@ -1342,6 +1344,7 @@ function Cart() {
         const data = await loadDeliverySpeedOptionsOnce()
         if (cancelled) return
         setConfiguredSpeedOptions(data.options)
+        setSpeedAutoConfigured(data.autoByDistance)
         if (data.defaultOptionId) {
           setDeliveryOption((prev) => (
             data.options.some((o) => o.id === prev) ? prev : data.defaultOptionId
@@ -1363,11 +1366,15 @@ function Cart() {
   // Use backend pricing if available; otherwise 0 (no flat delivery fee fallback).
   const fallbackDeliveryFee = 0
 
-  const deliveryOptions = configuredSpeedOptions.length > 0
-    ? configuredSpeedOptions
-    : []
+  // "Auto apply by distance": the server picks the speed, so only that one is shown.
+  const speedAuto = pricing?.deliveryFeeBreakdown?.speedAutoByDistance ?? speedAutoConfigured
+  const deliveryOptions = speedAuto
+    ? configuredSpeedOptions.filter(opt => opt.id === pricing?.deliveryFeeBreakdown?.speedOptionId)
+    : configuredSpeedOptions
 
-  const selectedDeliveryOption = deliveryOptions.find(opt => opt.id === deliveryOption) || deliveryOptions.find(opt => opt.isDefault) || deliveryOptions[0]
+  const selectedDeliveryOption = speedAuto
+    ? deliveryOptions[0]
+    : deliveryOptions.find(opt => opt.id === deliveryOption) || deliveryOptions.find(opt => opt.isDefault) || deliveryOptions[0]
 
   const speedFeeModifier = deliveryOptions.length > 0
     ? (Number(selectedDeliveryOption?.feeModifier) || 0)
@@ -2564,8 +2571,11 @@ function Cart() {
                   <div className="bg-[#16A34A05] dark:bg-[#16A34A10] p-1.5 rounded-lg shrink-0">
                     <Bike className="h-4 w-4 text-[#16A34A]" />
                   </div>
-                  <span className="text-sm font-extrabold text-gray-800 dark:text-gray-200 tracking-tight">Delivery Speed Options</span>
+                  <span className="text-sm font-extrabold text-gray-800 dark:text-gray-200 tracking-tight">{speedAuto ? "Delivery Speed" : "Delivery Speed Options"}</span>
                 </div>
+                {speedAuto && !isScheduled && (
+                  <p className="text-[10px] text-gray-500 -mt-2 mb-2">Applied automatically for your delivery distance</p>
+                )}
 
                 {loadingSpeedOptions ? (
                   <div className="space-y-2">
@@ -2576,7 +2586,7 @@ function Cart() {
                 ) : !isScheduled && deliveryOptions.length > 0 ? (
                   <div className="space-y-2">
                     {deliveryOptions.map((option) => {
-                      const isSelected = deliveryOption === option.id
+                      const isSelected = selectedDeliveryOption?.id === option.id
                       const IconComponent = option.icon
                       const feeAmount = isDeliveryFreeForCustomer
                         ? 0
@@ -2589,7 +2599,7 @@ function Cart() {
                             ? "border-[#16A34A] bg-[#16A34A]/5 dark:bg-[#16A34A]/10 shadow-xs"
                             : "border-gray-100 hover:border-green-200 dark:border-gray-800 dark:hover:border-gray-700 bg-white dark:bg-[#141414]"
                             }`}
-                          onClick={() => setDeliveryOption(option.id)}
+                          onClick={() => { if (!speedAuto) setDeliveryOption(option.id) }}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <div className={`p-1.5 rounded-lg transition-colors shrink-0 ${isSelected

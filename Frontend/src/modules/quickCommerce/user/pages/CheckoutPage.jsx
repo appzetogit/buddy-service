@@ -630,7 +630,12 @@ const CheckoutPage = () => {
   }, []);
 
   const speedOptions = deliveryOptions?.speedOptions || [];
-  const selectedSpeedOption = speedOptions.find((option) => option.id === selectedSpeedId) || null;
+  // "Auto apply by distance": the server picks the speed and returns it with the price.
+  const speedAuto = Boolean(deliveryOptions?.autoByDistance);
+  const appliedSpeed = pricingPreview?.speedOption || null;
+  const selectedSpeedOption = speedAuto
+    ? appliedSpeed
+    : speedOptions.find((option) => option.id === selectedSpeedId) || null;
   const scheduleRules = deliveryOptions?.schedule || { enabled: true, minAheadMinutes: 20, maxDays: 7 };
 
   // Shops that are closed right now can still be ordered from: the order must then be SCHEDULED for a time
@@ -1681,6 +1686,7 @@ const CheckoutPage = () => {
             couponError: result.couponError || null,
             peakHourCharge: Number(result.peakHourCharge || 0),
             peakHourRuleName: result.peakHourSurcharge?.name || null,
+            speedOption: result.speedOption || null,
           });
         } else {
           const result = calculateQuickCheckoutPricing({
@@ -1726,7 +1732,7 @@ const CheckoutPage = () => {
     cartPreviewKey,
     cart.length,
     serverCartRevision,
-    selectedSpeedOption?.id,
+    speedAuto ? "" : selectedSpeedOption?.id,
     selectedCoupon?.code,
     selectedCoupon?.isSellerCoupon,
     selectedCoupon?.couponSource,
@@ -1899,9 +1905,14 @@ const CheckoutPage = () => {
               </div>
               {speedOptions.length > 0 && !isScheduled ? (
                 <div className="mt-3 space-y-2">
-                  {speedOptions.map((option) => {
+                  {speedAuto && (
+                    <p className="text-[11px] text-slate-500">
+                      {appliedSpeed ? "Applied automatically for your delivery distance" : "Delivery speed is set from your delivery distance"}
+                    </p>
+                  )}
+                  {(speedAuto ? (appliedSpeed ? [appliedSpeed] : []) : speedOptions).map((option) => {
                     const fee = Number(option.feeModifier || 0);
-                    const active = option.id === selectedSpeedId;
+                    const active = speedAuto || option.id === selectedSpeedId;
                     return (
                       <div
                         key={option.id}

@@ -10,6 +10,7 @@ import {
 import {
   applyDeliverySurcharges,
   resolveSpeedOption,
+  isSpeedAutoByDistance,
   splitSpeedFeeShares,
 } from '../../../food/orders/services/order.helpers.js';
 
@@ -275,7 +276,8 @@ export async function calculateQuickPricing({
   const isMultiSeller = Number(sellerCount) > 1;
 
   const speedOptions = (deliverySettings.deliverySpeedOptions || []).filter((o) => o && o.isEnabled !== false);
-  if (speedOptions.length > 0 && (deliverySpeedOptionId || deliveryOption)) {
+  const speedSettings = { autoSpeedByDistance: deliverySettings.autoSpeedByDistance, deliverySpeedOptions: speedOptions };
+  if (!isSpeedAutoByDistance(speedSettings) && speedOptions.length > 0 && (deliverySpeedOptionId || deliveryOption)) {
     const speedId = String(deliverySpeedOptionId || '').trim();
     const speedName = String(deliveryOption || '').trim().toLowerCase();
     const found = speedOptions.find(
@@ -286,7 +288,7 @@ export async function calculateQuickPricing({
     if (!found) throw new ValidationError('Selected delivery speed is no longer available');
   }
   const matchedSpeedOption = speedOptions.length
-    ? resolveSpeedOption({ deliverySpeedOptions: speedOptions }, deliverySpeedOptionId, deliveryOption)
+    ? resolveSpeedOption(speedSettings, deliverySpeedOptionId, deliveryOption, distanceKm)
     : null;
   const rawSpeedFee = matchedSpeedOption ? Number(matchedSpeedOption.feeModifier) || 0 : 0;
 

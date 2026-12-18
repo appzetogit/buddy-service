@@ -521,6 +521,8 @@ export async function createOrder(userId, dto, options = {}) {
     deliveryBoySettings,
     dto.deliverySpeedOptionId,
     dto.deliveryOption,
+    // same distance the price was worked out with
+    recalculated.pricing?.deliveryFeeBreakdown?.distanceKm,
   );
   const speedEtaMinutes = matchedSpeedOption
     ? Math.max(1, Number(matchedSpeedOption.estimatedTime) || 0)

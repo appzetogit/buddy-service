@@ -1,3 +1,4 @@
+import { speedSlabLabel } from "@/shared/utils/speedSlab";
 import { useState, useEffect, useMemo } from "react"
 import { useSearchParams } from "react-router-dom"
 import {
@@ -71,6 +72,7 @@ export default function FeeSettings() {
   })
   const [partnerSettings, setPartnerSettings] = useState(DEFAULT_PARTNER_SETTINGS)
   const [deliverySpeedOptions, setDeliverySpeedOptions] = useState([])
+  const [autoSpeed, setAutoSpeed] = useState(false)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [togglingPartner, setTogglingPartner] = useState(false)
@@ -125,6 +127,7 @@ export default function FeeSettings() {
       if (speedRes.data.success && speedRes.data.data) {
         const data = speedRes.data.data
         setDeliverySpeedOptions(data.deliverySpeedOptions || [])
+        setAutoSpeed(Boolean(data.autoSpeedByDistance))
         setPartnerSettings({
           multiOrderEnabled: data.multiOrderEnabled !== false,
           multiOrderMaxDistance: clampMultiOrderDistanceKm(
@@ -170,6 +173,10 @@ export default function FeeSettings() {
 
   const handleSave = async () => {
     if (pageTab === "rules" || pageTab === "peak") return
+    if (autoSpeed && !deliverySpeedOptions.some((o) => o.isEnabled !== false && Number(o.maxDistanceKm) > 0)) {
+      toast.error("Auto apply by distance needs a km limit on at least one enabled option")
+      return
+    }
     try {
       setSaving(true)
 
@@ -200,12 +207,14 @@ export default function FeeSettings() {
         splitOrderEnabled: partnerSettings.splitOrderEnabled !== false,
         splitOrderThreshold: Number(partnerSettings.splitOrderThreshold) || 20,
         maxConcurrentOrders: clampMaxConcurrentOrders(partnerSettings.maxConcurrentOrders),
+        autoSpeedByDistance: autoSpeed,
         deliverySpeedOptions: deliverySpeedOptions.map((option, index) => {
           const feeModifier = Number(option.feeModifier) || 0
           const rawDriverShare = Number(option.driverShareAmount) || 0
           return {
             ...option,
             estimatedTime: Number(option.estimatedTime) || 30,
+            maxDistanceKm: Math.max(0, Number(option.maxDistanceKm) || 0),
             feeModifier,
             driverShareAmount:
               feeModifier > 0 ? Math.min(feeModifier, Math.max(0, rawDriverShare)) : 0,
@@ -552,6 +561,14 @@ export default function FeeSettings() {
                 </button>
               </div>
 
+<label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 cursor-pointer">
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-green-600" checked={autoSpeed} onChange={(e) => setAutoSpeed(e.target.checked)} />
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">Auto apply by distance</span>
+                  <span className="block text-xs text-slate-500">The customer cannot choose. The option whose km slab matches the delivery distance is applied with its charge. Give each option a "Distance up to" value, then Save.</span>
+                </span>
+              </label>
+
               {deliverySpeedOptions.length === 0 ? (
                 <div className="text-center py-16 rounded-xl border-2 border-dashed border-slate-200 bg-white">
                   <Gauge className="w-10 h-10 text-slate-300 mx-auto mb-3" />
@@ -607,6 +624,13 @@ export default function FeeSettings() {
                             <label className="block text-xs font-medium text-slate-500 mb-1">Est. minutes</label>
                             <input type="number" min="1" value={option.estimatedTime ?? 30} onChange={(e) => updateSpeedOption(index, "estimatedTime", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none" />
                           </div>
+                          {autoSpeed && (
+                            <div>
+                              <label className="block text-xs font-medium text-slate-500 mb-1">Distance up to (km)</label>
+                              <input type="number" min="0" step="0.5" value={option.maxDistanceKm || ""} onChange={(e) => updateSpeedOption(index, "maxDistanceKm", e.target.value)} placeholder="No limit" className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none" />
+                              <p className="text-[11px] font-semibold text-green-700 mt-1">{speedSlabLabel(deliverySpeedOptions, option)}</p>
+                            </div>
+                          )}
                           <div>
                             <label className="block text-xs font-medium text-slate-500 mb-1">Fee modifier (₹)</label>
                             <input type="number" value={option.feeModifier ?? 0} onChange={(e) => updateSpeedOption(index, "feeModifier", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none" />
