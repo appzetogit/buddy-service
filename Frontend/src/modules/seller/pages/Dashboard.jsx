@@ -5,6 +5,7 @@ import Card from "@shared/components/ui/Card";
 import PageHeader from "@shared/components/ui/PageHeader";
 import Badge from "@shared/components/ui/Badge";
 import StatCard from "@shared/components/admin/StatCard";
+import DashboardInsights, { Panel, change } from "@shared/components/panel/DashboardInsights";
 import {
   IndianRupee,
   Truck,
@@ -162,34 +163,48 @@ const Dashboard = () => {
   }, [statsData?.salesTrend, statsData?.chartData]);
   const revenueMax = Math.max(1, ...revenueChartData.map((d) => d.sales));
 
+  // Real week-on-week change; no badge when there is nothing to compare with.
+  const dash = statsData?.dashboard;
+  const weekly = (key) => change(dash?.week?.[key], dash?.previousWeek?.[key]);
+
+  const [wallet, setWallet] = useState(null);
+  const [returnsCount, setReturnsCount] = useState(null);
+  const [rating, setRating] = useState(null);
+  useEffect(() => {
+    // each box is optional: a failed call leaves it as "—"
+    sellerApi.getEarnings().then((res) => setWallet(res.data?.result?.balances || null)).catch(() => {});
+    sellerApi.getReturns().then((res) => {
+      const list = res.data?.result?.items || res.data?.results || [];
+      setReturnsCount(Array.isArray(list) ? list.length : null);
+    }).catch(() => {});
+    sellerApi.getRatings({ limit: 1 }).then((res) => setRating(res.data?.result?.summary || res.data?.data?.summary || null)).catch(() => {});
+  }, []);
+
   const stats = [
     {
       label: "Total Revenue",
       value: statsData?.overview?.totalSales || "₹0",
-      change: "+12.5%",
-      changeType: "increase",
+      ...weekly("earning"),
       icon: IndianRupee,
       iconBg: "bg-emerald-100/80",
       iconColor: "text-emerald-700",
       cardBg: "bg-[#F0FDF4] border-emerald-200/60 hover:border-emerald-300/80 shadow-xs",
-      description: "vs last month",
+      description: "all time (badge: 7 days)",
     },
     {
       label: "Total Orders",
       value: statsData?.overview?.totalOrders || "0",
-      change: "+8.2%",
-      changeType: "increase",
+      ...weekly("orders"),
       icon: ShoppingBag,
       iconBg: "bg-sky-100/80",
       iconColor: "text-sky-700",
       cardBg: "bg-[#F0F9FF] border-sky-200/60 hover:border-sky-300/80 shadow-xs",
-      description: "vs last month",
+      description: "all time (badge: 7 days)",
     },
     {
       label: "Avg Order Value",
       value: statsData?.overview?.avgOrderValue || "₹0",
-      change: "+2",
-      changeType: "increase",
+      ...weekly("averageEarning"),
       icon: Package,
       iconBg: "bg-purple-100/80",
       iconColor: "text-purple-700",
@@ -199,8 +214,6 @@ const Dashboard = () => {
     {
       label: "Pending Orders",
       value: safeOrders.filter((o) => o.status === "pending").length.toString(),
-      change: "-3",
-      changeType: "decrease",
       icon: Clock,
       iconBg: "bg-amber-100/80",
       iconColor: "text-amber-700",
@@ -416,12 +429,46 @@ const Dashboard = () => {
               value={stat.value}
               icon={<stat.icon className="h-5 w-5" />}
               accent={stat.iconColor}
-              trend={stat.change}
-              trendDirection={stat.changeType === "increase" ? "up" : "down"}
+              trend={stat.trend}
+              trendDirection={stat.trendDirection}
               helper={stat.description}
             />
           ))}
         </div>
+
+      <DashboardInsights
+        seller
+        stats={dash}
+        extraPanels={dash ? (
+          <>
+            <Panel title="Stock" subtitle={`${dash.products.lowStock} products at 5 units or less`}>
+              {[["Total products", dash.products.total], ["Active", dash.products.active], ["Out of stock", dash.products.outOfStock]].map(([label, value]) => (
+                <div key={label} className="flex justify-between border-b border-[#eef3ec] py-2 text-sm">
+                  <span className="text-gray-600">{label}</span><span className="font-bold text-gray-900">{value}</span>
+                </div>
+              ))}
+              {dash.products.lowStockList.map((item, i) => (
+                <div key={`${item.name}-${i}`} className="flex justify-between gap-3 py-1.5 text-xs">
+                  <span className="truncate text-gray-600">{item.name}</span><span className="shrink-0 font-bold text-amber-600">{item.stock} left</span>
+                </div>
+              ))}
+            </Panel>
+            <Panel title="Wallet, returns & rating">
+              {[
+                ["Available to withdraw", wallet ? `₹${Number(wallet.settledBalance || 0).toLocaleString("en-IN")}` : "—"],
+                ["Pending payouts", wallet ? `₹${Number(wallet.pendingPayouts || 0).toLocaleString("en-IN")}` : "—"],
+                ["Total withdrawn", wallet ? `₹${Number(wallet.totalWithdrawn || 0).toLocaleString("en-IN")}` : "—"],
+                ["Return requests", returnsCount ?? "—"],
+                ["Shop rating", rating?.totalRatings ? `${Number(rating.average).toFixed(1)} ★ (${rating.totalRatings})` : "—"],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between border-b border-[#eef3ec] py-2 text-sm last:border-0">
+                  <span className="text-gray-600">{label}</span><span className="font-bold text-gray-900">{value}</span>
+                </div>
+              ))}
+            </Panel>
+          </>
+        ) : null}
+      />
 
       {/* Grow your business Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-green-50/80 rounded-2xl p-3.5 sm:p-4 border border-green-100/90">

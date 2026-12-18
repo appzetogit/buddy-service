@@ -77,7 +77,7 @@ import { downloadRestaurantMenuPdf, getOrderRejectionReasonsPublic } from '../..
 import { getRestaurantMediaController, getRestaurantSubscriptionInvoicesController } from '../controllers/restaurantMisc.controller.js';
 import { authMiddleware } from '../../../../core/auth/auth.middleware.js';
 import { sendError } from '../../../../utils/response.js';
-import { getRestaurantFinanceController, getRestaurantStatementController } from '../controllers/restaurantFinance.controller.js';
+import { getRestaurantFinanceController, getRestaurantDashboardController, getRestaurantStatementController } from '../controllers/restaurantFinance.controller.js';
 import { deleteRestaurantAccountController } from '../controllers/deleteAccount.controller.js';
 import {
     getOnboardingProgressController,
@@ -174,6 +174,7 @@ router.get('/outlet-timings', authMiddleware, requireRestaurant, getCurrentResta
 router.put('/outlet-timings', authMiddleware, requireRestaurant, invMenu, upsertCurrentRestaurantOutletTimingsController);
 router.get('/finance/statement', authMiddleware, requireRestaurant, getRestaurantStatementController);
 router.get('/finance', authMiddleware, requireRestaurant, getRestaurantFinanceController);
+router.get('/dashboard', authMiddleware, requireRestaurant, getRestaurantDashboardController);
 router.post('/withdraw', authMiddleware, requireRestaurant, createWithdrawalRequestController);
 router.get('/withdrawals', authMiddleware, requireRestaurant, listMyWithdrawalsController);
 router.post(

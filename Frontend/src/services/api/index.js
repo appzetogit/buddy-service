@@ -1245,6 +1245,8 @@ export const restaurantAPI = {
     });
   },
   /** Finance dashboard for `hub-finance`. */
+  getDashboard: () =>
+    apiClient.get("/food/restaurant/dashboard", { contextModule: "restaurant" }),
   getFinance: (params = {}) =>
     apiClient.get("/food/restaurant/finance", {
       contextModule: "restaurant",

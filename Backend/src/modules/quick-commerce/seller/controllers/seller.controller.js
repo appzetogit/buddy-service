@@ -2,6 +2,8 @@ import { resolveSellerBusinessCategories } from '../../services/businessCategory
 import crypto from "crypto";
 import ms from "ms";
 import mongoose from "mongoose";
+import { buildDashboardStats } from "../../../common/dashboard/dashboardStats.js";
+import { withUnseenCancelled } from "../../controllers/sellerPos.controller.js";
 import {
   createOrUpdateOtp,
   verifyOtp,
@@ -3968,9 +3970,42 @@ export const getSellerStatsController = async (req, res) => {
         .reduce((sum, item) => sum + num(item.amount), 0),
     };
 
+    const parentOrders = await mongoose.connection.collection("quick_orders")
+      .find(
+        { $or: [{ "items.sellerId": { $in: [sellerId, String(sellerId)] } }, { "items.sourceId": { $in: [sellerId, String(sellerId)] } }] },
+        { projection: { orderId: 1, orderStatus: 1, createdAt: 1 } },
+      )
+      .toArray();
+    const stockOf = (p) => (p.variants?.length ? p.variants.reduce((sum, v) => sum + num(v.stock), 0) : num(p.stock));
+    // shortcut: "low" is 5 units or fewer for every product; use a per-product threshold when sellers can set one
+    const lowStock = products.filter((p) => stockOf(p) <= 5);
+    const dashboard = {
+      ...buildDashboardStats(withUnseenCancelled(orders, parentOrders).map((o) => ({
+        id: o.orderId,
+        createdAt: o.createdAt,
+        status: str(o.status).toLowerCase(),
+        earning: o.pricing ? resolveSellerReceivable(o.pricing) : 0,
+        commission: o.pricing?.commission,
+        customer: o.customer?.phone || o.customer?.name || "",
+        cash: ["cash", "cod"].includes(str(o.payment?.method).toLowerCase()),
+        items: arr(o.items).map((item) => ({ name: item.name, qty: item.quantity })),
+      }))),
+      products: {
+        total: products.length,
+        active: products.filter((p) => p.status === "active" && p.isActive !== false).length,
+        outOfStock: products.filter((p) => stockOf(p) <= 0).length,
+        lowStock: lowStock.length,
+        lowStockList: lowStock
+          .sort((a, b) => stockOf(a) - stockOf(b))
+          .slice(0, 6)
+          .map((p) => ({ name: p.name, stock: stockOf(p) })),
+      },
+    };
+
     return res.json({
       success: true,
       result: {
+        dashboard,
         overview: {
           totalSales: currency(totalSales),
           totalOrders: String(totalOrders),

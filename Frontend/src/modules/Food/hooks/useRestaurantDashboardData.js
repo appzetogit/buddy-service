@@ -103,6 +103,7 @@ const initialState = {
   openComplaints: 0,
   upcomingReservations: 0,
   averageRating: null,
+  stats: null,
 }
 
 export default function useRestaurantDashboardData({ pollMs = 60_000 } = {}) {
@@ -117,10 +118,11 @@ export default function useRestaurantDashboardData({ pollMs = 60_000 } = {}) {
     else setRefreshing(true)
 
     try {
-      const [ordersRes, financeRes, complaintsRes] = await Promise.allSettled([
+      const [ordersRes, financeRes, complaintsRes, statsRes] = await Promise.allSettled([
         restaurantAPI.getOrders({ page: 1, limit: 100 }),
         restaurantAPI.getFinance(),
         restaurantAPI.getComplaints({ page: 1, limit: 20 }),
+        restaurantAPI.getDashboard(),
       ])
 
       const restaurant = sessionRestaurant
@@ -157,6 +159,7 @@ export default function useRestaurantDashboardData({ pollMs = 60_000 } = {}) {
         null
 
       setData({
+        stats: statsRes.status === "fulfilled" ? statsRes.value?.data?.data || null : null,
         restaurant,
         isOnline: Boolean(
           restaurant?.isAcceptingOrders ??

@@ -27,6 +27,7 @@ import { restaurantAPI } from "@food/api"
 import { Switch } from "@food/components/ui/switch"
 import { toast } from "sonner"
 import StatCard from "@shared/components/admin/StatCard";
+import DashboardInsights, { Panel } from "@shared/components/panel/DashboardInsights";
 
 const formatCurrency = (value) =>
   new Intl.NumberFormat("en-IN", {
@@ -97,6 +98,7 @@ export default function Dashboard() {
     openComplaints,
     upcomingReservations,
     averageRating,
+    stats,
     loading,
     refreshing,
     error,
@@ -217,14 +219,14 @@ export default function Dashboard() {
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
                 <MetricPill
                   label="Orders" icon={<BagIcon className="h-5 w-5" />}
-                  value={todayOrders}
+                  value={stats?.today?.orders ?? todayOrders}
                   sublabel="Today"
                   active
                   onClick={() => navigate(`${RESTAURANT_BASE}/orders/all`)}
                 />
                 <MetricPill
-                  label="Revenue" icon={<RupeeIcon className="h-5 w-5" />}
-                  value={formatCurrency(todayRevenue)}
+                  label="Earning" icon={<RupeeIcon className="h-5 w-5" />}
+                  value={formatCurrency(stats?.today?.earning ?? 0)}
                   sublabel="Today"
                   onClick={() => navigate(`${RESTAURANT_BASE}/hub-finance`)}
                 />
@@ -242,6 +244,28 @@ export default function Dashboard() {
                 />
               </div>
             </section>
+
+            <DashboardInsights
+              stats={stats}
+              extraPanels={stats ? (
+                <>
+                  <Panel title="Menu" subtitle="Your dishes right now">
+                    {[["Total dishes", stats.menu.total], ["Available", stats.menu.available], ["Switched off", stats.menu.unavailable], ["Waiting for approval", stats.menu.pending]].map(([label, value]) => (
+                      <div key={label} className="flex justify-between border-b border-[#eef3ec] py-2 text-sm last:border-0">
+                        <span className="text-gray-600">{label}</span><span className="font-bold text-gray-900">{value}</span>
+                      </div>
+                    ))}
+                  </Panel>
+                  <Panel title="Rating & payout">
+                    {[["Rating", stats.rating.count ? `${stats.rating.average.toFixed(1)} ★` : "—"], ["Total ratings", stats.rating.count], ["Available to withdraw", formatCurrency(availableBalance)], ["Open complaints", openComplaints]].map(([label, value]) => (
+                      <div key={label} className="flex justify-between border-b border-[#eef3ec] py-2 text-sm last:border-0">
+                        <span className="text-gray-600">{label}</span><span className="font-bold text-gray-900">{value}</span>
+                      </div>
+                    ))}
+                  </Panel>
+                </>
+              ) : null}
+            />
 
             <section>
               <h2 className="mb-2 sm:mb-3 text-sm sm:text-base font-bold text-gray-900">Quick actions</h2>

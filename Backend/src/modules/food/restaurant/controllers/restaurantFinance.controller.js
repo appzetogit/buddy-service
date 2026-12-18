@@ -1,6 +1,15 @@
 import { sendResponse, sendError } from '../../../../utils/response.js';
 import { sendStatement } from '../../../common/statement/statementPdf.js';
 import { getRestaurantFinance, getRestaurantStatement } from '../services/restaurantFinance.service.js';
+import { getRestaurantDashboard } from '../services/restaurantDashboard.service.js';
+
+export const getRestaurantDashboardController = async (req, res, next) => {
+    try {
+        return sendResponse(res, 200, 'Dashboard fetched successfully', await getRestaurantDashboard(req.user.userId));
+    } catch (error) {
+        next(error);
+    }
+};
 
 export const getRestaurantStatementController = async (req, res, next) => {
     try {

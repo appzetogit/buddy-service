@@ -436,6 +436,7 @@ html:is(.admin-brand-theme, .mgr-look) th[aria-sort] svg:is(.lucide-arrow-up-dow
   html.mgr-look .mgr-kpi-value { font-size: 1.25rem !important; }
   html.mgr-look .mgr-kpi-body { gap: 0.5rem; padding: 0.75rem; }
   html.mgr-look .mgr-kpi-body p:first-child { white-space: normal; letter-spacing: 0.04em; }
+  html.mgr-look .mgr-kpi-body p:last-of-type { display: block; -webkit-line-clamp: unset; }
   html.mgr-look .mgr-kpi-icon { width: 2rem; height: 2rem; }
   html.mgr-look .mgr-kpi-icon svg { width: 1rem; height: 1rem; }
 }
