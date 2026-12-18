@@ -1,3 +1,4 @@
+import { AlertCircle as AlertCircleIcon, CheckCircle as CheckCircleIcon, Clock as ClockIcon, Ticket as TicketIcon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import RestaurantSubPageShell from "@food/components/restaurant/panel/RestaurantSubPageShell"
 import { PanelPill, PanelSurface } from "@food/components/restaurant/panel/panelUi"
@@ -5,6 +6,7 @@ import { RESTAURANT_BASE } from "@food/utils/restaurantNavConfig"
 import { Loader2, Send } from "lucide-react"
 import { restaurantAPI } from "@food/api"
 import { toast } from "sonner"
+import StatCard from "@shared/components/admin/StatCard";
 
 const CATEGORY_OPTIONS = [
   { value: "orders", label: "Orders" },
@@ -112,22 +114,10 @@ export default function RestaurantSupport() {
     >
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <PanelSurface className="p-3">
-            <p className="text-xs text-gray-500">Total</p>
-            <p className="text-lg font-bold text-gray-900">{stats.total}</p>
-          </PanelSurface>
-          <PanelSurface className="border-amber-200 bg-amber-50 p-3">
-            <p className="text-xs text-amber-700">Open</p>
-            <p className="text-lg font-bold text-amber-800">{stats.open}</p>
-          </PanelSurface>
-          <PanelSurface className="border-blue-200 bg-blue-50 p-3">
-            <p className="text-xs text-blue-700">In progress</p>
-            <p className="text-lg font-bold text-blue-800">{stats.inProgress}</p>
-          </PanelSurface>
-          <PanelSurface className="border-emerald-200 bg-emerald-50 p-3">
-            <p className="text-xs text-emerald-700">Resolved</p>
-            <p className="text-lg font-bold text-emerald-800">{stats.resolved}</p>
-          </PanelSurface>
+          <StatCard title="Total" icon={<TicketIcon className="h-5 w-5" />} value={stats.total} accent="text-purple-600" />
+          <StatCard title="Open" icon={<AlertCircleIcon className="h-5 w-5" />} value={stats.open} accent="text-amber-600" />
+          <StatCard title="In progress" icon={<ClockIcon className="h-5 w-5" />} value={stats.inProgress} accent="text-blue-600" />
+          <StatCard title="Resolved" icon={<CheckCircleIcon className="h-5 w-5" />} value={stats.resolved} accent="text-emerald-600" />
         </div>
 
         <PanelSurface as="form" onSubmit={handleSubmit} className="space-y-3 p-4">

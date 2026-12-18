@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { exportToCSV } from "@/lib/exportUtils";
 import { useSellerEarnings } from "../context/SellerEarningsContext";
 import Pagination from "@shared/components/ui/Pagination";
+import StatCard from "@shared/components/admin/StatCard";
 
 const Transactions = () => {
   const { earningsData: data, earningsLoading: loading } = useSellerEarnings();
@@ -217,24 +218,7 @@ const Transactions = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5">
         {stats.map((stat, i) => (
           <BlurFade key={i} delay={0.1 + i * 0.05}>
-            <div
-              className={cn(
-                "p-3 sm:p-3.5 rounded-xl border shadow-2xs flex items-center justify-between gap-2.5 transition-all",
-                stat.bg,
-                stat.border
-              )}>
-              <div className="min-w-0">
-                <p className="text-[10px] sm:text-xs font-medium text-slate-600 truncate uppercase tracking-wider">
-                  {stat.label}
-                </p>
-                <h4 className={cn("text-base sm:text-lg font-semibold tracking-tight mt-0.5 truncate", stat.color)}>
-                  {stat.value}
-                </h4>
-              </div>
-              <div className={cn("h-8 w-8 sm:h-9 sm:w-9 rounded-lg flex items-center justify-center shrink-0 shadow-2xs", stat.iconBg)}>
-                <stat.icon className="h-4 w-4 sm:h-5 sm:w-5" />
-              </div>
-            </div>
+            <StatCard title={stat.label} value={stat.value} icon={<stat.icon className="h-5 w-5" />} accent={stat.iconBg} />
           </BlurFade>
         ))}
       </div>

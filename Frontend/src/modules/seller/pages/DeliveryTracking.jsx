@@ -20,6 +20,7 @@ import { sellerApi } from "../services/sellerApi";
 import { useToast } from "@shared/components/ui/Toast";
 import { Loader2 } from "lucide-react";
 import Pagination from "@shared/components/ui/Pagination";
+import StatCard from "@shared/components/admin/StatCard";
 
 const DeliveryTracking = () => {
   const [deliveries, setDeliveries] = useState([]);
@@ -206,19 +207,7 @@ const DeliveryTracking = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5">
             {stats.map((stat, i) => (
               <BlurFade key={i} delay={0.1 + i * 0.05}>
-                <div className="p-3 sm:p-3.5 rounded-xl border border-slate-200/80 bg-white shadow-2xs flex items-center justify-between gap-2.5 transition-all hover:border-slate-300">
-                  <div className="min-w-0">
-                    <p className="text-[10px] sm:text-xs font-medium text-slate-500 uppercase tracking-wider truncate">
-                      {stat.label}
-                    </p>
-                    <h4 className="text-base sm:text-lg font-semibold text-[#1c1c1e] mt-0.5 tracking-tight truncate">
-                      {stat.value}
-                    </h4>
-                  </div>
-                  <div className={cn("h-8 w-8 rounded-lg border flex items-center justify-center shrink-0 shadow-2xs", stat.iconBg)}>
-                    <stat.icon className={cn("h-4 w-4", stat.iconColor)} />
-                  </div>
-                </div>
+                <StatCard title={stat.label} value={stat.value} icon={<stat.icon className="h-5 w-5" />} accent={stat.iconColor} />
               </BlurFade>
             ))}
           </div>

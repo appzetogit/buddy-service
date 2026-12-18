@@ -1,3 +1,5 @@
+import { AlertCircle as AlertCircleIcon, Calendar as CalendarIcon, CheckCircle as CheckCircleIcon, ChefHat as ChefHatIcon, Clock as ClockIcon } from "lucide-react"
+import { ShoppingBag as BagIcon, IndianRupee as RupeeIcon, Wallet as WalletIcon, Star as StarIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { createPortal } from "react-dom"
@@ -24,6 +26,7 @@ import { ENABLE_DINING } from "@/shared/featureFlags"
 import { restaurantAPI } from "@food/api"
 import { Switch } from "@food/components/ui/switch"
 import { toast } from "sonner"
+import StatCard from "@shared/components/admin/StatCard";
 
 const formatCurrency = (value) =>
   new Intl.NumberFormat("en-IN", {
@@ -32,21 +35,8 @@ const formatCurrency = (value) =>
     maximumFractionDigits: 0,
   }).format(Number(value) || 0)
 
-function MetricPill({ label, value, sublabel, active, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`
-        min-w-[108px] sm:min-w-[132px] shrink-0 rounded-2xl sm:rounded-[20px] border px-3 py-2 sm:px-4 sm:py-3 text-left transition
-        ${active ? "rt-pill-active shadow-sm" : "border-[var(--rt-border)] bg-white hover:bg-gray-50"}
-      `}
-    >
-      <p className="text-[10px] sm:text-xs font-medium text-gray-500">{label}</p>
-      <p className="mt-0.5 text-base sm:mt-1 sm:text-lg font-bold text-gray-900 leading-tight">{value}</p>
-      {sublabel ? <p className="mt-0.5 text-[10px] sm:text-[11px] text-gray-400">{sublabel}</p> : null}
-    </button>
-  )
+function MetricPill({ label, value, sublabel, accent, icon, onClick }) {
+  return <StatCard title={label} value={value} helper={sublabel} accent={accent} icon={icon} onClick={onClick} />
 }
 
 // Same switch as Outlet timings -> Online status; the backend enforces the approval/review rules.
@@ -224,28 +214,28 @@ export default function Dashboard() {
                   </button>
                 </div>
               </div>
-              <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-0.5 scrollbar-hide">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
                 <MetricPill
-                  label="Orders"
+                  label="Orders" icon={<BagIcon className="h-5 w-5" />}
                   value={todayOrders}
                   sublabel="Today"
                   active
                   onClick={() => navigate(`${RESTAURANT_BASE}/orders/all`)}
                 />
                 <MetricPill
-                  label="Revenue"
+                  label="Revenue" icon={<RupeeIcon className="h-5 w-5" />}
                   value={formatCurrency(todayRevenue)}
                   sublabel="Today"
                   onClick={() => navigate(`${RESTAURANT_BASE}/hub-finance`)}
                 />
                 <MetricPill
-                  label="Payout"
+                  label="Payout" icon={<WalletIcon className="h-5 w-5" />}
                   value={formatCurrency(availableBalance)}
                   sublabel="Available"
                   onClick={() => navigate(`${RESTAURANT_BASE}/hub-finance`)}
                 />
                 <MetricPill
-                  label="Rating"
+                  label="Rating" icon={<StarIcon className="h-5 w-5" />}
                   value={averageRating ? `${averageRating.toFixed(1)} ★` : "—"}
                   sublabel="Average"
                   onClick={() => navigate(`${RESTAURANT_BASE}/feedback`)}
@@ -325,29 +315,14 @@ export default function Dashboard() {
                   <h3 className="text-sm sm:text-base font-bold text-gray-900">Operations summary</h3>
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm">
-                  <div className="rounded-xl sm:rounded-2xl bg-[var(--rt-surface-muted)] px-2.5 py-2 sm:px-3 sm:py-3">
-                    <p className="text-gray-500">Live queue</p>
-                    <p className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">{liveOrders}</p>
-                  </div>
+                  <StatCard title="Live queue" icon={<ClockIcon className="h-5 w-5" />} value={liveOrders} />
                   {ENABLE_DINING ? (
-                    <div className="rounded-xl sm:rounded-2xl bg-[var(--rt-surface-muted)] px-2.5 py-2 sm:px-3 sm:py-3">
-                      <p className="text-gray-500">Reservations</p>
-                      <p className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">{upcomingReservations}</p>
-                    </div>
+                    <StatCard title="Reservations" icon={<CalendarIcon className="h-5 w-5" />} value={upcomingReservations} />
                   ) : (
-                    <div className="rounded-xl sm:rounded-2xl bg-[var(--rt-surface-muted)] px-2.5 py-2 sm:px-3 sm:py-3">
-                      <p className="text-gray-500">Complaints</p>
-                      <p className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">{openComplaints}</p>
-                    </div>
+                    <StatCard title="Complaints" icon={<AlertCircleIcon className="h-5 w-5" />} value={openComplaints} />
                   )}
-                  <div className="rounded-xl sm:rounded-2xl bg-[var(--rt-surface-muted)] px-2.5 py-2 sm:px-3 sm:py-3">
-                    <p className="text-gray-500">Preparing</p>
-                    <p className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">{preparingCount}</p>
-                  </div>
-                  <div className="rounded-xl sm:rounded-2xl bg-[var(--rt-surface-muted)] px-2.5 py-2 sm:px-3 sm:py-3">
-                    <p className="text-gray-500">Ready</p>
-                    <p className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">{readyCount}</p>
-                  </div>
+                  <StatCard title="Preparing" icon={<ChefHatIcon className="h-5 w-5" />} value={preparingCount} />
+                  <StatCard title="Ready" icon={<CheckCircleIcon className="h-5 w-5" />} value={readyCount} />
                 </div>
               </PanelCard>
 

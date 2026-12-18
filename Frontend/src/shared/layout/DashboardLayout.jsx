@@ -86,6 +86,7 @@ const DashboardLayout = ({ children, navItems, title }) => {
         }
     });
     const { user, logout, role } = useAuth();
+    usePanelLook();
     const location = useLocation();
 
     useEffect(() => {

@@ -178,10 +178,10 @@ export default function StatCard({
         className
       )}
     >
-      <div className="relative z-10 flex items-center justify-between gap-3 px-5 py-4">
+      <div className="mgr-kpi-body relative z-10 flex items-center justify-between gap-3 px-5 py-4">
         <div className="min-w-0 flex-1">
           <p className="mb-1.5 truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">{title}</p>
-          <p className="mb-1 truncate text-[1.65rem] font-extrabold leading-tight tracking-tight text-neutral-900" style={{ fontSize: "1.65rem", fontWeight: 800, color: "#111827", lineHeight: 1.2 }}>{value}</p>
+          <p className="mgr-kpi-value mb-1 truncate text-[1.65rem] font-extrabold leading-tight tracking-tight text-neutral-900" style={{ fontSize: "1.65rem", fontWeight: 800, color: "#111827", lineHeight: 1.2 }}>{value}</p>
           {helper && <p className="line-clamp-1 text-xs font-medium text-neutral-500">{helper}</p>}
           {trend && (
             <span

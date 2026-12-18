@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { HiOutlineStar } from "react-icons/hi2";
 import { toast } from "sonner";
 import { sellerApi } from "../services/sellerApi";
+import StatCard from "@shared/components/admin/StatCard";
 
 const Stars = ({ value }) => (
   <span className="inline-flex gap-0.5" aria-label={`${value} out of 5`}>
@@ -46,14 +47,8 @@ export default function Ratings() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Shop rating</div>
-          <div className="mt-1 text-2xl font-bold text-green-600">{summary.totalRatings ? `${Number(summary.average).toFixed(1)} ★` : "—"}</div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Total ratings</div>
-          <div className="mt-1 text-2xl font-bold text-[#1c1c1e]">{summary.totalRatings}</div>
-        </div>
+        <StatCard title="Shop rating" value={summary.totalRatings ? `${Number(summary.average).toFixed(1)} ★` : "—"} accent="text-emerald-600" />
+        <StatCard title="Total ratings" value={summary.totalRatings} accent="text-amber-600" />
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white">

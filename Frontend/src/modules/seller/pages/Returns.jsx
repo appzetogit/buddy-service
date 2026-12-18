@@ -23,6 +23,7 @@ import ReturnPayoutDetails from "@shared/components/returns/ReturnPayoutDetails"
 import ReturnItemsDetailList from "@shared/components/returns/ReturnItemsDetailList";
 import { resolveReturnLifecycleLabel, resolveReturnDispatchUILabel, isReturnDispatchFailed, isReturnWaitingForRider, isReturnRiderAccepted } from "@/shared/utils/returnStatus";
 import { useSellerEarnings } from "../context/SellerEarningsContext";
+import StatCard from "@shared/components/admin/StatCard";
 
 const returnStatConfigs = [
     {
@@ -407,19 +408,7 @@ const Returns = () => {
                             ).length;
                             return (
                                 <BlurFade key={cfg.label} delay={0.1 + i * 0.05}>
-                                    <div className="p-3 sm:p-3.5 rounded-xl border border-slate-200/80 bg-white shadow-2xs flex items-center justify-between gap-2.5 transition-all hover:border-slate-300">
-                                        <div className="min-w-0">
-                                            <p className="text-[10px] sm:text-xs font-medium text-slate-500 uppercase tracking-wider truncate">
-                                                {cfg.label}
-                                            </p>
-                                            <h4 className="text-base sm:text-lg font-semibold text-[#1c1c1e] mt-0.5 tracking-tight truncate">
-                                                {count}
-                                            </h4>
-                                        </div>
-                                        <div className={cn("h-8 w-8 rounded-lg border flex items-center justify-center shrink-0 shadow-2xs", cfg.iconBg)}>
-                                            <cfg.icon className={cn("h-4 w-4", cfg.iconColor)} />
-                                        </div>
-                                    </div>
+                                    <StatCard title={cfg.label} value={count} icon={<cfg.icon className="h-5 w-5" />} accent={cfg.iconColor} />
                                 </BlurFade>
                             );
                         })}

@@ -1,3 +1,4 @@
+import { Star as StarIcon, Users as UsersIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { Star } from "lucide-react"
 import { toast } from "sonner"
@@ -5,6 +6,7 @@ import { restaurantAPI } from "@food/api"
 import RestaurantSubPageShell from "@food/components/restaurant/panel/RestaurantSubPageShell"
 import { PanelSurface } from "@food/components/restaurant/panel/panelUi"
 import { RESTAURANT_BASE } from "@food/utils/restaurantNavConfig"
+import StatCard from "@shared/components/admin/StatCard";
 
 const Stars = ({ value }) => (
   <span className="inline-flex gap-0.5">
@@ -48,14 +50,8 @@ export default function DishRatings() {
       backTo={`${RESTAURANT_BASE}/explore`}
     >
       <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-        <PanelSurface className="p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Restaurant rating</div>
-          <div className="mt-1 text-2xl font-bold text-green-600">{summary.totalRatings ? `${Number(summary.average).toFixed(1)} ★` : "—"}</div>
-        </PanelSurface>
-        <PanelSurface className="p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Total ratings</div>
-          <div className="mt-1 text-2xl font-bold text-gray-900">{summary.totalRatings}</div>
-        </PanelSurface>
+        <StatCard title="Restaurant rating" icon={<StarIcon className="h-5 w-5" />} value={summary.totalRatings ? `${Number(summary.average).toFixed(1)} ★` : "—"} accent="text-emerald-600" />
+        <StatCard title="Total ratings" icon={<UsersIcon className="h-5 w-5" />} value={summary.totalRatings} accent="text-amber-600" />
       </div>
 
       <PanelSurface className="mt-4">

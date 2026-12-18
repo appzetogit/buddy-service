@@ -427,7 +427,7 @@ export default function RestaurantNavbar({
         <div className="min-w-0">
           {/* Restaurant Name & Company */}
           <div className="flex items-baseline gap-1.5 min-w-0">
-            <h1 className="text-[15px] font-bold text-gray-900 truncate">
+            <h1 className="text-[15px] font-bold text-gray-900 truncate lg:text-[1.65rem] lg:font-extrabold lg:tracking-tight">
               {loading ? "Loading..." : (restaurantName || "Restaurant")}
             </h1>
             {companyName && !loading && (

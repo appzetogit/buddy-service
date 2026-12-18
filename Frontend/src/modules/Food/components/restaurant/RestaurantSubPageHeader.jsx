@@ -34,7 +34,7 @@ export default function RestaurantSubPageHeader({
             <ArrowLeft className="h-6 w-6 text-gray-900" />
           </button>
           {title ? (
-            <h1 className="truncate text-lg font-bold text-gray-900">{title}</h1>
+            <h1 className="truncate text-lg font-bold text-gray-900 lg:text-[1.65rem] lg:font-extrabold lg:tracking-tight">{title}</h1>
           ) : null}
         </div>
         {rightAction ? <div className="flex-shrink-0">{rightAction}</div> : null}

@@ -30,6 +30,7 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { exportToCSV } from "@/lib/exportUtils";
 import { useSellerEarnings } from "../context/SellerEarningsContext";
+import StatCard from "@shared/components/admin/StatCard";
 
 const Earnings = () => {
   const navigate = useNavigate();
@@ -208,51 +209,28 @@ const Earnings = () => {
       {/* 3 Metric Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
         <BlurFade delay={0.35}>
-          <div className="rounded-xl border border-emerald-200/60 bg-[#F0FDF4] p-3 sm:p-3.5 shadow-xs flex items-center justify-between">
-            <div className="min-w-0 flex-1 pr-2">
-              <p className="text-xs font-medium text-emerald-800 tracking-tight truncate">
-                Available to Withdraw
-              </p>
-              <h2 className="text-lg sm:text-xl font-semibold text-emerald-700 tracking-tight mt-0.5">
-                ₹{Number(data?.balances?.settledBalance ?? 0).toLocaleString()}
-              </h2>
-            </div>
-            <div className="p-2 bg-emerald-100/80 rounded-lg text-emerald-700 shrink-0 flex items-center justify-center">
-              <ArrowDownToLine className="h-4 w-4" />
-            </div>
-          </div>
+          <StatCard
+            title="Available to Withdraw"
+            value={`₹${Number(data?.balances?.settledBalance ?? 0).toLocaleString()}`}
+            icon={<ArrowDownToLine className="h-5 w-5" />}
+            accent="text-emerald-600"
+          />
         </BlurFade>
-
         <BlurFade delay={0.4}>
-          <div className="rounded-xl border border-sky-200/60 bg-[#F0F9FF] p-3 sm:p-3.5 shadow-xs flex items-center justify-between">
-            <div className="min-w-0 flex-1 pr-2">
-              <p className="text-xs font-medium text-sky-800 tracking-tight truncate">
-                Total Withdrawn
-              </p>
-              <h2 className="text-lg sm:text-xl font-semibold text-sky-700 tracking-tight mt-0.5">
-                ₹{Number(data?.balances?.totalWithdrawn ?? 0).toLocaleString()}
-              </h2>
-            </div>
-            <div className="p-2 bg-sky-100/80 rounded-lg text-sky-700 shrink-0 flex items-center justify-center">
-              <Banknote className="h-4 w-4" />
-            </div>
-          </div>
+          <StatCard
+            title="Total Withdrawn"
+            value={`₹${Number(data?.balances?.totalWithdrawn ?? 0).toLocaleString()}`}
+            icon={<Banknote className="h-5 w-5" />}
+            accent="text-sky-600"
+          />
         </BlurFade>
-
         <BlurFade delay={0.45}>
-          <div className="rounded-xl border border-amber-200/60 bg-[#FFFBEB] p-3 sm:p-3.5 shadow-xs flex items-center justify-between">
-            <div className="min-w-0 flex-1 pr-2">
-              <p className="text-xs font-medium text-amber-800 tracking-tight truncate">
-                Pending Payouts
-              </p>
-              <h2 className="text-lg sm:text-xl font-semibold text-amber-700 tracking-tight mt-0.5">
-                ₹{Number(data?.balances?.pendingPayouts ?? 0).toLocaleString()}
-              </h2>
-            </div>
-            <div className="p-2 bg-amber-100/80 rounded-lg text-amber-700 shrink-0 flex items-center justify-center">
-              <BarChart3 className="h-4 w-4" />
-            </div>
-          </div>
+          <StatCard
+            title="Pending Payouts"
+            value={`₹${Number(data?.balances?.pendingPayouts ?? 0).toLocaleString()}`}
+            icon={<BarChart3 className="h-5 w-5" />}
+            accent="text-amber-600"
+          />
         </BlurFade>
       </div>
 

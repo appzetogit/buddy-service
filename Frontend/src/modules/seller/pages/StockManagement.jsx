@@ -27,6 +27,7 @@ import { MagicCard } from '@/components/ui/magic-card';
 import { sellerApi } from '../services/sellerApi';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/core/auth/auth.store';
+import StatCard from "@shared/components/admin/StatCard";
 
 const getProductTotalStock = (product) => {
     const variants = Array.isArray(product.variants) ? product.variants : [];
@@ -352,24 +353,14 @@ const StockManagement = () => {
                     {/* Quick Stats Grid - Compact & Colored Cards */}
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
                         {stats.map((stat, i) => (
-                            <div
+                            <StatCard
                                 key={i}
+                                title={stat.label}
+                                value={stat.value}
+                                icon={<stat.icon className="h-5 w-5" />}
+                                accent={stat.iconColor === 'text-green-700' ? 'text-red-600' : stat.iconColor}
                                 onClick={() => setFilterStatus(stat.status)}
-                                className={cn(
-                                    "rounded-xl sm:rounded-2xl border p-2.5 sm:p-3 shadow-xs hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between active:scale-[0.98]",
-                                    stat.cardBg
-                                )}
-                            >
-                                <div className="flex items-center justify-between gap-1.5">
-                                    <div className={cn("rounded-lg p-1.5 sm:p-2 shrink-0 flex items-center justify-center shadow-xs", stat.iconBg)}>
-                                        <stat.icon className={cn("h-3.5 w-3.5 sm:h-4 sm:w-4", stat.iconColor)} />
-                                    </div>
-                                </div>
-                                <div className="mt-1.5">
-                                    <p className="text-[11px] sm:text-xs font-medium text-slate-600 truncate tracking-tight">{stat.label}</p>
-                                    <p className="text-base sm:text-lg font-semibold tracking-tight text-[#1c1c1e] truncate mt-0.5">{stat.value}</p>
-                                </div>
-                            </div>
+                            />
                         ))}
                     </div>
 

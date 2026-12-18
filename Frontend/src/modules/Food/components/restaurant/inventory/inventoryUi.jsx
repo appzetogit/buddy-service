@@ -1,21 +1,10 @@
+import { Package as PackageIcon } from "lucide-react"
 import { PanelSurface } from "@food/components/restaurant/panel/panelUi"
+import StatCard from "@shared/components/admin/StatCard";
 
 export function InventoryStatCard({ label, value, tone = "default" }) {
-  const toneClass =
-    tone === "success"
-      ? "bg-emerald-50 text-emerald-700"
-      : tone === "warning"
-        ? "bg-amber-50 text-amber-700"
-        : tone === "muted"
-          ? "bg-gray-100 text-gray-600"
-          : "bg-[var(--rt-primary-soft)] text-[var(--rt-primary-strong)]"
-
-  return (
-    <div className={`rounded-xl px-3 py-2.5 ${toneClass}`}>
-      <p className="text-[10px] font-semibold uppercase tracking-wide opacity-80">{label}</p>
-      <p className="mt-0.5 text-lg font-bold">{value}</p>
-    </div>
-  )
+  const accent = { success: "text-emerald-600", warning: "text-amber-600", muted: "text-purple-600" }[tone] || "text-blue-600"
+  return <StatCard title={label} value={value} accent={accent} icon={<PackageIcon className="h-5 w-5" />} />
 }
 
 export function InventoryStatsRow({ activeTab, stats }) {

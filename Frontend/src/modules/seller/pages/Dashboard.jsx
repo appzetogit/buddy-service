@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Card from "@shared/components/ui/Card";
 import PageHeader from "@shared/components/ui/PageHeader";
 import Badge from "@shared/components/ui/Badge";
-import StatCard from "@shared/components/ui/StatCard";
+import StatCard from "@shared/components/admin/StatCard";
 import {
   IndianRupee,
   Truck,
@@ -412,16 +412,13 @@ const Dashboard = () => {
           {stats.map((stat) => (
             <StatCard
               key={stat.label}
-              label={stat.label}
+              title={stat.label}
               value={stat.value}
-              icon={stat.icon}
+              icon={<stat.icon className="h-5 w-5" />}
+              accent={stat.iconColor}
               trend={stat.change}
               trendDirection={stat.changeType === "increase" ? "up" : "down"}
-              description={stat.description}
-              color={stat.iconColor}
-              bg={stat.iconBg}
-              cardBg={stat.cardBg}
-              compact={true}
+              helper={stat.description}
             />
           ))}
         </div>

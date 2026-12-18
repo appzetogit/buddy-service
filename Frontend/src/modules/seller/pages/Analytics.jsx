@@ -45,6 +45,7 @@ import ShimmerButton from "@/components/ui/shimmer-button";
 import Modal from "@shared/components/ui/Modal";
 import { sellerApi } from "../services/sellerApi";
 import { toast } from "sonner";
+import StatCard from "@shared/components/admin/StatCard";
 
 
 const Analytics = () => {
@@ -276,38 +277,15 @@ const Analytics = () => {
           })
           .map((stat, i) => (
           <BlurFade key={stat.label} delay={0.1 + i * 0.05}>
-            <div className="p-3 sm:p-3.5 rounded-xl border border-slate-200/80 bg-white shadow-2xs relative overflow-hidden transition-all hover:border-slate-300">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-[10px] sm:text-xs font-medium text-slate-500 uppercase tracking-wider truncate">
-                    {stat.label}
-                  </p>
-                  <h4 className="text-base sm:text-lg font-semibold text-[#1c1c1e] mt-0.5 tracking-tight truncate">
-                    {stat.value}
-                  </h4>
-                </div>
-                <div className={cn("h-8 w-8 rounded-lg border flex items-center justify-center shrink-0 shadow-2xs", stat.iconBg)}>
-                  <stat.icon className={cn("h-4 w-4", stat.iconColor)} />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1 mt-1.5 text-[10px] font-medium">
-                <span className={cn(
-                  "inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-semibold",
-                  String(stat.trend || "").startsWith("+")
-                    ? "text-emerald-700 bg-emerald-50 border border-emerald-200/60"
-                    : "text-green-700 bg-green-50 border border-green-200/60"
-                )}>
-                  {String(stat.trend || "").startsWith("+") ? (
-                    <HiOutlineArrowUpRight className="mr-0.5 h-3 w-3" />
-                  ) : (
-                    <HiOutlineArrowDownRight className="mr-0.5 h-3 w-3" />
-                  )}
-                  {String(stat.trend || "0%")}
-                </span>
-                <span className="text-slate-500 font-normal">vs prev 7d</span>
-              </div>
-            </div>
+            <StatCard
+              title={stat.label}
+              value={stat.value}
+              icon={<stat.icon className="h-5 w-5" />}
+              accent={stat.iconColor}
+              trend={stat.trend ? `${stat.trend} vs prior` : undefined}
+              trendDirection={String(stat.trend || "").startsWith("-") ? "down" : "up"}
+              className="h-full"
+            />
           </BlurFade>
         ))}
       </div>

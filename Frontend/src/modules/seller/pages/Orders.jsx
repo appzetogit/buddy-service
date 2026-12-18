@@ -44,6 +44,7 @@ import {
   joinOrderRoom,
   onOrderStatusUpdate,
 } from "@/core/services/orderSocket";
+import StatCard from "@shared/components/admin/StatCard";
 
 const AUTO_REFRESH_INTERVAL_MS = 30000;
 
@@ -958,21 +959,14 @@ const Orders = () => {
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
             {stats.map((stat, i) => (
-              <div
+              <StatCard
                 key={i}
+                title={stat.label}
+                value={stat.value}
+                icon={<stat.icon className="h-5 w-5" />}
+                accent={stat.iconColor}
                 onClick={() => setActiveTab(stat.tab)}
-                className={cn(
-                  "rounded-lg sm:rounded-xl border p-2 sm:p-2.5 shadow-xs hover:shadow-sm transition-all cursor-pointer flex items-center gap-2.5 active:scale-[0.98]",
-                  stat.cardBg
-                )}>
-                <div className={cn("rounded-md p-1.5 shrink-0 flex items-center justify-center shadow-xs", stat.iconBg)}>
-                  <stat.icon className={cn("h-4 w-4", stat.iconColor)} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] sm:text-xs font-medium text-slate-600 truncate tracking-tight">{stat.label}</p>
-                  <p className="text-sm sm:text-base font-semibold tracking-tight text-[#1c1c1e] truncate leading-tight mt-0.5">{stat.value}</p>
-                </div>
-              </div>
+              />
             ))}
           </div>
 
