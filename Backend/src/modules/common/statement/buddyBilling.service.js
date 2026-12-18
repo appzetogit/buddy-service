@@ -4,10 +4,10 @@ import { FoodTransaction } from '../../food/orders/models/foodTransaction.model.
 import { FoodRestaurant } from '../../food/restaurant/models/restaurant.model.js';
 import { FoodRestaurantWithdrawal } from '../../food/restaurant/models/foodRestaurantWithdrawal.model.js';
 import { getBalance } from '../../../core/payments/transaction.service.js';
-import { Seller } from '../../quick-commerce/models/seller.model.js';
-import { SellerOrder } from '../../quick-commerce/models/sellerOrder.model.js';
-import { SellerTransaction } from '../../quick-commerce/models/sellerTransaction.model.js';
-import { SellerWithdrawal } from '../../quick-commerce/models/sellerWithdrawal.model.js';
+import { Seller } from '../../quick-commerce/seller/models/seller.model.js';
+import { SellerOrder } from '../../quick-commerce/seller/models/sellerOrder.model.js';
+import { SellerTransaction } from '../../quick-commerce/seller/models/sellerTransaction.model.js';
+import { SellerWithdrawal } from '../../quick-commerce/seller/models/sellerWithdrawal.model.js';
 import { QuickOrder } from '../../quick-commerce/models/order.model.js';
 
 const round2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
