@@ -90,7 +90,7 @@ export default function TermsAndCondition() {
           </div>
 
           <div className="inline-flex p-1 bg-white border border-slate-200 rounded-xl shadow-sm">
-            {["user", "restaurant", "delivery"].map((role) => (
+            {["user", "restaurant", "delivery", "seller"].map((role) => (
               <button
                 key={role}
                 onClick={() => setActiveRole(role)}

@@ -15,7 +15,9 @@ const featureSchema = new mongoose.Schema(
 const legalPageSchema = new mongoose.Schema(
     {
         title: { type: String, default: '' },
-        content: { type: String, default: '' } // stored as HTML string
+        content: { type: String, default: '' }, // stored as HTML string
+        contactNumber: { type: String, default: undefined }, // support pages only
+        email: { type: String, default: undefined }
     },
     { _id: false }
 );
@@ -42,7 +44,8 @@ const pageContentSchema = new mongoose.Schema(
             enum: [
                 'terms', 'terms_user', 'terms_restaurant', 'terms_delivery',
                 'privacy', 'privacy_user', 'privacy_restaurant', 'privacy_delivery',
-                'refund', 'shipping', 'cancellation', 'about'
+                'refund', 'shipping', 'cancellation', 'about',
+                'terms_seller', 'privacy_seller', 'support_seller'
             ]
         },
         legal: { type: legalPageSchema, default: undefined },

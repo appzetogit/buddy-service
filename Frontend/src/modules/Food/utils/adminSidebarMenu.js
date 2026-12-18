@@ -281,6 +281,7 @@ export const adminSidebarMenu = [
       { type: "link", label: "Terms & Conditions", path: "/admin/food/pages-social-media/terms", icon: "FileText" },
       { type: "link", label: "Partner Policy (Onboarding)", path: "/admin/food/partner-policy", icon: "FileText" },
       { type: "link", label: "Privacy Policy", path: "/admin/food/pages-social-media/privacy", icon: "Lock" },
+      { type: "link", label: "Seller Support", path: "/admin/food/pages-social-media/seller-support", icon: "MessageSquare" },
       { type: "link", label: "Refund Policy", path: "/admin/food/pages-social-media/refund", icon: "Receipt" },
       { type: "link", label: "Shipping Policy", path: "/admin/food/pages-social-media/shipping", icon: "Truck" },
       { type: "link", label: "Cancellation Policy", path: "/admin/food/pages-social-media/cancellation", icon: "X" },

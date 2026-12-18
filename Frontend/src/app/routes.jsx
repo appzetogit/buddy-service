@@ -18,6 +18,7 @@ const QuickCommerceApp = lazy(() => import('../modules/quickCommerce/routes'))
 const SellerApp = lazy(() => import('../modules/seller/routes'))
 const TaxiApp = lazy(() => import('../modules/taxi/TaxiUserApp'))
 const SellerAuthPage = lazy(() => import('../modules/seller/pages/Auth'))
+const SellerLegalPage = lazy(() => import('../modules/seller/pages/LegalPage'))
 
 const LandingPage = lazy(() => import('../modules/landing/LandingPage'))
 
@@ -170,6 +171,8 @@ const AppRoutes = () => {
       <Route path="/quick/*" element={<QuickCommerceAppWrapper />} />
       <Route path="/quick-commerce/*" element={<RedirectLegacyQuickCommerce />} />
       <Route path="/seller/auth" element={<SellerAuthEntry />} />
+      {/* Public: seller terms, privacy and support, no login needed */}
+      <Route path="/seller/legal/:kind" element={<Suspense fallback={<PageLoader />}><SellerLegalPage /></Suspense>} />
       <Route path="/seller" element={<SellerAppWrapper />} />
       <Route path="/seller/*" element={<SellerAppWrapper />} />
 

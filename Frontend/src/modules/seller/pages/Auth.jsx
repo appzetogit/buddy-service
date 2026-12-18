@@ -589,7 +589,7 @@ export default function SellerAuth() {
                   <div className="flex items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] md:text-xs font-bold text-[#16A34A]">
                     <button
                       type="button"
-                      onClick={() => handleOpenLegalPage("terms")}
+                      onClick={() => window.open("/seller/legal/terms", "_blank")}
                       className="hover:underline cursor-pointer"
                     >
                       Terms & Conditions
@@ -597,7 +597,7 @@ export default function SellerAuth() {
                     <span className="text-slate-300">•</span>
                     <button
                       type="button"
-                      onClick={() => handleOpenLegalPage("privacy")}
+                      onClick={() => window.open("/seller/legal/privacy", "_blank")}
                       className="hover:underline cursor-pointer"
                     >
                       Privacy Policy
@@ -605,7 +605,7 @@ export default function SellerAuth() {
                     <span className="text-slate-300">•</span>
                     <button
                       type="button"
-                      onClick={() => handleOpenLegalPage("support")}
+                      onClick={() => window.open("/seller/legal/support", "_blank")}
                       className="hover:underline cursor-pointer"
                     >
                       Support

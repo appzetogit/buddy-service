@@ -50,7 +50,8 @@ export const upsertLegalPage = async (key, payload, updatedBy) => {
     const allowedKeys = [
         'terms', 'terms_user', 'terms_restaurant', 'terms_delivery',
         'privacy', 'privacy_user', 'privacy_restaurant', 'privacy_delivery',
-        'refund', 'shipping', 'cancellation'
+        'refund', 'shipping', 'cancellation',
+        'terms_seller', 'privacy_seller', 'support_seller'
     ];
     if (!allowedKeys.includes(k)) {
         throw new ValidationError('Invalid page key');
@@ -63,7 +64,9 @@ export const upsertLegalPage = async (key, payload, updatedBy) => {
         {
             $set: {
                 key: k,
-                legal: { title, content },
+                legal: k.startsWith('support_')
+                    ? { title, content, contactNumber: String(payload?.contactNumber || '').trim(), email: String(payload?.email || '').trim() }
+                    : { title, content },
                 about: undefined,
                 updatedBy: updatedBy || null,
                 updatedByRole: 'ADMIN'
