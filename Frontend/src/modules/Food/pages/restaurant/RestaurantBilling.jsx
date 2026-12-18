@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import axiosInstance from "@core/api/axios";
+import apiClient from "@food/api/axios";
 import BuddyBillingView from "@/shared/components/BuddyBillingView";
 
 export default function RestaurantBilling() {
@@ -11,7 +11,8 @@ export default function RestaurantBilling() {
   const fetchBilling = useCallback(async (selectedPeriod) => {
     try {
       setLoading(true);
-      const res = await axiosInstance.get("/food/restaurant/billing", {
+      const res = await apiClient.get("/food/restaurant/billing", {
+        contextModule: "restaurant",
         params: { period: selectedPeriod },
       });
       setData(res?.data?.data || res?.data?.result || null);
