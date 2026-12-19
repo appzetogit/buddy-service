@@ -79,8 +79,9 @@ router.post('/save', authMiddleware, async (req, res, next) => {
         console.log(`[FCM-DEBUG] /save request received: ownerType=${ownerType}, ownerId=${ownerId}, platform=${platform}, tokenPreview=${token?.slice(0, 10)}...`);
 
         if (!ownerType || !ownerId) {
-            console.warn('[FCM-DEBUG] /save - Authentication required');
-            return sendError(res, 401, 'Authentication required');
+            console.warn('[FCM-DEBUG] /save - no account to attach the token to');
+            // Not 401: a new seller's registration token has no account yet, and 401 logs the app out.
+            return sendError(res, 409, 'Finish registration to enable notifications');
         }
 
         await upsertFirebaseDeviceToken({ ownerType, ownerId, token, platform });
@@ -103,8 +104,9 @@ router.post('/mobile/save', authMiddleware, async (req, res, next) => {
         console.log(`[FCM-DEBUG] /mobile/save request received: ownerType=${ownerType}, ownerId=${ownerId}, tokenPreview=${token?.slice(0, 10)}...`);
 
         if (!ownerType || !ownerId) {
-            console.warn('[FCM-DEBUG] /mobile/save - Authentication required');
-            return sendError(res, 401, 'Authentication required');
+            console.warn('[FCM-DEBUG] /mobile/save - no account to attach the token to');
+            // Not 401: a new seller's registration token has no account yet, and 401 logs the app out.
+            return sendError(res, 409, 'Finish registration to enable notifications');
         }
 
         if (!token) {

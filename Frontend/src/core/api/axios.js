@@ -152,7 +152,8 @@ axiosInstance.interceptors.response.use(
 
             const requestUrl = String(originalRequest?.url || '');
             // Skip redirect for authentication endpoints to allow components to handle invalid credentials/OTP
-            if (requestUrl.includes('/auth/')) {
+            // A background push-token call must never end the session either.
+            if (requestUrl.includes('/auth/') || requestUrl.includes('/fcm-tokens')) {
                 return Promise.reject(error);
             }
 
