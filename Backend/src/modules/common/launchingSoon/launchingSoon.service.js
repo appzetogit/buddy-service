@@ -104,3 +104,64 @@ export async function launchingSoonAdminSave(req, res, next) {
         return res.status(200).json({ success: true, message: 'Saved', data: await saveLaunchingSoon(req.body || {}) });
     } catch (e) { next(e); }
 }
+
+/**
+ * "Request access" from a customer held on the Launching Soon screen. One row per customer; asking
+ * again updates the note and the time. The admin sees them under Launching Soon.
+ */
+const requestSchema = new mongoose.Schema(
+    {
+        userId: { type: mongoose.Schema.Types.ObjectId, ref: 'FoodUser', required: true, unique: true },
+        name: { type: String, default: '', trim: true },
+        phone: { type: String, default: '', trim: true },
+        note: { type: String, default: '', trim: true, maxlength: 300 },
+        requestedAt: { type: Date, default: Date.now, index: true },
+    },
+    { collection: 'launching_soon_requests', timestamps: true },
+);
+const AccessRequest = mongoose.models.LaunchingSoonRequest || mongoose.model('LaunchingSoonRequest', requestSchema);
+
+const customerId = (req) => {
+    const id = String(req.user?.userId || '');
+    const role = String(req.user?.role || '').toLowerCase();
+    return mongoose.Types.ObjectId.isValid(id) && (role === 'user' || role === 'customer') ? id : null;
+};
+
+/** GET: has this customer asked already. */
+export async function launchingSoonRequestStatus(req, res, next) {
+    try {
+        const id = customerId(req);
+        const row = id ? await AccessRequest.findOne({ userId: id }).select('requestedAt note').lean() : null;
+        return res.status(200).json({ success: true, data: { requested: Boolean(row), requestedAt: row?.requestedAt || null } });
+    } catch (e) { next(e); }
+}
+
+/** POST { note? }: record (or refresh) the request. */
+export async function launchingSoonRequestSave(req, res, next) {
+    try {
+        const id = customerId(req);
+        if (!id) throw new ValidationError('Log in as a customer to request access');
+        const note = String(req.body?.note ?? '').trim();
+        if (note.length > 300) throw new ValidationError('Message is too long (max 300)');
+        const u = await FoodUser.findById(id).select('name phone countryCode').lean();
+        const row = await AccessRequest.findOneAndUpdate(
+            { userId: id },
+            { $set: { name: u?.name || '', phone: u?.phone ? `${u.countryCode || ''}${u.phone}` : '', note, requestedAt: new Date() } },
+            { upsert: true, new: true, setDefaultsOnInsert: true },
+        ).lean();
+        return res.status(200).json({ success: true, message: 'Request sent', data: { requested: true, requestedAt: row.requestedAt } });
+    } catch (e) { next(e); }
+}
+
+/** Admin: newest first, ?page=1&limit=50. */
+export async function launchingSoonRequestsAdmin(req, res, next) {
+    try {
+        const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const [items, total] = await Promise.all([
+            AccessRequest.find().sort({ requestedAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+            AccessRequest.countDocuments(),
+        ]);
+        return res.status(200).json({ success: true, data: { items, total, page, limit } });
+    } catch (e) { next(e); }
+}

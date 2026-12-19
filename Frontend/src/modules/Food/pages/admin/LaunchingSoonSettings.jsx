@@ -15,6 +15,14 @@ export default function LaunchingSoonSettings() {
   const [saved, setSaved] = useState(null)
   const [saving, setSaving] = useState(false)
   const [preview, setPreview] = useState(false)
+  const [requests, setRequests] = useState({ items: [], total: 0 })
+
+  useEffect(() => {
+    adminAPI
+      .getLaunchingSoonRequests({ limit: 200 })
+      .then((res) => setRequests(res?.data?.data || { items: [], total: 0 }))
+      .catch(() => toast.error("Could not load access requests"))
+  }, [])
 
   useEffect(() => {
     adminAPI
@@ -80,6 +88,32 @@ export default function LaunchingSoonSettings() {
         <button type="button" onClick={() => setPreview(true)} className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-700">
           Preview screen
         </button>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <h2 className="text-sm font-bold text-slate-900">Access requests ({requests.total})</h2>
+        <p className="mb-3 text-xs text-slate-500">Customers who tapped "Request access" on the Launching Soon screen, newest first.</p>
+        {requests.items.length === 0 ? (
+          <p className="text-sm text-slate-500">No requests yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs uppercase text-slate-500">
+                <tr><th className="py-2 pr-3">Name</th><th className="py-2 pr-3">Phone</th><th className="py-2 pr-3">Message</th><th className="py-2">Requested</th></tr>
+              </thead>
+              <tbody>
+                {requests.items.map((r) => (
+                  <tr key={r._id} className="border-t border-slate-100 align-top">
+                    <td className="py-2 pr-3 font-semibold text-slate-900">{r.name || "—"}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap">{r.phone || "—"}</td>
+                    <td className="py-2 pr-3 text-slate-600">{r.note || "—"}</td>
+                    <td className="py-2 whitespace-nowrap text-slate-500">{new Date(r.requestedAt).toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {preview && (

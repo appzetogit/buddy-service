@@ -658,6 +658,7 @@ export const adminAPI = {
   /** Customer-app "Launching soon" switch */
   getLaunchingSoon: () => apiClient.get("/food/admin/launching-soon", { contextModule: "admin" }),
   saveLaunchingSoon: (body) => apiClient.put("/food/admin/launching-soon", body, { contextModule: "admin" }),
+  getLaunchingSoonRequests: (params) => apiClient.get("/food/admin/launching-soon/requests", { params, contextModule: "admin" }),
   /** Mobile app crash reports */
   getCrashReports: (params = {}) => apiClient.get("/food/admin/crash-reports", { params, contextModule: "admin" }),
   getCrashReport: (id) => apiClient.get(`/food/admin/crash-reports/${id}`, { contextModule: "admin" }),

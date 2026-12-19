@@ -37,7 +37,7 @@ import chatRoutes from '../modules/food/chat/routes/chat.routes.js';
 import quickCommerceChatRoutes from '../modules/quick-commerce/chat/routes/chat.routes.js';
 import supportChatRoutes from '../core/supportChat/supportChat.routes.js';
 import { authMiddleware, optionalAuthMiddleware } from '../core/auth/auth.middleware.js';
-import { launchingSoonPublicController } from '../modules/common/launchingSoon/launchingSoon.service.js';
+import { launchingSoonPublicController, launchingSoonRequestStatus, launchingSoonRequestSave } from '../modules/common/launchingSoon/launchingSoon.service.js';
 import { crashReportIngest, crashReportLimiter } from '../modules/common/crashReport/crashReport.service.js';
 import * as businessSettingsController from '../modules/food/admin/controllers/businessSettings.controller.js';
 import { getTipsConfig as getFoodTipsConfig, getOfferBannersPublic } from '../modules/food/admin/controllers/admin.controller.js';
@@ -58,6 +58,8 @@ const router = express.Router();
 // ... (previous routes)
 
 router.get('/v1/launching-soon', optionalAuthMiddleware, launchingSoonPublicController);
+router.get('/v1/launching-soon/request', authMiddleware, launchingSoonRequestStatus);
+router.post('/v1/launching-soon/request', authMiddleware, launchingSoonRequestSave);
 // Mobile apps report crashes here (also before login, hence optional auth)
 router.post('/v1/crash-reports', crashReportLimiter, optionalAuthMiddleware, crashReportIngest);
 
