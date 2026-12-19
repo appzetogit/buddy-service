@@ -361,8 +361,25 @@ export const updateTaxiServiceCategories = async (identity, body) => {
   return doc;
 };
 
+/** The partner behind a typed referral code (the code is the partner id); blank = no referrer. */
+export const resolveReferrer = async (identity, code) => {
+  const raw = sanitize(code);
+  if (!raw) return null;
+  const referrer = /^[a-f0-9]{24}$/i.test(raw)
+    ? await FoodDeliveryPartner.findById(raw).select('_id identityId phone').lean()
+    : null;
+  if (!referrer) throw new ValidationError('This referral code is not valid');
+  if (String(referrer.identityId) === String(identity._id) || referrer.phone === identity.phone) {
+    throw new ValidationError('You cannot use your own referral code');
+  }
+  return referrer._id;
+};
+
 export const updateBasics = async (identity, body) => {
-  const { name, email, gender, city, state, profileImage } = body || {};
+  const { name, email, gender, city, state, profileImage, referralCode } = body || {};
+  if (referralCode !== undefined) {
+    identity.referredBy = await resolveReferrer(identity, referralCode);
+  }
   identity.name = assertString(name, 'Name', { min: 2, max: 80, pattern: RE_PERSON_NAME });
   if (email !== undefined) {
     const normalizedEmail = assertOptionalString(email, 'Email', {
@@ -772,6 +789,7 @@ const ensureFoodPartner = async (identity) => {
 
   return FoodDeliveryPartner.create({
     ...fields,
+    referredBy: identity.referredBy || null,
     status: 'pending',
     isVerified: false,
     submissionHistory: [{ submittedAt: new Date(), status: 'pending' }],
@@ -922,6 +940,7 @@ export const getOnboardingState = async (identity) => {
       city: identity.city,
       state: identity.state,
       profileImage: identity.profileImage,
+      referralCode: identity.referredBy ? String(identity.referredBy) : '',
     },
     kyc: identity.kyc || {},
     bank: identity.bank || {},

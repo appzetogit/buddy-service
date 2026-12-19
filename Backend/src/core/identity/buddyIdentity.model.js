@@ -123,6 +123,14 @@ const buddyIdentitySchema = new mongoose.Schema(
       trim: true,
     },
 
+    // The delivery partner whose referral code this driver typed while onboarding.
+    // Copied to the partner profile when it is created; credited on admin approval.
+    referredBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'FoodDeliveryPartner',
+      default: null,
+    },
+
     // A single human can hold multiple roles over time (e.g. customer who
     // later becomes a driver). The token's `role` claim picks one of these
     // per session.

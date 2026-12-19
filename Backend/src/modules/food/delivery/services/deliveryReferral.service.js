@@ -11,7 +11,7 @@ export const getDeliveryReferralStats = async (deliveryPartnerId) => {
     }
     const oid = new mongoose.Types.ObjectId(id);
     const [partner, settingsDoc, bonusAgg] = await Promise.all([
-        FoodDeliveryPartner.findById(oid).select('_id referralCount referralCode').lean(),
+        FoodDeliveryPartner.findById(oid).select('_id referralCount').lean(),
         FoodReferralSettings.findOne({ isActive: true }).sort({ createdAt: -1 }).lean(),
         DeliveryBonusTransaction.aggregate([
             { $match: { deliveryPartnerId: oid, reference: { $regex: /referral/i } } },
@@ -21,8 +21,15 @@ export const getDeliveryReferralStats = async (deliveryPartnerId) => {
 
     const totalReferralEarnings = bonusAgg?.[0] ? Number(bonusAgg[0].total) : 0;
 
+    const referralCount = Number(partner?.referralCount) || 0;
+    const referralLimit = Math.max(0, Number(settingsDoc?.referralLimitDelivery) || 0);
+
     return {
-        referralCount: Number(partner?.referralCount) || 0,
+        // Registration looks a referrer up by partner id, so the id is the code that works.
+        referralCode: partner ? String(partner._id) : '',
+        referralCount,
+        referralLimit,
+        remainingReferrals: Math.max(0, referralLimit - referralCount),
         totalReferralEarnings,
         rewardAmount: Math.max(0, Number(settingsDoc?.referralRewardDelivery) || 0)
     };
