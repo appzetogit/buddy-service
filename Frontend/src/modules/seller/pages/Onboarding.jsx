@@ -1640,7 +1640,6 @@ export default function SellerOnboarding() {
                     <div className="flex flex-col gap-1.5">
                       <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">GST number (Optional)</label>
                       <input
-                        required
                         className={`${ONBOARDING_INPUT} uppercase ${form.gstNumber && !GST_NUMBER_REGEX.test(form.gstNumber) ? "border-red-400 bg-red-50" : ""}`}
                         placeholder="GST number (e.g. 22ABCDE1234F1Z5)"
                         value={form.gstNumber}
@@ -1655,7 +1654,6 @@ export default function SellerOnboarding() {
                     <div className="flex flex-col gap-1.5">
                       <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">GST legal name (Optional)</label>
                       <input
-                        required
                         className={`${ONBOARDING_INPUT} ${form.gstLegalName && !GST_LEGAL_NAME_REGEX.test(form.gstLegalName.trim()) ? "border-red-400 bg-red-50" : ""}`}
                         placeholder="GST legal name"
                         value={form.gstLegalName}
@@ -1672,7 +1670,6 @@ export default function SellerOnboarding() {
                     <div className="flex flex-col gap-1.5">
                       <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">FSSAI number (Optional)</label>
                       <input
-                        required
                         className={`${ONBOARDING_INPUT} ${form.fssaiNumber && !FSSAI_NUMBER_REGEX.test(form.fssaiNumber) ? "border-red-400 bg-red-50" : ""}`}
                         placeholder="FSSAI number (14 digits)"
                         value={form.fssaiNumber}
@@ -1707,7 +1704,6 @@ export default function SellerOnboarding() {
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Shop license number (Optional)</label>
                   <input
-                    required
                     className={`${ONBOARDING_INPUT} ${form.shopLicenseNumber && !SHOP_LICENSE_REGEX.test(form.shopLicenseNumber) ? "border-red-400 bg-red-50" : ""}`}
                     placeholder="Shop license number (e.g. MH/2023/12345)"
                     value={form.shopLicenseNumber}

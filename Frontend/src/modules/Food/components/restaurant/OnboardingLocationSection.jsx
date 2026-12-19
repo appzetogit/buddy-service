@@ -560,7 +560,7 @@ export default function OnboardingLocationSection({
           <p className="mt-1.5 text-xs font-medium text-red-600">{zoneError}</p>
         ) : (
           <p className={`${ONBOARDING_HINT} mt-2`}>
-            Choose the service zone where your restaurant will be available.
+            Choose the service zone where your shop will be available.
           </p>
         )}
       </div>
@@ -583,7 +583,7 @@ export default function OnboardingLocationSection({
             className={`${ONBOARDING_INPUT} pr-10 text-slate-900 placeholder:text-slate-400 caret-[#FF0000] disabled:cursor-not-allowed disabled:opacity-60`}
             placeholder={
               zoneSelected
-                ? "Start typing your restaurant address..."
+                ? "Start typing your shop address..."
                 : "Select service zone first"
             }
           />
@@ -627,7 +627,7 @@ export default function OnboardingLocationSection({
         )}
         {zoneSelected && !locationOutsideZone && !pickedFromSuggestion && (
           <p className={`${ONBOARDING_HINT} mt-2`}>
-            Search an address or tap on the map below to pin your restaurant location inside the zone.
+            Search an address or tap on the map below to pin your shop location inside the zone.
           </p>
         )}
       </div>
