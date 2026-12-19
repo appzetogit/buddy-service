@@ -44,7 +44,6 @@ const envGoogleMapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 import { onboardingFeeAPI } from "../services/onboardingFeeApi";
 import { initRazorpayPayment } from "@food/utils/razorpay";
 import MapPicker from "@shared/components/MapPicker";
-import loginBg from "@food/assets/loginbanner.png";
 import {
   Select,
   SelectContent,
@@ -1113,11 +1112,6 @@ export default function SellerOnboarding() {
       <div id="seller-onboarding-page" className="app-shell-page fixed inset-0 z-30 flex min-h-0 min-w-0 flex-col overflow-hidden overscroll-none bg-[#F8FAFC] font-inter seller-theme-scope lg:left-[420px] xl:left-[460px]">
         {/* Desktop sidebar */}
         <aside className="fixed inset-y-0 left-0 z-40 hidden w-[420px] flex-col xl:w-[460px] lg:flex">
-          <img
-            src={loginBg}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover"
-          />
           <div className="absolute inset-0 bg-gradient-to-br from-[#16A34A]/95 via-[#16A34A]/90 to-[#15803D]/95" />
           <div className="relative z-10 flex h-full flex-col overflow-hidden p-8 xl:p-10">
             <div className="shrink-0">
