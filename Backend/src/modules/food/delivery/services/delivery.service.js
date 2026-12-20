@@ -1,3 +1,4 @@
+import { BuddyIdentity } from '../../../../core/identity/buddyIdentity.model.js';
 import { getRiderCashSummary, resolvePartnerObjectId, SERVICE_EXPR, CASH_DUE_EXPR, CASH_METHODS } from './riderCash.service.js';
 import { FoodDeliveryCashDeposit } from '../models/foodDeliveryCashDeposit.model.js';
 import { buildRiderStatement, istRange } from '../../../common/statement/statement.js';
@@ -19,7 +20,7 @@ import { getDeliveryCashLimitSettings } from '../../admin/services/admin.service
 import { saveActorLocation } from '../../../../core/location/location.service.js';
 import {
     replaceCloudinaryImage,
-    uploadFoodImage,
+    uploadFoodImage, uploadFoodDocument,
 } from '../../services/foodImage.service.js';
 
 const applyPartnerImageUpload = async (partner, field, file, folder) => {
@@ -38,6 +39,13 @@ const applyPartnerImageUpload = async (partner, field, file, folder) => {
 };
 import { FoodDeliveryWithdrawal } from '../models/foodDeliveryWithdrawal.model.js';
 import { resolveRiderPayoutAmount } from '../../orders/services/order.helpers.js';
+
+// Profile field -> where the same document lives on the driver's identity.
+const DOCUMENT_FIELDS = {
+    aadharPhoto: ['food/delivery/aadhar', 'kyc.aadhaar.documentUrl'],
+    panPhoto: ['food/delivery/pan', 'kyc.pan.documentUrl'],
+    drivingLicensePhoto: ['food/delivery/license', 'kyc.drivingLicense.documentUrl'],
+};
 
 const uploadPartnerImage = async (file, folder) => {
     const asset = await uploadFoodImage(file, folder);
@@ -83,17 +91,17 @@ export const registerDeliveryPartner = async (payload, files) => {
         imagePublicIds.profilePhoto = asset.publicId;
     }
     if (files?.aadharPhoto?.[0]) {
-        const asset = await uploadPartnerImage(files.aadharPhoto[0], 'food/delivery/aadhar');
+        const asset = await uploadFoodDocument(files.aadharPhoto[0], 'food/delivery/aadhar');
         images.aadharPhoto = asset.url;
         imagePublicIds.aadharPhoto = asset.publicId;
     }
     if (files?.panPhoto?.[0]) {
-        const asset = await uploadPartnerImage(files.panPhoto[0], 'food/delivery/pan');
+        const asset = await uploadFoodDocument(files.panPhoto[0], 'food/delivery/pan');
         images.panPhoto = asset.url;
         imagePublicIds.panPhoto = asset.publicId;
     }
     if (files?.drivingLicensePhoto?.[0]) {
-        const asset = await uploadPartnerImage(files.drivingLicensePhoto[0], 'food/delivery/license');
+        const asset = await uploadFoodDocument(files.drivingLicensePhoto[0], 'food/delivery/license');
         images.drivingLicensePhoto = asset.url;
         imagePublicIds.drivingLicensePhoto = asset.publicId;
     }
@@ -197,6 +205,30 @@ export const updateDeliveryPartnerProfile = async (userId, payload, files) => {
     }
 
     let updatedDocsRequiringReapproval = false;
+
+    // Same rule as the checklist: an approved driver may add a missing document, not swap one on file.
+    const sent = Object.keys(DOCUMENT_FIELDS).filter((field) => files?.[field]?.[0]);
+    if (sent.length) {
+        const identity = partner.identityId
+            ? await BuddyIdentity.findById(partner.identityId).select('kyc').lean()
+            : null;
+        const onFile = (field) =>
+            DOCUMENT_FIELDS[field][1].split('.').reduce((o, k) => o?.[k], identity) || partner[field];
+        const locked = partner.status === 'approved' && !partner.docsHold;
+        const open = sent.filter((field) => !(locked && onFile(field)));
+        if (!open.length && !files?.profilePhoto?.[0]) {
+            throw new ValidationError('This document is already uploaded. Contact admin to change it.');
+        }
+        const identitySet = {};
+        for (const field of open) {
+            const asset = await uploadFoodDocument(files[field][0], DOCUMENT_FIELDS[field][0]);
+            partner[field] = asset.url;
+            identitySet[DOCUMENT_FIELDS[field][1]] = asset.url;
+        }
+        if (identity && open.length) {
+            await BuddyIdentity.updateOne({ _id: identity._id }, { $set: identitySet });
+        }
+    }
 
     if (files?.profilePhoto?.[0]) {
         await applyPartnerImageUpload(partner, 'profilePhoto', files.profilePhoto[0], 'food/delivery/profile');

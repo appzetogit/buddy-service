@@ -1137,7 +1137,7 @@ export default function AddRestaurant() {
           <Label className="text-xs text-gray-700">PAN image (Optional)</Label>
           <Input
             type="file"
-            accept="image/*"
+            accept="image/*,application/pdf"
             onChange={(e) => setStep3({ ...step3, panImage: e.target.files?.[0] || null })}
             className="mt-1 bg-white text-sm text-black placeholder-black"
           />
@@ -1176,7 +1176,7 @@ export default function AddRestaurant() {
             <Input value={step3.gstNumber || ""} onChange={(e) => setStep3({ ...step3, gstNumber: sanitizeGst(e.target.value) })} className="bg-white text-sm" placeholder="GST number*" maxLength={15} />
             <Input value={step3.gstLegalName || ""} onChange={(e) => setStep3({ ...step3, gstLegalName: normalizeName(e.target.value) })} className="bg-white text-sm" placeholder="Legal name*" />
             <Input value={step3.gstAddress || ""} onChange={(e) => setStep3({ ...step3, gstAddress: e.target.value })} className="bg-white text-sm" placeholder="Registered address*" />
-            <Input type="file" accept="image/*" onChange={(e) => setStep3({ ...step3, gstImage: e.target.files?.[0] || null })} className="bg-white text-sm" />
+            <Input type="file" accept="image/*,application/pdf" onChange={(e) => setStep3({ ...step3, gstImage: e.target.files?.[0] || null })} className="bg-white text-sm" />
             {step3.gstImage && (
               <div className="flex items-center gap-3">
                 <div className="h-14 w-14 overflow-hidden rounded-md border border-gray-200 bg-gray-50">
@@ -1205,7 +1205,7 @@ export default function AddRestaurant() {
             />
           </div>
         </div>
-        <Input type="file" accept="image/*" onChange={(e) => setStep3({ ...step3, fssaiImage: e.target.files?.[0] || null })} className="bg-white text-sm" />
+        <Input type="file" accept="image/*,application/pdf" onChange={(e) => setStep3({ ...step3, fssaiImage: e.target.files?.[0] || null })} className="bg-white text-sm" />
         {step3.fssaiImage && (
           <div className="flex items-center gap-3">
             <div className="h-14 w-14 overflow-hidden rounded-md border border-gray-200 bg-gray-50">

@@ -217,6 +217,7 @@ export async function validateOnboardingImageFile(file) {
   }
 
   const mime = String(file.type || "").toLowerCase();
+  if (mime === "application/pdf") return { ok: true };
   if (!mime.startsWith("image/")) {
     return { ok: false, message: "Please select an image file (JPEG, PNG, or WebP)" };
   }

@@ -250,6 +250,9 @@ window.addEventListener('unhandledrejection', (event) => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { AppProviders } from './app/providers.jsx'
+import { installPdfPreview } from "@shared/utils/pdfPreview"
+
+installPdfPreview()
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element not found')

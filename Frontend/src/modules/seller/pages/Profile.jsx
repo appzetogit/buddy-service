@@ -106,7 +106,7 @@ const Field = ({ label, value, pending, proposedValue, children, editing }) => (
   </div>
 );
 
-const ImageField = ({ label, url, pending, proposedUrl, editing, uploading, onSelect }) => (
+const ImageField = ({ label, url, pending, proposedUrl, editing, uploading, onSelect, allowPdf }) => (
   <div className="space-y-1.5">
     <p className="text-xs font-medium text-slate-700">
       {label}
@@ -129,7 +129,7 @@ const ImageField = ({ label, url, pending, proposedUrl, editing, uploading, onSe
       <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-green-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-green-700 transition-colors">
         {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
         {uploading ? "Uploading…" : "Replace"}
-        <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={onSelect} />
+        <input type="file" accept={allowPdf ? "image/*,application/pdf" : "image/*"} className="hidden" disabled={uploading} onChange={onSelect} />
       </label>
     ) : null}
   </div>
@@ -855,6 +855,7 @@ const SellerProfile = () => {
             <div className="mt-3 pt-3 border-t border-slate-100 grid gap-3 sm:grid-cols-2">
               {(<ImageField
                   label="FSSAI image"
+                allowPdf
                   url={formData.fssaiImage}
                   proposedUrl={pendingField("documents.fssaiImage", formData.fssaiImage).proposedValue}
                   pending={pendingField("documents.fssaiImage", formData.fssaiImage).pending}
@@ -864,6 +865,7 @@ const SellerProfile = () => {
                 />)}
               <ImageField
                 label="Shop license image"
+                allowPdf
                 url={formData.shopLicenseImage}
                 proposedUrl={pendingField("documents.shopLicenseImage", formData.shopLicenseImage).proposedValue}
                 pending={pendingField("documents.shopLicenseImage", formData.shopLicenseImage).pending}

@@ -488,8 +488,8 @@ const DriverDetails = () => {
 
   const pickReplacementDocument = (file) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      window.alert('Only image files can be uploaded as a document.');
+    if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
+      window.alert('Only an image or a PDF can be uploaded as a document.');
       return;
     }
     const reader = new FileReader();
@@ -1367,7 +1367,7 @@ const DriverDetails = () => {
                                 <span className="text-slate-500 font-medium">Replace document image (optional)</span>
                                 <input
                                   type="file"
-                                  accept="image/*"
+                                  accept="image/*,application/pdf"
                                   onChange={(e) => pickReplacementDocument(e.target.files?.[0])}
                                   className="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200"
                                 />

@@ -169,7 +169,7 @@ export default function VerificationChecklist({ url, fullApproveUrl, admin = fal
                   />
                 )}
                 {item.needsImage && (
-                  <input type="file" accept="image/*" aria-label={`${item.label} photo`} onChange={(e) => setFile(e.target.files?.[0] || null)} className="max-w-full text-xs" />
+                  <input type="file" accept="image/*,application/pdf" aria-label={`${item.label} photo or PDF`} onChange={(e) => setFile(e.target.files?.[0] || null)} className="max-w-full text-xs" />
                 )}
                 <button type="button" disabled={busy} onClick={() => save(item)} className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">
                   {busy ? "Saving..." : "Save"}

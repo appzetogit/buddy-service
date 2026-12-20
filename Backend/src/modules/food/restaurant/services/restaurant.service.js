@@ -9,7 +9,7 @@ import {
     normalizeImageAssetList,
     replaceCloudinaryImage,
     setRestaurantImageField,
-    uploadFoodImage,
+    uploadFoodImage, uploadFoodDocument,
 } from '../../services/foodImage.service.js';
 import { ValidationError } from '../../../../core/auth/errors.js';
 import { buildPaginationOptions } from '../../../../utils/helpers.js';
@@ -382,15 +382,15 @@ export const registerRestaurant = async (payload, files) => {
         setRestaurantImageField(images, 'profileImage', asset, imagePublicIds);
     }
     if (files?.panImage?.[0]) {
-        const asset = await uploadFoodImage(files.panImage[0], 'food/restaurants/pan');
+        const asset = await uploadFoodDocument(files.panImage[0], 'food/restaurants/pan');
         setRestaurantImageField(images, 'panImage', asset, imagePublicIds);
     }
     if (files?.gstImage?.[0]) {
-        const asset = await uploadFoodImage(files.gstImage[0], 'food/restaurants/gst');
+        const asset = await uploadFoodDocument(files.gstImage[0], 'food/restaurants/gst');
         setRestaurantImageField(images, 'gstImage', asset, imagePublicIds);
     }
     if (files?.fssaiImage?.[0]) {
-        const asset = await uploadFoodImage(files.fssaiImage[0], 'food/restaurants/fssai');
+        const asset = await uploadFoodDocument(files.fssaiImage[0], 'food/restaurants/fssai');
         setRestaurantImageField(images, 'fssaiImage', asset, imagePublicIds);
     }
 

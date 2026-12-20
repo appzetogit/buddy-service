@@ -180,6 +180,7 @@ const ImageUploadField = ({
   uploading = false,
   emptyText,
   onSelect,
+  allowPdf = false,
 }) => (
   <div className="flex flex-col gap-1.5 md:col-span-2">
     <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
@@ -208,7 +209,7 @@ const ImageUploadField = ({
       </span>
       <input
         type="file"
-        accept="image/*"
+        accept={allowPdf ? "image/*,application/pdf" : "image/*"}
         className="hidden"
         disabled={uploading}
         onChange={onSelect}
@@ -1566,9 +1567,8 @@ export default function SellerOnboarding() {
                 </Select>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">UPI ID <span className="text-green-600">*</span></label>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">UPI ID <span className="normal-case font-medium text-slate-400">(optional)</span></label>
                   <input
-                    required
                     className={`${ONBOARDING_INPUT} ${form.upiId && !/^[a-zA-Z0-9._-]+@[a-zA-Z0-9]+$/.test(form.upiId) ? "border-red-400 bg-red-50" : "border-slate-200"}`}
                     placeholder="UPI ID (e.g. name@okhdfcbank)"
                     value={form.upiId}
@@ -1688,6 +1688,7 @@ export default function SellerOnboarding() {
                     <ImageUploadField
                       label="FSSAI Image (Optional)"
                       imageUrl={form.fssaiImage}
+                      allowPdf
                       uploading={uploadingImageKey === "fssaiImage"}
                       emptyText="Upload FSSAI image"
                       onSelect={(e) =>
@@ -1722,6 +1723,7 @@ export default function SellerOnboarding() {
                 <ImageUploadField
                   label="Shop license image (Optional)"
                   imageUrl={form.shopLicenseImage}
+                  allowPdf
                   uploading={uploadingImageKey === "shopLicenseImage"}
                   emptyText="Upload shop license image"
                   onSelect={(e) =>

@@ -2983,7 +2983,8 @@ export const uploadAPI = {
       formData.append("folder", options.folder);
     }
 
-    return apiClient.post("/uploads/image", formData, {
+    const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+    return apiClient.post(isPdf ? "/uploads/file" : "/uploads/image", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },

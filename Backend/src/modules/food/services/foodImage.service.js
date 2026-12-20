@@ -4,6 +4,7 @@ import {
     extractImagePublicIdFromUrl,
     replaceCloudinaryImage,
     uploadImageBufferDetailed,
+    uploadDocumentBuffer,
 } from '../../../services/localUpload.service.js';
 import { logger } from '../../../utils/logger.js';
 
@@ -61,6 +62,9 @@ export const uploadFoodImage = async (fileOrBuffer, folder, options = {}) => {
     const result = await uploadImageBufferDetailed(buffer, folder, { mimeType, ...options });
     return toImageAsset(result);
 };
+
+export const uploadFoodDocument = async (file, folder) =>
+    toImageAsset(await uploadDocumentBuffer(file?.buffer, folder, { mimeType: file?.mimetype || '' }));
 
 export const uploadFoodImageUrl = async (fileOrBuffer, folder, options = {}) => {
     const asset = await uploadFoodImage(fileOrBuffer, folder, options);

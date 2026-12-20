@@ -42,7 +42,7 @@ export const ProfileDocsV2 = () => {
            const updated = await deliveryAPI.getProfile();
            setProfile(updated.data.data.profile);
         }
-     } catch (e) { toast.error("Upload failed"); }
+     } catch (e) { toast.error(e?.response?.data?.message || "Upload failed"); }
      finally { setIsUpdating(false); }
   };
 
@@ -153,7 +153,7 @@ export const ProfileDocsV2 = () => {
           ref={fileInputRef}
           type="file" 
           className="hidden" 
-          accept="image/*"
+          accept="image/*,application/pdf"
           onChange={(e) => {
              if (uploadField && e.target.files[0]) {
                 handleUpdate(uploadField, e.target.files[0]);

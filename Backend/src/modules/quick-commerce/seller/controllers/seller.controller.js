@@ -17,7 +17,7 @@ import { FoodRefreshToken } from "../../../../core/refreshTokens/refreshToken.mo
 import { config } from "../../../../config/env.js";
 import { getIO, rooms } from "../../../../config/socket.js";
 import { logger } from "../../../../utils/logger.js";
-import { uploadImageBuffer } from "../../../../services/localUpload.service.js";
+import { uploadDocumentBuffer, uploadImageBuffer } from "../../../../services/localUpload.service.js";
 import { sendError, sendResponse } from "../../../../utils/response.js";
 import { isWhatsappConfigured } from "../../../../utils/whatsapp.js";
 import { Seller } from "../models/seller.model.js";
@@ -2391,13 +2391,13 @@ export const updateSellerProfileController = async (req, res) => {
         ? uploadImageBuffer(files.shopImage[0].buffer, "seller/shop-image")
         : Promise.resolve(""),
       files?.fssaiImage?.[0]?.buffer
-        ? uploadImageBuffer(files.fssaiImage[0].buffer, "seller/fssai")
+        ? uploadDocumentBuffer(files.fssaiImage[0].buffer, "seller/fssai").then((r) => r.secure_url)
         : Promise.resolve(""),
       files?.medicalLicenseImage?.[0]?.buffer
-        ? uploadImageBuffer(files.medicalLicenseImage[0].buffer, "seller/medical-license")
+        ? uploadDocumentBuffer(files.medicalLicenseImage[0].buffer, "seller/medical-license").then((r) => r.secure_url)
         : Promise.resolve(""),
       files?.shopLicenseImage?.[0]?.buffer
-        ? uploadImageBuffer(files.shopLicenseImage[0].buffer, "seller/shop-license")
+        ? uploadDocumentBuffer(files.shopLicenseImage[0].buffer, "seller/shop-license").then((r) => r.secure_url)
         : Promise.resolve(""),
     ]);
 

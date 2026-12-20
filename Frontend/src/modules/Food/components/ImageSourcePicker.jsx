@@ -101,6 +101,22 @@ export const ImageSourcePicker = ({
               <Upload className="h-5 w-5 text-blue-600" />
             </div>
           </button>
+          {/* The app's gallery returns photos only, so a PDF goes through the file input. */}
+          {isFlutterBridgeAvailable() && galleryInputRef?.current?.accept?.includes("pdf") && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                galleryInputRef.current?.click()
+              }}
+              className="w-full p-3 rounded-xl border-2 border-gray-200 bg-white hover:border-gray-300 transition-all flex items-center justify-between group active:scale-[0.98]"
+            >
+              <span className="font-medium text-sm text-gray-900">Upload PDF</span>
+              <div className="p-2 rounded-lg bg-red-50 group-hover:bg-red-100 transition-colors">
+                <Upload className="h-5 w-5 text-red-600" />
+              </div>
+            </button>
+          )}
         </div>
       </DialogContent>
     </Dialog>

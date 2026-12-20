@@ -5,7 +5,7 @@ import { FoodRestaurant } from "../models/restaurant.model.js";
 import {
   replaceCloudinaryImage,
   setRestaurantImageField,
-  uploadFoodImage,
+  uploadFoodImage, uploadFoodDocument,
 } from "../../services/foodImage.service.js";
 import { ValidationError } from "../../../../core/auth/errors.js";
 import {
@@ -226,7 +226,7 @@ const uploadStepFiles = async (stepNumber, files = {}, restaurant = null) => {
             oldUrl: restaurant.panImage,
             mimeType: files.panImage[0].mimetype,
           })
-        : await uploadFoodImage(files.panImage[0], "food/restaurants/pan");
+        : await uploadFoodDocument(files.panImage[0], "food/restaurants/pan");
       setRestaurantImageField(uploaded, "panImage", asset, uploaded.imagePublicIds);
     }
     if (files?.gstImage?.[0]) {
@@ -238,7 +238,7 @@ const uploadStepFiles = async (stepNumber, files = {}, restaurant = null) => {
             oldUrl: restaurant.gstImage,
             mimeType: files.gstImage[0].mimetype,
           })
-        : await uploadFoodImage(files.gstImage[0], "food/restaurants/gst");
+        : await uploadFoodDocument(files.gstImage[0], "food/restaurants/gst");
       setRestaurantImageField(uploaded, "gstImage", asset, uploaded.imagePublicIds);
     }
     if (files?.fssaiImage?.[0]) {
@@ -250,7 +250,7 @@ const uploadStepFiles = async (stepNumber, files = {}, restaurant = null) => {
             oldUrl: restaurant.fssaiImage,
             mimeType: files.fssaiImage[0].mimetype,
           })
-        : await uploadFoodImage(files.fssaiImage[0], "food/restaurants/fssai");
+        : await uploadFoodDocument(files.fssaiImage[0], "food/restaurants/fssai");
       setRestaurantImageField(uploaded, "fssaiImage", asset, uploaded.imagePublicIds);
     }
   }

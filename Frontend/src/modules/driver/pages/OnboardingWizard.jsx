@@ -992,6 +992,10 @@ function DocumentUpload({
     if (!file) return;
     setValidating(true);
     try {
+      if (isSelfie && file.type === "application/pdf") {
+        toast.error("Selfie must be a photo");
+        return;
+      }
       const check = await validateOnboardingImageFile(file);
       if (!check.ok) {
         toast.error(check.message);
@@ -1067,7 +1071,7 @@ function DocumentUpload({
           ) : (
             <>
               <UploadCloud className="w-6 h-6 text-gray-400" />
-              <span className="text-[11px] font-bold text-gray-400">Tap to upload photo</span>
+              <span className="text-[11px] font-bold text-gray-400">Tap to upload photo or PDF</span>
             </>
           )}
           {hint && !busy && (
@@ -1093,7 +1097,7 @@ function DocumentUpload({
       <input
         ref={inputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+        accept={`image/jpeg,image/png,image/webp,image/heic,image/heif${isSelfie ? "" : ",application/pdf"}`}
         className="hidden"
         onChange={(e) => {
           void handleFile(e.target.files?.[0]);

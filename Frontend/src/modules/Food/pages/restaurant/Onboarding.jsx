@@ -130,6 +130,7 @@ const GST_LEGAL_NAME_REGEX = /^[A-Za-z ]+$/
 const LOCAL_IMAGE_FILE_ACCEPT = ".jpg,.jpeg,.png,.webp,.heic,.heif"
 const GALLERY_IMAGE_ACCEPT =
   ".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
+const DOCUMENT_ACCEPT = `${GALLERY_IMAGE_ACCEPT},.pdf,application/pdf`
 let onboardingFileCache = {
   step2: {
     menuImages: [],
@@ -2444,7 +2445,7 @@ export default function RestaurantOnboarding() {
           </Button>
           <input
             type="file"
-            accept={GALLERY_IMAGE_ACCEPT}
+            accept={DOCUMENT_ACCEPT}
             className="hidden"
             ref={panImageInputRef}
             onChange={(e) => {
@@ -2546,7 +2547,7 @@ export default function RestaurantOnboarding() {
             </Button>
             <input
               type="file"
-              accept={GALLERY_IMAGE_ACCEPT}
+              accept={DOCUMENT_ACCEPT}
               className="hidden"
               ref={gstImageInputRef}
               onChange={(e) => {
@@ -2658,7 +2659,7 @@ export default function RestaurantOnboarding() {
         </Button>
         <input
           type="file"
-          accept={GALLERY_IMAGE_ACCEPT}
+          accept={DOCUMENT_ACCEPT}
           className="hidden"
           ref={fssaiImageInputRef}
           onChange={(e) => {

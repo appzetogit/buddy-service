@@ -229,6 +229,23 @@ export const replaceCloudinaryImage = async ({
     };
 };
 
+const MAX_DOCUMENT_PDF_BYTES = 10 * 1024 * 1024;
+
+/** Documents (licence, ID, certificate) may be a photo or a PDF. A PDF is stored as it is. */
+export const uploadDocumentBuffer = async (buffer, folder = 'uploads', options = {}) => {
+    if (buffer?.subarray(0, 5).toString('latin1') !== '%PDF-') {
+        return uploadImageBufferDetailed(buffer, folder, options);
+    }
+    if (buffer.length > MAX_DOCUMENT_PDF_BYTES) {
+        const error = new Error('PDF must be 10 MB or smaller');
+        error.statusCode = 400;
+        throw error;
+    }
+    const publicId = buildPublicId(folder);
+    const relativePath = writeBufferToDisk(publicId, 'pdf', buffer);
+    return { public_id: publicId, secure_url: absoluteUrlForRelativePath(relativePath), bytes: buffer.length, format: 'pdf' };
+};
+
 export const uploadVideoBuffer = async (buffer, folder = 'uploads') => {
     if (!buffer) {
         throw new Error('File buffer is required');
