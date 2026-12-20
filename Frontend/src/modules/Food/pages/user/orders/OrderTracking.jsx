@@ -1715,6 +1715,11 @@ export default function OrderTracking() {
     } catch (error) {
       debugError('Error cancelling order:', error);
       toast.error(error.response?.data?.message || 'Failed to cancel order');
+      // Refused means this screen is behind (e.g. just accepted): reload so the button goes away.
+      if (error.response?.status === 400) {
+        setShowCancelDialog(false);
+        pollRef.current?.();
+      }
     } finally {
       setIsCancelling(false);
     }
@@ -2752,7 +2757,12 @@ export default function OrderTracking() {
 
         {(() => {
           const rawStatus = String(order?.orderStatus || order?.status || '').toLowerCase()
+          // Self pickup: gone as soon as any restaurant has accepted.
+          const pickupAccepted =
+            order?.fulfillment === 'pickup' &&
+            (order?.pickups || []).some((p) => ['accepted', 'preparing', 'ready', 'picked_up'].includes(p?.status))
           const canUserCancel =
+            !pickupAccepted &&
             (rawStatus === 'created' || rawStatus === 'scheduled') &&
             !rawStatus.includes('cancel') &&
             rawStatus !== 'delivered'

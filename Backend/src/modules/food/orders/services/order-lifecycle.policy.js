@@ -636,6 +636,14 @@ export function canCancel({ role, order, settings = {} }) {
   }
 
   if (role === 'USER') {
+    // Self pickup has no rider to lock the order: the restaurant accepting it is what closes cancel.
+    if (
+      order?.fulfillment === 'pickup' &&
+      (!['created', 'scheduled'].includes(status) ||
+        (order.pickups || []).some((p) => ACCEPTED_OR_LATER_PICKUP.has(String(p.status || ''))))
+    ) {
+      return { allowed: false, reason: 'The restaurant has accepted your order. It can no longer be cancelled.' };
+    }
     if (['created', 'scheduled'].includes(status)) {
       return { allowed: true };
     }
