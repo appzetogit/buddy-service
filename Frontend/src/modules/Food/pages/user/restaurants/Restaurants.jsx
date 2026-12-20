@@ -1,3 +1,4 @@
+import ClosedOverlay from "@food/components/user/ClosedOverlay"
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Clock, MapPin, Heart, Star } from "lucide-react";
@@ -120,6 +121,8 @@ export default function Restaurants() {
           const { distance } = resolveRestaurantDistance(restaurant, userLocation);
           return {
             id: restaurant?._id || restaurant?.restaurantId || slug,
+            outletTimings: restaurant?.outletTimings || null,
+            isAcceptingOrders: restaurant?.isAcceptingOrders !== false,
             slug,
             name: restaurant?.name || "Unknown Restaurant",
             address: getRestaurantAddressLine(restaurant),
@@ -293,6 +296,7 @@ export default function Restaurants() {
                         </CardContent>
 
                         <div className="w-36 sm:w-44 md:w-56 lg:w-64 xl:w-72 flex-shrink-0 relative overflow-hidden group/image">
+                          <ClosedOverlay restaurant={restaurant} />
                           <img
                             src={
                               restaurant.image ||

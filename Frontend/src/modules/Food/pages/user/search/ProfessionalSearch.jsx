@@ -1,3 +1,4 @@
+import ClosedOverlay from "@food/components/user/ClosedOverlay"
 import { useState, useMemo, useRef, useEffect, useCallback } from "react"
 import { useSearchParams, Link, useNavigate } from "react-router-dom"
 import { 
@@ -331,6 +332,7 @@ export default function ProfessionalSearch() {
                   {results.restaurants.map((r) => (
                     <Link to={`/user/restaurants/${r._id}`} key={r._id} className="block group active:scale-[0.98] transition-all">
                       <div className="relative rounded-[32px] overflow-hidden aspect-[16/10] sm:aspect-[16/9] mb-4 bg-gray-100 dark:bg-zinc-800 shadow-xl shadow-gray-200/20">
+                        <ClosedOverlay restaurant={r} />
                          <OptimizedImage 
                           src={getMediaUrl(r.profileImage || r.image || (Array.isArray(r.images) && r.images[0]))} 
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"

@@ -1,3 +1,4 @@
+import ClosedOverlay from "@food/components/user/ClosedOverlay"
 import { useState, useMemo, useRef, useEffect, startTransition, useDeferredValue } from "react"
 import { useParams, Link, useNavigate } from "react-router-dom"
 import { createPortal } from "react-dom"
@@ -896,6 +897,8 @@ export default function CategoryPage() {
                 slug: restaurant.slug || (restaurant.restaurantName || restaurant.name)?.toLowerCase().replace(/\s+/g, '-'),
                 restaurantId: restaurantId,
                 mongoId: restaurant._id || null,
+                outletTimings: restaurant.outletTimings || null,
+                isAcceptingOrders: restaurant.isAcceptingOrders !== false,
                 hasPaneer: false,
                 category: 'all',
               }
@@ -1544,6 +1547,7 @@ export default function CategoryPage() {
                   <Link key={restaurant.id} to={`/food/user/restaurants/${restaurantSlug}`} className="flex h-full">
                     <Card className={`flex h-full w-full flex-col gap-0 overflow-hidden rounded-2xl border border-gray-100 bg-white py-0 shadow-sm transition-all duration-300 hover:shadow-md dark:border-gray-800 dark:bg-[#1a1a1a] ${shouldShowGrayscale ? "grayscale opacity-75" : ""}`}>
                       <div className="relative h-40 w-full shrink-0 overflow-hidden sm:h-44 md:h-48 lg:h-52">
+                        <ClosedOverlay restaurant={restaurant} />
                         {/* Use category dish image if available, otherwise restaurant image */}
                         {restaurant.categoryDishImage ? (
                           <img
