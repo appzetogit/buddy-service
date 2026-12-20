@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useBusinessSettingsCache } from "@/modules/common/hooks/useBusinessSettingsCache";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@core/context/AuthContext";
 import { motion } from "framer-motion";
@@ -937,6 +938,9 @@ export default function SellerOnboarding() {
     };
   }, []);
 
+  // Name from admin Business Setup.
+  const companyName = useBusinessSettingsCache()?.companyName || "Seller Partner";
+
   // Admin-managed partner terms: accepted on a last screen before the store is submitted.
   const [policyOpen, setPolicyOpen] = useState(false);
   const acceptedPolicyRef = useRef(null);
@@ -1118,13 +1122,13 @@ export default function SellerOnboarding() {
             <div className="shrink-0">
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
-                  <span className="text-lg font-black text-white">B</span>
+                  <span className="text-lg font-black uppercase text-white">{companyName.charAt(0)}</span>
                 </div>
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">
                     Partner Onboarding
                   </p>
-                  <p className="text-lg font-black text-white">Blaze</p>
+                  <p className="text-lg font-black capitalize text-white">{companyName}</p>
                 </div>
               </div>
               <div className="mt-6 rounded-2xl border border-white/20 bg-white/15 p-5 backdrop-blur-sm">
