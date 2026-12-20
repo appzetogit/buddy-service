@@ -48,13 +48,13 @@ Response: `data.url`. Ye URL aage document field me bhejiye. **PDF ko `/uploads/
 
 Approval ke baad pending documents ke liye: `PUT /food/delivery/verification/:key`, `PUT /food/restaurant/verification/:key`, `PUT /seller/verification/:key` with `{ "number": "...", "url": "<upload wala url>" }`.
 
-## Seller UPI ID
+## Seller UPI ID aur UPI QR
 
-UPI ID ab **optional** hai. `*` aur required validation hata dijiye. User kuch likhe tabhi format check kijiye (`name@bank`).
+UPI ID aur UPI QR image dono ab **optional** hain. `*` aur required validation hata dijiye. User kuch likhe tabhi format check kijiye (`name@bank`).
 
 ## Test checklist
 
 - [ ] Har role me ek document PDF se aur ek image se upload karke dekhiye.
 - [ ] 10 MB se badi PDF par error message dikhe.
 - [ ] Admin ka add kiya hua PDF app me khule.
-- [ ] Seller onboarding UPI ID ke bina complete ho.
+- [ ] Seller onboarding UPI ID aur QR ke bina complete ho.

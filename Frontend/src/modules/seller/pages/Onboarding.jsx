@@ -1579,8 +1579,7 @@ export default function SellerOnboarding() {
                   )}
                 </div>
                 <ImageUploadField
-                  label="UPI QR image"
-                  required
+                  label="UPI QR image (optional)"
                   imageUrl={form.upiQrImage}
                   uploading={uploadingImageKey === "upiQrImage"}
                   emptyText="Upload UPI QR image"
