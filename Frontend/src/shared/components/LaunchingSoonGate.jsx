@@ -51,7 +51,7 @@ export default function LaunchingSoonGate({ children }) {
   }, [customer, isAuthenticated]); // a new login or registration asks again at once
 
   if (customer && state.blocked) {
-    return <LaunchingSoon title={state.title} message={state.message} showLogout={Boolean(isAuthenticated)} />;
+    return <LaunchingSoon title={state.title} message={state.message} launchDate={state.launchDate} userNumber={state.userNumber} showLogout={Boolean(isAuthenticated)} />;
   }
   return children;
 }

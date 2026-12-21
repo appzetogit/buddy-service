@@ -225,6 +225,7 @@ const uploadStepFiles = async (stepNumber, files = {}, restaurant = null) => {
             oldPublicId: restaurant.imagePublicIds?.panImage,
             oldUrl: restaurant.panImage,
             mimeType: files.panImage[0].mimetype,
+            document: true,
           })
         : await uploadFoodDocument(files.panImage[0], "food/restaurants/pan");
       setRestaurantImageField(uploaded, "panImage", asset, uploaded.imagePublicIds);
@@ -237,6 +238,7 @@ const uploadStepFiles = async (stepNumber, files = {}, restaurant = null) => {
             oldPublicId: restaurant.imagePublicIds?.gstImage,
             oldUrl: restaurant.gstImage,
             mimeType: files.gstImage[0].mimetype,
+            document: true,
           })
         : await uploadFoodDocument(files.gstImage[0], "food/restaurants/gst");
       setRestaurantImageField(uploaded, "gstImage", asset, uploaded.imagePublicIds);
@@ -249,6 +251,7 @@ const uploadStepFiles = async (stepNumber, files = {}, restaurant = null) => {
             oldPublicId: restaurant.imagePublicIds?.fssaiImage,
             oldUrl: restaurant.fssaiImage,
             mimeType: files.fssaiImage[0].mimetype,
+            document: true,
           })
         : await uploadFoodDocument(files.fssaiImage[0], "food/restaurants/fssai");
       setRestaurantImageField(uploaded, "fssaiImage", asset, uploaded.imagePublicIds);

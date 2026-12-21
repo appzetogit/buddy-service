@@ -11,7 +11,7 @@ const MODES = [
 ]
 
 export default function LaunchingSoonSettings() {
-  const [form, setForm] = useState({ mode: "off", title: "", message: "" })
+  const [form, setForm] = useState({ mode: "off", title: "", message: "", launchDate: "" })
   const [saved, setSaved] = useState(null)
   const [saving, setSaving] = useState(false)
   const [preview, setPreview] = useState(false)
@@ -30,7 +30,7 @@ export default function LaunchingSoonSettings() {
       .then((res) => {
         const d = res?.data?.data || {}
         setSaved(d)
-        setForm({ mode: d.mode || "off", title: d.title || "", message: d.message || "" })
+        setForm({ mode: d.mode || "off", title: d.title || "", message: d.message || "", launchDate: d.launchDate || "" })
       })
       .catch(() => toast.error("Could not load the setting"))
   }, [])
@@ -48,7 +48,7 @@ export default function LaunchingSoonSettings() {
     }
   }
 
-  const dirty = saved && (saved.mode !== form.mode || saved.title !== form.title || saved.message !== form.message)
+  const dirty = saved && (saved.mode !== form.mode || saved.title !== form.title || saved.message !== form.message || (saved.launchDate || "") !== form.launchDate)
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-4 lg:p-6">
@@ -78,6 +78,10 @@ export default function LaunchingSoonSettings() {
         </label>
         <label className="block text-sm font-semibold text-slate-700">Message
           <textarea maxLength={300} rows={3} value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-900" />
+        </label>
+        <label className="block text-sm font-semibold text-slate-700">Launch date (optional)
+          <input type="date" value={form.launchDate} onChange={(e) => setForm((f) => ({ ...f, launchDate: e.target.value }))} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-900" />
+          <span className="mt-1 block text-xs font-normal text-slate-500">Shown as "Coming soon on 1st January" with the days left. Leave empty to show no date; a past date is hidden.</span>
         </label>
       </div>
 
@@ -118,7 +122,7 @@ export default function LaunchingSoonSettings() {
 
       {preview && (
         <div className="fixed inset-0 z-[100]">
-          <LaunchingSoon title={form.title} message={form.message} />
+          <LaunchingSoon title={form.title} message={form.message} launchDate={form.launchDate} />
           <button type="button" onClick={() => setPreview(false)} className="absolute right-4 top-4 rounded-full bg-black/40 px-4 py-2 text-sm font-bold text-white">Close preview</button>
         </div>
       )}

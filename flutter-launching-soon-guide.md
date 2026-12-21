@@ -24,8 +24,11 @@ Authorization: Bearer <customer access token>      (optional - send it when logg
 Response (always HTTP 200):
 ```json
 { "success": true, "data": { "blocked": false } }
-{ "success": true, "data": { "blocked": true, "title": "Launching Soon", "message": "We're getting everything ready..." } }
+{ "success": true, "data": { "blocked": true, "title": "Launching Soon", "message": "We're getting everything ready...",
+  "launchDate": "2027-01-01", "userNumber": 300 } }
 ```
+`launchDate` (`YYYY-MM-DD`, set by the admin) and `userNumber` (this customer is our Nth registered
+user) can be null: hide that part then. Also hide a date that has passed.
 The server decides per customer, so just show the screen when `blocked` is true. Do not cache the
 answer for long and do not decide anything from the mode yourself.
 

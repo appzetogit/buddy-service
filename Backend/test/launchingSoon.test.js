@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isBlocked } from '../src/modules/common/launchingSoon/launchingSoon.service.js';
+import { cleanLaunchDate, isBlocked } from '../src/modules/common/launchingSoon/launchingSoon.service.js';
 
 const T0 = new Date('2026-12-15T10:00:00Z');
 const before = new Date('2026-12-01T00:00:00Z');
@@ -29,4 +29,11 @@ test('all_users: every customer and guest, but never partners or staff', () => {
 
 test('partners are not gated in new_users mode either', () => {
     assert.equal(isBlocked({ mode: 'new_users', enabledAt: T0 }, 'RESTAURANT', after), false);
+});
+
+test('launch date: a real day or empty', () => {
+    assert.equal(cleanLaunchDate(' 2027-01-01 '), '2027-01-01');
+    assert.equal(cleanLaunchDate(''), '');
+    assert.equal(cleanLaunchDate(null), '');
+    for (const bad of ['2027-02-30', '1 January', '2027-1-1']) assert.throws(() => cleanLaunchDate(bad));
 });

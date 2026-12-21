@@ -206,8 +206,10 @@ export const replaceCloudinaryImage = async ({
     oldPublicId,
     oldUrl,
     mimeType,
+    document = false, // true: a PDF is allowed and kept as it is
 } = {}) => {
-    const uploaded = await uploadImageBufferDetailed(buffer, folder, { mimeType });
+    const upload = document ? uploadDocumentBuffer : uploadImageBufferDetailed;
+    const uploaded = await upload(buffer, folder, { mimeType });
     const previousPublicId = String(oldPublicId || '').trim() || extractImagePublicIdFromUrl(oldUrl);
 
     if (previousPublicId && previousPublicId !== uploaded.public_id) {

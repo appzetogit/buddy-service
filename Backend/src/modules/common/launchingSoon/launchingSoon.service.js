@@ -24,6 +24,7 @@ const schema = new mongoose.Schema(
             trim: true,
             maxlength: 300,
         },
+        launchDate: { type: String, default: '' }, // 'YYYY-MM-DD', empty = no date shown
     },
     { collection: 'launching_soon_settings', timestamps: true },
 );
@@ -41,17 +42,30 @@ export async function getLaunchingSoon() {
         enabledAt: doc.enabledAt || null,
         title: doc.title || 'Launching Soon',
         message: doc.message || "We're getting everything ready for you. Hang tight, we'll be live very soon!",
+        launchDate: doc.launchDate || '',
     };
     cachedAt = Date.now();
     return cache;
 }
 
-export async function saveLaunchingSoon({ mode, title, message } = {}) {
+/** 'YYYY-MM-DD' of a real day, or '' to show no date. */
+export function cleanLaunchDate(value) {
+    const s = String(value ?? '').trim();
+    if (!s) return '';
+    const d = new Date(`${s}T00:00:00Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s) {
+        throw new ValidationError('Launch date must be a valid date (YYYY-MM-DD)');
+    }
+    return s;
+}
+
+export async function saveLaunchingSoon({ mode, title, message, launchDate } = {}) {
     const current = await getLaunchingSoon();
     const next = { mode: mode === undefined ? current.mode : String(mode), title: current.title, message: current.message };
     if (!LAUNCHING_SOON_MODES.includes(next.mode)) throw new ValidationError(`mode must be one of ${LAUNCHING_SOON_MODES.join(', ')}`);
     if (title !== undefined) next.title = String(title).trim() || 'Launching Soon';
     if (message !== undefined) next.message = String(message).trim() || current.message;
+    if (launchDate !== undefined) next.launchDate = cleanLaunchDate(launchDate);
     if (next.title.length > 80) throw new ValidationError('Title is too long (max 80)');
     if (next.message.length > 300) throw new ValidationError('Message is too long (max 300)');
 
@@ -72,6 +86,13 @@ export function isBlocked({ mode, enabledAt }, role, userCreatedAt) {
     return new Date(userCreatedAt).getTime() >= new Date(enabledAt).getTime();
 }
 
+/** This customer is our Nth: customers who registered up to and including them. Null for a guest. */
+async function userNumberOf(principal) {
+    const id = String(principal?.userId || '');
+    if (!mongoose.Types.ObjectId.isValid(id) || !(await FoodUser.exists({ _id: id }))) return null;
+    return FoodUser.countDocuments({ _id: { $lte: new mongoose.Types.ObjectId(id) } }); // ids grow with signup time
+}
+
 /** Public answer for whoever is asking (token optional). Fails open: any problem means "not blocked". */
 export async function launchingSoonStatusFor(principal) {
     const setting = await getLaunchingSoon();
@@ -81,7 +102,9 @@ export async function launchingSoonStatusFor(principal) {
         createdAt = u?.createdAt || null;
     }
     const blocked = isBlocked(setting, principal?.role, createdAt);
-    return blocked ? { blocked: true, title: setting.title, message: setting.message } : { blocked: false };
+    if (!blocked) return { blocked: false };
+    const userNumber = await userNumberOf(principal).catch(() => null); // only a nicety: never frees a held customer
+    return { blocked: true, title: setting.title, message: setting.message, launchDate: setting.launchDate || null, userNumber };
 }
 
 export async function launchingSoonPublicController(req, res) {
