@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { FoodUser } from '../../../core/users/user.model.js';
-import { ValidationError } from '../../../core/auth/errors.js';
+import { NotFoundError, ValidationError } from '../../../core/auth/errors.js';
+import { notifyOwnerSafely } from '../../../core/notifications/firebase.service.js';
 
 /**
  * "Launching soon" gate for the CUSTOMER app only (drivers, sellers and restaurants are never gated).
@@ -102,7 +103,7 @@ export async function launchingSoonStatusFor(principal) {
         createdAt = u?.createdAt || null;
     }
     const blocked = isBlocked(setting, principal?.role, createdAt);
-    if (!blocked) return { blocked: false };
+    if (!blocked || (await isAllowed(principal))) return { blocked: false };
     const userNumber = await userNumberOf(principal).catch(() => null); // only a nicety: never frees a held customer
     return { blocked: true, title: setting.title, message: setting.message, launchDate: setting.launchDate || null, userNumber };
 }
@@ -139,6 +140,7 @@ const requestSchema = new mongoose.Schema(
         phone: { type: String, default: '', trim: true },
         note: { type: String, default: '', trim: true, maxlength: 300 },
         requestedAt: { type: Date, default: Date.now, index: true },
+        allowedAt: { type: Date, default: null }, // set by the admin: this customer is no longer held
     },
     { collection: 'launching_soon_requests', timestamps: true },
 );
@@ -148,6 +150,12 @@ const customerId = (req) => {
     const id = String(req.user?.userId || '');
     const role = String(req.user?.role || '').toLowerCase();
     return mongoose.Types.ObjectId.isValid(id) && (role === 'user' || role === 'customer') ? id : null;
+};
+
+/** The admin let this one customer in, whatever the mode is. */
+const isAllowed = async (principal) => {
+    const id = customerId({ user: principal });
+    return Boolean(id && (await AccessRequest.exists({ userId: id, allowedAt: { $ne: null } })));
 };
 
 /** GET: has this customer asked already. */
@@ -173,6 +181,32 @@ export async function launchingSoonRequestSave(req, res, next) {
             { upsert: true, new: true, setDefaultsOnInsert: true },
         ).lean();
         return res.status(200).json({ success: true, message: 'Request sent', data: { requested: true, requestedAt: row.requestedAt } });
+    } catch (e) { next(e); }
+}
+
+/** Admin: { allowed: true } lets this customer in and tells them; { allowed: false } takes it back. */
+export async function launchingSoonRequestAllow(req, res, next, notify = notifyOwnerSafely) {
+    try {
+        const { id } = req.params;
+        const allowed = req.body?.allowed;
+        if (!mongoose.Types.ObjectId.isValid(id)) throw new ValidationError('Invalid request id');
+        if (typeof allowed !== 'boolean') throw new ValidationError('allowed must be true or false');
+        // Only a real change matches, so a double click does not notify twice.
+        const changed = await AccessRequest.findOneAndUpdate(
+            { _id: id, allowedAt: allowed ? null : { $ne: null } },
+            { $set: { allowedAt: allowed ? new Date() : null } },
+            { new: true },
+        ).lean();
+        const row = changed || (await AccessRequest.findById(id).lean());
+        if (!row) throw new NotFoundError('Request not found');
+        if (changed && allowed) {
+            void notify({ ownerType: 'USER', ownerId: row.userId }, {
+                title: 'Your access is ready!',
+                body: 'You can use the app now. Tap to open it.',
+                data: { type: 'launching_soon_allowed' },
+            });
+        }
+        return res.status(200).json({ success: true, message: allowed ? 'Customer allowed' : 'Access removed', data: row });
     } catch (e) { next(e); }
 }
 

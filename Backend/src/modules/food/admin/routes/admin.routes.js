@@ -15,7 +15,7 @@ import { getAdminPageController, upsertAdminPageController } from '../controller
 import { upload } from '../../../../middleware/upload.js';
 import { bulkUpload } from '../../../../middleware/bulkUpload.js';
 import { bulkJobStatus } from '../../../common/bulkJob/bulkJob.js';
-import { launchingSoonAdminGet, launchingSoonAdminSave, launchingSoonRequestsAdmin } from '../../../common/launchingSoon/launchingSoon.service.js';
+import { launchingSoonAdminGet, launchingSoonAdminSave, launchingSoonRequestsAdmin, launchingSoonRequestAllow } from '../../../common/launchingSoon/launchingSoon.service.js';
 import { crashReportAdminList, crashReportAdminGet } from '../../../common/crashReport/crashReport.service.js';
 import {
     bulkUploadFoodsAdmin,
@@ -172,6 +172,7 @@ router.get('/foods/bulk-export', exportFoodsAdmin);
 router.get('/launching-soon', launchingSoonAdminGet);
 router.put('/launching-soon', launchingSoonAdminSave);
 router.get('/launching-soon/requests', launchingSoonRequestsAdmin);
+router.patch('/launching-soon/requests/:id', launchingSoonRequestAllow);
 // Mobile app crash monitoring (reports auto-delete after 30 days)
 router.get('/crash-reports', crashReportAdminList);
 router.get('/crash-reports/:id', crashReportAdminGet);

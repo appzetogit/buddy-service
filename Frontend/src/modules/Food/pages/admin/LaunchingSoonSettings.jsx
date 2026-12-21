@@ -16,6 +16,7 @@ export default function LaunchingSoonSettings() {
   const [saving, setSaving] = useState(false)
   const [preview, setPreview] = useState(false)
   const [requests, setRequests] = useState({ items: [], total: 0 })
+  const [busyId, setBusyId] = useState(null)
 
   useEffect(() => {
     adminAPI
@@ -45,6 +46,20 @@ export default function LaunchingSoonSettings() {
       toast.error(error?.response?.data?.message || "Could not save")
     } finally {
       setSaving(false)
+    }
+  }
+
+  const setAllowed = async (r, allowed) => {
+    setBusyId(r._id)
+    try {
+      const res = await adminAPI.allowLaunchingSoonRequest(r._id, allowed)
+      const allowedAt = res?.data?.data?.allowedAt || null
+      setRequests((q) => ({ ...q, items: q.items.map((x) => (x._id === r._id ? { ...x, allowedAt } : x)) }))
+      toast.success(allowed ? "Allowed. The app opens for this customer within a minute" : "Access removed")
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not save")
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -96,14 +111,14 @@ export default function LaunchingSoonSettings() {
 
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
         <h2 className="text-sm font-bold text-slate-900">Access requests ({requests.total})</h2>
-        <p className="mb-3 text-xs text-slate-500">Customers who tapped "Request access" on the Launching Soon screen, newest first.</p>
+        <p className="mb-3 text-xs text-slate-500">Customers who tapped "Request access" on the Launching Soon screen, newest first. "Allow" opens the app for that customer only and sends a notification.</p>
         {requests.items.length === 0 ? (
           <p className="text-sm text-slate-500">No requests yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="text-xs uppercase text-slate-500">
-                <tr><th className="py-2 pr-3">Name</th><th className="py-2 pr-3">Phone</th><th className="py-2 pr-3">Message</th><th className="py-2">Requested</th></tr>
+                <tr><th className="py-2 pr-3">Name</th><th className="py-2 pr-3">Phone</th><th className="py-2 pr-3">Message</th><th className="py-2 pr-3">Requested</th><th className="py-2">Access</th></tr>
               </thead>
               <tbody>
                 {requests.items.map((r) => (
@@ -111,7 +126,17 @@ export default function LaunchingSoonSettings() {
                     <td className="py-2 pr-3 font-semibold text-slate-900">{r.name || "—"}</td>
                     <td className="py-2 pr-3 whitespace-nowrap">{r.phone || "—"}</td>
                     <td className="py-2 pr-3 text-slate-600">{r.note || "—"}</td>
-                    <td className="py-2 whitespace-nowrap text-slate-500">{new Date(r.requestedAt).toLocaleString()}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap text-slate-500">{new Date(r.requestedAt).toLocaleString()}</td>
+                    <td className="py-2 whitespace-nowrap">
+                      {r.allowedAt ? (
+                        <>
+                          <span className="font-bold text-green-700">Allowed</span>
+                          <button type="button" disabled={busyId === r._id} onClick={() => setAllowed(r, false)} className="ml-2 text-xs font-semibold text-slate-500 underline disabled:opacity-40">Undo</button>
+                        </>
+                      ) : (
+                        <button type="button" disabled={busyId === r._id} onClick={() => setAllowed(r, true)} className="rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40">Allow</button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
