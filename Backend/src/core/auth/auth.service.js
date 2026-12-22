@@ -1142,7 +1142,7 @@ export const refreshAccessToken = async (token) => {
   const jwt = await import("jsonwebtoken");
   let payload;
   try {
-    payload = jwt.default.verify(token, config.jwtRefreshSecret);
+    payload = jwt.default.verify(token, config.jwtRefreshSecret, { algorithms: ["HS256"] });
   } catch {
     throw new AuthError("Invalid refresh token");
   }
@@ -1152,6 +1152,13 @@ export const refreshAccessToken = async (token) => {
     const u = await FoodUser.findById(payload.userId).select("isActive").lean();
     if (!u || u.isActive === false) {
       throw new AuthError("User account is deactivated");
+    }
+  }
+
+  if (payload?.role === "ADMIN") {
+    const a = await Admin.findById(payload.userId).select("isActive active status").lean();
+    if (!a || a.isActive === false || a.active === false || String(a.status || "").toLowerCase() === "inactive") {
+      throw new AuthError("Admin account is inactive");
     }
   }
 

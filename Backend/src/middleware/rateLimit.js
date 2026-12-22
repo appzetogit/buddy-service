@@ -44,6 +44,33 @@ export const apiRateLimiter = rateLimit({
 });
 
 /**
+ * Riders / drivers poll constantly, so they are not held to the public limit, but they are no longer unlimited:
+ * their own, much higher bucket (a shared mobile IP still has room, a script hammering the API does not).
+ */
+export const deliveryApiRateLimiter = rateLimit({
+    windowMs,
+    max: config.nodeEnv === 'development' ? 50000 : Math.max(config.rateLimitMaxRequests * 8, 20000),
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: (req) => loadTestIps.has(req.ip),
+    message: { success: false, message: 'Too many requests, please try again later.' }
+});
+
+/**
+ * Admin sign-in / forgot-password limit per ACCOUNT (email), on top of the per-IP one, so guessing one admin's
+ * password from many IPs is stopped too. shortcut: in memory per worker; move to Redis if you run many workers.
+ */
+export const adminAccountLimiter = rateLimit({
+    windowMs: config.authRateLimitWindowMinutes * 60 * 1000,
+    max: config.nodeEnv === 'development' ? 100 : 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => `admin:${String(req.body?.email || req.body?.challengeId || 'none').toLowerCase().slice(0, 120)}`,
+    validate: { keyGeneratorIpFallback: false },
+    message: { success: false, message: 'Too many attempts for this account. Please try again later.' }
+});
+
+/**
  * Separate, higher-ceiling bucket for /admin routes (Food, Quick Commerce, Taxi).
  *
  * The office IP running the admin panels was sharing apiRateLimiter's single public-traffic

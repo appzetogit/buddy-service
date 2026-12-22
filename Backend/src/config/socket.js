@@ -85,7 +85,7 @@ const touchDeliveryPresence = async (partnerId, { connected = false } = {}) => {
 export const initSocket = async (server) => {
     io = new Server(server, {
         cors: {
-            origin: config.socketCorsOrigin,
+            origin: String(config.socketCorsOrigin).includes(',') ? String(config.socketCorsOrigin).split(',').map((s) => s.trim()) : config.socketCorsOrigin,
             methods: ['GET', 'POST']
         }
     });

@@ -957,6 +957,46 @@ export function generateFourDigitDeliveryOtp() {
   return String(Math.floor(1000 + Math.random() * 9000));
 }
 
+const SECRET_RESTAURANT_FIELDS = ['accountNumber', 'ifscCode', 'accountHolderName', 'bankName', 'upiId', 'upiQrImage', 'panNumber', 'gstNumber', 'fssaiNumber', 'panImage', 'gstImage', 'fssaiImage', 'fcmTokens', 'fcmTokenMobile', 'pendingProfile', 'ownerEmail', 'password'];
+const SECRET_USER_FIELDS = ['fcmTokens', 'fcmTokenMobile', 'fcmTokenWeb', 'password', 'refreshToken', 'rideOtp'];
+const isPopulatedRef = (v) => v && typeof v === 'object' && !v._bsontype && (v._id || v.id) && Object.keys(v).length > 1;
+
+/** An order that carries a populated restaurant / customer document must never carry their secrets (bank, tax, push tokens). */
+function scrubPopulatedRefs(o, { forRider = false } = {}) {
+  if (isPopulatedRef(o.restaurantId)) {
+    o.restaurantId = { ...o.restaurantId };
+    SECRET_RESTAURANT_FIELDS.forEach((k) => delete o.restaurantId[k]);
+  }
+  if (isPopulatedRef(o.userId)) {
+    if (forRider) {
+      // A rider needs the customer's name, phone and picture - nothing else.
+      const u = o.userId;
+      o.userId = { _id: u._id, name: u.name, fullName: u.fullName, phone: u.phone, profileImage: u.profileImage };
+    } else {
+      o.userId = { ...o.userId };
+      SECRET_USER_FIELDS.forEach((k) => delete o.userId[k]);
+    }
+  }
+  return o;
+}
+
+/** Fields only the platform may see; customers and riders never need them. */
+export function stripInternalMoney(o, { keepRiderEarning = false } = {}) {
+  ['platformProfit', 'platformRevenue', 'driverSettlement', 'restaurantSettlement'].forEach((k) => delete o[k]);
+  if (!keepRiderEarning) delete o.riderEarning;
+  if (o.dispatch && typeof o.dispatch === 'object') {
+    const { offeredTo, ...rest } = o.dispatch;
+    o.dispatch = rest;
+  }
+  if (Array.isArray(o.pickups)) {
+    o.pickups = o.pickups.map((p) => {
+      const { pickupOtp, ...rest } = p || {};
+      return rest;
+    });
+  }
+  return o;
+}
+
 export function sanitizeOrderForExternal(orderDoc) {
   const o = orderDoc?.toObject ? orderDoc.toObject() : { ...(orderDoc || {}) };
   delete o.deliveryOtp;
@@ -988,6 +1028,9 @@ export function sanitizeOrderForExternal(orderDoc) {
     };
   }
   o.dropProofs = buildDropProofs(o);
+  scrubPopulatedRefs(o, { forRider: true });
+  delete o.platformProfit;
+  delete o.platformRevenue;
   o.orderMongoId = (o._id || orderDoc?._id || "").toString();
   // Ensure orderId field for UI always contains the pretty ID
   o.orderId = o.order_id || o.orderMongoId;
@@ -1132,7 +1175,12 @@ export function computeRiderToRestaurantDistanceKm(orderDoc) {
   return Number.isFinite(km) ? Number(km.toFixed(2)) : null;
 }
 
+/** Same as before, but a populated restaurant / customer in the result never carries bank, tax or push-token fields. */
 export function normalizeOrderForClient(orderDoc) {
+  return scrubPopulatedRefs(normalizeOrderForClientRaw(orderDoc));
+}
+
+function normalizeOrderForClientRaw(orderDoc) {
   const order = orderDoc?.toObject ? orderDoc.toObject() : orderDoc || {};
   const mongoId = (order._id || orderDoc?._id || "").toString();
   const displayId = order.order_id || mongoId;

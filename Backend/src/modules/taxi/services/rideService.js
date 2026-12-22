@@ -1131,7 +1131,7 @@ export const createRideRecord = async ({
     const extraKm = Math.max(0, distKm - baseDistKm);
     const surge = Math.max(1, Number(surgeMultiplier) || 1);
     const tariffFare = Math.round((basePrice + extraKm * perKm + routedDurationMinutes * perMin) * surge);
-    if (tariffFare > 0 && (safeFare <= 0 || (!promo_code && safeFare < Math.max(10, Math.round(tariffFare * 0.4))))) {
+    if (tariffFare > 0 && (safeFare <= 0 || safeFare < Math.max(10, Math.round(tariffFare * (promo_code ? 0.1 : 0.4))))) {
       safeFare = tariffFare;
     }
   }

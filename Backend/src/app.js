@@ -7,7 +7,7 @@ import mongoSanitize from 'mongo-sanitize';
 import xssClean from 'xss-clean';
 import routes from './routes/index.js';
 import errorHandler from './middleware/errorHandler.js';
-import { apiRateLimiter, adminApiRateLimiter } from './middleware/rateLimit.js';
+import { apiRateLimiter, adminApiRateLimiter, deliveryApiRateLimiter } from './middleware/rateLimit.js';
 import { responseTimeLogger } from './middleware/responseTimeLogger.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { healthCheck } from './config/health.js';
@@ -49,7 +49,18 @@ app.use(helmet({
     noSniff: true,
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
 }));
-app.use(cors());
+app.use(cors({
+    origin: (origin, cb) => {
+        // No Origin = mobile app / server-to-server; development = anything.
+        if (!origin || config.nodeEnv !== 'production') return cb(null, true);
+        const ok =
+            config.corsOrigins.includes(origin) ||
+            /^(capacitor|ionic):\/\/localhost$/.test(origin) ||
+            /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) && process.env.CORS_ALLOW_LOCALHOST === 'true';
+        return cb(null, ok);
+    },
+    maxAge: 600,
+}));
 // Request access log. In production it is OFF by default: failed (>= 400) and slow (>= 1 s) requests are
 // already logged by errorHandler / responseTimeLogger, and morgan costs ~3 % CPU + a synchronous console
 // write per request. LOG_ALL_REQUESTS=true brings the full access log back.
@@ -87,6 +98,7 @@ app.use(xssClean());
 app.use(/^\/api\/.*\/admin(\/|$)/, adminApiRateLimiter);
 
 // Global rate limiting for API routes
+app.use(/^\/api\/.*\/(food\/delivery|quick-commerce\/delivery|taxi\/delivery|delivery|driver)\//i, deliveryApiRateLimiter);
 app.use('/api', apiRateLimiter);
 
 // Optional: log API response time (method, path, status, duration) - no sensitive data

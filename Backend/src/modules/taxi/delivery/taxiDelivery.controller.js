@@ -7,6 +7,7 @@
  * The ride rules themselves (claiming a ride, the state machine, commission) are the taxi
  * services; these handlers only speak the delivery app's language.
  */
+import { assertNotLocked, recordFailure, clearFailures } from '../../../utils/attemptLimiter.js';
 import mongoose from 'mongoose';
 import { getRiderActiveLoadMap } from '../../food/orders/services/rider-capacity.service.js';
 import { eligiblePartnerIds, gigPartnerIdsForTime, GIG_BLOCKED_MESSAGE, GIG_SCHEDULED_MESSAGE, recordGigEarning } from '../../common/gigs/gig.service.js';
@@ -386,8 +387,18 @@ const transition = (nextStatus, message, { requireOtp = false } = {}) => async (
 
     if (requireOtp && current.otp) {
       const given = String(req.body?.otp ?? '').trim();
+      const otpKey = `ride-otp:${current._id}`;
+      try {
+        assertNotLocked(otpKey);
+      } catch (lockErr) {
+        return sendError(res, 429, lockErr.message);
+      }
       if (!given) return sendError(res, 400, 'Ask the passenger for the ride code');
-      if (given !== String(current.otp)) return sendError(res, 400, 'That ride code is not correct');
+      if (given !== String(current.otp)) {
+        recordFailure(otpKey);
+        return sendError(res, 400, 'That ride code is not correct');
+      }
+      clearFailures(otpKey);
     }
 
     await updateRideLifecycle({

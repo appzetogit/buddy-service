@@ -18,7 +18,7 @@ import {
     resetAdminPasswordWithOtpController
 } from './auth.controller.js';
 import { authMiddleware, requireAdmin } from './auth.middleware.js';
-import { authRateLimiter } from '../../middleware/rateLimit.js';
+import { authRateLimiter, adminAccountLimiter } from '../../middleware/rateLimit.js';
 
 const router = express.Router();
 
@@ -37,13 +37,13 @@ router.post('/delivery/request-otp', authRateLimiter, requestDeliveryOtpControll
 router.post('/delivery/verify-otp', authRateLimiter, verifyDeliveryOtpController);
 
 // Admin login
-router.post('/admin/login', authRateLimiter, adminLoginController);
-router.post('/admin/login/verify-otp', authRateLimiter, adminVerifyLoginCodeController);
-router.post('/admin/login/resend-otp', authRateLimiter, adminResendLoginCodeController);
+router.post('/admin/login', authRateLimiter, adminAccountLimiter, adminLoginController);
+router.post('/admin/login/verify-otp', authRateLimiter, adminAccountLimiter, adminVerifyLoginCodeController);
+router.post('/admin/login/resend-otp', authRateLimiter, adminAccountLimiter, adminResendLoginCodeController);
 
 // Admin forgot password (no auth required)
-router.post('/admin/forgot-password/request-otp', authRateLimiter, requestAdminForgotPasswordOtpController);
-router.post('/admin/forgot-password/reset', authRateLimiter, resetAdminPasswordWithOtpController);
+router.post('/admin/forgot-password/request-otp', authRateLimiter, adminAccountLimiter, requestAdminForgotPasswordOtpController);
+router.post('/admin/forgot-password/reset', authRateLimiter, adminAccountLimiter, resetAdminPasswordWithOtpController);
 
 // Refresh token
 router.post('/refresh-token', refreshTokenController);

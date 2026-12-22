@@ -39,6 +39,7 @@ import { getTipSettings } from '../../services/appSettingsService.js';
 import { getBidRideSettings, getTransportRideSettings } from '../../services/transportSettingsService.js';
 import { matchDrivers } from '../../services/matchingService.js';
 import { Ride } from '../models/Ride.js';
+import { assertNotLocked, recordFailure, clearFailures } from '../../../../utils/attemptLimiter.js';
 import { UserWallet } from '../models/UserWallet.js';
 import { User } from '../models/User.js';
 import { CodCheckout } from '../models/CodCheckout.js';
@@ -761,9 +762,16 @@ export const getRideById = async (req, res) => {
 
   const ride = await getRideDetails(req.params.rideId);
 
+  // The ride code is for the passenger to read out; the driver must never be sent it.
+  let data = ride;
+  if (req.auth.role === 'driver') {
+    data = ride.toObject ? ride.toObject() : { ...ride };
+    delete data.otp;
+  }
+
   res.json({
     success: true,
-    data: ride,
+    data,
   });
 };
 
@@ -869,6 +877,22 @@ export const updateRideStatus = async (req, res) => {
 
   if (![RIDE_LIVE_STATUS.ACCEPTED, RIDE_LIVE_STATUS.ARRIVING, RIDE_LIVE_STATUS.STARTED, RIDE_LIVE_STATUS.ARRIVED, RIDE_LIVE_STATUS.COMPLETED].includes(nextStatus)) {
     throw new ApiError(400, 'status must be accepted, arriving, started, arrived, or completed');
+  }
+
+  // Starting a trip needs the passenger's code here too (the dedicated /start route already asks for it).
+  if (nextStatus === RIDE_LIVE_STATUS.STARTED) {
+    const current = await Ride.findOne({ _id: req.params.rideId, driverId: req.auth.sub }).select('otp').lean();
+    if (current?.otp) {
+      const key = `ride-otp:${req.params.rideId}`;
+      assertNotLocked(key);
+      const given = String(req.body?.otp ?? '').trim();
+      if (!given) throw new ApiError(400, 'Ask the passenger for the ride code');
+      if (given !== String(current.otp)) {
+        recordFailure(key);
+        throw new ApiError(400, 'That ride code is not correct');
+      }
+      clearFailures(key);
+    }
   }
 
   const ride = await updateRideLifecycle({

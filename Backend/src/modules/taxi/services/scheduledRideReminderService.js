@@ -93,7 +93,7 @@ const remind = async (ride, stage) => {
   // The ride is now the driver's active trip; send it so an open app shows it.
   const active = await getActiveRideForIdentity({ role: 'driver', entityId: driverId }).catch(() => null);
   if (active && String(active._id) === String(ride._id)) {
-    emitToDriver(driverId, 'ride:state', serializeRideRealtime(active));
+    emitToDriver(driverId, 'ride:state', { ...serializeRideRealtime(active), otp: '' });
   }
 
   // And the rider's: it takes their active-ride slot now (unless they are on

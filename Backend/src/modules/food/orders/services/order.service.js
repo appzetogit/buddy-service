@@ -72,6 +72,7 @@ import {
   toGeoPoint,
   pushStatusHistory,
   normalizeOrderForClient,
+  stripInternalMoney,
   toUserOrderResponse,
   applyAggregateRating,
   derivePickupStatusFromOrderStatus,
@@ -1480,7 +1481,7 @@ export async function listOrdersUser(userId, query) {
     FoodOrder.countDocuments(filter),
   ]);
   return buildPaginatedResult({
-    docs: docs.map((doc) => normalizeOrderForClient(doc)),
+    docs: docs.map((doc) => stripInternalMoney(normalizeOrderForClient(doc))),
     total,
     page,
     limit,

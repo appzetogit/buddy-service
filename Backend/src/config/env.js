@@ -116,7 +116,11 @@ export const config = {
     firebaseWebVapidKey: process.env.VITE_FIREBASE_VAPID_KEY || process.env.FIREBASE_VAPID_KEY,
 
     // Socket.io
-    socketCorsOrigin: process.env.SOCKET_CORS_ORIGIN || '*',
+    // Browsers may call the API only from these sites (apps and curl send no Origin and are not affected).
+    // Production default: the live site. Add more with CORS_ORIGINS=https://a.com,https://b.com. Development allows all.
+    corsOrigins: (process.env.CORS_ORIGINS || 'https://sooperbuddy.in,https://www.sooperbuddy.in')
+        .split(',').map((s) => s.trim()).filter(Boolean),
+    socketCorsOrigin: process.env.SOCKET_CORS_ORIGIN || (process.env.NODE_ENV === 'production' ? (process.env.CORS_ORIGINS || 'https://sooperbuddy.in,https://www.sooperbuddy.in') : '*'),
 
     // Razorpay (payments)
     razorpayEnvironment: (process.env.RAZORPAY_ENVIRONMENT || 'test').toLowerCase(),

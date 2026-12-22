@@ -3,7 +3,8 @@ import { config } from '../../config/env.js';
 
 export const signAccessToken = (payload) => {
     return jwt.sign(payload, config.jwtAccessSecret, {
-        expiresIn: config.jwtAccessExpiresIn
+        // Admin sessions are short; the panel renews them silently with the refresh token.
+        expiresIn: payload?.role === 'ADMIN' ? (process.env.ADMIN_ACCESS_EXPIRES || '12h') : config.jwtAccessExpiresIn
     });
 };
 

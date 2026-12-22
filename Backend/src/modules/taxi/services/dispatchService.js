@@ -2324,7 +2324,6 @@ export const notifyRideAccepted = async (ride) => {
     status: populatedRide.status,
     liveStatus: populatedRide.liveStatus,
     acceptedAt: populatedRide.acceptedAt,
-    otp: populatedRide.otp || '',
   });
 
   emitToRoom(getRideRoom(populatedRide._id), 'rideRequestClosed', {

@@ -1604,8 +1604,9 @@ const verifyAndApplyUserRazorpayWalletTopup = async ({
       providerPaymentId: normalizedPaymentId,
     };
 
+    // One atomic step: two parallel verify calls cannot both credit the same payment.
     await UserWallet.updateOne(
-      { userId: effectiveUserId },
+      { userId: effectiveUserId, 'transactions.providerPaymentId': { $ne: normalizedPaymentId } },
       {
         $inc: { balance: amount },
         $push: { transactions: { $each: [tx] } },
@@ -1979,6 +1980,12 @@ export const verifyPhonePeWalletTopup = async (req, res) => {
   if (!merchantTransactionId) {
     throw new ApiError(400, 'merchantTransactionId is required');
   }
+  // The id is built as UWAL<time><last 8 chars of the user id> when the top-up is created, so a payment made by
+  // someone else cannot be claimed into this wallet.
+  const callerSuffix = String(req.auth?.sub || '').replace(/[^a-zA-Z0-9]/g, '').slice(-8) || 'usr';
+  if (!merchantTransactionId.startsWith('UWAL') || !merchantTransactionId.endsWith(callerSuffix)) {
+    throw new ApiError(403, 'This payment does not belong to your account');
+  }
 
   logPaymentDiagnostic({
     provider: 'phonepe',
@@ -2040,8 +2047,9 @@ export const verifyPhonePeWalletTopup = async (req, res) => {
         providerPaymentId: paymentId,
       };
 
+      // One atomic step: two parallel verify calls cannot both credit the same payment.
       await UserWallet.updateOne(
-        { userId },
+        { userId, 'transactions.providerOrderId': { $ne: merchantTransactionId } },
         {
           $inc: { balance: amount },
           $push: { transactions: { $each: [tx] } },
