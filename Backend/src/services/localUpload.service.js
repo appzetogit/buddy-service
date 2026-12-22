@@ -114,7 +114,7 @@ export const compressImage = async (buffer, options = {}) => {
             compressedBytes: outputBuffer.length,
         };
     } catch (error) {
-        logger.error(`[LocalUpload] compression_failed ${error.message}`);
+        logger.error(`[LocalUpload] compression_failed ${error.message} (mime=${mimeType || '?'}, bytes=${buffer.length}, head=${buffer.subarray(0, 12).toString('hex')})`);
         const wrapped = new Error(`Image compression failed: ${error.message}`);
         wrapped.statusCode = 400;
         throw wrapped;

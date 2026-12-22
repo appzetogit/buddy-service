@@ -444,7 +444,7 @@ export default function AddRestaurant() {
     } catch (err) {
       const errorMsg = err?.response?.data?.message || err?.response?.data?.error || err?.message || "Failed to upload image"
       debugError("Upload error:", errorMsg, err)
-      throw new Error(`Image upload failed: ${errorMsg}`)
+      throw new Error(`Image upload failed${file?.name ? ` (${file.name})` : ""}: ${errorMsg}`)
     }
   }
 
