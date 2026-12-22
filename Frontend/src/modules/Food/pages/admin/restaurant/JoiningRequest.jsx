@@ -121,13 +121,24 @@ export default function JoiningRequest() {
     }
   }
 
+  const [allZoneNames, setAllZoneNames] = useState([])
   const currentRequests = activeTab === "pending" ? pendingRequests : rejectedRequests
 
   // Get unique zones and business models for filter options
   const filterOptions = useMemo(() => {
-    const zones = [...new Set(currentRequests.map(r => r.zone).filter(Boolean))]
+    // All admin-created zones, plus any zone name already on a request (older/renamed zones).
+    const zones = [...new Set([...allZoneNames, ...currentRequests.map(r => r.zone)].filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b)))
     return { zones }
-  }, [currentRequests])
+  }, [currentRequests, allZoneNames])
+
+  useEffect(() => {
+    let alive = true
+    adminAPI.getZones({ limit: 1000 }).then((res) => {
+      const list = res?.data?.data?.zones || []
+      if (alive) setAllZoneNames(list.map(z => z?.name || z?.zoneName).filter(Boolean))
+    }).catch(() => {})
+    return () => { alive = false }
+  }, [])
 
   const filteredRequests = useMemo(() => {
     let filtered = currentRequests
