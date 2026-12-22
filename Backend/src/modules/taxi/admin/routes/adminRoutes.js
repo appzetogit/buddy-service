@@ -292,9 +292,9 @@ adminRouter.patch('/admin/cancellation-reasons/:id', updateCancellationReason);
 adminRouter.delete('/admin/cancellation-reasons/:id', deleteCancellationReason);
 
 adminRouter.get('/on-boarding', getUserOnboarding);
-adminRouter.post('/on-boarding', createOnboardingScreen);
-adminRouter.patch('/on-boarding/:id', updateOnboardingScreen);
-adminRouter.delete('/on-boarding/:id', deleteOnboardingScreen);
+adminRouter.post('/on-boarding', authenticate(['admin']), adminAccessGuard, createOnboardingScreen);
+adminRouter.patch('/on-boarding/:id', authenticate(['admin']), adminAccessGuard, updateOnboardingScreen);
+adminRouter.delete('/on-boarding/:id', authenticate(['admin']), adminAccessGuard, deleteOnboardingScreen);
 adminRouter.get('/on-boarding-driver', getDriverOnboarding);
 
 adminRouter.get('/admin/reports/user/download', downloadUserReport);

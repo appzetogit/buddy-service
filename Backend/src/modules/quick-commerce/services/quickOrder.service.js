@@ -103,6 +103,15 @@ export const updateSellerOrderStatus = async (sellerOrderId, sellerId, nextStatu
   if (nextStatus === 'cancelled' && !String(reason || '').trim()) {
     throw new ValidationError('Cancellation reason is required');
   }
+  // A cancel here refunds the customer: never after the rider has the parcel or it is already closed.
+  if (
+    nextStatus === 'cancelled' &&
+    (['out_for_delivery', 'delivered', 'cancelled'].includes(String(currentStatus)) ||
+      ['picked_up', 'delivered'].includes(String(parentOrder?.orderStatus)) ||
+      String(parentOrder?.orderStatus || '').startsWith('cancelled'))
+  ) {
+    throw new ValidationError('This order can no longer be cancelled');
+  }
 
   // 1. Update SellerOrder
   sellerOrder.status = nextStatus;

@@ -14,18 +14,18 @@ export const signRefreshToken = (payload) => {
 };
 
 export const verifyAccessToken = (token) => {
-    return jwt.verify(token, config.jwtAccessSecret);
+    return jwt.verify(token, config.jwtAccessSecret, { algorithms: ['HS256'] });
 };
 
 export const verifyRefreshToken = (token) => {
-    return jwt.verify(token, config.jwtRefreshSecret);
+    return jwt.verify(token, config.jwtRefreshSecret, { algorithms: ['HS256'] });
 };
 
 const SELLER_REGISTRATION_PURPOSE = 'seller_onboarding';
 
 /** Short-lived token for a Quick Commerce seller mid-registration (before an account exists). */
 export const verifySellerRegistrationToken = (token) => {
-    const decoded = jwt.verify(token, config.jwtAccessSecret);
+    const decoded = jwt.verify(token, config.jwtAccessSecret, { algorithms: ['HS256'] });
     if (decoded?.purpose !== SELLER_REGISTRATION_PURPOSE) {
         const err = new Error('Invalid seller registration token');
         err.name = 'JsonWebTokenError';

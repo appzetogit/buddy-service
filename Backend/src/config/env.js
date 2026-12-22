@@ -5,7 +5,7 @@ dotenv.config();
 export const config = {
     // Basic server config
     port: process.env.PORT || 5000,
-    host: process.env.HOST || '0.0.0.0',
+    host: process.env.HOST || (process.env.NODE_ENV === 'production' ? '127.0.0.1' : '0.0.0.0'),
     nodeEnv: process.env.NODE_ENV || 'development',
 
     // Database

@@ -902,10 +902,16 @@ export const requestAdminForgotPasswordOtp = async (email) => {
     throw new ValidationError("Email is required");
   }
 
+  const genericReply = {
+    success: true,
+    message: "If this email is registered, you will receive an OTP shortly.",
+  };
   const admin = await Admin.findOne({ email: normalizedEmail });
-  if (!admin) {
-    throw new AuthError("This email is not registered as an admin account.");
-  }
+  if (!admin) return genericReply;
+
+  // A live code that has already taken guesses is not replaced (that would hand out fresh guesses).
+  const live = await AdminResetOtp.findOne({ email: normalizedEmail });
+  if (live && live.expiresAt > new Date() && (live.attempts || 0) >= 3) return genericReply;
 
   const otp = config.useDefaultOtp
     ? "123456"

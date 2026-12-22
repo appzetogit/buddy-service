@@ -27,7 +27,13 @@ export const updateCurrentUserProfile = async (userId, payload = {}) => {
         user.name = name;
     }
     if (payload.email !== undefined) user.email = String(payload.email || '').trim();
-    if (payload.phone !== undefined) user.phone = String(payload.phone || '').trim();
+    if (payload.phone !== undefined) {
+        // The phone is the login id; changing it needs an OTP flow, so only the same number is accepted here.
+        const last10 = (v) => String(v || '').replace(/\D/g, '').slice(-10);
+        if (last10(payload.phone) !== last10(user.phone)) {
+            throw new ValidationError('Phone number cannot be changed here');
+        }
+    }
     if (payload.profileImage !== undefined) user.profileImage = String(payload.profileImage || '').trim();
     if (payload.gender !== undefined) user.gender = String(payload.gender || '').trim();
     if (payload.dateOfBirth !== undefined) {

@@ -1915,6 +1915,10 @@ export const listPublicFoods = async (query = {}) => {
     return { foods };
 };
 
+// Public page: bank, tax documents, push tokens and unapproved edits never leave the server.
+const PUBLIC_HIDDEN_FIELDS =
+    '-accountNumber -ifscCode -accountHolderName -upiId -upiQrImage -panNumber -gstNumber -fssaiNumber -panImage -gstImage -fssaiImage -fcmTokens -fcmTokenMobile -ownerEmail -pendingProfile';
+
 export const getApprovedRestaurantByIdOrSlug = async (idOrSlug, origin = {}) => {
     const value = String(idOrSlug || '').trim();
     if (!value) return null;
@@ -1922,7 +1926,7 @@ export const getApprovedRestaurantByIdOrSlug = async (idOrSlug, origin = {}) => 
     let doc;
     if (/^[0-9a-fA-F]{24}$/.test(value)) {
         // ObjectId path
-        doc = await FoodRestaurant.findOne({ _id: value, status: 'approved', docsHold: { $ne: true } }).lean();
+        doc = await FoodRestaurant.findOne({ _id: value, status: 'approved', docsHold: { $ne: true } }).select(PUBLIC_HIDDEN_FIELDS).lean();
     } else {
         // Slug path: use normalized field for index-friendly exact match.
         const restaurantNameNormalized = normalizeName(value);
@@ -1931,7 +1935,7 @@ export const getApprovedRestaurantByIdOrSlug = async (idOrSlug, origin = {}) => 
             status: 'approved',
             docsHold: { $ne: true },
             restaurantNameNormalized
-        }).lean();
+        }).select(PUBLIC_HIDDEN_FIELDS).lean();
     }
     if (!doc) return null;
 

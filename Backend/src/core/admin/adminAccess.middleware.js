@@ -86,7 +86,10 @@ export const adminAccessGuard = async (req, res, next) => {
         if (!bases.some((b) => page === b || page.startsWith(`${b}/`))) {
             return sendError(res, 403, 'This request is not allowed from this page');
         }
-        if (OWN_PAGES.has(page)) return runWithScope(access.scope, next);
+        // The own-profile shortcut covers only profile / password calls, not any URL sent with that header.
+        if (OWN_PAGES.has(page) && (action === 'view' ? /\/(me|profile)(\/|$)/i : /\/(profile|password|me)(\/|$)/i).test(req.originalUrl.split('?')[0])) {
+            return runWithScope(access.scope, next);
+        }
 
         const flags = flagsForPage(access.permissions, page, bases);
         const allowed = flags && flags.view && (action === 'view' || (action === 'create' ? flags.create || flags.edit : flags[action]));

@@ -70,6 +70,9 @@ async function resolveConversationParties({ myToken, peerRole, peerId, orderId }
     if (peerToken !== 'ADMIN' && !peerId) throw new ValidationError('peerId is required for this peerRole');
     if (peerToken === myToken) throw new ValidationError('Cannot chat with yourself');
 
+    if (!orderId && peerToken !== 'ADMIN' && myToken !== 'ADMIN') {
+        throw new ValidationError('orderId is required');
+    }
     if (orderId) {
         await assertOrderMembership(orderId, myToken);
         if (peerToken !== 'ADMIN') await assertOrderMembership(orderId, peerToken);

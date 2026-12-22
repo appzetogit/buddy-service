@@ -120,6 +120,9 @@ export const verifyWalletTopupPayment = async (userId, payload) => {
         return { wallet: await getUserWallet(userId) };
     }
 
+    if (!isRazorpayConfigured() && process.env.NODE_ENV === 'production') {
+        throw new ValidationError('Payments are not available right now');
+    }
     // If razorpay not configured (dev), accept and credit wallet.
     const ok = isRazorpayConfigured()
         ? verifyPaymentSignature(orderId, paymentId, signature)
@@ -146,19 +149,28 @@ export const verifyWalletTopupPayment = async (userId, payload) => {
     }
 
     // Store ONLY after payment is verified.
-    wallet.transactions.unshift({
-        type: 'addition',
-        amount,
-        status: 'Completed',
-        description: isRazorpayConfigured() ? 'Wallet top-up' : 'Wallet top-up (dev)',
-        metadata: { source: 'wallet_topup', mode: isRazorpayConfigured() ? 'razorpay' : 'dev' },
-        razorpayOrderId: orderId,
-        razorpayPaymentId: paymentId,
-        razorpaySignature: signature
-    });
-
-    wallet.balance = Number(wallet.balance || 0) + amount;
-    await wallet.save();
+    // One atomic step: two parallel verify calls for the same payment cannot both credit.
+    await FoodUserWallet.updateOne(
+        { _id: wallet._id, 'transactions.razorpayOrderId': { $ne: orderId } },
+        {
+            $inc: { balance: amount },
+            $push: {
+                transactions: {
+                    $each: [{
+                        type: 'addition',
+                        amount,
+                        status: 'Completed',
+                        description: isRazorpayConfigured() ? 'Wallet top-up' : 'Wallet top-up (dev)',
+                        metadata: { source: 'wallet_topup', mode: isRazorpayConfigured() ? 'razorpay' : 'dev' },
+                        razorpayOrderId: orderId,
+                        razorpayPaymentId: paymentId,
+                        razorpaySignature: signature,
+                    }],
+                    $position: 0,
+                },
+            },
+        },
+    );
 
     return { wallet: await getUserWallet(userId) };
 };

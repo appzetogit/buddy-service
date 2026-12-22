@@ -5,7 +5,9 @@ const SESSION_KEY = 'quick_commerce_session_id';
 export function getQuickSessionId() {
   let sessionId = localStorage.getItem(SESSION_KEY);
   if (!sessionId) {
-    sessionId = `qc_${Math.random().toString(36).slice(2, 10)}_${Date.now()}`;
+    // Guests prove ownership of an order with this id, so it must not be guessable.
+    const rnd = crypto.getRandomValues(new Uint8Array(16));
+    sessionId = `qc_${Array.from(rnd, (b) => b.toString(16).padStart(2, '0')).join('')}_${Date.now()}`;
     localStorage.setItem(SESSION_KEY, sessionId);
   }
   return sessionId;

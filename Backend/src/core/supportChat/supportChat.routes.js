@@ -1,6 +1,7 @@
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { requireRoles } from '../roles/role.middleware.js';
+import { adminAccessGuard } from '../admin/adminAccess.middleware.js';
 import { sendResponse } from '../../utils/response.js';
 import * as svc from './supportChat.service.js';
 
@@ -25,7 +26,7 @@ const sendLimiter = rateLimit({
 const router = express.Router();
 
 const admin = express.Router();
-admin.use(requireRoles('ADMIN'));
+admin.use(requireRoles('ADMIN'), adminAccessGuard);
 admin.get('/threads', wrap((r) => svc.adminListThreads(r.query)));
 admin.get('/unread', wrap(() => svc.adminUnreadTotal()));
 admin.get('/participants', wrap((r) => svc.adminSearchParticipants(r.query)));
