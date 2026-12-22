@@ -474,7 +474,7 @@ export const useDeliveryNotifications = () => {
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !import.meta.env.DEV) return;
 
     window.__deliverySocketDebug = {
       enabled: shouldLogDeliverySocket(),

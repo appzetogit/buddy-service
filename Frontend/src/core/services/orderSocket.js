@@ -142,7 +142,6 @@ export function onDeliveryOtpGenerated(getToken, handler) {
   console.log('[orderSocket] Registering delivery:otp:generated listener');
   
   const wrappedHandler = (payload) => {
-    console.log('[orderSocket] delivery:otp:generated event received:', payload);
     handler(payload);
   };
   
@@ -163,7 +162,6 @@ export function onDeliveryOtpValidated(getToken, handler) {
   console.log('[orderSocket] Registering delivery:otp:validated listener');
   
   const wrappedHandler = (payload) => {
-    console.log('[orderSocket] delivery:otp:validated event received:', payload);
     handler(payload);
   };
   

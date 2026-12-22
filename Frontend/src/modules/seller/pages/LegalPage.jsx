@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "@food/api";
 import SupportInfoView, { normalizeSupportPayload } from "@food/components/shared/SupportInfoView";
+import { sanitizeHtml } from "@shared/utils/sanitizeHtml"
 
 const PAGES = { terms: "Terms & Conditions", privacy: "Privacy Policy", support: "Support" };
 
@@ -35,7 +36,7 @@ export default function SellerLegalPage() {
             : (
               <>
                 <h1 className="text-2xl font-bold mb-4">{data.title || PAGES[page]}</h1>
-                <div className="prose max-w-none text-sm text-gray-700 leading-7" dangerouslySetInnerHTML={{ __html: data.content }} />
+                <div className="prose max-w-none text-sm text-gray-700 leading-7" dangerouslySetInnerHTML={{ __html: sanitizeHtml(data.content) }} />
               </>
             )}
         </div>

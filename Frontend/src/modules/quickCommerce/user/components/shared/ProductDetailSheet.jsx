@@ -18,6 +18,7 @@ import { Loader2 } from 'lucide-react';
 import { getQuickCartPath, getQuickCheckoutPath } from '../../utils/routes';
 import { isStoreCurrentlyOpen, buildShopClosedMessage } from '@shared/utils/timeFormat';
 import { DEFAULT_PRODUCT_IMAGE, handleProductImageError } from '@/shared/utils/productImage';
+import { sanitizeHtml } from "@shared/utils/sanitizeHtml"
 
 // ─── Static data outside component to avoid re-creation on every render ───────
 const PRODUCT_DETAILS_TEMPLATE = (supportEmail) => [
@@ -763,7 +764,7 @@ const ProductDetailSheet = () => {
                                             </h3>
                                             <div
                                                 className="text-[12.5px] text-gray-500 dark:text-slate-400 font-[500] leading-[1.8] pl-3 whitespace-pre-line"
-                                                dangerouslySetInnerHTML={{ __html: cleanDesc }}
+                                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(cleanDesc) }}
                                             />
                                         </motion.div>
                                     )}
@@ -1022,7 +1023,7 @@ const ProductDetailSheet = () => {
                                 {cleanDesc && (
                                     <div
                                         className="text-sm text-gray-500 font-medium leading-relaxed mb-6 whitespace-pre-line"
-                                        dangerouslySetInnerHTML={{ __html: cleanDesc }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(cleanDesc) }}
                                     />
                                 )}
 

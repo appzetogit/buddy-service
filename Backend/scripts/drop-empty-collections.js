@@ -44,9 +44,9 @@ const log = (...args) => console.log('[drop-empty]', ...args);
 const main = async () => {
   const mongoUri =
     process.env.MONGO_URI ||
-    process.env.MONGODB_URI ||
-    'mongodb+srv://sooperbuddyopcpvtltd_db_user:buddy-service123@buddy.vadstlf.mongodb.net/buddydb';
+    process.env.MONGODB_URI || '';
 
+  if (!mongoUri) throw new Error('Set MONGODB_URI first (the database password is no longer kept in this script).');
   log(`Connecting to ${mongoUri.replace(/\/\/[^@]+@/, '//***:***@')}`);
   await mongoose.connect(mongoUri);
 

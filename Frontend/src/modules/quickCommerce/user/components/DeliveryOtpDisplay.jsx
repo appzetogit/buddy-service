@@ -71,9 +71,7 @@ const DeliveryOtpDisplay = ({ orderId }) => {
     // Listen for OTP generation event
     // Requirement 4.1: Receive notification to display OTP
     const offGenerated = onDeliveryOtpGenerated(getToken, (payload) => {
-      console.log(`[DeliveryOtpDisplay] Received delivery:otp:generated event:`, payload);
       if (payload?.orderId === orderId) {
-        console.log(`[DeliveryOtpDisplay] OTP matches current order, displaying OTP:`, payload.otp);
         setOtpData({
           otp: payload.otp,
           expiresAt: payload.expiresAt,

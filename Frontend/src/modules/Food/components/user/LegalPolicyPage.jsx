@@ -5,6 +5,7 @@ import { motion } from "framer-motion"
 import AnimatedPage from "@food/components/user/AnimatedPage"
 import { Button } from "@food/components/ui/button"
 import { publicGetOnce } from "@food/api"
+import { sanitizeHtml } from "@shared/utils/sanitizeHtml"
 
 export default function LegalPolicyPage({
   pageKey,
@@ -102,7 +103,7 @@ export default function LegalPolicyPage({
                 prose-strong:text-gray-900 dark:prose-strong:text-white
                 prose-a:text-[#CB202D] dark:prose-a:text-[#16A34A]
                 prose-li:text-gray-600 dark:prose-li:text-gray-400"
-              dangerouslySetInnerHTML={{ __html: pageData.content }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(pageData.content) }}
             />
           ) : (
             <div className="text-center py-20">

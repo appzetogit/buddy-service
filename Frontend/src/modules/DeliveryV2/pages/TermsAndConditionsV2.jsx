@@ -3,6 +3,7 @@ import { useState, useEffect } from "react"
 import { ArrowLeft, Loader2 } from "lucide-react"
 import api, { API_ENDPOINTS } from "@food/api"
 import useDeliveryBackNavigation from "../hooks/useDeliveryBackNavigation"
+import { sanitizeHtml } from "@shared/utils/sanitizeHtml"
 
 export default function TermsAndConditionsV2() {
   const goBack = useDeliveryBackNavigation()
@@ -64,7 +65,7 @@ export default function TermsAndConditionsV2() {
               {content ? (
                 <div
                   className="prose prose-sm prose-orange dark:prose-invert max-w-none text-gray-700 dark:text-gray-300"
-                  dangerouslySetInnerHTML={{ __html: content }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }}
                 />
               ) : (
                 <p className="text-gray-500">No terms content available.</p>

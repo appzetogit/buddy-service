@@ -40,6 +40,10 @@ const errorHandler = (err, req, res, next) => {
     logger.error(
         `[${requestId}] ${req.method} ${req.originalUrl} ${statusCode} - ${err.name || 'Error'} - ${message}`
     );
+    // Database driver errors name collections / fields / values: keep them in the log only.
+    if (config.nodeEnv === 'production' && statusCode >= 500 && /^(Mongo|Mongoose|BSON)|CastError/.test(err.name || '')) {
+        message = 'Something went wrong. Please try again.';
+    }
     if (config.nodeEnv === 'development' && err.stack) {
         logger.error(`[${requestId}] ${err.stack}`);
     }

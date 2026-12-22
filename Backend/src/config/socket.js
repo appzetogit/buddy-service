@@ -228,10 +228,30 @@ export const initSocket = async (server) => {
         // ─── Live Tracking Events ───────────────────────────────────────
 
         // Users / restaurants subscribe to an order's real-time tracking room.
-        socket.on('join-tracking', (orderId) => {
+        socket.on('join-tracking', async (orderId) => {
             if (!orderId) return;
             const role = socket.user?.role;
             if (role !== 'USER' && role !== 'RESTAURANT' && !isFoodDeliveryRole(role)) return;
+            // Live rider GPS: only the customer, the restaurant or the rider of THIS order.
+            try {
+                const raw = String(orderId).trim();
+                const byId = mongoose.isValidObjectId(raw)
+                    ? { _id: new mongoose.Types.ObjectId(raw) }
+                    : { $or: [{ order_id: raw }, { orderId: raw }] };
+                const party = role === 'USER'
+                    ? { userId }
+                    : role === 'RESTAURANT'
+                        ? { $or: [{ restaurantId: userId }, { 'pickups.restaurantId': userId }] }
+                        : { $or: [{ 'dispatch.deliveryPartnerId': userId }, { 'dispatch.sharedPartnerId': userId }] };
+                const { FoodOrder } = await import('../modules/food/orders/models/order.model.js');
+                const { QuickOrder } = await import('../modules/quick-commerce/models/order.model.js');
+                const query = { $and: [byId, party] };
+                const allowed = (await FoodOrder.exists(query)) || (await QuickOrder.exists(query));
+                if (!allowed) return;
+            } catch (err) {
+                logger.warn(`join-tracking check failed for ${socket.id}: ${err.message}`);
+                return;
+            }
             const room = roomNames.tracking(orderId);
             socket.join(room);
             logger.info(`Socket ${socket.id} (${role}:${userId}) joined tracking room ${room}`);

@@ -1,4 +1,5 @@
 /**
+import { withAttemptLimit } from '../../../utils/attemptLimiter.js';
  * Rider-side trip steps for Quick Commerce, with the same rules Food has:
  *
  *  - pickup is only allowed once the store marked the order ready
@@ -305,7 +306,7 @@ export async function submitDropProof(orderId, partnerId, imageUrl) {
 }
 
 /** Handover code check at the door (this rider's own leg when two riders share the order). */
-export async function verifyDropOtp(orderId, partnerId, otp) {
+async function verifyDropOtpUnlimited(orderId, partnerId, otp) {
   const order = await loadOrderForRider(orderId, partnerId, { withOtp: true });
   const leg = myLegOf(order, partnerId);
 
@@ -330,7 +331,7 @@ export async function verifyDropOtp(orderId, partnerId, otp) {
 }
 
 /** Delivered. With two riders, each completes their own leg; the last one closes the order. */
-export async function completeDelivery(orderId, partnerId, { otp = '' } = {}) {
+async function completeDeliveryUnlimited(orderId, partnerId, { otp = '' } = {}) {
   const order = await loadOrderForRider(orderId, partnerId, { withOtp: true });
   if (order.orderStatus === 'delivered') return { order, finished: true, waitingForPartner: false };
 
@@ -494,3 +495,9 @@ export async function completeDelivery(orderId, partnerId, { otp = '' } = {}) {
   await emitQuickOrderUpdate(order, 'order_update');
   return { order, finished: true, waitingForPartner: false, legProgress: getLegProgress(order) };
 }
+
+// Drop codes are 4 digits: lock the rider out of an order after repeated wrong tries.
+export const verifyDropOtp = (orderId, partnerId, otp) =>
+  withAttemptLimit(`qdrop:${orderId}:${partnerId}`, () => verifyDropOtpUnlimited(orderId, partnerId, otp), /invalid|incorrect/i);
+export const completeDelivery = (orderId, partnerId, opts) =>
+  withAttemptLimit(`qdrop:${orderId}:${partnerId}`, () => completeDeliveryUnlimited(orderId, partnerId, opts), /invalid|incorrect/i);

@@ -1,4 +1,5 @@
 import { HIDE_REFUSED, canHideOrder, hideOrder } from '../../../../core/admin/hideOrder.js';
+import { assertNotLocked, recordFailure, clearFailures } from '../../../../utils/attemptLimiter.js';
 import { getDispatchWaitSettings, foodHuntLimitMs, huntStartedAt } from './dispatchWait.service.js';
 import mongoose from 'mongoose';
 import { FoodOrder, FoodSettings } from '../models/order.model.js';
@@ -3548,7 +3549,17 @@ export async function submitDropProofDelivery(orderId, deliveryPartnerId, imageU
 }
 
 export async function verifyDropOtpDelivery(orderId, deliveryPartnerId, otp) {
-  return deliveryService.verifyDropOtpDelivery(orderId, deliveryPartnerId, otp);
+  // 4-digit code: without a cap a driver could try all 10,000 and complete a delivery without the customer.
+  const key = `drop:${orderId}:${deliveryPartnerId}`;
+  assertNotLocked(key);
+  try {
+    const result = await deliveryService.verifyDropOtpDelivery(orderId, deliveryPartnerId, otp);
+    clearFailures(key);
+    return result;
+  } catch (err) {
+    if (/invalid otp/i.test(err?.message || '')) recordFailure(key);
+    throw err;
+  }
 }
 
 export async function completeDelivery(orderId, deliveryPartnerId, body = {}) {

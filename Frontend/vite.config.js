@@ -40,6 +40,8 @@ export default defineConfig({
       '@mui/x-date-pickers',
     ],
   },
+  // Production build: no console.log/debug/info (they printed OTPs, tokens and API payloads) and no debugger.
+  esbuild: { pure: ['console.log', 'console.debug', 'console.info'], drop: ['debugger'] },
   build: {
     rollupOptions: {
       output: {

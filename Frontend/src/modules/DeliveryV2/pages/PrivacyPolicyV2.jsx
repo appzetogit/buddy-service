@@ -3,6 +3,7 @@ import { useState, useEffect } from "react"
 import { ArrowLeft, Loader2 } from "lucide-react"
 import { publicAPI } from "@food/api"
 import useDeliveryBackNavigation from "../hooks/useDeliveryBackNavigation"
+import { sanitizeHtml } from "@shared/utils/sanitizeHtml"
 
 export default function PrivacyPolicyV2() {
   const goBack = useDeliveryBackNavigation()
@@ -60,7 +61,7 @@ export default function PrivacyPolicyV2() {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
               <div
                 className="prose prose-sm prose-orange dark:prose-invert max-w-none text-gray-700 dark:text-gray-300"
-                dangerouslySetInnerHTML={{ __html: content }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }}
               />
               {lastUpdated && (
                 <div className="mt-12 pt-6 border-t border-gray-100">

@@ -3,6 +3,7 @@ import useRestaurantBackNavigation from "@food/hooks/useRestaurantBackNavigation
 import { useEffect, useState } from "react"
 import { ArrowLeft, FileText } from "lucide-react"
 import api, { API_ENDPOINTS } from "@food/api"
+import { sanitizeHtml } from "@shared/utils/sanitizeHtml"
 
 export default function TermsAndConditionsPage() {
   const goBack = useRestaurantBackNavigation()
@@ -71,7 +72,7 @@ export default function TermsAndConditionsPage() {
             ) : termsData.content ? (
               <div
                 className="prose prose-sm max-w-none text-sm leading-relaxed text-gray-700 prose-headings:text-gray-900 prose-a:text-[var(--rt-primary-strong,#27A344)]"
-                dangerouslySetInnerHTML={{ __html: termsData.content }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(termsData.content) }}
               />
             ) : (
               <p className="text-sm text-gray-500">No terms content available.</p>

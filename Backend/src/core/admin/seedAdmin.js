@@ -62,11 +62,14 @@ export const seedDefaultAdmin = async () => {
             return;
         }
 
+        // An operator who renamed or removed the default admin must not get a known-password superadmin back.
+        if (config.nodeEnv === 'production' && (await Admin.estimatedDocumentCount()) > 0) {
+            console.log('[seedDefaultAdmin] Admins already exist; not creating the default admin in production.');
+            return;
+        }
         await Admin.create(defaultAdminFields());
 
-        console.log(`[seedDefaultAdmin] ✅ Default admin created: ${DEFAULT_ADMIN_EMAIL}`);
-        console.log(`[seedDefaultAdmin] 🔑 Default password: ${DEFAULT_ADMIN_PASSWORD}`);
-        console.log(`[seedDefaultAdmin] ⚠️  Please change the password after first login.`);
+        console.log(`[seedDefaultAdmin] Default admin created: ${DEFAULT_ADMIN_EMAIL}. Change its password after first login.`);
     } catch (error) {
         console.error('[seedDefaultAdmin] ❌ Failed to seed default admin:', error.message);
     }

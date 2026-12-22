@@ -311,8 +311,7 @@ export function setAuthData(module, token, user, refreshToken = null) {
     
     if (storedToken !== token) {
       console.error(`[setAuthData] Token mismatch:`, {
-        expected: token?.substring(0, 20) + '...',
-        stored: storedToken?.substring(0, 20) + '...'
+        match: false
       });
       throw new Error(`Token storage verification failed for module: ${module}`);
     }

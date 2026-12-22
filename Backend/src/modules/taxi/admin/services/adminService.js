@@ -2622,8 +2622,6 @@ export const forgotPassword = async (email) => {
     `,
   });
 
-  console.log(`[ADMIN FORGOT PASSWORD] OTP for ${email}: ${otp}`);
-
   return { message: 'OTP sent to your email' };
 };
 

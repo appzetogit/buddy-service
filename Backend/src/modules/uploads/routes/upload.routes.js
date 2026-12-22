@@ -77,7 +77,7 @@ router.post('/file', upload.single('file'), async (req, res, next) => {
         const mimeType = String(req.file.mimetype || '').toLowerCase();
         const originalName = String(req.file.originalname || '').toLowerCase();
         const isPdf = mimeType === 'application/pdf' || originalName.endsWith('.pdf');
-        if (!isPdf) {
+        if (!isPdf || req.file.buffer.subarray(0, 5).toString('latin1') !== '%PDF-') {
             return res.status(400).json({
                 success: false,
                 message: 'Only PDF files are allowed'
@@ -117,7 +117,8 @@ router.post('/video', upload.single('file'), async (req, res, next) => {
         }
 
         const mimeType = String(req.file.mimetype || '').toLowerCase();
-        if (!mimeType.startsWith('video/')) {
+        // MP4/MOV container: bytes 4..7 are "ftyp" (the declared type alone can be faked).
+        if (!mimeType.startsWith('video/') || req.file.buffer.toString('ascii', 4, 8) !== 'ftyp') {
             return res.status(400).json({
                 success: false,
                 message: 'Only video files are allowed'

@@ -90,7 +90,7 @@ router.use('/v1/food/search', searchRoutes);
 router.get('/v1/food/dining/home/public', cacheResponse(120, 'food_dining'), getPublicDiningHome);
 router.get('/v1/food/dining/categories/public', cacheResponse(300, 'food_dining'), getPublicDiningCategories);
 router.get('/v1/food/dining/restaurants/public', cacheResponse(120, 'food_dining'), getPublicDiningRestaurants);
-router.use('/v1/uploads', uploadRoutes);
+router.use('/v1/uploads', authMiddleware, uploadRoutes);
 
 // Mark business-settings/public as truly public (must be before protected admin block)
 router.get('/v1/food/admin/business-settings/public', businessSettingsController.getBusinessSettings);

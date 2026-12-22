@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { ChevronDown, Mail, Phone } from "lucide-react"
+import { sanitizeHtml } from "@shared/utils/sanitizeHtml"
 
 const emptySupportData = {
   title: "Support",
@@ -73,7 +74,7 @@ export default function SupportInfoView({
           {supportData.content ? (
             <div
               className="prose prose-sm max-w-none text-sm text-gray-700 leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: supportData.content }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(supportData.content) }}
             />
           ) : null}
 
@@ -96,7 +97,7 @@ export default function SupportInfoView({
                       {isOpen && (
                         <div
                           className="px-4 pb-4 text-sm text-gray-600 leading-relaxed border-t border-gray-100 bg-gray-50/60 prose prose-sm max-w-none"
-                          dangerouslySetInnerHTML={{ __html: faq.answer || "" }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeHtml(faq.answer || "") }}
                         />
                       )}
                     </div>

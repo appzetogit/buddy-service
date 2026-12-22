@@ -8,8 +8,23 @@ import { logger } from '../../utils/logger.js';
 
 // ─── User Endpoints ───
 
+// A customer may only see the payments of their own order (admin: any).
+const assertOrderAccess = async (req) => {
+    if (req.user?.role === 'ADMIN') return;
+    const { FoodOrder } = await import('../../modules/food/orders/models/order.model.js');
+    const { default: mongoose } = await import('mongoose');
+    const id = String(req.params.orderId || '');
+    const order = await FoodOrder.findOne(
+        mongoose.isValidObjectId(id) ? { _id: id } : { $or: [{ order_id: id }, { orderId: id }] },
+    ).select('userId').lean();
+    if (!order || String(order.userId) !== String(req.user?.userId)) {
+        throw Object.assign(new Error('Order not found'), { statusCode: 404 });
+    }
+};
+
 export const getPaymentHistoryController = async (req, res, next) => {
     try {
+        await assertOrderAccess(req);
         const { orderId } = req.params;
         const payments = await getPaymentsByOrder(orderId);
         return sendResponse(res, 200, 'Payment history fetched', { payments });
@@ -20,6 +35,7 @@ export const getPaymentHistoryController = async (req, res, next) => {
 
 export const getOrderTransactionsController = async (req, res, next) => {
     try {
+        await assertOrderAccess(req);
         const { orderId } = req.params;
         const transactions = await getTransactionsByOrder(orderId);
         return sendResponse(res, 200, 'Transactions fetched', { transactions });
@@ -54,7 +70,7 @@ export const getUserWalletTransactionsController = async (req, res, next) => {
 
 export const getRestaurantWalletController = async (req, res, next) => {
     try {
-        const restaurantId = req.user?.restaurantId || req.params.restaurantId;
+        const restaurantId = req.user?.role === 'ADMIN' ? req.params.restaurantId : req.user?.userId;
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 20;
         const data = await getWalletWithTransactions('restaurant', restaurantId, { page, limit });
@@ -68,7 +84,7 @@ export const getRestaurantWalletController = async (req, res, next) => {
 
 export const getDeliveryWalletController = async (req, res, next) => {
     try {
-        const deliveryPartnerId = req.user?.deliveryPartnerId || req.params.deliveryPartnerId;
+        const deliveryPartnerId = req.user?.role === 'ADMIN' ? req.params.deliveryPartnerId : req.user?.userId;
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 20;
         const data = await getWalletWithTransactions('deliveryBoy', deliveryPartnerId, { page, limit });
@@ -165,6 +181,7 @@ export const listRefundsController = async (req, res, next) => {
 
 export const getRefundsByOrderController = async (req, res, next) => {
     try {
+        await assertOrderAccess(req);
         const { orderId } = req.params;
         const refunds = await getRefundsByOrder(orderId);
         return sendResponse(res, 200, 'Refunds fetched', { refunds });

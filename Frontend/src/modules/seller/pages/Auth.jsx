@@ -37,6 +37,7 @@ import SupportInfoView, { normalizeSupportPayload } from "@food/components/share
 import banner1 from "@/assets/seller_banners/banner1.png";
 import banner2 from "@/assets/seller_banners/banner2.png";
 import banner3 from "@/assets/seller_banners/banner3.png";
+import { sanitizeHtml } from "@shared/utils/sanitizeHtml"
 
 const DEFAULT_COUNTRY_CODE = "+91";
 
@@ -702,7 +703,7 @@ export default function SellerAuth() {
               ) : legalModal.kind === "support" && legalModal.supportData ? (
                 <SupportInfoView data={legalModal.supportData} />
               ) : (
-                <div dangerouslySetInnerHTML={{ __html: legalModal.content }} />
+                <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(legalModal.content) }} />
               )}
             </div>
             <div className="p-6 border-t border-slate-100 flex justify-end">

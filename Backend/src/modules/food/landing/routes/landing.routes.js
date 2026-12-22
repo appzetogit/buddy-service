@@ -59,7 +59,13 @@ import {
     invalidateAfterLandingSettingsMutation,
 } from '../../utils/foodCacheInvalidation.js';
 
+import { authMiddleware } from '../../../../core/auth/auth.middleware.js';
+import { requireRoles } from '../../../../core/roles/role.middleware.js';
+import { adminAccessGuard } from '../../../../core/admin/adminAccess.middleware.js';
+
 const router = express.Router();
+// Banner / icon / settings changes are admin-only; the public GET endpoints below stay open.
+const adminOnly = [authMiddleware, requireRoles('ADMIN'), adminAccessGuard];
 const invLanding = withFoodCacheInvalidation(invalidateAfterLandingMutation);
 const invLandingSettings = withFoodCacheInvalidation(invalidateAfterLandingSettingsMutation);
 
@@ -71,52 +77,52 @@ router.get('/referral-settings', getPublicReferralSettingsController);
 // Admin hero banner management (DEV: auth temporarily disabled for faster integration)
 router.get('/hero-banners', listHeroBannersController);
 router.post(
-    '/hero-banners/multiple',
+    '/hero-banners/multiple', ...adminOnly,
     upload.array('files'),
     invLanding,
     uploadHeroBannersController
 );
-router.delete('/hero-banners/:id', invLanding, deleteHeroBannerController);
-router.patch('/hero-banners/:id/order', invLanding, updateHeroBannerOrderController);
-router.patch('/hero-banners/:id/status', invLanding, toggleHeroBannerStatusController);
+router.delete('/hero-banners/:id', ...adminOnly, invLanding, deleteHeroBannerController);
+router.patch('/hero-banners/:id/order', ...adminOnly, invLanding, updateHeroBannerOrderController);
+router.patch('/hero-banners/:id/status', ...adminOnly, invLanding, toggleHeroBannerStatusController);
 
 // Admin under 250 banners
 router.get('/hero-banners/under-250', listUnder250BannersController);
 router.post(
-    '/hero-banners/under-250/multiple',
+    '/hero-banners/under-250/multiple', ...adminOnly,
     upload.array('files'),
     invLanding,
     uploadUnder250BannersController
 );
-router.delete('/hero-banners/under-250/:id', invLanding, deleteUnder250BannerController);
-router.patch('/hero-banners/under-250/:id/order', invLanding, updateUnder250BannerOrderController);
-router.patch('/hero-banners/under-250/:id/status', invLanding, toggleUnder250BannerStatusController);
+router.delete('/hero-banners/under-250/:id', ...adminOnly, invLanding, deleteUnder250BannerController);
+router.patch('/hero-banners/under-250/:id/order', ...adminOnly, invLanding, updateUnder250BannerOrderController);
+router.patch('/hero-banners/under-250/:id/status', ...adminOnly, invLanding, toggleUnder250BannerStatusController);
 
 // Admin dining banners
 router.get('/hero-banners/dining', listDiningBannersController);
 router.post(
-    '/hero-banners/dining/multiple',
+    '/hero-banners/dining/multiple', ...adminOnly,
     upload.array('files'),
     invLanding,
     uploadDiningBannersController
 );
-router.delete('/hero-banners/dining/:id', invLanding, deleteDiningBannerController);
-router.patch('/hero-banners/dining/:id/order', invLanding, updateDiningBannerOrderController);
-router.patch('/hero-banners/dining/:id/status', invLanding, toggleDiningBannerStatusController);
+router.delete('/hero-banners/dining/:id', ...adminOnly, invLanding, deleteDiningBannerController);
+router.patch('/hero-banners/dining/:id/order', ...adminOnly, invLanding, updateDiningBannerOrderController);
+router.patch('/hero-banners/dining/:id/status', ...adminOnly, invLanding, toggleDiningBannerStatusController);
 
 // Admin Explore More (icons)
 router.get('/hero-banners/landing/explore-more', listExploreMoreController);
 router.post(
-    '/hero-banners/landing/explore-more',
+    '/hero-banners/landing/explore-more', ...adminOnly,
     upload.single('image'),
     invLanding,
     createExploreMoreController
 );
-router.delete('/hero-banners/landing/explore-more/:id', invLanding, deleteExploreMoreController);
-router.patch('/hero-banners/landing/explore-more/:id/status', invLanding, toggleExploreMoreStatusController);
-router.patch('/hero-banners/landing/explore-more/:id/order', invLanding, updateExploreMoreOrderController);
+router.delete('/hero-banners/landing/explore-more/:id', ...adminOnly, invLanding, deleteExploreMoreController);
+router.patch('/hero-banners/landing/explore-more/:id/status', ...adminOnly, invLanding, toggleExploreMoreStatusController);
+router.patch('/hero-banners/landing/explore-more/:id/order', ...adminOnly, invLanding, updateExploreMoreOrderController);
 router.patch(
-    '/hero-banners/landing/explore-more/:id',
+    '/hero-banners/landing/explore-more/:id', ...adminOnly,
     upload.single('image'),
     invLanding,
     updateExploreMoreController
@@ -124,10 +130,10 @@ router.patch(
 
 // Admin Gourmet (hero-banners)
 router.get('/hero-banners/gourmet', listGourmetAdmin);
-router.post('/hero-banners/gourmet', invLanding, createGourmetAdmin);
-router.delete('/hero-banners/gourmet/:id', invLanding, deleteGourmetAdmin);
-router.patch('/hero-banners/gourmet/:id/order', invLanding, updateGourmetOrderAdmin);
-router.patch('/hero-banners/gourmet/:id/status', invLanding, toggleGourmetStatusAdmin);
+router.post('/hero-banners/gourmet', ...adminOnly, invLanding, createGourmetAdmin);
+router.delete('/hero-banners/gourmet/:id', ...adminOnly, invLanding, deleteGourmetAdmin);
+router.patch('/hero-banners/gourmet/:id/order', ...adminOnly, invLanding, updateGourmetOrderAdmin);
+router.patch('/hero-banners/gourmet/:id/status', ...adminOnly, invLanding, toggleGourmetStatusAdmin);
 
 // Public landing endpoints (Food user app)
 router.get('/hero-banners/public', cacheResponse(300, 'food_landing'), getPublicHeroBannersController);
@@ -141,8 +147,8 @@ router.get('/zones/nearby', cacheResponse(120, 'food_zones'), listZonesNearbyPub
 router.get('/zones/public', cacheResponse(30, 'food_zones'), listZonesPublicController);
 router.get('/public/env', cacheResponse(300, 'food_env'), getPublicEnvController);
 // Admin landing settings (old paths used by admin UI)
-router.get('/hero-banners/landing/settings', getAdminLandingSettingsController);
-router.patch('/hero-banners/landing/settings', invLandingSettings, updateAdminLandingSettingsController);
+router.get('/hero-banners/landing/settings', ...adminOnly, getAdminLandingSettingsController);
+router.patch('/hero-banners/landing/settings', ...adminOnly, ...adminOnly, invLandingSettings, updateAdminLandingSettingsController);
 
 export default router;
 

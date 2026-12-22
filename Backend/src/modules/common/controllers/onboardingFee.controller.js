@@ -204,7 +204,7 @@ export async function getOnboardingPayments(req, res, next) {
         }
 
         if (search && search.trim()) {
-            const searchRegex = new RegExp(search.trim(), 'i');
+            const searchRegex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
             query.$or = [
                 { 'userDetails.name': searchRegex },
                 { 'userDetails.phone': searchRegex },
