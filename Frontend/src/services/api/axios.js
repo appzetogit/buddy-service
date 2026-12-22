@@ -43,7 +43,17 @@ function getModuleFromUrl(url = "") {
   if (!u) return "user";
   
   const normalized = u.toLowerCase();
-  
+
+  // Uploads are shared by every panel (and now need a login), so the session is picked from the page
+  // the user is on: the URL itself says nothing about who is uploading.
+  if (/^\/uploads\//.test(normalized) && typeof window !== "undefined") {
+    const page = String(window.location.pathname || "").toLowerCase();
+    if (page.startsWith("/admin")) return "admin";
+    if (/^\/(food\/)?restaurant(\/|$)/.test(page)) return "restaurant";
+    if (/^\/(seller|quick\/seller)(\/|$)/.test(page)) return "seller";
+    if (/^\/(food\/)?(delivery|driver)(\/|$)/.test(page) || page.includes("/delivery/") || page.includes("/driver")) return "delivery";
+  }
+
   // Admin detection
   if (
     normalized.includes("/admin/") || 
