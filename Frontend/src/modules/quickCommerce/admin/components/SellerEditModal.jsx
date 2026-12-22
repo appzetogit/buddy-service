@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { uploadAPI } from '@food/api';
 import { adminApi } from '../services/adminApi';
 import BusinessCategoriesEditor from './BusinessCategoriesEditor';
+import OnboardingLocationSection from '@food/components/restaurant/OnboardingLocationSection';
 
 // Same four steps and fields as the seller's own onboarding form.
 const STEPS = ['Business Profile', 'Store Details', 'Documents', 'Bank & UPI'];
@@ -58,7 +59,8 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
   useEffect(() => {
     adminApi.getZones({ limit: 1000 }).then((r) => {
       const d = r?.data?.data || r?.data?.result || r?.data || {};
-      setZones(Array.isArray(d) ? d : d.zones || d.items || []);
+      const list = Array.isArray(d) ? d : d.zones || d.items || [];
+      setZones(list.map((z) => ({ ...z, source: 'quick', label: z.name || z.zoneName || 'Zone' })));
     }).catch(() => {});
   }, []);
   const v = (s, k) => form[idOf(s, k)] ?? '';
@@ -94,7 +96,7 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
     const body = { bankInfo: {}, documents: {}, shopInfo: {} };
     ALL.forEach(([s, k]) => {
       const val = v(s, k);
-      if (val === initial(seller, s, k)) return; // send only what changed
+      if (String(val) === String(initial(seller, s, k))) return; // send only what changed
       if (s) body[s][k] = val; else body[k] = val;
       if (k === 'zoneId') {
         const z = zones.find((x) => String(x._id || x.id) === String(val));
@@ -103,8 +105,8 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
       }
     });
     if (body.lat !== undefined || body.lng !== undefined) { // location is saved as a pair
-      body.lat = v(null, 'lat');
-      body.lng = v(null, 'lng');
+      body.lat = String(v(null, 'lat'));
+      body.lng = String(v(null, 'lng'));
     }
     if (!Object.keys(body.bankInfo).length && !Object.keys(body.documents).length && !Object.keys(body.shopInfo).length
       && Object.keys(body).length === 3) {
@@ -175,15 +177,28 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
       {text(null, 'phone', 'Primary phone (OTP login number)', { ph: '10-digit mobile number' })}
       {text('shopInfo', 'alternatePhone', 'Alternate phone', { ph: '10-digit mobile number' })}
       {text('shopInfo', 'supportEmail', 'Support email')}
-      {text(null, 'address', 'Store address', { wide: true })}
-      {text(null, 'lat', 'Latitude')}
-      {text(null, 'lng', 'Longitude')}
-      <Field label="Service zone">
-        <select className={inp} value={String(v('shopInfo', 'zoneId') || '')} onChange={(e) => set('shopInfo', 'zoneId', e.target.value)}>
-          <option value="">{seller.zoneName ? `Keep current (${seller.zoneName})` : 'Not set'}</option>
-          {zones.map((z) => <option key={z._id || z.id} value={z._id || z.id}>{z.name || z.zoneName}</option>)}
-        </select>
-      </Field>
+      <div className="space-y-3 md:col-span-2">
+        <div>
+          <p className="text-sm font-bold text-slate-900">Store location</p>
+          <p className="mt-0.5 text-xs font-medium text-slate-500">Pick the service zone, then search or pin the store on the map.</p>
+        </div>
+        <OnboardingLocationSection
+          zoneId={String(v('shopInfo', 'zoneId') || '')}
+          zones={zones}
+          zonesLoading={false}
+          isEditing
+          location={{ formattedAddress: v(null, 'address'), latitude: v(null, 'lat'), longitude: v(null, 'lng') }}
+          onZoneChange={(id) => set('shopInfo', 'zoneId', id)}
+          onLocationChange={(loc) => setForm((p) => ({
+            ...p,
+            '.address': loc.formattedAddress || p['.address'],
+            '.lat': loc.latitude ?? p['.lat'],
+            '.lng': loc.longitude ?? p['.lng'],
+          }))}
+          zoneError=""
+          locationError=""
+        />
+      </div>
       <Field label="Opening hours">
         <div className="flex items-center gap-2">
           <input className={inp} type="time" value={openT} onChange={(e) => setHours(e.target.value, closeT)} />
