@@ -5,6 +5,9 @@ search and ordering. The category stays in the restaurant's own menu/inventory w
 shown again at any time. Other restaurants using the same (global) category are not affected.
 This is separate from the admin switch (admin off = hidden for every restaurant; the restaurant cannot turn it on).
 
+**Scope:** hiding applies only to the restaurant that did it. The category itself is not changed, so every other restaurant
+selling in the same (admin) category keeps showing its items to customers.
+
 ## New API (restaurant token)
 
 `PATCH /api/v1/food/restaurant/categories/:id/visibility`
