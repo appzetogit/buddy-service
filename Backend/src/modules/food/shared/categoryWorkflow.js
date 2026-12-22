@@ -60,16 +60,35 @@ export const getHiddenFromPublicCategoryIds = async () => {
 /** @deprecated Use getHiddenFromPublicCategoryIds */
 export const getInactiveCategoryIds = getHiddenFromPublicCategoryIds;
 
+/** Restaurants that switched categories off for themselves: [{ restaurantId, ids }]. */
+export const getRestaurantHiddenCategoryRules = async () => {
+    const { FoodRestaurant } = await import('../restaurant/models/restaurant.model.js');
+    const rows = await FoodRestaurant.find({ 'hiddenCategoryIds.0': { $exists: true } })
+        .select('_id hiddenCategoryIds')
+        .lean();
+    return rows.map((r) => ({ restaurantId: r._id, ids: r.hiddenCategoryIds }));
+};
+
 export const buildFoodVisibleCategoryFilter = async () => {
-    const hiddenCategoryIds = await getHiddenFromPublicCategoryIds();
-    if (!hiddenCategoryIds.length) return null;
-    return {
-        $or: [
-            { categoryId: { $nin: hiddenCategoryIds } },
-            { categoryId: { $exists: false } },
-            { categoryId: null }
-        ]
-    };
+    const [hiddenCategoryIds, rules] = await Promise.all([
+        getHiddenFromPublicCategoryIds(),
+        getRestaurantHiddenCategoryRules()
+    ]);
+    const parts = [];
+    if (hiddenCategoryIds.length) {
+        parts.push({
+            $or: [
+                { categoryId: { $nin: hiddenCategoryIds } },
+                { categoryId: { $exists: false } },
+                { categoryId: null }
+            ]
+        });
+    }
+    if (rules.length) {
+        parts.push({ $nor: rules.map((r) => ({ restaurantId: r.restaurantId, categoryId: { $in: r.ids } })) });
+    }
+    if (!parts.length) return null;
+    return parts.length === 1 ? parts[0] : { $and: parts };
 };
 
 export const filterFoodsByVisibleCategories = async (foods = []) => {
@@ -79,12 +98,15 @@ export const filterFoodsByVisibleCategories = async (foods = []) => {
     const hiddenCategoryIds = new Set(
         (await getHiddenFromPublicCategoryIds()).map((id) => String(id))
     );
-    if (!hiddenCategoryIds.size) return list;
+    const ownHidden = new Set(
+        (await getRestaurantHiddenCategoryRules()).flatMap((r) => r.ids.map((id) => `${r.restaurantId}:${id}`))
+    );
+    if (!hiddenCategoryIds.size && !ownHidden.size) return list;
 
     return list.filter((food) => {
         const categoryId = food?.categoryId ? String(food.categoryId) : '';
         if (!categoryId) return true;
-        return !hiddenCategoryIds.has(categoryId);
+        return !hiddenCategoryIds.has(categoryId) && !ownHidden.has(`${food?.restaurantId}:${categoryId}`);
     });
 };
 

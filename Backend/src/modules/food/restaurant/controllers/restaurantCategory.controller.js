@@ -3,7 +3,8 @@ import {
     listPublicCategories,
     createRestaurantCategory,
     updateRestaurantCategory,
-    deleteRestaurantCategory
+    deleteRestaurantCategory,
+    setCategoryHiddenForRestaurant
 } from '../services/restaurantCategory.service.js';
 import { sendResponse, sendError } from '../../../../utils/response.js';
 import { FoodRestaurant } from '../models/restaurant.model.js';
@@ -28,6 +29,17 @@ export const listCategoriesController = async (req, res, next) => {
         }
         const data = await listRestaurantCategories(restaurantId, query);
         return sendResponse(res, 200, 'Categories fetched successfully', data);
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const setCategoryVisibilityController = async (req, res, next) => {
+    try {
+        const restaurantId = req.user?.userId;
+        const result = await setCategoryHiddenForRestaurant(restaurantId, req.params.id, req.body?.hidden === true || req.body?.hidden === 'true');
+        if (!result) return sendError(res, 404, 'Category not found');
+        return sendResponse(res, 200, result.hiddenByRestaurant ? 'Category hidden for your restaurant' : 'Category visible again', result);
     } catch (error) {
         next(error);
     }

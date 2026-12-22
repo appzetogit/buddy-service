@@ -1507,6 +1507,11 @@ export const restaurantAPI = {
     apiClient.delete(`/food/restaurant/categories/${String(id)}`, {
       contextModule: "restaurant",
     }),
+  /** Hide / show a category for this restaurant only (its items leave / return to the customer menu). */
+  setCategoryVisibility: (id, hidden) =>
+    apiClient.patch(`/food/restaurant/categories/${String(id)}/visibility`, { hidden: Boolean(hidden) }, {
+      contextModule: "restaurant",
+    }),
   /** Menu (restaurant dashboard) */
   getMenu: (params = {}) =>
     apiClient.get("/food/restaurant/menu", {

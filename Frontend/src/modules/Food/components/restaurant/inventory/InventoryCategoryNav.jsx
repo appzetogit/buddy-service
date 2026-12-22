@@ -41,7 +41,10 @@ export default function InventoryCategorySidebar({
                 : "font-medium text-gray-700 hover:bg-gray-50"
             }`}
           >
-            <span className="truncate pr-2">{category.name}</span>
+            <span className="truncate pr-2">
+              {category.name}
+              {category.categoryHiddenByRestaurant ? <span className="ml-1 text-[10px] font-semibold text-rose-600">(hidden)</span> : null}
+            </span>
             <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-gray-500">
               {count}
             </span>
@@ -59,6 +62,7 @@ export function InventoryCategoryHeader({
   recommendedCount,
   onToggleExpand,
   onToggleStock,
+  onToggleVisibility,
 }) {
   return (
     <div
@@ -80,7 +84,7 @@ export function InventoryCategoryHeader({
           </span>
           {category.categoryDisabled ? (
             <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
-              {category.categoryDisabledByAdmin ? "Disabled by admin" : "Category disabled"}
+              {category.categoryDisabledByAdmin ? "Disabled by admin" : category.categoryHiddenByRestaurant ? "Hidden from customers" : "Category disabled"}
             </span>
           ) : null}
           {recommendedCount > 0 ? (
@@ -92,6 +96,19 @@ export function InventoryCategoryHeader({
       </div>
 
       <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+        {onToggleVisibility && !category.categoryDisabledByAdmin ? (
+          <button
+            type="button"
+            onClick={() => onToggleVisibility(!category.categoryHiddenByRestaurant)}
+            className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${
+              category.categoryHiddenByRestaurant
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                : "border-rose-200 bg-rose-50 text-rose-700"
+            }`}
+          >
+            {category.categoryHiddenByRestaurant ? "Show to customers" : "Hide from customers"}
+          </button>
+        ) : null}
         <Switch
           checked={category.inStock}
           onCheckedChange={onToggleStock}

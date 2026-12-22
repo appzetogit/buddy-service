@@ -160,13 +160,16 @@ export async function listRestaurantCategories(restaurantId, query = {}) {
         }))
         : list;
 
-    const categories = hydratedList.map((category) =>
-        serializeCategoryForResponse(category, {
+    const ownHiddenDoc = await FoodRestaurant.findById(restaurantId).select('hiddenCategoryIds').lean();
+    const ownHiddenIds = new Set((ownHiddenDoc?.hiddenCategoryIds || []).map(String));
+    const categories = hydratedList.map((category) => ({
+        ...serializeCategoryForResponse(category, {
             currentRestaurantId: restaurantId,
             includeCounts: withCounts || !compact,
             statsById
-        })
-    );
+        }),
+        hiddenByRestaurant: ownHiddenIds.has(String(category._id))
+    }));
 
     let summary = null;
     if (ownedOnly) {
@@ -298,6 +301,21 @@ export async function createRestaurantCategory(restaurantId, body = {}) {
     });
     await doc.save();
     return doc.toObject();
+}
+
+/** The restaurant switches a category off (or on) for itself: its items there leave / return to the customer menu. */
+export async function setCategoryHiddenForRestaurant(restaurantId, id, hidden) {
+    const context = await getRestaurantContext(restaurantId);
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+        throw new ValidationError('Invalid category id');
+    }
+    const exists = await FoodCategory.exists({ _id: id });
+    if (!exists) return null;
+    await FoodRestaurant.updateOne(
+        { _id: context.restaurantId },
+        hidden ? { $addToSet: { hiddenCategoryIds: toObjectId(id) } } : { $pull: { hiddenCategoryIds: toObjectId(id) } }
+    );
+    return { categoryId: String(id), hiddenByRestaurant: Boolean(hidden) };
 }
 
 export async function updateRestaurantCategory(restaurantId, id, body = {}) {

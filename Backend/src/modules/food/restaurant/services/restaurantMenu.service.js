@@ -30,14 +30,22 @@ const buildMenuFromFoods = async (foods = [], options = {}) => {
         : [];
     const categoryMap = new Map(categoryDocs.map((doc) => [String(doc._id), doc]));
 
+    // Categories each restaurant switched off for itself (hidden from customers, still listed for the restaurant).
+    const restaurantIdsInMenu = Array.from(new Set(foods.map((f) => String(f?.restaurantId || '')).filter(Boolean)));
+    const ownHiddenRows = restaurantIdsInMenu.length
+        ? await FoodRestaurant.find({ _id: { $in: restaurantIdsInMenu } }).select('hiddenCategoryIds').lean()
+        : [];
+    const ownHidden = new Set(ownHiddenRows.flatMap((r) => (r.hiddenCategoryIds || []).map((id) => `${r._id}:${id}`)));
+
     const byCategory = new Map();
     for (const food of foods) {
         const categoryId = food?.categoryId ? String(food.categoryId) : '';
         const categoryDoc = categoryMap.get(categoryId) || null;
-        const categoryDisabled = Boolean(categoryId && categoryDoc && isCategoryDisabled(categoryDoc));
+        const hiddenByRestaurant = Boolean(categoryId && ownHidden.has(`${food?.restaurantId}:${categoryId}`));
+        const categoryDisabled = Boolean((categoryId && categoryDoc && isCategoryDisabled(categoryDoc)) || hiddenByRestaurant);
         const categoryHiddenFromPublic = Boolean(categoryId && categoryDoc && isCategoryHiddenFromPublic(categoryDoc));
 
-        if (hideInactiveCategoryItems && categoryId && (!categoryDoc || categoryHiddenFromPublic)) {
+        if (hideInactiveCategoryItems && categoryId && (!categoryDoc || categoryHiddenFromPublic || hiddenByRestaurant)) {
             continue;
         }
 
@@ -53,7 +61,8 @@ const buildMenuFromFoods = async (foods = [], options = {}) => {
                 sortOrder: Number.isFinite(Number(categoryDoc?.sortOrder)) ? Number(categoryDoc.sortOrder) : Number.MAX_SAFE_INTEGER,
                 categoryDisabled,
                 categoryDisabledByAdmin: categoryDoc?.adminDeactivated === true,
-                categoryIsActive: categoryDoc ? isCategoryPubliclyVisible(categoryDoc) : true,
+                categoryHiddenByRestaurant: hiddenByRestaurant,
+                categoryIsActive: categoryDoc ? isCategoryPubliclyVisible(categoryDoc) && !hiddenByRestaurant : true,
                 categoryPendingApproval: categoryDoc ? !isCategoryVisibleToEndUser(categoryDoc) && getCategoryApprovalStatus(categoryDoc) === 'pending' : false,
                 items: []
             });
@@ -68,7 +77,8 @@ const buildMenuFromFoods = async (foods = [], options = {}) => {
             category: sectionName,
             categoryDisabled,
             categoryDisabledByAdmin: categoryDoc?.adminDeactivated === true,
-            categoryIsActive: categoryDoc ? isCategoryPubliclyVisible(categoryDoc) : true,
+            categoryHiddenByRestaurant: hiddenByRestaurant,
+            categoryIsActive: categoryDoc ? isCategoryPubliclyVisible(categoryDoc) && !hiddenByRestaurant : true,
             name: food.name,
             description: food.description || '',
             price: getFoodDisplayPrice(food),
@@ -108,6 +118,7 @@ const buildMenuFromFoods = async (foods = [], options = {}) => {
         sortOrder: idx,
         categoryDisabled: group.categoryDisabled === true,
         categoryDisabledByAdmin: group.categoryDisabledByAdmin === true,
+        categoryHiddenByRestaurant: group.categoryHiddenByRestaurant === true,
         categoryIsActive: group.categoryIsActive !== false,
         itemCount: group.items.length,
         items: group.items.sort((a, b) => {

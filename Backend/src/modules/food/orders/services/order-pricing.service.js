@@ -5,6 +5,8 @@ import { FoodFeeSettings } from '../../admin/models/feeSettings.model.js';
 import { FoodDeliveryCommissionRule } from '../../admin/models/deliveryCommissionRule.model.js';
 import { FoodOffer } from '../../admin/models/offer.model.js';
 import { FoodItem } from '../../admin/models/food.model.js';
+import { FoodCategory } from '../../admin/models/category.model.js';
+import { HIDDEN_PUBLIC_CATEGORY_FILTER } from '../../shared/categoryWorkflow.js';
 import { FoodAddon } from '../../restaurant/models/foodAddon.model.js';
 import {
   checkOfferEligibility,
@@ -57,11 +59,21 @@ export async function validateAndHydrateCartItems(items = [], at = new Date()) {
 
   const catalogItems = await FoodItem.find({ _id: { $in: ids } })
     .select(
-      'name price variants image description foodType isAvailable preparationTime restaurantId approvalStatus availableFrom availableTo availableDays availableMonths',
+      'name price variants image description foodType isAvailable preparationTime restaurantId categoryId approvalStatus availableFrom availableTo availableDays availableMonths',
     )
     .lean();
 
   const byId = new Map(catalogItems.map((doc) => [String(doc._id), { kind: 'item', doc }]));
+
+  // A category switched off (by admin or by the restaurant itself) cannot be ordered from, e.g. from an old cart.
+  const catIds = [...new Set(catalogItems.map((d) => (d.categoryId ? String(d.categoryId) : '')).filter(Boolean))];
+  const restIds = [...new Set(catalogItems.map((d) => String(d.restaurantId || '')).filter(Boolean))];
+  const [adminHiddenCats, ownHiddenRows] = await Promise.all([
+    catIds.length ? FoodCategory.find({ _id: { $in: catIds }, ...HIDDEN_PUBLIC_CATEGORY_FILTER }).select('_id').lean() : [],
+    restIds.length ? FoodRestaurant.find({ _id: { $in: restIds } }).select('hiddenCategoryIds').lean() : [],
+  ]);
+  const adminHidden = new Set(adminHiddenCats.map((c) => String(c._id)));
+  const ownHidden = new Set(ownHiddenRows.flatMap((r) => (r.hiddenCategoryIds || []).map((id) => `${r._id}:${id}`)));
 
   const missingIds = ids.filter((id) => !byId.has(id));
   if (missingIds.length > 0) {
@@ -139,6 +151,9 @@ export async function validateAndHydrateCartItems(items = [], at = new Date()) {
       throw new ValidationError(`"${doc.name}" is not available for ordering`);
     }
     if (doc.isAvailable === false) {
+      throw new ValidationError(`"${doc.name}" is currently unavailable`);
+    }
+    if (doc.categoryId && (adminHidden.has(String(doc.categoryId)) || ownHidden.has(`${doc.restaurantId}:${doc.categoryId}`))) {
       throw new ValidationError(`"${doc.name}" is currently unavailable`);
     }
 

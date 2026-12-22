@@ -984,6 +984,7 @@ export default function Inventory() {
             inStock: categoryInStock,
             categoryDisabled: section.categoryDisabled === true,
             categoryDisabledByAdmin: section.categoryDisabledByAdmin === true,
+            categoryHiddenByRestaurant: section.categoryHiddenByRestaurant === true,
             categoryIsActive: section.categoryIsActive !== false,
             items: allItems,
             order: section.order !== undefined ? section.order : sectionIndex,
@@ -1702,6 +1703,30 @@ export default function Inventory() {
   }
 
   // Handle toggle click
+  // Hide a category from customers for this restaurant only (or show it again); the category stays here.
+  const handleToggleCategoryVisibility = async (categoryId, hide) => {
+    if (!/^[0-9a-fA-F]{24}$/.test(String(categoryId))) return
+    try {
+      await restaurantAPI.setCategoryVisibility(categoryId, hide)
+      setCategories((prev) =>
+        prev.map((category) => {
+          if (String(category.id) !== String(categoryId)) return category
+          const adminOff = category.categoryDisabledByAdmin === true
+          return {
+            ...category,
+            categoryHiddenByRestaurant: hide,
+            categoryDisabled: hide || adminOff,
+            categoryIsActive: !hide && !adminOff,
+            items: (category.items || []).map((item) => ({ ...item, categoryDisabled: hide || adminOff })),
+          }
+        })
+      )
+      toast.success(hide ? "Category hidden from customers" : "Category visible to customers again")
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not update the category")
+    }
+  }
+
   const handleToggleChange = async (type, categoryId, itemId, nextChecked) => {
     if (nextChecked) {
       const targetItemIds = getTargetItemIds(type, categoryId, itemId)
@@ -2315,6 +2340,7 @@ export default function Inventory() {
                   recommendedCount={categoryItems.filter((item) => item.isRecommended).length}
                   onToggleExpand={() => toggleCategory(category.id)}
                   onToggleStock={(checked) => handleToggleChange("category", category.id, null, checked)}
+                  onToggleVisibility={(hide) => handleToggleCategoryVisibility(category.id, hide)}
                 />
 
                 {/* Category Items */}

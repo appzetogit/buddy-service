@@ -50,7 +50,8 @@ import {
     listCategoriesController,
     createCategoryController,
     updateCategoryController,
-    deleteCategoryController
+    deleteCategoryController,
+    setCategoryVisibilityController
 } from '../controllers/restaurantCategory.controller.js';
 import { getMenuController, updateMenuController, getPublicRestaurantMenuController } from '../controllers/restaurantMenu.controller.js';
 import { getPublicRestaurantAddonsController } from '../controllers/publicAddons.controller.js';
@@ -221,6 +222,7 @@ router.post(
 
 router.get('/categories', authMiddleware, requireRestaurant, listCategoriesController);
 router.post('/categories', authMiddleware, requireRestaurant, invCategory, createCategoryController);
+router.patch('/categories/:id/visibility', authMiddleware, requireRestaurant, invCategory, setCategoryVisibilityController);
 router.patch('/categories/:id', authMiddleware, requireRestaurant, invCategory, updateCategoryController);
 router.delete('/categories/:id', authMiddleware, requireRestaurant, invCategory, deleteCategoryController);
 

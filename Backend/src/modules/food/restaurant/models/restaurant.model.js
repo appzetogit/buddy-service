@@ -223,6 +223,8 @@ const restaurantSchema = new mongoose.Schema(
     },
     /** Approved with legal documents still missing: hidden from customers / no jobs until admin's Full Approve. */
     docsHold: { type: Boolean, default: false },
+    /** Categories this restaurant switched off for itself: their items are hidden from customers, the restaurant still sees them. */
+    hiddenCategoryIds: { type: [mongoose.Schema.Types.ObjectId], default: [] },
     status: {
       type: String,
       enum: ["pending", "approved", "rejected", "banned"],
