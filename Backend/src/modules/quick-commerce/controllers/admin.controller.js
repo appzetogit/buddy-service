@@ -1,4 +1,5 @@
 import { HIDE_REFUSED, canHideOrder, hideOrder } from '../../../core/admin/hideOrder.js';
+import { buildDeliveryPhotos } from '../../food/orders/services/dropProof.util.js';
 import mongoose from 'mongoose';
 
 import { idsFor } from '../../../core/admin/zoneScope.js';
@@ -2519,6 +2520,7 @@ export const getAdminOrderById = async (req, res) => {
     deliveryPartner,
     returnAttachment.returnSummary,
   );
+  result.deliveryPhotos = buildDeliveryPhotos(order);
   const sharedPartnerId = order?.dispatch?.sharedPartnerId;
   if (sharedPartnerId && mongoose.isValidObjectId(String(sharedPartnerId))) {
     const sharedPartner = await FoodDeliveryPartner.findById(sharedPartnerId)

@@ -1,4 +1,5 @@
 import { HIDE_REFUSED, canHideOrder, hideOrder } from '../../../../core/admin/hideOrder.js';
+import { buildDeliveryPhotos } from './dropProof.util.js';
 import { assertNotLocked, recordFailure, clearFailures } from '../../../../utils/attemptLimiter.js';
 import { getDispatchWaitSettings, foodHuntLimitMs, huntStartedAt } from './dispatchWait.service.js';
 import mongoose from 'mongoose';
@@ -1524,6 +1525,7 @@ export async function getOrderById(
 
   if (admin) {
     const out = normalizeOrderForClient(order);
+    out.deliveryPhotos = buildDeliveryPhotos(order);
     if (isDualLegActive(order)) {
       out.isDualLeg = true;
       out.legProgress = getLegProgress(order);

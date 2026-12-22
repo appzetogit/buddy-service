@@ -4,6 +4,7 @@ import Card from '@shared/components/ui/Card';
 import Badge from '@shared/components/ui/Badge';
 import { adminApi } from '../services/adminApi';
 import OrderDispatchPanel from '../components/OrderDispatchPanel';
+import DeliveryPhotos from '@shared/components/DeliveryPhotos';
 import {
     AlertCircle,
     Box,
@@ -776,6 +777,17 @@ export default function OrderDetail() {
                     </Card>
 
                     <OrderDispatchPanel order={order} onChanged={fetchDetail} showToast={showToast} />
+
+                    <Card className="border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden text-left">
+                        <div className="p-4 border-b border-slate-100">
+                            <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                <Truck className="h-3.5 w-3.5" /> Pickup & drop photos
+                            </h4>
+                        </div>
+                        <div className="p-4">
+                            <DeliveryPhotos photos={order?.deliveryPhotos} />
+                        </div>
+                    </Card>
 
                     <Card className="border border-slate-200 shadow-sm bg-white rounded-xl overflow-hidden text-left">
                         <div className="p-6 bg-blue-600 text-white">

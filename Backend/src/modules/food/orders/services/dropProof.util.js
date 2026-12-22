@@ -51,6 +51,27 @@ export function applyDropProof(order, leg, partnerId, imageUrl) {
   }
 }
 
+/**
+ * Everything the rider photographed on this job, for the admin order view (Food and Quick Commerce):
+ * pickup = bill / parcel photo per store, drop = the delivery photo per rider.
+ */
+export function buildDeliveryPhotos(order) {
+  const pickup = [];
+  const seen = new Set();
+  const add = (imageUrl, at, label) => {
+    const url = String(imageUrl || '').trim();
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    pickup.push({ imageUrl: url, at: at || null, label: label || '' });
+  };
+  for (const p of Array.isArray(order?.pickups) ? order.pickups : []) {
+    add(p?.billImageUrl, p?.pickedAt, p?.restaurantName || p?.sellerName || p?.storeName || '');
+  }
+  add(order?.deliveryState?.lastPickupBillImageUrl, order?.deliveryState?.pickedUpAt, '');
+  add(order?.deliveryState?.billImageUrl, order?.deliveryState?.pickedUpAt, '');
+  return { pickup, drop: buildDropProofs(order) };
+}
+
 /** Customer-facing list: one entry per rider drop. */
 export function buildDropProofs(order) {
   const legs = Array.isArray(order.legs) ? order.legs : [];

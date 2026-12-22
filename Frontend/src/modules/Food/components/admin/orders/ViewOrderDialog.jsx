@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import DeliveryPhotos from "@shared/components/DeliveryPhotos"
 import {
   Eye,
   MapPin,
@@ -283,6 +284,7 @@ export default function ViewOrderDialog({ isOpen, onOpenChange, order }) {
     pricing: true,
     settlementLedger: true,
     deliveryPartner: false,
+    deliveryPhotos: true,
     address: false,
     bill: false,
   })
@@ -1971,6 +1973,16 @@ export default function ViewOrderDialog({ isOpen, onOpenChange, order }) {
                 </div>
               )
             })()}
+          </AccordionSection>
+
+          <AccordionSection
+            id="deliveryPhotos"
+            title="Pickup & drop photos"
+            icon={Truck}
+            open={openSections.deliveryPhotos}
+            onToggle={toggleSection}
+          >
+            <DeliveryPhotos photos={data?.deliveryPhotos} />
           </AccordionSection>
 
           <AccordionSection
