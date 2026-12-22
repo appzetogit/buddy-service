@@ -14,7 +14,7 @@ import {
   RIDE_STATUS,
 } from '../constants/index.js';
 import { Delivery } from '../user/models/Delivery.js';
-import { getRideRoom, hasDriverAccepted, isReservation, resolveSetPriceForRide } from './rideService.js';
+import { getRideRoom, hasDriverAccepted, isReservation, resolveSetPriceForRide, serializeRideRealtime } from './rideService.js';
 import { hasCod, rideCashPortion } from './codAdvance.js';
 import { SOCKET_EVENTS } from '../socket/events.js';
 import { resolveTransportDispatchConfig } from './transportSettingsService.js';
@@ -507,6 +507,24 @@ const settleDriverCancellationFee = async (ride, session) => {
 export const getUserRoom = (userId) => `taxi:user:${userId}`;
 export const getDriverRoom = (driverId) => `taxi:driver:${driverId}`;
 export const getAdminRoom = () => 'admin:broadcast';
+
+/**
+ * Sends the ride state to the ride room. The passenger (their own room) gets the ride code; everyone else in the
+ * room, the driver included, gets the same state without it. Returns the full state for callers that mirror it.
+ */
+export const emitRideStateToRoom = (io, ride, event = 'ride:state') => {
+  const state = serializeRideRealtime(ride);
+  const room = getRideRoom(ride._id);
+  const userId = ride.userId?._id || ride.userId;
+  if (!userId) {
+    io.to(room).emit(event, { ...state, otp: '' });
+    return state;
+  }
+  const userRoom = getUserRoom(userId);
+  io.to(room).except(userRoom).emit(event, { ...state, otp: '' });
+  io.to(userRoom).emit(event, state);
+  return state;
+};
 
 export const setSocketServer = (io) => {
   ioInstance = io;

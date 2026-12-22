@@ -38,6 +38,7 @@ import {
   markDriverRejectedFromDispatch,
   notifyRideAccepted,
   notifyRideBidUpdated,
+  emitRideStateToRoom,
 } from '../services/dispatchService.js';
 import { mirrorRideDriverLocation, mirrorRideRealtimeState } from '../services/rideRealtimeSyncService.js';
 import { resolveTransportDispatchConfig } from '../services/transportSettingsService.js';
@@ -99,8 +100,7 @@ const broadcastRideProgress = async (rideId) => {
       startedAt: ride.startedAt,
       completedAt: ride.completedAt,
     });
-    const state = serializeRideRealtime(ride);
-    io.to(room).emit(SOCKET_EVENTS.RIDE_STATE, state);
+    const state = emitRideStateToRoom(io, ride, SOCKET_EVENTS.RIDE_STATE);
     mirrorRideRealtimeState(state).catch(() => {});
   } catch (error) {
     logger.warn(`[TaxiDelivery] progress broadcast failed for ${rideId}: ${error.message}`);

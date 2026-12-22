@@ -33,6 +33,7 @@ import {
   restartRideDispatchWithLatestFare,
   startDispatchFlow,
   announceScheduledRide,
+  emitRideStateToRoom,
 } from '../../services/dispatchService.js';
 import { buildRideInvoicePdf } from '../../services/invoiceService.js';
 import { getTipSettings } from '../../services/appSettingsService.js';
@@ -843,7 +844,7 @@ export const uploadParcelProof = async (req, res) => {
 
     if (io) {
       const populatedRide = await getRideDetails(ride._id);
-      io.to(getRideRoom(populatedRide._id)).emit('ride:state', serializeRideRealtime(populatedRide));
+      emitRideStateToRoom(io, populatedRide);
     }
   } catch (error) {
     // A socket hiccup must not fail a write that already succeeded.
@@ -922,8 +923,7 @@ export const updateRideStatus = async (req, res) => {
       io.to(room).emit('ride:status:updated', payload);
       
       // Emit ride:state
-      const statePayload = serializeRideRealtime(populatedRide);
-      io.to(room).emit('ride:state', statePayload);
+      const statePayload = emitRideStateToRoom(io, populatedRide);
       
       // Sync to Firebase/Realtime DB
       const { mirrorRideRealtimeState } = await import('../../services/rideRealtimeSyncService.js');
