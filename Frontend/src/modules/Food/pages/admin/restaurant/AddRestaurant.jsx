@@ -74,6 +74,20 @@ const getStoredImageSrc = (value) => {
   if (value?.url) return value.url
   return ""
 }
+// A picture the server can read (an Excel/Word file renamed or picked via "All files" is not one).
+const IMAGE_EXT = /\.(jpe?g|png|webp|gif|avif|bmp)$/i
+const isImageFile = (f) => Boolean(f) && (String(f.type || "").startsWith("image/") || (!f.type && IMAGE_EXT.test(String(f.name || ""))))
+const isImageOrPdfFile = (f) => isImageFile(f) || String(f?.type || "") === "application/pdf" || /\.pdf$/i.test(String(f?.name || ""))
+const splitImages = (files) => {
+  const ok = []
+  const rejected = []
+  for (const f of files) (isImageFile(f) ? ok : rejected).push(f)
+  if (rejected.length) {
+    toast.error(`${rejected.map((f) => f.name || "file").join(", ")}: only pictures (JPG, PNG, WebP) can be added here.`)
+  }
+  return ok
+}
+
 const isUploadableFile = (value) => {
   if (!value || typeof value !== "object") return false
   if (typeof File !== "undefined" && value instanceof File) return true
@@ -303,10 +317,10 @@ export default function AddRestaurant() {
           getFileFromDB("fssaiImage"),
         ])
         const menuFilePromises = Array.from({ length: MAX_MENU_FILES }, (_, i) => getFileFromDB(`menuImage_${i}`))
-        const menuFilesFromDB = (await Promise.all(menuFilePromises)).filter(Boolean)
+        const menuFilesFromDB = (await Promise.all(menuFilePromises)).filter((f) => f && isImageFile(f))
 
         if (!cancelled) {
-          if (profileImage) setStep2((prev) => ({ ...prev, profileImage }))
+          if (profileImage && isImageFile(profileImage)) setStep2((prev) => ({ ...prev, profileImage }))
           if (menuFilesFromDB.length) {
             setStep2((prev) => ({ ...prev, menuImages: [...(prev.menuImages || []), ...menuFilesFromDB] }))
           }
@@ -587,6 +601,19 @@ export default function AddRestaurant() {
   }
 
   const handleSubmit = async () => {
+    // Say which file is wrong before anything is sent (instead of a server error halfway through).
+    const wrongPictures = [...(step2.menuImages || []), step2.profileImage].filter((f) => f instanceof File && !isImageFile(f))
+    const wrongDocs = [step3.panImage, step3.gstImage, step3.fssaiImage].filter((f) => f instanceof File && !isImageOrPdfFile(f))
+    if (wrongPictures.length || wrongDocs.length) {
+      toast.error(`Remove ${[...wrongPictures, ...wrongDocs].map((f) => f.name).join(", ")}: only pictures${wrongDocs.length ? " or PDF (documents)" : ""} are allowed.`)
+      setStep2((prev) => ({
+        ...prev,
+        menuImages: (prev.menuImages || []).filter((f) => !(f instanceof File) || isImageFile(f)),
+        profileImage: prev.profileImage instanceof File && !isImageFile(prev.profileImage) ? null : prev.profileImage,
+      }))
+      return
+    }
+
     setIsSubmitting(true)
     setFormErrors({})
 
@@ -994,11 +1021,11 @@ export default function AddRestaurant() {
               accept="image/*"
               className="hidden"
               onChange={(e) => {
-                const files = Array.from(e.target.files || [])
+                const files = splitImages(Array.from(e.target.files || []))
                 if (files.length) {
                   setStep2((prev) => ({ ...prev, menuImages: [...(prev.menuImages || []), ...files] }))
-                  e.target.value = ''
                 }
+                e.target.value = ''
               }}
             />
           </div>
@@ -1046,7 +1073,7 @@ export default function AddRestaurant() {
               accept="image/*"
               className="hidden"
               onChange={(e) => {
-                const file = e.target.files?.[0] || null
+                const file = splitImages(e.target.files?.[0] ? [e.target.files[0]] : [])[0] || null
                 if (file) setStep2((prev) => ({ ...prev, profileImage: file }))
                 e.target.value = ''
               }}
@@ -1138,7 +1165,11 @@ export default function AddRestaurant() {
           <Input
             type="file"
             accept="image/*,application/pdf"
-            onChange={(e) => setStep3({ ...step3, panImage: e.target.files?.[0] || null })}
+            onChange={(e) => {
+              const f = e.target.files?.[0] || null
+              if (f && !isImageOrPdfFile(f)) { toast.error(`${f.name}: choose a picture or a PDF.`); e.target.value = ""; return }
+              setStep3({ ...step3, panImage: f })
+            }}
             className="mt-1 bg-white text-sm text-black placeholder-black"
           />
           {step3.panImage && (
@@ -1176,7 +1207,11 @@ export default function AddRestaurant() {
             <Input value={step3.gstNumber || ""} onChange={(e) => setStep3({ ...step3, gstNumber: sanitizeGst(e.target.value) })} className="bg-white text-sm" placeholder="GST number*" maxLength={15} />
             <Input value={step3.gstLegalName || ""} onChange={(e) => setStep3({ ...step3, gstLegalName: normalizeName(e.target.value) })} className="bg-white text-sm" placeholder="Legal name*" />
             <Input value={step3.gstAddress || ""} onChange={(e) => setStep3({ ...step3, gstAddress: e.target.value })} className="bg-white text-sm" placeholder="Registered address*" />
-            <Input type="file" accept="image/*,application/pdf" onChange={(e) => setStep3({ ...step3, gstImage: e.target.files?.[0] || null })} className="bg-white text-sm" />
+            <Input type="file" accept="image/*,application/pdf" onChange={(e) => {
+              const f = e.target.files?.[0] || null
+              if (f && !isImageOrPdfFile(f)) { toast.error(`${f.name}: choose a picture or a PDF.`); e.target.value = ""; return }
+              setStep3({ ...step3, gstImage: f })
+            }} className="bg-white text-sm" />
             {step3.gstImage && (
               <div className="flex items-center gap-3">
                 <div className="h-14 w-14 overflow-hidden rounded-md border border-gray-200 bg-gray-50">
@@ -1205,7 +1240,11 @@ export default function AddRestaurant() {
             />
           </div>
         </div>
-        <Input type="file" accept="image/*,application/pdf" onChange={(e) => setStep3({ ...step3, fssaiImage: e.target.files?.[0] || null })} className="bg-white text-sm" />
+        <Input type="file" accept="image/*,application/pdf" onChange={(e) => {
+          const f = e.target.files?.[0] || null
+          if (f && !isImageOrPdfFile(f)) { toast.error(`${f.name}: choose a picture or a PDF.`); e.target.value = ""; return }
+          setStep3({ ...step3, fssaiImage: f })
+        }} className="bg-white text-sm" />
         {step3.fssaiImage && (
           <div className="flex items-center gap-3">
             <div className="h-14 w-14 overflow-hidden rounded-md border border-gray-200 bg-gray-50">
