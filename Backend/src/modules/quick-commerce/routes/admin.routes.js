@@ -1,3 +1,4 @@
+import { updateAdminSellerProfile } from "../controllers/adminSellerEdit.controller.js";
 import { topRiderHandlers } from "../../food/admin/controllers/topRider.controller.js";
 import { dispatchWaitHandlers } from "../../food/admin/controllers/dispatchWait.controller.js";
 import { quickDisplayOrder } from "../controllers/displayOrder.controller.js";
@@ -228,6 +229,7 @@ router.patch("/support-tickets/:id", updateAdminSupportTicketController);
 
 // Seller requests
 router.get("/seller-requests", getAdminSellerRequests);
+router.patch("/seller-requests/:sellerId/profile", updateAdminSellerProfile);
 router.put("/seller-requests/:sellerId/approve", approveAdminSellerRequest);
 router.put("/seller-requests/:sellerId/reject", rejectAdminSellerRequest);
 router.get("/sellers/:id/pos-analytics", getSellerPosAnalytics);

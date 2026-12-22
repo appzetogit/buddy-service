@@ -1,0 +1,126 @@
+import mongoose from 'mongoose';
+import { Seller } from '../seller/models/seller.model.js';
+
+const txt = (v) => (v == null ? '' : String(v).trim());
+const last10 = (v) => String(v || '').replace(/\D/g, '').slice(-10);
+const URL_FIELDS = new Set(['upiQrImage', 'shopImage', 'fssaiImage', 'medicalLicenseImage', 'shopLicenseImage']);
+const DATE_FIELDS = new Set(['fssaiExpiry', 'medicalLicenseExpiry', 'shopLicenseExpiry']);
+
+// Fields the admin may change, per section. Only keys present in the body are touched.
+const SECTIONS = {
+  bankInfo: ['bankName', 'accountHolderName', 'accountNumber', 'ifscCode', 'accountType', 'upiId', 'upiQrImage'],
+  documents: ['panNumber', 'gstRegistered', 'gstNumber', 'gstLegalName', 'fssaiNumber', 'fssaiExpiry', 'fssaiImage',
+    'medicalLicenseNumber', 'medicalLicenseExpiry', 'medicalLicenseImage', 'shopLicenseNumber', 'shopLicenseExpiry', 'shopLicenseImage'],
+  shopInfo: ['businessType', 'alternatePhone', 'supportEmail', 'openingHours', 'shopImage'],
+};
+
+/** Pure: turns the admin's form body into a flat `$set` map, or throws Error(message) for bad input. */
+export const buildAdminSellerSet = (body = {}) => {
+  const set = {};
+  if (body.name !== undefined) {
+    if (!txt(body.name)) throw new Error('Owner name cannot be empty');
+    set.name = txt(body.name);
+  }
+  if (body.shopName !== undefined) {
+    if (!txt(body.shopName)) throw new Error('Shop name cannot be empty');
+    set.shopName = txt(body.shopName);
+  }
+  if (body.email !== undefined) {
+    const email = txt(body.email).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email');
+    set.email = email;
+  }
+  if (body.phone !== undefined) {
+    if (last10(body.phone).length !== 10) throw new Error('Enter a valid 10 digit phone number');
+    set.phone = txt(body.phone);
+  }
+  for (const [section, keys] of Object.entries(SECTIONS)) {
+    const src = body[section];
+    if (!src || typeof src !== 'object') continue;
+    for (const key of keys) {
+      if (src[key] === undefined) continue;
+      let val = src[key];
+      if (key === 'gstRegistered') val = val === true || val === 'true';
+      else if (DATE_FIELDS.has(key)) {
+        if (txt(val)) {
+          const d = new Date(val);
+          if (Number.isNaN(d.getTime())) throw new Error(`${key} is not a valid date`);
+          val = d;
+        } else val = null;
+      } else if (URL_FIELDS.has(key)) {
+        val = txt(val);
+        if (val && !/^(https?:\/\/|\/uploads\/)/i.test(val)) throw new Error(`${key} must be an uploaded file link`);
+      } else val = txt(val);
+      set[`${section}.${key}`] = val;
+    }
+  }
+  if (set['shopInfo.alternatePhone'] && last10(set['shopInfo.alternatePhone']).length !== 10) {
+    throw new Error('Alternate phone must be 10 digits');
+  }
+  const address = body.address !== undefined ? txt(body.address) : undefined;
+  const lat = body.lat !== undefined && body.lat !== '' ? Number(body.lat) : undefined;
+  const lng = body.lng !== undefined && body.lng !== '' ? Number(body.lng) : undefined;
+  if ((lat !== undefined && !Number.isFinite(lat)) || (lng !== undefined && !Number.isFinite(lng))) {
+    throw new Error('Location is not valid');
+  }
+  if (lat !== undefined && lng !== undefined) {
+    set['location.type'] = 'Point';
+    set['location.coordinates'] = [lng, lat];
+    set['location.latitude'] = lat;
+    set['location.longitude'] = lng;
+  }
+  if (address !== undefined) {
+    set['location.address'] = address;
+    set['location.formattedAddress'] = address;
+  }
+  return set;
+};
+
+export const updateAdminSellerProfile = async (req, res) => {
+  const { sellerId } = req.params;
+  if (!mongoose.isValidObjectId(sellerId)) return res.status(400).json({ success: false, message: 'Invalid seller id' });
+  let set;
+  try {
+    set = buildAdminSellerSet(req.body || {});
+  } catch (e) {
+    return res.status(400).json({ success: false, message: e.message });
+  }
+  if (!Object.keys(set).length) return res.status(400).json({ success: false, message: 'Nothing to update' });
+
+  const seller = await Seller.findById(sellerId);
+  if (!seller || seller.isDeleted) return res.status(404).json({ success: false, message: 'Seller not found' });
+
+  const others = { _id: { $ne: seller._id }, isDeleted: { $ne: true }, accountStatus: { $ne: 'deleted' } };
+  if (set.email && set.email !== seller.email && (await Seller.exists({ ...others, email: set.email }))) {
+    return res.status(409).json({ success: false, message: 'This email is already used by another seller' });
+  }
+  const nextPhone = set.phone && last10(set.phone) !== last10(seller.phone) ? last10(set.phone) : '';
+  if (nextPhone && (await Seller.exists({ ...others, $or: [{ phoneLast10: nextPhone }, { alternatePhoneLast10: nextPhone }] }))) {
+    return res.status(409).json({ success: false, message: 'This phone number is already registered with another seller' });
+  }
+  const alt = last10(set['shopInfo.alternatePhone']);
+  if (alt) {
+    if (alt === last10(set.phone || seller.phone)) {
+      return res.status(400).json({ success: false, message: 'Alternate number cannot be the same as the login number' });
+    }
+    if (alt !== last10(seller.shopInfo?.alternatePhone) &&
+      (await Seller.exists({ ...others, $or: [{ phoneLast10: alt }, { alternatePhoneLast10: alt }] }))) {
+      return res.status(409).json({ success: false, message: 'This alternate number is already registered with another seller' });
+    }
+  }
+
+  // 2dsphere index: an address-only edit on a seller without coordinates needs a placeholder point, as the seller app does.
+  if (set['location.address'] !== undefined && set['location.coordinates'] === undefined && !seller.location?.coordinates?.length) {
+    set['location.type'] = 'Point';
+    set['location.coordinates'] = [0, 0];
+    set['location.latitude'] = 0;
+    set['location.longitude'] = 0;
+  }
+
+  // save() (not updateOne) so the model's hooks keep phoneLast10 / alternatePhoneLast10 in step.
+  for (const [path, value] of Object.entries(set)) seller.set(path, value);
+  await seller.save();
+  const out = seller.toObject();
+  delete out.password;
+  return res.json({ success: true, message: 'Seller updated', result: out });
+};
