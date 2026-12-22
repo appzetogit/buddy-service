@@ -48,6 +48,7 @@ export default defineConfig({
         // Opaque file names: the DevTools Sources tree no longer lists module names like adminAccess / adminRoutes.
         chunkFileNames: 'assets/c-[hash].js',
         entryFileNames: 'assets/e-[hash].js',
+        assetFileNames: 'assets/a-[hash][extname]',
         // Stable vendor chunks: cached across deploys (app code changes, libraries do not) and loaded in parallel.
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
