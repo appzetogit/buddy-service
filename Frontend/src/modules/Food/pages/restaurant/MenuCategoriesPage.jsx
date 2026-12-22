@@ -156,6 +156,38 @@ export default function MenuCategoriesPage() {
     }
   }
 
+  // Categories made by admin: the restaurant cannot edit them, but can hide / show them for itself only.
+  const [adminCategories, setAdminCategories] = useState([])
+  const loadAdminCategories = async (options = {}) => {
+    try {
+      const response = await getRestaurantCategoriesCached({ limit: 1000, compact: true }, options)
+      const list = response?.data?.data?.categories || []
+      setAdminCategories(
+        (Array.isArray(list) ? list : []).filter(
+          (c) => c?.canEdit === false && c?.approvalStatus !== "pending" && c?.approvalStatus !== "rejected" && c?.adminDeactivated !== true,
+        ),
+      )
+    } catch {
+      setAdminCategories([])
+    }
+  }
+  useEffect(() => {
+    void loadAdminCategories()
+  }, [])
+  const handleToggleHiddenForMe = async (category) => {
+    const hide = category?.hiddenByRestaurant !== true
+    try {
+      await restaurantAPI.setCategoryVisibility(category._id || category.id, hide)
+      invalidateRestaurantCategoriesCache()
+      setAdminCategories((prev) =>
+        prev.map((c) => (String(c._id || c.id) === String(category._id || category.id) ? { ...c, hiddenByRestaurant: hide } : c)),
+      )
+      toast.success(hide ? "Hidden from customers for your restaurant" : "Visible to customers again")
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not update the category")
+    }
+  }
+
   const refreshCategories = (options = {}) => {
     invalidateRestaurantCategoriesCache()
     return fetchCategories(page, { force: true, ...options })
@@ -514,6 +546,39 @@ export default function MenuCategoriesPage() {
           </>
         )}
       </div>
+
+      {adminCategories.length > 0 ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <p className="text-sm font-semibold text-slate-900">Admin categories</p>
+          <p className="mt-1 text-sm text-slate-600">
+            Hide a category to stop customers seeing your items in it. This is only for your restaurant, other restaurants are not affected, and you can show it again any time.
+          </p>
+          <div className="mt-3 divide-y divide-slate-100">
+            {adminCategories.map((category) => {
+              const hidden = category?.hiddenByRestaurant === true
+              return (
+                <div key={category._id || category.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-900">{category.name}</p>
+                    <p className={`text-xs font-semibold ${hidden ? "text-rose-600" : "text-emerald-600"}`}>
+                      {hidden ? "Hidden from customers" : "Visible to customers"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleHiddenForMe(category)}
+                    className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                      hidden ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-rose-200 bg-rose-50 text-rose-700"
+                    }`}
+                  >
+                    {hidden ? "Show to customers" : "Hide from customers"}
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ) : null}
 
       <RestaurantPanelModal
         open={showModal}

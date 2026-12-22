@@ -33,3 +33,16 @@ No new field. Items of a hidden category simply no longer come back from the res
 Ordering an item of a hidden category (for example from an old cart) now returns the existing error
 `"<item>" is currently unavailable`; the app should refresh the cart as it already does for that message.
 This also applies when the admin has switched the category off.
+
+## Admin-made categories (the main case)
+
+The hide switch works for **any** category the restaurant sells in, including categories the admin created
+(global ones the restaurant cannot edit). Hiding an admin category hides only this restaurant's items in it.
+
+- Show them in the Categories screen in a separate list "Admin categories". Get them from
+  `GET /food/restaurant/categories?compact=true&limit=1000` and keep the ones with `canEdit == false`,
+  `approvalStatus == "approved"` and `adminDeactivated == false`.
+- Each row shows "Hidden from customers" / "Visible to customers" from `hiddenByRestaurant`, with a
+  "Hide from customers" / "Show to customers" button calling the PATCH above.
+- The same button also belongs on the category rows of the menu/inventory screen, as described above.
+- Own categories (`canEdit == true`) keep their existing Activate / Deactivate switch (`PATCH /categories/:id` with `isActive`).
