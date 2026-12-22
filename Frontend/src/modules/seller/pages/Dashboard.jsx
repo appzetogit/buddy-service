@@ -292,6 +292,152 @@ const Dashboard = () => {
         ) : null}
       />
 
+      {/* Recent Orders */}
+      <Card
+        title="Recent Orders"
+        subtitle="Latest transactions from your store"
+        compact={true}
+        headerAction={
+          <button
+            onClick={() => navigate("/seller/orders")}
+            className="text-xs sm:text-sm font-semibold text-green-600 hover:text-green-600 flex items-center gap-1">
+            View All
+            <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          </button>
+        }>
+        {/* Mobile View Card List */}
+        <div className="block sm:hidden space-y-2">
+          {safeOrders.slice(0, 5).map((order) => (
+            <div 
+              key={order.orderId}
+              onClick={() => {
+                setSelectedOrder(normalizeOrderForModal(order));
+                setIsOrderModalOpen(true);
+              }}
+              className="p-2.5 bg-white rounded-lg border border-slate-100 shadow-2xs flex flex-col gap-1.5 active:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-slate-900">#{order.orderId}</span>
+                  <span className="text-[10px] text-slate-400 font-medium">• {new Date(order.createdAt).toLocaleDateString()}</span>
+                </div>
+                <Badge variant={getStatusColor(order.status)} className="capitalize text-[9px] px-1.5 py-0.2">
+                  {order.status}
+                </Badge>
+              </div>
+              
+              <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="h-5 w-5 rounded-full bg-slate-100 flex items-center justify-center text-[9px] font-bold text-slate-600 shrink-0">
+                    {order.customer?.name?.split(" ").map((n) => n[0]).join("") || "C"}
+                  </div>
+                  <span className="font-semibold text-slate-700 text-xs truncate">{order.customer?.name || "Customer"}</span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="font-extrabold text-slate-900 text-xs">₹{resolveSellerReceivable(order).toFixed(2)}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedOrder(normalizeOrderForModal(order));
+                      setIsOrderModalOpen(true);
+                    }}
+                    className="text-[11px] font-semibold text-green-600 hover:text-green-600 flex items-center gap-0.5"
+                  >
+                    View <Eye className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+          {safeOrders.length === 0 && (
+            <p className="text-xs text-center text-slate-500 py-3">No recent orders</p>
+          )}
+        </div>
+
+        {/* Desktop View Table */}
+        <div className="hidden sm:block overflow-x-auto">
+          <table className="ds-table">
+            <thead className="ds-table-header">
+              <tr>
+                <th className="ds-table-header-cell text-left">
+                  Order ID
+                </th>
+                <th className="ds-table-header-cell text-left">
+                  Customer
+                </th>
+                <th className="ds-table-header-cell text-left">
+                  Date
+                </th>
+                <th className="ds-table-header-cell text-left">
+                  Amount
+                </th>
+                <th className="ds-table-header-cell text-left">
+                  Status
+                </th>
+                <th className="ds-table-header-cell text-center">
+                  Action
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {safeOrders.slice(0, 5).map((order) => (
+                <tr
+                  key={order.orderId}
+                  className="ds-table-row">
+                  <td className="ds-table-cell font-semibold text-xs sm:text-sm">
+                    {order.orderId}
+                  </td>
+                  <td className="ds-table-cell">
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-semibold text-slate-600">
+                        {order.customer?.name
+                          ?.split(" ")
+                          .map((n) => n[0])
+                          .join("") || "C"}
+                      </div>
+                      <span className="font-semibold text-slate-700 text-xs sm:text-sm">
+                        {order.customer?.name || "Customer"}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="ds-table-cell text-xs sm:text-sm">
+                    {new Date(order.createdAt).toLocaleDateString()}
+                  </td>
+                  <td className="ds-table-cell font-semibold text-xs sm:text-sm">
+                    ₹{resolveSellerReceivable(order).toFixed(2)}
+                  </td>
+                  <td className="ds-table-cell">
+                    <Badge
+                      variant={getStatusColor(order.status)}
+                      className="capitalize text-xs">
+                      {order.status}
+                    </Badge>
+                  </td>
+                  <td className="ds-table-cell text-center">
+                    <button
+                      onClick={() => {
+                        setSelectedOrder(normalizeOrderForModal(order));
+                        setIsOrderModalOpen(true);
+                      }}
+                      className="text-slate-600 hover:text-green-600 transition-colors p-1">
+                      <Eye className="h-4 w-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {safeOrders.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="text-center py-6 text-slate-600 text-xs sm:text-sm">
+                    No recent orders
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
       {/* Grow your business Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-green-50/80 rounded-2xl p-3.5 sm:p-4 border border-green-100/90">
         <div className="flex items-center gap-3 sm:gap-3.5">
@@ -448,151 +594,6 @@ const Dashboard = () => {
         </Card>
       </div>
 
-      {/* Recent Orders */}
-      <Card
-        title="Recent Orders"
-        subtitle="Latest transactions from your store"
-        compact={true}
-        headerAction={
-          <button
-            onClick={() => navigate("/seller/orders")}
-            className="text-xs sm:text-sm font-semibold text-green-600 hover:text-green-600 flex items-center gap-1">
-            View All
-            <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-          </button>
-        }>
-        {/* Mobile View Card List */}
-        <div className="block sm:hidden space-y-2">
-          {safeOrders.slice(0, 5).map((order) => (
-            <div 
-              key={order.orderId}
-              onClick={() => {
-                setSelectedOrder(normalizeOrderForModal(order));
-                setIsOrderModalOpen(true);
-              }}
-              className="p-2.5 bg-white rounded-lg border border-slate-100 shadow-2xs flex flex-col gap-1.5 active:bg-slate-50 transition-colors cursor-pointer"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-900">#{order.orderId}</span>
-                  <span className="text-[10px] text-slate-400 font-medium">• {new Date(order.createdAt).toLocaleDateString()}</span>
-                </div>
-                <Badge variant={getStatusColor(order.status)} className="capitalize text-[9px] px-1.5 py-0.2">
-                  {order.status}
-                </Badge>
-              </div>
-              
-              <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="h-5 w-5 rounded-full bg-slate-100 flex items-center justify-center text-[9px] font-bold text-slate-600 shrink-0">
-                    {order.customer?.name?.split(" ").map((n) => n[0]).join("") || "C"}
-                  </div>
-                  <span className="font-semibold text-slate-700 text-xs truncate">{order.customer?.name || "Customer"}</span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-extrabold text-slate-900 text-xs">₹{resolveSellerReceivable(order).toFixed(2)}</span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedOrder(normalizeOrderForModal(order));
-                      setIsOrderModalOpen(true);
-                    }}
-                    className="text-[11px] font-semibold text-green-600 hover:text-green-600 flex items-center gap-0.5"
-                  >
-                    View <Eye className="h-3 w-3" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-          {safeOrders.length === 0 && (
-            <p className="text-xs text-center text-slate-500 py-3">No recent orders</p>
-          )}
-        </div>
-
-        {/* Desktop View Table */}
-        <div className="hidden sm:block overflow-x-auto">
-          <table className="ds-table">
-            <thead className="ds-table-header">
-              <tr>
-                <th className="ds-table-header-cell text-left">
-                  Order ID
-                </th>
-                <th className="ds-table-header-cell text-left">
-                  Customer
-                </th>
-                <th className="ds-table-header-cell text-left">
-                  Date
-                </th>
-                <th className="ds-table-header-cell text-left">
-                  Amount
-                </th>
-                <th className="ds-table-header-cell text-left">
-                  Status
-                </th>
-                <th className="ds-table-header-cell text-center">
-                  Action
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {safeOrders.slice(0, 5).map((order) => (
-                <tr
-                  key={order.orderId}
-                  className="ds-table-row">
-                  <td className="ds-table-cell font-semibold text-xs sm:text-sm">
-                    {order.orderId}
-                  </td>
-                  <td className="ds-table-cell">
-                    <div className="flex items-center gap-2 sm:gap-3">
-                      <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-semibold text-slate-600">
-                        {order.customer?.name
-                          ?.split(" ")
-                          .map((n) => n[0])
-                          .join("") || "C"}
-                      </div>
-                      <span className="font-semibold text-slate-700 text-xs sm:text-sm">
-                        {order.customer?.name || "Customer"}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="ds-table-cell text-xs sm:text-sm">
-                    {new Date(order.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="ds-table-cell font-semibold text-xs sm:text-sm">
-                    ₹{resolveSellerReceivable(order).toFixed(2)}
-                  </td>
-                  <td className="ds-table-cell">
-                    <Badge
-                      variant={getStatusColor(order.status)}
-                      className="capitalize text-xs">
-                      {order.status}
-                    </Badge>
-                  </td>
-                  <td className="ds-table-cell text-center">
-                    <button
-                      onClick={() => {
-                        setSelectedOrder(normalizeOrderForModal(order));
-                        setIsOrderModalOpen(true);
-                      }}
-                      className="text-slate-600 hover:text-green-600 transition-colors p-1">
-                      <Eye className="h-4 w-4" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {safeOrders.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="text-center py-6 text-slate-600 text-xs sm:text-sm">
-                    No recent orders
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </Card>
       </div>
 
       <AnimatePresence>

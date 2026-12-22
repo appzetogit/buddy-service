@@ -635,6 +635,9 @@ export default function Customers() {
                     Phone
                   </th>
                   <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    City
+                  </th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     Orders
                   </th>
                   <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">
@@ -649,14 +652,14 @@ export default function Customers() {
                 {loading ? (
                   Array.from({ length: 6 }).map((_, i) => (
                     <tr key={i} className="animate-pulse">
-                      <td className="px-4 py-4" colSpan={7}>
+                      <td className="px-4 py-4" colSpan={8}>
                         <div className="h-10 bg-slate-100 rounded-lg" />
                       </td>
                     </tr>
                   ))
                 ) : customers.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-6 py-16 text-center">
+                    <td colSpan={8} className="px-6 py-16 text-center">
                       <div className="flex flex-col items-center gap-2">
                         <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center">
                           <Users className="w-5 h-5 text-slate-400" />
@@ -720,6 +723,11 @@ export default function Customers() {
                         <td className="px-4 py-3.5">
                           <span className="text-sm text-slate-700">
                             {customer.phone || "—"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <span className="text-sm text-slate-700">
+                            {customer.city || "—"}
                           </span>
                         </td>
                         <td className="px-4 py-3.5">

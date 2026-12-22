@@ -8,6 +8,7 @@ import { env } from '../../shared/env.js';
 import { createDefaultAdminState } from '../data/defaultAdminState.js';
 import { Admin } from '../models/Admin.js';
 import { User } from '../../user/models/User.js';
+import { customerCity } from '../../../../utils/customerCity.js';
 import { UserWallet } from '../../user/models/UserWallet.js';
 import { WalletTransaction } from '../../driver/models/WalletTransaction.js';
 import { AdminBusinessSetting } from '../models/AdminBusinessSetting.js';
@@ -1946,6 +1947,7 @@ const serializeUser = (user) => ({
   email: user.email || '',
   gender: user.gender || '',
   profileImage: user.profileImage || '',
+  city: customerCity(user.addresses),
   governmentIdProof: user.governmentIdProof || {
     type: '',
     imageUrl: '',
@@ -1969,6 +1971,8 @@ const USER_LIST_SELECT = [
   'email',
   'gender',
   'profileImage',
+  'addresses.city',
+  'addresses.isDefault',
   'governmentIdProof',
   'phone',
   'mobile',
@@ -1991,6 +1995,7 @@ const serializeUserListItem = (user, walletBalance = 0) => ({
   email: user.email || '',
   gender: user.gender || '',
   profileImage: user.profileImage || '',
+  city: customerCity(user.addresses),
   governmentIdProof: user.governmentIdProof || {
     type: '',
     imageUrl: '',

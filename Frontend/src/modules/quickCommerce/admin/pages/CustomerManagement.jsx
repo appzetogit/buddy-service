@@ -279,6 +279,7 @@ const CustomerManagement = () => {
                         <thead className="ds-table-header">
                             <tr>
                                 <th className="ds-table-header-cell">Customer</th>
+                                <th className="ds-table-header-cell">City</th>
                                 <th className="ds-table-header-cell">Activity</th>
                                 <th className="ds-table-header-cell">Total Spend</th>
                                 <th className="ds-table-header-cell">Status</th>
@@ -288,7 +289,7 @@ const CustomerManagement = () => {
                         <tbody>
                             {!loading && filteredCustomers.length === 0 ? (
                                 <tr>
-                                    <td colSpan="5" className="px-6 py-20 text-center">
+                                    <td colSpan="6" className="px-6 py-20 text-center">
                                         <div className="flex flex-col items-center gap-3">
                                             <div className="p-4 bg-gray-50 rounded-full">
                                                 <Users className="h-8 w-8 text-gray-300" />
@@ -324,6 +325,9 @@ const CustomerManagement = () => {
                                                     </div>
                                                 </div>
                                             </div>
+                                        </td>
+                                        <td className="ds-table-cell">
+                                            <span className="ds-body">{cust.city || '—'}</span>
                                         </td>
                                         <td className="ds-table-cell">
                                             <div>

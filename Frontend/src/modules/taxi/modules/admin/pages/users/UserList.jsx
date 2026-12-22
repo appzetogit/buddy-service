@@ -68,6 +68,7 @@ const UserList = () => {
           email: u.email || 'N/A',
           phone: u.mobile || 'N/A',
           profileImage: u.profileImage || '',
+          city: u.city || '',
           governmentIdProof: u.governmentIdProof || null,
           status: u.active ? 'Active' : 'Suspended',
           walletBalance: Number(u.wallet_balance || 0),
@@ -285,6 +286,7 @@ const UserList = () => {
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">User</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Gender</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Mobile</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">City</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Email</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">ID Proof</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Wallet</th>
@@ -318,6 +320,7 @@ const UserList = () => {
                   </td>
                   <td className="px-4 py-3 text-sm text-slate-700">{user.gender}</td>
                   <td className="px-4 py-3 text-sm text-slate-700">{user.phone}</td>
+                  <td className="px-4 py-3 text-sm text-slate-700">{user.city || 'N/A'}</td>
                   <td className="px-4 py-3 text-sm text-slate-700">{user.email}</td>
                   <td className="px-4 py-3 text-sm text-slate-700">
                     {user.governmentIdProof?.imageUrl ? (

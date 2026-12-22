@@ -1343,6 +1343,8 @@ export async function getTaxReportDetail(restaurantId, query = {}) {
 }
 
 // ----- Customers / Users (admin) -----
+import { customerCity } from '../../../../utils/customerCity.js';
+
 export async function getCustomers(query = {}) {
     const limit = Math.min(Math.max(parseInt(query.limit, 10) || 30, 1), 100);
     const page = Math.max(parseInt(query.page, 10) || 1, 1);
@@ -1409,6 +1411,7 @@ export async function getCustomers(query = {}) {
         email: u.email || '',
         phone: u.phone || '',
         profileImage: sanitizeUrl(u.profileImage || ''),
+        city: customerCity(u.addresses),
         countryCode: u.countryCode || '+91',
         status: u.isActive !== false,
         isActive: u.isActive !== false,
@@ -1471,6 +1474,8 @@ export async function getCustomers(query = {}) {
                                 isCodEnabled: 1,
                                 createdAt: 1,
                                 profileImage: 1,
+                                'addresses.city': 1,
+                                'addresses.isDefault': 1,
                                 totalOrder: 1,
                                 totalOrderAmount: 1
                             }
@@ -1505,7 +1510,7 @@ export async function getCustomers(query = {}) {
             .sort(sort)
             .skip(skip)
             .limit(limit)
-            .select('name email phone countryCode isVerified isActive isCodEnabled createdAt profileImage')
+            .select('name email phone countryCode isVerified isActive isCodEnabled createdAt profileImage addresses.city addresses.isDefault')
             .lean(),
         FoodUser.countDocuments(filter)
     ]);
@@ -1581,6 +1586,7 @@ export async function getCustomerById(id) {
         phone: u.phone || '',
         phoneVerified: u.isVerified === true,
         profileImage: sanitizeUrl(u.profileImage || ''),
+        city: customerCity(u.addresses),
         countryCode: u.countryCode || '+91',
         status: u.isActive !== false,
         isActive: u.isActive !== false,

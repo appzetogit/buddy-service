@@ -1,3 +1,4 @@
+import { customerCity } from '../../../utils/customerCity.js';
 import { HIDE_REFUSED, canHideOrder, hideOrder } from '../../../core/admin/hideOrder.js';
 import { buildDeliveryPhotos } from '../../food/orders/services/dropProof.util.js';
 import mongoose from 'mongoose';
@@ -2552,7 +2553,7 @@ export const getAdminCustomers = async (req, res) => {
 
   const [users, total] = await Promise.all([
     FoodUser.find(filter)
-      .select('_id name email phone profileImage isActive createdAt')
+      .select('_id name email phone profileImage isActive createdAt addresses.city addresses.isDefault')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(perPage)
@@ -2574,6 +2575,7 @@ export const getAdminCustomers = async (req, res) => {
       name: name,
       email: u.email || '',
       phone: u.phone || '',
+      city: customerCity(u.addresses),
       avatar: u.profileImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`,
       status: u.isActive === false ? 'inactive' : 'active',
       totalOrders: 0,
@@ -2639,6 +2641,7 @@ export const getAdminCustomerById = async (req, res) => {
     name: name,
     email: user.email || '',
     phone: user.phone || '',
+    city: customerCity(user.addresses),
     avatar: user.profileImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`,
     status: user.isActive === false ? 'inactive' : 'active',
     joinedDate: user.createdAt,
