@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { uploadAPI } from '@food/api';
 import { adminApi } from '../services/adminApi';
@@ -7,7 +7,7 @@ import { adminApi } from '../services/adminApi';
 const FIELDS = [
   ['Store & owner', [
     [null, 'shopName', 'Shop name'], [null, 'name', 'Owner name'], [null, 'email', 'Email'], [null, 'phone', 'Phone (login number)'],
-    [null, 'address', 'Store address'], ['shopInfo', 'alternatePhone', 'Alternate phone'], ['shopInfo', 'supportEmail', 'Support email'],
+    [null, 'address', 'Store address'], [null, 'lat', 'Latitude'], [null, 'lng', 'Longitude'], ['shopInfo', 'zoneId', 'Service zone', 'zone'], ['shopInfo', 'alternatePhone', 'Alternate phone'], ['shopInfo', 'supportEmail', 'Support email'],
     ['shopInfo', 'openingHours', 'Opening hours (9:00 AM - 10:00 PM)'], ['shopInfo', 'shopImage', 'Shop image', 'image'],
   ]],
   ['Bank & UPI', [
@@ -30,6 +30,7 @@ const initial = (seller, section, key) => {
   if (key === 'name') return seller.ownerName || '';
   if (key === 'phone') return seller.phone || '';
   if (key === 'address') return seller.location || '';
+  if (key === 'lat' || key === 'lng') return seller[key] === undefined || seller[key] === null ? '' : String(seller[key]);
   const v = seller[section]?.[key];
   if (key.endsWith('Expiry')) return v ? String(v).slice(0, 10) : '';
   return v ?? '';
@@ -42,6 +43,13 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
     return f;
   });
   const [busy, setBusy] = useState(false);
+  const [zones, setZones] = useState([]);
+  useEffect(() => {
+    adminApi.getZones({ limit: 1000 }).then((r) => {
+      const d = r?.data?.data || r?.data?.result || r?.data || {};
+      setZones(Array.isArray(d) ? d : d.zones || d.items || []);
+    }).catch(() => {});
+  }, []);
   const set = (id, v) => setForm((p) => ({ ...p, [id]: v }));
 
   const pick = async (id, file, allowPdf) => {
@@ -67,7 +75,17 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
       const v = form[`${s || ''}.${k}`];
       if (v === initial(seller, s, k)) return; // send only what changed
       if (s) body[s][k] = v; else body[k] = v;
+      if (k === 'zoneId') {
+        const z = zones.find((x) => String(x._id || x.id) === String(v));
+        body.shopInfo.zoneName = z?.name || z?.zoneName || '';
+        body.shopInfo.zoneSource = v ? 'quick' : '';
+      }
     }));
+    // The location is only saved as a pair, so send both numbers whenever one of them changed.
+    if (body.lat !== undefined || body.lng !== undefined) {
+      body.lat = form['.lat'];
+      body.lng = form['.lng'];
+    }
     if (Object.values(body).every((v) => (typeof v === 'object' ? !Object.keys(v).length : false))) {
       toast.info('Nothing changed');
       return;
@@ -102,7 +120,14 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
                   return (
                     <label key={id} className="block text-xs font-semibold text-slate-600">
                       {label}
-                      {kind === 'bool' ? (
+                      {kind === 'zone' ? (
+                        <select className={input} value={String(form[id] || '')} onChange={(e) => set(id, e.target.value)}>
+                          <option value="">{seller.zoneName ? `Keep current (${seller.zoneName})` : 'Not set'}</option>
+                          {zones.map((z) => (
+                            <option key={z._id || z.id} value={z._id || z.id}>{z.name || z.zoneName}</option>
+                          ))}
+                        </select>
+                      ) : kind === 'bool' ? (
                         <select className={input} value={String(!!form[id])} onChange={(e) => set(id, e.target.value === 'true')}>
                           <option value="false">No</option><option value="true">Yes</option>
                         </select>

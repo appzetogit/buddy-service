@@ -19,7 +19,6 @@ import Card from '@shared/components/ui/Card';
 import Badge from '@shared/components/ui/Badge';
 import { adminApi } from '../services/adminApi';
 import BusinessCategoriesEditor from '../components/BusinessCategoriesEditor';
-import SellerEditModal from '../components/SellerEditModal';
 import { formatOpeningHoursAMPM } from '@shared/utils/timeFormat';
 import PartnerAgreement from "@food/components/admin/PartnerAgreement"
 import VerificationChecklist from "@shared/components/VerificationChecklist"
@@ -48,7 +47,6 @@ const SellerDetail = () => {
   const navigate = useNavigate();
   const [seller, setSeller] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [editing, setEditing] = useState(false);
 
   const loadSeller = async () => {
     setIsLoading(true);
@@ -150,16 +148,6 @@ const SellerDetail = () => {
             </p>
           </div>
         </div>
-
-        {seller && (
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-bold uppercase tracking-[0.22em] text-white"
-          >
-            Edit profile
-          </button>
-        )}
 
         <button
           type="button"
@@ -449,9 +437,6 @@ const SellerDetail = () => {
             </Card>
           </div>
         </div>
-      )}
-      {editing && seller && (
-        <SellerEditModal seller={seller} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); loadSeller(); }} />
       )}
     </div>
   );

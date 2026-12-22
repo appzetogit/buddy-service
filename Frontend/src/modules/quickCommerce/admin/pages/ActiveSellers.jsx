@@ -9,6 +9,7 @@ import {
   HiOutlineEye,
   HiOutlineMagnifyingGlass,
   HiOutlineMapPin,
+  HiOutlinePencilSquare,
   HiOutlinePhone,
 } from 'react-icons/hi2';
 import { useNavigate } from 'react-router-dom';
@@ -16,6 +17,7 @@ import { toast } from 'sonner';
 import Card from '@shared/components/ui/Card';
 import Badge from '@shared/components/ui/Badge';
 import { adminApi } from '../services/adminApi';
+import SellerEditModal from '../components/SellerEditModal';
 import { DocStatusFilter, DocStatusTag, useVerificationChanged } from "@shared/components/DocStatus"
 
 const formatDate = (value) => {
@@ -47,6 +49,7 @@ const ActiveSellers = () => {
   const [sellers, setSellers] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [editingSeller, setEditingSeller] = useState(null);
 
   const loadActiveSellers = async () => {
     setIsLoading(true);
@@ -294,6 +297,7 @@ const ActiveSellers = () => {
                         </span>
                       </td>
                       <td className="px-4 py-4 text-right">
+                        <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
                           title="View seller"
@@ -303,6 +307,16 @@ const ActiveSellers = () => {
                         >
                           <HiOutlineEye className="h-5 w-5" />
                         </button>
+                        <button
+                          type="button"
+                          title="Edit seller"
+                          aria-label={`Edit ${seller.shopName || 'seller'}`}
+                          onClick={() => setEditingSeller(seller)}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 border border-slate-200 transition hover:bg-blue-50 hover:text-blue-600"
+                        >
+                          <HiOutlinePencilSquare className="h-5 w-5" />
+                        </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -323,6 +337,9 @@ const ActiveSellers = () => {
           </table>
         </div>
       </Card>
+      {editingSeller && (
+        <SellerEditModal seller={editingSeller} onClose={() => setEditingSeller(null)} onSaved={() => { setEditingSeller(null); loadActiveSellers(); }} />
+      )}
     </div>
   );
 };

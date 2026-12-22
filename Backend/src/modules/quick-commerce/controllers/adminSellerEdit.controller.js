@@ -11,7 +11,7 @@ const SECTIONS = {
   bankInfo: ['bankName', 'accountHolderName', 'accountNumber', 'ifscCode', 'accountType', 'upiId', 'upiQrImage'],
   documents: ['panNumber', 'gstRegistered', 'gstNumber', 'gstLegalName', 'fssaiNumber', 'fssaiExpiry', 'fssaiImage',
     'medicalLicenseNumber', 'medicalLicenseExpiry', 'medicalLicenseImage', 'shopLicenseNumber', 'shopLicenseExpiry', 'shopLicenseImage'],
-  shopInfo: ['businessType', 'alternatePhone', 'supportEmail', 'openingHours', 'shopImage'],
+  shopInfo: ['businessType', 'alternatePhone', 'supportEmail', 'openingHours', 'shopImage', 'zoneId', 'zoneName', 'zoneSource'],
 };
 
 /** Pure: turns the admin's form body into a flat `$set` map, or throws Error(message) for bad input. */
@@ -50,6 +50,13 @@ export const buildAdminSellerSet = (body = {}) => {
       } else if (URL_FIELDS.has(key)) {
         val = txt(val);
         if (val && !/^(https?:\/\/|\/uploads\/)/i.test(val)) throw new Error(`${key} must be an uploaded file link`);
+      } else if (key === 'zoneId') {
+        val = txt(val);
+        if (val && !mongoose.isValidObjectId(val)) throw new Error('Zone is not valid');
+        val = val || null;
+      } else if (key === 'zoneSource') {
+        val = txt(val).toLowerCase();
+        if (!['', 'quick', 'food'].includes(val)) throw new Error('Zone source is not valid');
       } else val = txt(val);
       set[`${section}.${key}`] = val;
     }
