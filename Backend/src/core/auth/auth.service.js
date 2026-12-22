@@ -22,7 +22,8 @@ import { FoodRefreshToken } from "../refreshTokens/refreshToken.model.js";
 import { ValidationError, AuthError } from "./errors.js";
 import { config } from "../../config/env.js";
 import { logger } from "../../utils/logger.js";
-import { sendAdminResetOtpEmail } from "../../utils/email.js";
+import { sendAdminResetOtpEmail, sendAdminLoginCodeEmail } from "../../utils/email.js";
+import { AdminLoginOtp } from "../admin/adminLoginOtp.model.js";
 import { resolveAdminAccess, buildAccessProfile } from "../admin/adminAccess.service.js";
 import mongoose from "mongoose";
 import {
@@ -290,6 +291,134 @@ export const adminLogin = async (email, password, { loginAs } = {}) => {
     }
   }
 
+  // Password is right: the session is only issued after the 4-digit code sent to this admin's email.
+  return startAdminLoginChallenge(admin);
+};
+
+const LOGIN_CODE_MINUTES = 5;
+const LOGIN_CODE_MAX_TRIES = 5;
+const LOGIN_CODE_MAX_RESENDS = 3;
+const LOGIN_CODE_RESEND_GAP_MS = 30 * 1000;
+const LOGIN_CODE_MAX_STARTS = 6; // new codes per admin per 15 minutes
+
+const hashLoginCode = (challengeId, code) =>
+  crypto.createHash("sha256").update(`${challengeId}:${code}:${config.jwtAccessSecret}`).digest("hex");
+
+const maskEmail = (email) => {
+  const [name = "", domain = ""] = String(email || "").split("@");
+  return `${name.slice(0, 2)}${"*".repeat(Math.max(1, Math.min(name.length - 2, 6)))}@${domain}`;
+};
+
+const newLoginCode = () =>
+  config.useDefaultOtp ? "1234" : String(crypto.randomInt(0, 10000)).padStart(4, "0");
+
+/** Make a fresh 4-digit code for `challenge`, store its hash and email it. */
+const sendLoginCode = async (admin, challenge) => {
+  const code = newLoginCode();
+  challenge.codeHash = hashLoginCode(challenge.challengeId, code);
+  challenge.expiresAt = new Date(Date.now() + LOGIN_CODE_MINUTES * 60 * 1000);
+  challenge.attempts = 0;
+  challenge.lastSentAt = new Date();
+  await challenge.save();
+
+  if (config.useDefaultOtp) logger.info(`Admin login code for ${admin.email}: ${code}`);
+  const sent = await sendAdminLoginCodeEmail({
+    to: admin.email,
+    name: admin.name,
+    code,
+    minutes: LOGIN_CODE_MINUTES,
+  });
+  if (!sent && !config.useDefaultOtp) {
+    await AdminLoginOtp.deleteOne({ _id: challenge._id });
+    throw new AuthError("Could not send the sign-in code to your email. Please try again.");
+  }
+};
+
+const startAdminLoginChallenge = async (admin) => {
+  const since = new Date(Date.now() - 15 * 60 * 1000);
+  const recent = await AdminLoginOtp.countDocuments({ adminId: admin._id, createdAt: { $gte: since } });
+  if (recent >= LOGIN_CODE_MAX_STARTS) {
+    throw new AuthError("Too many sign-in attempts. Please wait a few minutes and try again.");
+  }
+  const challenge = new AdminLoginOtp({
+    adminId: admin._id,
+    challengeId: crypto.randomBytes(24).toString("hex"),
+    codeHash: "pending",
+    expiresAt: new Date(Date.now() + LOGIN_CODE_MINUTES * 60 * 1000),
+  });
+  await sendLoginCode(admin, challenge);
+  return {
+    requiresOtp: true,
+    challengeId: challenge.challengeId,
+    email: maskEmail(admin.email),
+    expiresInSeconds: LOGIN_CODE_MINUTES * 60,
+    otpLength: 4,
+  };
+};
+
+/** The same wrong-code answer for every failure so a probe learns nothing. */
+const BAD_CODE = "That code is not correct or has expired. Sign in again to get a new one.";
+
+export const adminResendLoginCode = async (challengeId) => {
+  const challenge = await AdminLoginOtp.findOne({ challengeId: String(challengeId || "") });
+  if (!challenge || challenge.expiresAt < new Date()) throw new AuthError(BAD_CODE);
+  if (Date.now() - new Date(challenge.lastSentAt).getTime() < LOGIN_CODE_RESEND_GAP_MS) {
+    throw new ValidationError("Please wait a few seconds before asking for a new code.");
+  }
+  if (challenge.resends >= LOGIN_CODE_MAX_RESENDS) {
+    await AdminLoginOtp.deleteOne({ _id: challenge._id });
+    throw new AuthError("Too many new codes asked. Sign in again.");
+  }
+  const admin = await Admin.findById(challenge.adminId);
+  if (!admin) throw new AuthError(BAD_CODE);
+  challenge.resends += 1;
+  await sendLoginCode(admin, challenge);
+  return {
+    challengeId: challenge.challengeId,
+    email: maskEmail(admin.email),
+    expiresInSeconds: LOGIN_CODE_MINUTES * 60,
+  };
+};
+
+export const adminVerifyLoginCode = async (challengeId, code) => {
+  const digits = String(code || "").replace(/\D/g, "");
+  const challenge = await AdminLoginOtp.findOne({ challengeId: String(challengeId || "") });
+  if (!challenge || challenge.expiresAt < new Date()) throw new AuthError(BAD_CODE);
+  if (challenge.attempts >= LOGIN_CODE_MAX_TRIES) {
+    await AdminLoginOtp.deleteOne({ _id: challenge._id });
+    throw new AuthError(BAD_CODE);
+  }
+
+  const given = Buffer.from(hashLoginCode(challenge.challengeId, digits));
+  const real = Buffer.from(challenge.codeHash);
+  const ok = digits.length === 4 && given.length === real.length && crypto.timingSafeEqual(given, real);
+  if (!ok) {
+    await AdminLoginOtp.updateOne({ _id: challenge._id }, { $inc: { attempts: 1 } });
+    throw new AuthError(BAD_CODE);
+  }
+
+  // One use only.
+  const used = await AdminLoginOtp.findOneAndDelete({ _id: challenge._id });
+  if (!used) throw new AuthError(BAD_CODE);
+
+  const admin = await Admin.findById(challenge.adminId);
+  if (
+    !admin ||
+    admin.isActive === false ||
+    admin.active === false ||
+    String(admin.status || "").toLowerCase() === "inactive"
+  ) {
+    throw new AuthError("Admin account is inactive");
+  }
+  if (admin.adminRoleId) {
+    const access = await resolveAdminAccess(admin._id);
+    if (access.kind !== "employee") throw new AuthError("Your role is inactive. Contact the administrator.");
+  }
+  await Admin.updateOne({ _id: admin._id }, { lastLogin: new Date() });
+  return issueAdminSession(admin);
+};
+
+const issueAdminSession = async (admin) => {
   const payload = {
     userId: admin._id.toString(),
     role: admin.role,

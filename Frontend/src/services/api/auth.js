@@ -10,6 +10,8 @@ const AUTH = {
   USER_REQUEST_OTP: "/food/auth/user/request-otp",
   USER_VERIFY_OTP: "/food/auth/user/verify-otp",
   ADMIN_LOGIN: "/auth/admin/login",
+  ADMIN_LOGIN_VERIFY: "/auth/admin/login/verify-otp",
+  ADMIN_LOGIN_RESEND: "/auth/admin/login/resend-otp",
   RESTAURANT_REQUEST_OTP: "/food/auth/restaurant/request-otp",
   RESTAURANT_VERIFY_OTP: "/food/auth/restaurant/verify-otp",
   DELIVERY_REQUEST_OTP: "/food/auth/delivery/request-otp",
@@ -129,6 +131,15 @@ export function adminLogin(email, password, loginAs) {
     password: passwordStr,
     ...(loginAs ? { loginAs } : {}),
   });
+}
+
+/** Step 2 of the admin sign-in: the 4-digit code that was emailed. */
+export function adminVerifyLoginCode(challengeId, otp) {
+  return apiClient.post(AUTH.ADMIN_LOGIN_VERIFY, { challengeId, otp: String(otp || "") });
+}
+
+export function adminResendLoginCode(challengeId) {
+  return apiClient.post(AUTH.ADMIN_LOGIN_RESEND, { challengeId });
 }
 
 /**

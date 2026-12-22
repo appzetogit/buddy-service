@@ -3,6 +3,8 @@ import {
     requestUserOtpController,
     verifyUserOtpController,
     adminLoginController,
+    adminVerifyLoginCodeController,
+    adminResendLoginCodeController,
     refreshTokenController,
     requestRestaurantOtpController,
     verifyRestaurantOtpController,
@@ -36,6 +38,8 @@ router.post('/delivery/verify-otp', authRateLimiter, verifyDeliveryOtpController
 
 // Admin login
 router.post('/admin/login', authRateLimiter, adminLoginController);
+router.post('/admin/login/verify-otp', authRateLimiter, adminVerifyLoginCodeController);
+router.post('/admin/login/resend-otp', authRateLimiter, adminResendLoginCodeController);
 
 // Admin forgot password (no auth required)
 router.post('/admin/forgot-password/request-otp', authRateLimiter, requestAdminForgotPasswordOtpController);

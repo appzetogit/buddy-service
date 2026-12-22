@@ -2,6 +2,8 @@ import {
   requestUserOtp,
   verifyUserOtpAndLogin,
   adminLogin,
+  adminVerifyLoginCode,
+  adminResendLoginCode,
   refreshAccessToken,
   requestRestaurantOtp,
   verifyRestaurantOtpAndLogin,
@@ -65,7 +67,26 @@ export const adminLoginController = async (req, res, next) => {
   try {
     const { email, password, loginAs } = validateAdminLoginDto(req.body);
     const result = await adminLogin(email, password, { loginAs });
+    return sendResponse(res, 200, result.requiresOtp ? "Code sent to your email" : "Admin login successful", result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const adminVerifyLoginCodeController = async (req, res, next) => {
+  try {
+    const { challengeId, otp } = req.body || {};
+    const result = await adminVerifyLoginCode(challengeId, otp);
     return sendResponse(res, 200, "Admin login successful", result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const adminResendLoginCodeController = async (req, res, next) => {
+  try {
+    const result = await adminResendLoginCode((req.body || {}).challengeId);
+    return sendResponse(res, 200, "A new code was sent to your email", result);
   } catch (error) {
     next(error);
   }

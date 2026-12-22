@@ -36,6 +36,65 @@ export default function AdminLogin() {
       .catch(() => {})
   }, [])
 
+  // Step 2: the 4-digit code that was emailed after the password was accepted.
+  const [challenge, setChallenge] = useState(null)
+  const [code, setCode] = useState("")
+  const [cooldown, setCooldown] = useState(0)
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000)
+    return () => clearTimeout(t)
+  }, [cooldown])
+
+  const finishLogin = (data) => {
+    const accessToken = data.accessToken
+    const adminUser = data.user || data.admin
+    const refreshToken = data.refreshToken ?? null
+    if (!accessToken || !adminUser || !refreshToken) {
+      throw new Error("Invalid response from server")
+    }
+    setAuthData("admin", accessToken, adminUser, refreshToken)
+    toast.success(adminUser?.access?.isEmployee ? `Welcome, ${adminUser.name || "team member"}` : "Welcome, Administrator")
+    // An employee lands on the first page their role allows.
+    navigate(firstAllowedPath() || "/admin/food", { replace: true })
+  }
+
+  const handleVerify = async (e) => {
+    e.preventDefault()
+    if (code.length !== 4 || submitting.current) return
+    submitting.current = true
+    setLoading(true)
+    try {
+      const response = await adminAPI.verifyLoginCode(challenge.challengeId, code)
+      finishLogin(response?.data?.data || response?.data || {})
+    } catch (err) {
+      setCode("")
+      toast.error(err?.response?.data?.message || err?.message || "Could not verify the code")
+    } finally {
+      setLoading(false)
+      submitting.current = false
+    }
+  }
+
+  const handleResend = async () => {
+    if (cooldown > 0 || submitting.current) return
+    try {
+      await adminAPI.resendLoginCode(challenge.challengeId)
+      setCode("")
+      setCooldown(30)
+      toast.success("A new code was sent to your email")
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Could not send a new code")
+    }
+  }
+
+  const backToPassword = () => {
+    setChallenge(null)
+    setCode("")
+    setPassword("")
+  }
+
   const handleLogin = async (e) => {
     e.preventDefault()
     if (!email || !password) {
@@ -50,18 +109,14 @@ export default function AdminLogin() {
       const response = await adminAPI.login(email.trim(), password, loginAs)
       const data = response?.data?.data || response?.data || {}
 
-      const accessToken = data.accessToken
-      const adminUser = data.user || data.admin
-      const refreshToken = data.refreshToken ?? null
-
-      if (!accessToken || !adminUser || !refreshToken) {
-        throw new Error("Invalid response from server")
+      if (data.requiresOtp && data.challengeId) {
+        setChallenge(data)
+        setCode("")
+        setCooldown(30)
+        toast.success("We sent a 4-digit code to your email")
+        return
       }
-
-      setAuthData("admin", accessToken, adminUser, refreshToken)
-      toast.success(adminUser?.access?.isEmployee ? `Welcome, ${adminUser.name || "team member"}` : "Welcome, Administrator")
-      // An employee lands on the first page their role allows.
-      navigate(firstAllowedPath() || "/admin/food", { replace: true })
+      finishLogin(data)
     } catch (err) {
       const msg =
         err?.response?.data?.message || err?.message || "Login failed. Check your credentials."
@@ -144,7 +199,55 @@ export default function AdminLogin() {
               Authorized access only. Use your admin credentials.
             </p>
 
-            <form onSubmit={handleLogin} className="space-y-5">
+            {challenge ? (
+              <form onSubmit={handleVerify} className="space-y-5">
+                <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 text-sm text-foreground">
+                  <p className="font-semibold mb-1">Check your email</p>
+                  <p className="text-muted-foreground">
+                    We sent a 4-digit code to <span className="font-semibold text-foreground">{challenge.email}</span>. It is valid for {Math.round((challenge.expiresInSeconds || 300) / 60)} minutes.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="admin-code" className="text-sm font-semibold text-foreground">
+                    Verification code
+                  </label>
+                  <input
+                    id="admin-code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    maxLength={4}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                    placeholder="• • • •"
+                    className="w-full h-14 rounded-xl border border-border bg-white text-center text-2xl font-bold tracking-[0.6em] text-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading || code.length !== 4}
+                  className="w-full h-12 sm:h-14 flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/90 disabled:opacity-60 text-primary-foreground font-semibold text-base shadow-lg shadow-primary/25 transition-all active:scale-[0.99]"
+                >
+                  {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <span>Verify and sign in</span>}
+                </button>
+                <div className="flex items-center justify-between text-sm">
+                  <button type="button" onClick={backToPassword} className="font-semibold text-muted-foreground hover:text-foreground">
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResend}
+                    disabled={cooldown > 0}
+                    className="font-semibold text-primary hover:underline disabled:opacity-50 disabled:no-underline"
+                  >
+                    {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
+                  </button>
+                </div>
+              </form>
+            ) : null}
+
+            <form onSubmit={handleLogin} className={`space-y-5 ${challenge ? "hidden" : ""}`}>
               <div className="space-y-2">
                 <label htmlFor="admin-login-as" className="text-sm font-semibold text-foreground">
                   Sign in as

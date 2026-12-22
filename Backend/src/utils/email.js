@@ -72,6 +72,55 @@ const escapeHtml = (v) =>
     String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /**
+ * Sign-in code for the admin panel (two-step login). Plain, fixed layout: greeting, the code, how long it lasts.
+ * @returns {Promise<boolean>} true if sent
+ */
+export async function sendAdminLoginCodeEmail({ to, name, code, minutes = 5 }) {
+    const trans = getTransporter();
+    if (!trans) {
+        logger.warn('Admin login code email skipped: SMTP not configured');
+        return false;
+    }
+    const from = config.emailFrom || config.emailUser;
+    const digits = String(code).split('').map((d) => `<span style="display:inline-block;width:46px;height:56px;line-height:56px;margin:0 4px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;font-size:30px;font-weight:700;color:#166534;text-align:center;">${d}</span>`).join('');
+    const who = String(name || '').trim();
+    const html = `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:24px 12px;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;">
+    <tr><td style="background:#16a34a;padding:18px 24px;color:#ffffff;font-size:18px;font-weight:700;">Sooper Buddy &middot; Admin Panel</td></tr>
+    <tr><td style="padding:28px 24px 8px;">
+      <p style="margin:0 0 6px;font-size:16px;">Hello${who ? ` ${escapeHtml(who)}` : ''},</p>
+      <p style="margin:0 0 20px;font-size:14px;color:#4b5563;line-height:1.5;">Use this code to finish signing in to the admin panel.</p>
+      <div style="text-align:center;margin:8px 0 20px;">${digits}</div>
+      <p style="margin:0 0 6px;font-size:14px;color:#374151;text-align:center;">This code is valid for <b>${minutes} minutes</b> and can be used once.</p>
+    </td></tr>
+    <tr><td style="padding:12px 24px 24px;">
+      <p style="margin:0;font-size:12px;color:#6b7280;line-height:1.5;background:#fef3c7;border-radius:8px;padding:10px 12px;">Never share this code with anyone. If you did not try to sign in, ignore this email and change your password.</p>
+    </td></tr>
+    <tr><td style="padding:14px 24px;border-top:1px solid #e5e7eb;font-size:11px;color:#9ca3af;text-align:center;">This is an automated message from Sooper Buddy. Please do not reply.</td></tr>
+  </table>
+</body>
+</html>`;
+    const text = `Sooper Buddy Admin Panel\n\nYour sign-in code: ${code}\n\nValid for ${minutes} minutes, single use. Never share this code. If you did not try to sign in, ignore this email and change your password.`;
+    try {
+        await trans.sendMail({
+            from: typeof from === 'string' && from.includes('<') ? from : `Sooper Buddy <${from}>`,
+            to,
+            subject: `${code} is your Sooper Buddy admin sign-in code`,
+            text,
+            html
+        });
+        logger.info(`Admin login code email sent to ${to}`);
+        return true;
+    } catch (err) {
+        logger.error(`Failed to send admin login code to ${to}:`, err.message);
+        return false;
+    }
+}
+
+/**
  * Login details for a new (or password-reset) admin employee. The password is the one the main
  * admin set; the employee is asked to change it after the first sign-in.
  * @returns {Promise<boolean>} true if sent

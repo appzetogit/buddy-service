@@ -232,6 +232,8 @@ export const adminAPI = {
   getSidebarBadges: (params = {}) =>
     apiClient.get("/food/admin/sidebar-badges", { params, contextModule: "admin" }),
   login: (email, password, loginAs) => authService.adminLogin(email, password, loginAs),
+  verifyLoginCode: (challengeId, otp) => authService.adminVerifyLoginCode(challengeId, otp),
+  resendLoginCode: (challengeId) => authService.adminResendLoginCode(challengeId),
   /** Public: the roles shown on the admin login page ("sign in as"). */
   getLoginRoles: () => apiClient.get("/auth/admin/login-roles"),
   /** Signed-in admin's own access (employees: role, pages, zones). */
