@@ -274,6 +274,8 @@ const SetPrices = ({ mode }) => {
   const [zones, setZones] = useState([]);
   const [vehicleTypes, setVehicleTypes] = useState([]);
   const [formData, setFormData] = useState(initialFormState);
+  // Create form only: the zones this price is for (tick several). ALL_ZONES_OPTION_VALUE = one global rule.
+  const [zoneIds, setZoneIds] = useState([]);
   const [showHowItWorks, setShowHowItWorks] = useState(false);
   const selectedVehicleType = React.useMemo(
     () => vehicleTypes.find((vehicle) => String(vehicle._id || vehicle.id) === String(formData.vehicle_type || '')) || null,
@@ -414,7 +416,7 @@ const SetPrices = ({ mode }) => {
 
   const handleSave = async (e) => {
     if(e) e.preventDefault();
-    if (!formData.zone_id) { alert("Zone is required."); return; }
+    if (editingId ? !formData.zone_id : zoneIds.length === 0) { alert("Select at least one zone."); return; }
     if (!formData.vehicle_type) { alert("Vehicle Type is required."); return; }
     if (normalizePaymentTypes(formData.payment_type).length === 0) { alert("At least one payment type is required."); return; }
     
@@ -468,19 +470,45 @@ const SetPrices = ({ mode }) => {
         service_location_id: isAllZonesSelection(formData.zone_id) ? null : (formData.service_location_id || null),
       };
 
-      const method = editingId ? 'PATCH' : 'POST';
-      const url = editingId ? `${baseUrl}/types/set-prices/${editingId}` : `${baseUrl}/types/set-prices`;
-      const res = await fetch(url, {
-        method,
-        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(basePayload)
-      });
-      const data = await res.json();
-      if (data.success) {
+      const post = async (zoneId) => {
+        const isAll = isAllZonesSelection(zoneId);
+        const zoneName = isAll ? 'All Zones' : (zones.find((z) => String(z._id || z.id) === String(zoneId))?.name || 'zone');
+        const body = editingId
+          ? basePayload
+          : {
+            ...basePayload,
+            zone_id: isAll ? null : zoneId,
+            service_location_id: isAll
+              ? null
+              : (zones.find((z) => String(z._id || z.id) === String(zoneId))?.service_location_id?._id
+                || zones.find((z) => String(z._id || z.id) === String(zoneId))?.service_location_id
+                || formData.service_location_id
+                || null),
+          };
+        const url = editingId ? `${baseUrl}/types/set-prices/${editingId}` : `${baseUrl}/types/set-prices`;
+        const res = await fetch(url, {
+          method: editingId ? 'PATCH' : 'POST',
+          headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        return { ok: Boolean(data.success), zoneName, message: data.message };
+      };
+
+      // Create: one rule per ticked zone (or a single global rule for "All Zones"). Edit: the one rule being edited.
+      const targets = editingId ? [formData.zone_id] : (zoneIds.includes(ALL_ZONES_OPTION_VALUE) ? [ALL_ZONES_OPTION_VALUE] : zoneIds);
+      const failed = [];
+      for (const target of targets) {
+        const r = await post(target);
+        if (!r.ok) failed.push(`${r.zoneName}: ${r.message || 'failed'}`);
+      }
+      if (failed.length === 0) {
         navigate('/admin/pricing/set-price', {
           state: { refreshAt: Date.now() },
         });
-      } else alert(data.message || "Failed to save");
+      } else {
+        alert(`Saved for ${targets.length - failed.length} of ${targets.length} zone(s). Not saved:\n${failed.join('\n')}`);
+      }
     } catch (error) { console.error(error); } finally { setSaving(false); }
   };
 
@@ -816,18 +844,51 @@ const SetPrices = ({ mode }) => {
                      {/* Top Section */}
                      <div>
                         <label className={labelClass}>Zone <span className="text-rose-500">*</span></label>
-                        <div className="relative">
-                           <select required className={inputClass + " appearance-none cursor-pointer"} value={formData.zone_id} onChange={e => setFormData(p=>({...p, zone_id: e.target.value}))}>
-                              <option value="">Select Zone</option>
-                              <option value={ALL_ZONES_OPTION_VALUE}>All Zones</option>
-                              {zones.map(z => <option key={z._id || z.id} value={z._id || z.id}>{z.name}</option>)}
-                           </select>
-                           <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                        </div>
-                        {isAllZonesSelection(formData.zone_id) && (
-                          <p className="mt-2 text-xs font-medium text-slate-400">
-                            Saving with <span className="font-bold text-slate-600">All Zones</span> creates one global pricing rule for this vehicle type that applies when a zone-specific rule is not set.
-                          </p>
+                        {editingId ? (
+                          <>
+                            <div className="relative">
+                               <select required className={inputClass + " appearance-none cursor-pointer"} value={formData.zone_id} onChange={e => setFormData(p=>({...p, zone_id: e.target.value}))}>
+                                  <option value="">Select Zone</option>
+                                  <option value={ALL_ZONES_OPTION_VALUE}>All Zones</option>
+                                  {zones.map(z => <option key={z._id || z.id} value={z._id || z.id}>{z.name}</option>)}
+                               </select>
+                               <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                            </div>
+                            {isAllZonesSelection(formData.zone_id) && (
+                              <p className="mt-2 text-xs font-medium text-slate-400">
+                                This is the <span className="font-bold text-slate-600">All Zones</span> rule: it applies in every zone that has no zone-specific rule for this vehicle type.
+                              </p>
+                            )}
+                          </>
+                        ) : (
+                          <div className="rounded-xl border border-slate-200 bg-white p-2 space-y-1 max-h-48 overflow-y-auto">
+                            <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={zoneIds.includes(ALL_ZONES_OPTION_VALUE)}
+                                onChange={(e) => setZoneIds(e.target.checked ? [ALL_ZONES_OPTION_VALUE] : [])}
+                              />
+                              All Zones (one rule for every zone)
+                            </label>
+                            {zones.map((z) => {
+                              const zid = String(z._id || z.id);
+                              const all = zoneIds.includes(ALL_ZONES_OPTION_VALUE);
+                              return (
+                                <label key={zid} className={`flex items-center gap-2 text-xs cursor-pointer ${all ? 'opacity-40' : ''}`}>
+                                  <input
+                                    type="checkbox"
+                                    disabled={all}
+                                    checked={zoneIds.includes(zid)}
+                                    onChange={(e) => setZoneIds((prev) => (e.target.checked ? [...prev, zid] : prev.filter((x) => x !== zid)))}
+                                  />
+                                  {z.name}
+                                </label>
+                              );
+                            })}
+                            <p className="pt-1 text-[11px] font-medium text-slate-400">
+                              Tick only the zones where this vehicle should show. Each ticked zone gets its own copy of this price.
+                            </p>
+                          </div>
                         )}
                      </div>
                      <div>
