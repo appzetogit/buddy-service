@@ -16,14 +16,9 @@ import { getOrLoadCachedValue } from '../shared/cache.js';
  * old behaviour instead of an empty map.
  */
 
-const DIRECTIONS_URL = 'https://maps.googleapis.com/maps/api/directions/json';
+const ROUTES_URL = 'https://routes.googleapis.com/directions/v2:computeRoutes';
 const OSRM_URL = 'https://router.project-osrm.org/route/v1/driving';
 const REQUEST_TIMEOUT_MS = 6000;
-
-const toCoordinateString = (coordinates = []) => {
-  const [lng, lat] = coordinates;
-  return `${Number(lat)},${Number(lng)}`;
-};
 
 const isUsableCoordinate = (coordinates) =>
   Array.isArray(coordinates) &&
@@ -48,34 +43,51 @@ const fetchWithTimeout = async (url) => {
   }
 };
 
+const latLng = (coordinates = []) => ({
+  location: { latLng: { latitude: Number(coordinates[1]), longitude: Number(coordinates[0]) } },
+});
+
+/// Google Routes API: the legacy Directions API is not enabled on this
+/// project, so calling it always fell through to OSRM (wrong km and time).
+/// Traffic-aware so the time matches what Google Maps shows.
 const fromGoogle = async ({ pickupCoords, dropCoords, stopCoords }) => {
   const key = env.googleMapsApiKey;
   if (!key) return null;
 
-  const params = new URLSearchParams({
-    origin: toCoordinateString(pickupCoords),
-    destination: toCoordinateString(dropCoords),
-    key,
-  });
-
-  if (stopCoords.length) {
-    params.set('waypoints', stopCoords.map(toCoordinateString).join('|'));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let body = null;
+  try {
+    const response = await fetch(ROUTES_URL, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': key,
+        'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline',
+      },
+      body: JSON.stringify({
+        origin: latLng(pickupCoords),
+        destination: latLng(dropCoords),
+        intermediates: stopCoords.map(latLng),
+        travelMode: 'DRIVE',
+        routingPreference: 'TRAFFIC_AWARE',
+      }),
+    });
+    body = response.ok ? await response.json() : null;
+  } catch {
+    body = null;
+  } finally {
+    clearTimeout(timer);
   }
 
-  const body = await fetchWithTimeout(`${DIRECTIONS_URL}?${params.toString()}`);
-  const route = body?.status === 'OK' ? body.routes?.[0] : null;
-  if (!route?.overview_polyline?.points) return null;
-
-  // A route with waypoints comes back as one leg per hop, so the totals are a
-  // sum rather than legs[0].
-  const legs = Array.isArray(route.legs) ? route.legs : [];
-  const distanceMeters = legs.reduce((total, leg) => total + Number(leg?.distance?.value || 0), 0);
-  const durationSeconds = legs.reduce((total, leg) => total + Number(leg?.duration?.value || 0), 0);
+  const route = body?.routes?.[0];
+  if (!route?.polyline?.encodedPolyline) return null;
 
   return {
-    polyline: route.overview_polyline.points,
-    distanceMeters,
-    durationMinutes: durationSeconds / 60,
+    polyline: route.polyline.encodedPolyline,
+    distanceMeters: Number(route.distanceMeters || 0),
+    durationMinutes: parseFloat(route.duration || '0') / 60,
     provider: 'google',
   };
 };
