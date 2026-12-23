@@ -11,7 +11,7 @@ import { config } from '../../../../config/env.js';
 import { addOrderJob } from '../../../../queues/producers/order.producer.js';
 import { FoodOrderEvent } from '../models/foodOrderEvent.model.js';
 import { FoodPeakHourRule } from '../../admin/models/peakHourRule.model.js';
-import { buildDropProofs } from './dropProof.util.js';
+import { buildDropProofs, buildDeliveryPhotos } from './dropProof.util.js';
 
 /**
  * Record an order lifecycle milestone.
@@ -1028,6 +1028,7 @@ export function sanitizeOrderForExternal(orderDoc) {
     };
   }
   o.dropProofs = buildDropProofs(o);
+  o.pickupPhotos = buildDeliveryPhotos(o).pickup;
   scrubPopulatedRefs(o, { forRider: true });
   delete o.platformProfit;
   delete o.platformRevenue;
@@ -1434,6 +1435,8 @@ export function toUserOrderResponse(orderDoc, extras = {}) {
   return {
     // Delivery photo(s) the rider took at the door (customer sees them on details/tracking).
     dropProofs: buildDropProofs(order),
+    // The rider's photo(s) of the order at the restaurant: "order picked up".
+    pickupPhotos: buildDeliveryPhotos(order).pickup,
     _id: base._id,
     orderMongoId: base.orderMongoId,
     orderId: base.orderId,

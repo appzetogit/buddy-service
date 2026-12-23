@@ -5,7 +5,7 @@
  */
 
 import { resolveQuickOrderCancellationReason } from './cancellation.helpers.js';
-import { buildDropProofs } from '../../food/orders/services/dropProof.util.js';
+import { buildDropProofs, buildDeliveryPhotos } from '../../food/orders/services/dropProof.util.js';
 
 const num = (value, fallback = 0) => {
   const n = Number(value);
@@ -467,6 +467,8 @@ export const toQuickCustomerOrderDetail = ({
     },
     // Rider's photo(s) of the delivered parcel: one per rider drop.
     dropProofs: buildDropProofs(order),
+    // The rider's photo(s) of the order at the store: "order picked up".
+    pickupPhotos: buildDeliveryPhotos(order).pickup,
     ...(dropOtp.required && !dropOtp.verified && handoverOtp
       ? { handoverOtp: String(handoverOtp) }
       : {}),
