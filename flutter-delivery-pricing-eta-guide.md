@@ -44,7 +44,9 @@ final price    = freeDelivery ? 0 : max(0, baseFee + modifier);
 
 ## Rules jo server lagata hai (app me dobara calculate mat karo)
 
-Standard fee (road km):
+Base fee: by default (`baseFeeSource = rules`) wahi Distance Rules wala fee hai jo pehle se lagta hai (`deliveryFeeBreakdown.baseFee`). Card sirf Priority/Saver add-on aur ETA deta hai. Agar admin "slab fields" choose kare to neeche wali table se base fee banta hai. App dono me same code chalaye (`baseFee + feeModifier`).
+
+Standard fee (sirf slab mode me, road km):
 
 | Distance | Standard | Priority (+20) |
 |---|---|---|

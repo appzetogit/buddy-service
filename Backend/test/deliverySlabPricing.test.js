@@ -53,3 +53,8 @@ test('admin-panel copy of the pricing util is identical to the server one', asyn
     read('../../Frontend/src/shared/utils/deliverySlabPricing.js'),
   );
 });
+
+test('base fee source defaults to the existing Distance Rules', () => {
+  assert.equal(normalizeDeliveryPricing({ enabled: true }).baseFeeSource, 'rules');
+  assert.equal(normalizeDeliveryPricing({ baseFeeSource: 'slabs' }).baseFeeSource, 'slabs');
+});

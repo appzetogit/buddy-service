@@ -271,7 +271,7 @@ export async function calculateQuickPricing({
   const slabCfg = normalizeDeliveryPricing(deliverySettings.deliveryPricing);
   let baseDeliveryFee = freeByCoupon
     ? 0
-    : (slabCfg.enabled ? slabStandardFee(distanceKm, slabCfg) : calculateCustomerDeliveryFee(feeSettings, distanceKm));
+    : (slabCfg.enabled && slabCfg.baseFeeSource === 'slabs' ? slabStandardFee(distanceKm, slabCfg) : calculateCustomerDeliveryFee(feeSettings, distanceKm));
 
   const freeDeliveryThreshold = Number(feeSettings.freeDeliveryThreshold || 0);
   const freeByThreshold =

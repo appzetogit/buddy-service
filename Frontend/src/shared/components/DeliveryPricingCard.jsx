@@ -40,6 +40,7 @@ export default function DeliveryPricingCard({ value, onChange }) {
   const [testKm, setTestKm] = useState("9.78");
   const set = (key, v) => onChange({ ...cfg, [key]: v });
   const km = Number(testKm) || 0;
+  const useSlabs = cfg.baseFeeSource === "slabs";
   const std = slabStandardFee(km, cfg);
 
   return (
@@ -49,13 +50,21 @@ export default function DeliveryPricingCard({ value, onChange }) {
         <span>
           <span className="block text-sm font-semibold text-slate-900">Distance-based delivery pricing and live ETA</span>
           <span className="block text-xs text-slate-500">
-            When on, the customer's delivery fee comes from the slabs below (Standard), Priority and Saver add their own amount, and each option shows a delivery time worked out from the distance. Tie each delivery option below to a mode with "Speed mode". Off = nothing changes.
+            When on, Priority and Saver add their own amount to the base delivery fee and each option shows a delivery time worked out from the distance. Tie each delivery option below to a mode with "Speed mode". Off = nothing changes.
           </span>
         </span>
       </label>
 
+      <div>
+        <label className="block text-xs font-medium text-slate-500 mb-1">Base delivery fee comes from</label>
+        <select value={cfg.baseFeeSource} onChange={(e) => set("baseFeeSource", e.target.value)} className={inputCls}>
+          <option value="rules">Distance Rules tab (existing slabs)</option>
+          <option value="slabs">The slab fields below</option>
+        </select>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {FIELDS.map(([key, label, step]) => (
+        {useSlabs && FIELDS.map(([key, label, step]) => (
           <div key={key}>
             <label className="block text-xs font-medium text-slate-500 mb-1">{label}</label>
             <input type="number" min="0" step={step} value={cfg[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={inputCls} />
@@ -103,13 +112,15 @@ export default function DeliveryPricingCard({ value, onChange }) {
             return (
               <div key={mode} className="rounded-lg bg-white border border-slate-100 p-2 text-center">
                 <p className="text-[11px] font-semibold text-slate-500">{MODE_LABEL[mode]}</p>
-                <p className="text-sm font-bold text-slate-900">₹{Math.max(0, std + modeFeeModifier(mode, cfg))}</p>
+                <p className="text-sm font-bold text-slate-900">
+                  {useSlabs ? `₹${Math.max(0, std + modeFeeModifier(mode, cfg))}` : `${modeFeeModifier(mode, cfg) >= 0 ? "+" : "-"}₹${Math.abs(modeFeeModifier(mode, cfg))}`}
+                </p>
                 <p className="text-[11px] text-green-700 font-semibold">{eta.label}</p>
               </div>
             );
           })}
         </div>
-        <p className="text-[10px] text-slate-400 mt-1">ETA preview uses the default prep time.</p>
+        <p className="text-[10px] text-slate-400 mt-1">{useSlabs ? "" : "Amounts are added on top of the Distance Rules fee. "}ETA preview uses the default prep time.</p>
       </div>
     </div>
   );

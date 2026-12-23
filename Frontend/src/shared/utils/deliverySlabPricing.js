@@ -11,6 +11,8 @@ export const SPEED_MODES = ['standard', 'priority', 'saver'];
 
 export const DEFAULT_DELIVERY_PRICING = Object.freeze({
   enabled: false,
+  // where the customer's base fee comes from: 'rules' = the existing Distance Rules, 'slabs' = the slab fields below
+  baseFeeSource: 'rules',
   baseKm: 3,
   baseFee: 40,
   perKm: 10,
@@ -45,6 +47,7 @@ export function normalizeDeliveryPricing(raw) {
   const flatToKm = Math.max(flatFromKm, num(r.flatToKm, d.flatToKm, 0, 100));
   return {
     enabled: r.enabled === undefined ? d.enabled : Boolean(r.enabled),
+    baseFeeSource: r.baseFeeSource === 'slabs' ? 'slabs' : 'rules',
     baseKm,
     baseFee: num(r.baseFee, d.baseFee, 0, 100000),
     perKm: num(r.perKm, d.perKm, 0, 10000),

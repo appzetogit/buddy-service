@@ -438,7 +438,7 @@ export async function calculateOrderPricing(userId, dto) {
   // Admin's Delivery Pricing slabs (off by default): the customer's base fee comes from the road km instead of
   // the commission-rule slab. The rider's pay (baseRiderFee) still follows the commission rules above.
   const slabCfg = normalizeDeliveryPricing(deliveryBoySettings?.deliveryPricing);
-  if (slabCfg.enabled && !isPickup) {
+  if (slabCfg.enabled && slabCfg.baseFeeSource === 'slabs' && !isPickup) {
     baseDeliveryFee = slabStandardFee(distanceKm, slabCfg);
     deliveryFeeSource = isFreeByThreshold ? 'free' : 'distance';
   }
