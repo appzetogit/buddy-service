@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@shared/components/ui/Toast";
 import { adminApi } from "../services/adminApi";
 import DispatchWaitSettings from "@/shared/components/DispatchWaitSettings";
-import DeliveryPricingCard, { SpeedModeSelect } from "@/shared/components/DeliveryPricingCard";
+import DeliveryPricingCard, { SpeedModeSelect, linkedFee, LinkedNote } from "@/shared/components/DeliveryPricingCard";
 
 const dispatchWaitApi = { get: adminApi.getDispatchWait, save: adminApi.saveDispatchWait };
 import DistanceRulesSection from "./billing/DistanceRulesSection";
@@ -158,7 +158,7 @@ export default function FeeSettings() {
         }
       }
       if (field === "driverShareAmount") {
-        const fee = Math.max(0, Number(current.feeModifier) || 0);
+        const fee = Math.max(0, linkedFee(current, prev.deliveryPricing) ?? (Number(current.feeModifier) || 0));
         const raw = Number(value);
         current.driverShareAmount = fee <= 0 ? 0 : Math.min(fee, Math.max(0, Number.isFinite(raw) ? raw : 0));
       }
@@ -263,7 +263,7 @@ export default function FeeSettings() {
       const deliveryPayload = {
         ...deliverySettings,
         deliverySpeedOptions: options.map((option, index) => {
-          const feeModifier = Number(option.feeModifier) || 0;
+          const feeModifier = linkedFee(option, deliverySettings?.deliveryPricing) ?? (Number(option.feeModifier) || 0);
           const rawDriverShare = Number(option.driverShareAmount) || 0;
           return {
             ...option,
@@ -525,6 +525,9 @@ export default function FeeSettings() {
               ) : (
                 options.map((option, index) => {
                   const IconComponent = getSpeedIcon(option.icon);
+                  // tied to a Priority/Saver mode while the price card is on: price and ETA come from that card
+                  const linked = linkedFee(option, deliverySettings?.deliveryPricing);
+                  const opt = linked != null ? { ...option, feeModifier: linked } : option;
                   return (
                     <div key={`${option.id}-${index}`} className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
                       <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 bg-slate-50/80">
@@ -558,23 +561,31 @@ export default function FeeSettings() {
                           <Field label="Badge">
                             <input type="text" value={option.badge || ""} onChange={(e) => updateOption(index, "badge", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>
+                          {linked == null && (
+                            <>
                           <Field label="ETA">
                             <input type="text" value={option.time || ""} onChange={(e) => updateOption(index, "time", e.target.value)} placeholder="10-15 mins" className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>
                           <Field label="Est. minutes">
                             <input type="number" min="1" value={option.estimatedTime ?? 30} onChange={(e) => updateOption(index, "estimatedTime", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>
+                            </>
+                          )}
                           <SpeedModeSelect value={option.speedMode} onChange={(v) => updateOption(index, "speedMode", v)} />
                           {deliverySettings?.autoSpeedByDistance && (
                             <Field label="Distance up to (km)" hint={speedSlabLabel(options, option)}>
                               <input type="number" min="0" step="0.5" value={option.maxDistanceKm || ""} onChange={(e) => updateOption(index, "maxDistanceKm", e.target.value)} placeholder="No limit" className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                             </Field>
                           )}
-                          <Field label="Fee modifier (₹)" hint="Negative = admin bears · Zero = no split · Positive = configure driver/admin below">
-                            <input type="number" value={option.feeModifier ?? 0} onChange={(e) => updateOption(index, "feeModifier", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
-                          </Field>
+                          {linked == null ? (
+                            <Field label="Fee modifier (₹)" hint="Negative = admin bears · Zero = no split · Positive = configure driver/admin below">
+                              <input type="number" value={option.feeModifier ?? 0} onChange={(e) => updateOption(index, "feeModifier", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
+                            </Field>
+                          ) : (
+                            <LinkedNote mode={option.speedMode} fee={linked} />
+                          )}
                         </div>
-                        {Number(option.feeModifier) > 0 ? (
+                        {Number(opt.feeModifier) > 0 ? (
                           <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 p-3 space-y-3">
                             <p className="text-xs font-semibold text-emerald-800 uppercase tracking-wide">Speed fee split (Rider + Admin only)</p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -582,7 +593,7 @@ export default function FeeSettings() {
                                 <input
                                   type="number"
                                   min="0"
-                                  max={Number(option.feeModifier) || 0}
+                                  max={Number(opt.feeModifier) || 0}
                                   step="1"
                                   value={option.driverShareAmount ?? 0}
                                   onChange={(e) => updateOption(index, "driverShareAmount", e.target.value)}
@@ -593,13 +604,13 @@ export default function FeeSettings() {
                                 <input
                                   type="number"
                                   readOnly
-                                  value={Math.max(0, Number((Number(option.feeModifier || 0) - Number(option.driverShareAmount || 0)).toFixed(2)))}
+                                  value={Math.max(0, Number((Number(opt.feeModifier || 0) - Number(option.driverShareAmount || 0)).toFixed(2)))}
                                   className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-slate-100 text-slate-700 outline-none"
                                 />
                               </Field>
                             </div>
                           </div>
-                        ) : Number(option.feeModifier) < 0 ? (
+                        ) : Number(opt.feeModifier) < 0 ? (
                           <div className="rounded-lg border border-amber-100 bg-amber-50/70 px-3 py-2 text-xs text-amber-800">
                             Negative fee — entire amount is borne by admin. Split configuration is not available.
                           </div>

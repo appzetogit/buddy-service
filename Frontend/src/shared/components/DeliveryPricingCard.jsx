@@ -93,6 +93,25 @@ export default function DeliveryPricingCard({ value, onChange }) {
   );
 }
 
+/**
+ * The price add-on an option gets from the card (null when the card is off or the option has no mode).
+ * Such an option's own ETA / Est. minutes / Fee modifier are not used, so the admin pages hide them.
+ */
+export function linkedFee(option, rawCfg) {
+  const cfg = normalizeDeliveryPricing(rawCfg);
+  return cfg.enabled && SPEED_MODES.includes(option?.speedMode) ? modeFeeModifier(option.speedMode, cfg) : null;
+}
+
+/** Replaces the option's own ETA / Fee modifier fields when it is tied to a mode. */
+export function LinkedNote({ mode, fee }) {
+  return (
+    <div className="sm:col-span-2 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-xs text-green-800">
+      <strong>{MODE_LABEL[mode]}</strong>: price = Distance Rules fee {fee === 0 ? "(no add-on)" : `${fee > 0 ? "+" : "-"} ₹${Math.abs(fee)}`}, ETA worked out from the distance.
+      Both come from the "Priority / Saver price and live ETA" card above, so there is nothing to type here.
+    </div>
+  );
+}
+
 /** Dropdown that ties one delivery option to a pricing mode. */
 export function SpeedModeSelect({ value, onChange }) {
   return (

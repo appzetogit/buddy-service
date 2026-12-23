@@ -17,7 +17,7 @@ import PartnerSettingsSection, {
 import DistanceRulesSection from "./DistanceRulesSection"
 import DispatchWaitSettings from "@/shared/components/DispatchWaitSettings"
 import PeakHoursSection from "./PeakHoursSection"
-import DeliveryPricingCard, { SpeedModeSelect } from "@/shared/components/DeliveryPricingCard"
+import DeliveryPricingCard, { SpeedModeSelect, linkedFee, LinkedNote } from "@/shared/components/DeliveryPricingCard"
 
 const ADMIN_SPEED_ICONS = [
   { id: "bike", label: "Bike", Icon: Bike },
@@ -226,7 +226,7 @@ export default function FeeSettings() {
         autoSpeedByDistance: autoSpeed,
         ...(deliveryPricing ? { deliveryPricing } : {}),
         deliverySpeedOptions: deliverySpeedOptions.map((option, index) => {
-          const feeModifier = Number(option.feeModifier) || 0
+          const feeModifier = linkedFee(option, deliveryPricing) ?? (Number(option.feeModifier) || 0)
           const rawDriverShare = Number(option.driverShareAmount) || 0
           return {
             ...option,
@@ -313,7 +313,7 @@ export default function FeeSettings() {
       }
 
       if (field === "driverShareAmount") {
-        const fee = Math.max(0, Number(current.feeModifier) || 0)
+        const fee = Math.max(0, linkedFee(current, deliveryPricing) ?? (Number(current.feeModifier) || 0))
         const raw = Number(value)
         current.driverShareAmount = fee <= 0
           ? 0
@@ -679,6 +679,9 @@ export default function FeeSettings() {
               ) : (
                 deliverySpeedOptions.map((option, index) => {
                   const IconComponent = getSpeedIcon(option.icon)
+                  // tied to a Priority/Saver mode while the price card is on: price and ETA come from that card
+                  const linked = linkedFee(option, deliveryPricing)
+                  const opt = linked != null ? { ...option, feeModifier: linked } : option
                   return (
                     <div key={`${option.id}-${index}`} className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
                       <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 bg-slate-50/80">
@@ -715,6 +718,8 @@ export default function FeeSettings() {
                             <label className="block text-xs font-medium text-slate-500 mb-1">Badge</label>
                             <input type="text" value={option.badge || ""} onChange={(e) => updateSpeedOption(index, "badge", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none" />
                           </div>
+                          {linked == null && (
+                            <>
                           <div>
                             <label className="block text-xs font-medium text-slate-500 mb-1">ETA</label>
                             <input type="text" value={option.time || ""} onChange={(e) => updateSpeedOption(index, "time", e.target.value)} placeholder="25–35 mins" className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none" />
@@ -723,6 +728,8 @@ export default function FeeSettings() {
                             <label className="block text-xs font-medium text-slate-500 mb-1">Est. minutes</label>
                             <input type="number" min="1" value={option.estimatedTime ?? 30} onChange={(e) => updateSpeedOption(index, "estimatedTime", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none" />
                           </div>
+                            </>
+                          )}
                           <SpeedModeSelect value={option.speedMode} onChange={(v) => updateSpeedOption(index, "speedMode", v)} />
                           {autoSpeed && (
                             <div>
@@ -731,15 +738,19 @@ export default function FeeSettings() {
                               <p className="text-[11px] font-semibold text-green-700 mt-1">{speedSlabLabel(deliverySpeedOptions, option)}</p>
                             </div>
                           )}
-                          <div>
-                            <label className="block text-xs font-medium text-slate-500 mb-1">Fee modifier (₹)</label>
-                            <input type="number" value={option.feeModifier ?? 0} onChange={(e) => updateSpeedOption(index, "feeModifier", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none" />
-                            <p className="text-[11px] text-slate-400 mt-1">
-                              Negative = admin bears · Zero = no split · Positive = configure driver/admin below
-                            </p>
-                          </div>
+                          {linked == null ? (
+                            <div>
+                              <label className="block text-xs font-medium text-slate-500 mb-1">Fee modifier (₹)</label>
+                              <input type="number" value={option.feeModifier ?? 0} onChange={(e) => updateSpeedOption(index, "feeModifier", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none" />
+                              <p className="text-[11px] text-slate-400 mt-1">
+                                Negative = admin bears · Zero = no split · Positive = configure driver/admin below
+                              </p>
+                            </div>
+                          ) : (
+                            <LinkedNote mode={option.speedMode} fee={linked} />
+                          )}
                         </div>
-                        {Number(option.feeModifier) > 0 ? (
+                        {Number(opt.feeModifier) > 0 ? (
                           <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 p-3 space-y-3">
                             <p className="text-xs font-semibold text-emerald-800 uppercase tracking-wide">
                               Speed fee split (Driver + Admin only)
@@ -750,7 +761,7 @@ export default function FeeSettings() {
                                 <input
                                   type="number"
                                   min="0"
-                                  max={Number(option.feeModifier) || 0}
+                                  max={Number(opt.feeModifier) || 0}
                                   step="1"
                                   value={option.driverShareAmount ?? 0}
                                   onChange={(e) => updateSpeedOption(index, "driverShareAmount", e.target.value)}
@@ -764,18 +775,18 @@ export default function FeeSettings() {
                                   readOnly
                                   value={Math.max(
                                     0,
-                                    Number((Number(option.feeModifier || 0) - Number(option.driverShareAmount || 0)).toFixed(2)),
+                                    Number((Number(opt.feeModifier || 0) - Number(option.driverShareAmount || 0)).toFixed(2)),
                                   )}
                                   className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-slate-100 text-slate-700 outline-none"
                                 />
                               </div>
                             </div>
                             <p className="text-[11px] text-slate-500">
-                              Total fee ₹{Number(option.feeModifier) || 0} = Driver ₹{Number(option.driverShareAmount) || 0} + Admin ₹
-                              {Math.max(0, Number((Number(option.feeModifier || 0) - Number(option.driverShareAmount || 0)).toFixed(2)))}. Restaurant gets ₹0.
+                              Total fee ₹{Number(opt.feeModifier) || 0} = Driver ₹{Number(option.driverShareAmount) || 0} + Admin ₹
+                              {Math.max(0, Number((Number(opt.feeModifier || 0) - Number(option.driverShareAmount || 0)).toFixed(2)))}. Restaurant gets ₹0.
                             </p>
                           </div>
-                        ) : Number(option.feeModifier) < 0 ? (
+                        ) : Number(opt.feeModifier) < 0 ? (
                           <div className="rounded-lg border border-amber-100 bg-amber-50/70 px-3 py-2 text-xs text-amber-800">
                             Negative fee — entire amount is borne by admin. Split configuration is not available.
                           </div>
@@ -889,7 +900,8 @@ export default function FeeSettings() {
                       {enabledSpeedOptions.map((option) => {
                         const isDefault = Boolean(option.isDefault)
                         const PreviewIcon = getSpeedIcon(option.icon)
-                        const previewFee = Math.max(0, sampleDeliveryBaseFee + Number(option.feeModifier || 0) + activePeakHourCharge)
+                        const previewLinked = linkedFee(option, deliveryPricing)
+                        const previewFee = Math.max(0, sampleDeliveryBaseFee + Number(previewLinked ?? option.feeModifier ?? 0) + activePeakHourCharge)
                         return (
                           <div
                             key={option.id}
@@ -908,7 +920,7 @@ export default function FeeSettings() {
                               </div>
                             </div>
                             <div className="text-right shrink-0 ml-2">
-                              <p className="text-[10px] font-bold text-green-600">{option.time || "—"}</p>
+                              <p className="text-[10px] font-bold text-green-600">{previewLinked != null ? "ETA by distance" : (option.time || "—")}</p>
                               <p className="text-[9px] text-gray-400">{previewFee === 0 ? "FREE" : `₹${previewFee.toFixed(2)}`}</p>
                             </div>
                           </div>
