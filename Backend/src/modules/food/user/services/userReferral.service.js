@@ -46,13 +46,22 @@ export const resolveReferrerId = async (code) => {
     return byCode?._id || null;
 };
 
-/** Shared by signup-time ref crediting (core/auth/auth.service.js) and applyUserReferral below. */
+/** Referrals that still count against the referrer's limit: paid ones plus those waiting for a first order. */
+const usedReferrals = async (referrer) =>
+    Number(referrer?.referralCount || 0) +
+    (await FoodReferralLog.countDocuments({ referrerId: referrer._id, role: 'USER', status: 'pending' }));
+
+/**
+ * Shared by signup-time ref (core/auth/auth.service.js) and applyUserReferral below. Records the
+ * referral as pending; the referrer is paid when this user's first order is delivered
+ * ([creditPendingUserReferral]), so a fake signup earns nothing.
+ */
 export const creditUserReferral = async (userDoc, referrerId, settingsDoc) => {
     const reward = Math.max(0, Number(settingsDoc?.referralRewardUser) || 0);
     const limit = Math.max(0, Number(settingsDoc?.referralLimitUser) || 0);
     const referrer = await FoodUser.findById(referrerId).select('_id referralCount').lean();
 
-    if (!referrer || reward <= 0 || limit <= 0 || Number(referrer.referralCount || 0) >= limit) {
+    if (!referrer || reward <= 0 || limit <= 0 || (await usedReferrals(referrer)) >= limit) {
         await FoodReferralLog.create({
             referrerId,
             refereeId: userDoc._id,
@@ -67,19 +76,34 @@ export const creditUserReferral = async (userDoc, referrerId, settingsDoc) => {
     userDoc.referredBy = referrerId;
     await userDoc.save();
 
-    const log = await FoodReferralLog.create({
+    await FoodReferralLog.create({
         referrerId,
         refereeId: userDoc._id,
         role: 'USER',
         rewardAmount: reward,
-        status: 'credited',
+        status: 'pending',
+        reason: 'waiting_first_order',
     });
+};
 
+/**
+ * Pays the referrer once [refereeId]'s first order is delivered. Called on every delivered order
+ * (see whatsappOrderStatus.plugin.js); only a still-pending referral is touched, and the flip to
+ * credited is atomic, so it pays once however many orders or hooks fire.
+ */
+export const creditPendingUserReferral = async (refereeId) => {
+    if (!refereeId || !mongoose.Types.ObjectId.isValid(String(refereeId))) return;
+    const log = await FoodReferralLog.findOneAndUpdate(
+        { refereeId, role: 'USER', status: 'pending' },
+        { $set: { status: 'credited', reason: '' } },
+        { new: true },
+    );
+    if (!log) return;
     await Promise.all([
-        FoodUser.updateOne({ _id: referrerId }, { $inc: { referralCount: 1 } }),
-        creditReferralReward(referrerId, reward, {
+        FoodUser.updateOne({ _id: log.referrerId }, { $inc: { referralCount: 1 } }),
+        creditReferralReward(log.referrerId, log.rewardAmount, {
             role: 'USER',
-            refereeId: String(userDoc._id),
+            refereeId: String(refereeId),
             referralLogId: String(log._id),
         }),
     ]);
@@ -137,7 +161,9 @@ export const getUserReferralStats = async (userId) => {
     return {
         referralCount: Number(user?.referralCount) || 0,
         totalReferralEarnings: Number(wallet?.referralEarnings) || 0,
-        rewardAmount: Math.max(0, Number(settingsDoc?.referralRewardUser) || 0)
+        rewardAmount: Math.max(0, Number(settingsDoc?.referralRewardUser) || 0),
+        referralLimit: Math.max(0, Number(settingsDoc?.referralLimitUser) || 0),
+        pendingCount: user ? await FoodReferralLog.countDocuments({ referrerId: oid, role: 'USER', status: 'pending' }) : 0
     };
 };
 
@@ -208,6 +234,7 @@ export const getUserReferralDetails = async (userId) => {
             referralCount: Number(user?.referralCount) || 0,
             totalReferralEarnings: Number(wallet?.referralEarnings) || 0,
             rewardAmount: Math.max(0, Number(settingsDoc?.referralRewardUser) || 0),
+            referralLimit: Math.max(0, Number(settingsDoc?.referralLimitUser) || 0),
             totalInvited,
             creditedCount,
             pendingCount,

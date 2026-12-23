@@ -39,6 +39,12 @@ export const whatsappOrderStatusPlugin = (schema, { statusPath, delivered, cance
         const key = `${doc._id}:${event}`;
         if (recent.has(key)) return;
         recent.set(key, setTimeout(() => recent.delete(key), 600000).unref());
+        // A referred customer's first delivered order pays the friend who invited them.
+        if (event === 'Delivered' && doc?.userId) {
+            import('../../modules/food/user/services/userReferral.service.js')
+                .then(({ creditPendingUserReferral }) => creditPendingUserReferral(doc.userId))
+                .catch((error) => logger.error(`[Referral] first-order credit failed: ${error.message}`));
+        }
         // Status messages (Placed / Delivered / Cancelled / Refunded) are no longer sent on WhatsApp: only
         // the OTP and the "rider is 5 minutes away" message are (see arrivingSoon.service.js).
         // Set WHATSAPP_ORDER_STATUS=on to bring the old messages back.

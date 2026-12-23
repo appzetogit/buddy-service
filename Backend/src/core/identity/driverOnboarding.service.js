@@ -1,3 +1,4 @@
+import { findRiderByReferralCode } from '../../modules/food/delivery/services/deliveryReferral.service.js';
 import { ValidationError, NotFoundError, ConflictError } from '../auth/errors.js';
 import { BuddyIdentity } from './buddyIdentity.model.js';
 import { FoodDeliveryPartner } from '../../modules/food/delivery/models/deliveryPartner.model.js';
@@ -361,13 +362,11 @@ export const updateTaxiServiceCategories = async (identity, body) => {
   return doc;
 };
 
-/** The partner behind a typed referral code (the code is the partner id); blank = no referrer. */
+/** The partner behind a typed referral code (short code or partner id); blank = no referrer. */
 export const resolveReferrer = async (identity, code) => {
   const raw = sanitize(code);
   if (!raw) return null;
-  const referrer = /^[a-f0-9]{24}$/i.test(raw)
-    ? await FoodDeliveryPartner.findById(raw).select('_id identityId phone').lean()
-    : null;
+  const referrer = await findRiderByReferralCode(raw, '_id identityId phone');
   if (!referrer) throw new ValidationError('This referral code is not valid');
   if (String(referrer.identityId) === String(identity._id) || referrer.phone === identity.phone) {
     throw new ValidationError('You cannot use your own referral code');

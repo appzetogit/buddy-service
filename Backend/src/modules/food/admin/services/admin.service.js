@@ -6136,8 +6136,8 @@ export async function approveDeliveryPartner(id, service = 'food') {
         return row;
     }
 
-    // Referral crediting only for food service approval
-    if ((service || 'food') === 'food') {
+    // Referral crediting on approval for any service; the log check below pays it once.
+    {
         try {
         const referrerId = partner.referredBy ? String(partner.referredBy) : '';
         if (referrerId && mongoose.Types.ObjectId.isValid(referrerId)) {
@@ -6266,7 +6266,7 @@ export async function approveDeliveryPartnerAllServices(id) {
 
     if (!partner) return { services: approvedServices };
 
-    if (approvedServices.includes('food')) {
+    if (approvedServices.length) {
         try {
             const referrerId = partner.referredBy ? String(partner.referredBy) : '';
             if (referrerId && mongoose.Types.ObjectId.isValid(referrerId)) {

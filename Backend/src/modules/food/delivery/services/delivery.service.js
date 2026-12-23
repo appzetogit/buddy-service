@@ -1,3 +1,4 @@
+import { findRiderByReferralCode } from './deliveryReferral.service.js';
 import { BuddyIdentity } from '../../../../core/identity/buddyIdentity.model.js';
 import { getRiderCashSummary, resolvePartnerObjectId, SERVICE_EXPR, CASH_DUE_EXPR, CASH_METHODS } from './riderCash.service.js';
 import { FoodDeliveryCashDeposit } from '../models/foodDeliveryCashDeposit.model.js';
@@ -134,17 +135,11 @@ export const registerDeliveryPartner = async (payload, files) => {
         }
     }
 
-    // Ensure referralCode exists for sharing.
-    if (!partner.referralCode) {
-        partner.referralCode = String(partner._id);
-    }
-
-    // Store referredBy (no credit here; credit happens on admin approval).
-    if (refRaw && mongoose.Types.ObjectId.isValid(refRaw) && String(refRaw) !== String(partner._id)) {
-        const referrer = await FoodDeliveryPartner.findById(refRaw).select('_id').lean();
-        if (referrer) {
-            partner.referredBy = referrer._id;
-        }
+    // Store referredBy (no credit here; credit happens on admin approval). The short code is made
+    // when the rider opens Refer & earn (ensureRiderReferralCode).
+    const referrer = refRaw && !partner.referredBy ? await findRiderByReferralCode(refRaw) : null;
+    if (referrer && String(referrer._id) !== String(partner._id)) {
+        partner.referredBy = referrer._id;
     }
 
     await partner.save();
