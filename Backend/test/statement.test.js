@@ -29,11 +29,12 @@ test('restaurant: sales + deductions = earning, and customer lines add up to the
   assert.equal(st.net, 115); // exactly what is paid out: 75 + 40
   assert.equal(st.netLabel, 'Net earning (A + B + C)');
   assert.equal(st.sections.filter((s) => s.inNet).reduce((n, s) => n + s.amount, 0), st.net);
-  const paid = by(st, '(A) Total Customer Paid');
-  assert.equal(paid.amount, 184); // the two bills: 134 + 50
+  const paid = by(st, '(A) Order Value');
+  assert.equal(paid.amount, 145); // items + packaging + GST - own coupon; no delivery, platform fee or tip
   assert.equal(amt(paid, 'Vendor Discounts (Coupon based)'), -20);
   assert.equal(amt(paid, 'Buddy Discounts'), undefined);
-  assert.equal(amt(paid, 'Tip & Other Charges'), 5);
+  assert.equal(amt(paid, 'Delivery Fee'), undefined);
+  assert.equal(amt(by(st, '(B) Total Fees'), 'Platform Fee'), undefined);
   assert.equal(amt(by(st, '(B) Total Fees'), 'Commission'), -20);
   assert.equal(amt(by(st, '(C) Adjustments'), 'Other adjustments'), -5);
   assert.equal(by(st, 'Withdrawals').amount, 70);
@@ -73,4 +74,16 @@ test('rider: trips by service plus extras = earning, cash stays apart', () => {
 test('the PDF renders', async () => {
   const pdf = await renderStatement(buildRiderStatement([{ _id: 'taxi', trips: 1, earning: 46.12, cash: 54 }]), { name: 'Test', period: periodText({}) });
   assert.equal(pdf.subarray(0, 4).toString(), '%PDF');
+});
+
+test('restaurant: GST on delivery and platform fees stays out of its statement', () => {
+  const st = buildRestaurantStatement([
+    {
+      order: { pricing: { subtotal: 100, tax: 14, deliveryGst: 7, platformFeeGst: 2, deliveryFee: 40, platformFee: 10, total: 164 } },
+      settlement: { foodAmount: 100, commission: 10, restaurantPayout: 90 },
+    },
+  ]);
+  assert.equal(amt(by(st, '(A) Order Value'), 'GST Collected'), 5);
+  assert.equal(amt(by(st, '(B) Total Fees'), 'GST'), -5);
+  assert.equal(st.net, 90);
 });

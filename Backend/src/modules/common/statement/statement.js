@@ -73,7 +73,7 @@ export const sumWithdrawals = (rows, status) =>
  */
 export function buildRestaurantStatement(rows, withdrawals = []) {
   const s = { food: 0, packaging: 0, commission: 0, coupon: 0, payout: 0 };
-  const c = { items: 0, packaging: 0, tax: 0, delivery: 0, platform: 0, discount: 0, total: 0 };
+  const c = { items: 0, packaging: 0, tax: 0, discount: 0 };
   for (const { order, settlement } of rows) {
     s.food += num(settlement.foodAmount);
     s.packaging += num(settlement.packagingFee);
@@ -83,13 +83,10 @@ export function buildRestaurantStatement(rows, withdrawals = []) {
     const p = order.pricing || {};
     c.items += num(p.subtotal);
     c.packaging += num(p.packagingFee);
-    c.tax += num(p.tax);
-    c.delivery += Math.max(0, num(p.deliveryFee) - num(p.deliveryDiscount));
-    c.platform += num(p.platformFee);
+    // GST on food and packaging only; GST on the delivery and platform fees is not the restaurant's.
+    c.tax += num(p.tax) - num(p.deliveryGst) - num(p.platformFeeGst);
     c.discount += num(p.discount);
-    c.total += num(p.total);
   }
-  const extra = c.total - (c.items + c.packaging + c.tax + c.delivery + c.platform - c.discount);
   const buddyDiscount = c.discount - s.coupon;
   const otherShops = c.items + c.packaging - s.food - s.packaging;
   const expected = s.food + s.packaging - s.commission - s.coupon;
@@ -97,29 +94,24 @@ export function buildRestaurantStatement(rows, withdrawals = []) {
     orders: rows.length,
     parts: [
       section(
-        'Total Customer Paid',
+        'Order Value',
         [
           main('Item Total', c.items, 'Menu price of all items in delivered orders.'),
           main('Vendor Discounts (Coupon based)', -s.coupon, 'Discounts from coupons you created. You bear these.'),
           line('Buddy Discounts', -buddyDiscount, 'Discounts given by Buddy. They are added back to you below.'),
           line('Packaging Charges', c.packaging, 'Packaging charges paid by the customer.'),
           main('GST Collected', c.tax, 'GST charged to the customer on the order.'),
-          line('Delivery Fee', c.delivery, 'Delivery fee paid by the customer.'),
-          line('Platform Fee', c.platform, 'Platform fee paid by the customer.'),
-          line('Tip & Other Charges', extra, 'Anything else on the customer bill, such as a tip.'),
         ],
-        'The full amount on the bills of your delivered orders.',
+        // Delivery fee, platform fee and tips go to the rider and Buddy, so they are left out.
+        'Your items, packaging and GST on your delivered orders.',
       ),
       section(
         'Total Fees',
         [
           main('Commission', -s.commission, 'Buddy commission on your food sales.'),
           main('GST', -c.tax, 'Collected from the customer on the order. It is not part of your payout.'),
-          line('Delivery Fee', -c.delivery, 'Goes to delivery, not to the restaurant.'),
-          line('Platform Fee', -c.platform, 'Kept by Buddy.'),
-          line('Tip & Other Charges', -extra, 'Not part of the restaurant share.'),
         ],
-        'The part of the customer payment that does not come to you.',
+        'The part of your order value that does not come to you.',
       ),
       section('Adjustments', [
         line('Discounts paid by Buddy', buddyDiscount, 'You still get the full price for these.'),
