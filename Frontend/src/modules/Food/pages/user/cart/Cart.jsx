@@ -1368,9 +1368,17 @@ function Cart() {
 
   // "Auto apply by distance": the server picks the speed, so only that one is shown.
   const speedAuto = pricing?.deliveryFeeBreakdown?.speedAutoByDistance ?? speedAutoConfigured
-  const deliveryOptions = speedAuto
-    ? configuredSpeedOptions.filter(opt => opt.id === pricing?.deliveryFeeBreakdown?.speedOptionId)
+  // Delivery Pricing on: the server sends each mode's price add-on and distance-based ETA; they replace the typed ones.
+  const speedQuotes = pricing?.deliveryFeeBreakdown?.speedQuotes
+  const quotedSpeedOptions = Array.isArray(speedQuotes) && speedQuotes.length
+    ? configuredSpeedOptions.map((opt) => {
+      const q = speedQuotes.find((x) => x.id === opt.id)
+      return q ? { ...opt, feeModifier: q.feeModifier, time: q.time, estimatedTime: q.estimatedTime } : opt
+    })
     : configuredSpeedOptions
+  const deliveryOptions = speedAuto
+    ? quotedSpeedOptions.filter(opt => opt.id === pricing?.deliveryFeeBreakdown?.speedOptionId)
+    : quotedSpeedOptions
 
   const selectedDeliveryOption = speedAuto
     ? deliveryOptions[0]

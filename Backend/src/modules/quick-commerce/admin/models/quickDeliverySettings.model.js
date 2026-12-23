@@ -31,6 +31,8 @@ const deliverySpeedOptionSchema = new mongoose.Schema(
     /** Illustration shown at the top of the info popup (Cloudinary URL). Optional. */
     image: { type: String, default: '', trim: true },
     icon: { type: String, enum: ['bike', 'leaf', 'zap', 'truck', 'clock'], default: 'bike' },
+    /** Ties the option to a Delivery Pricing mode (price add-on + ETA offset). '' = option keeps its own fee/ETA. */
+    speedMode: { type: String, enum: ['', 'standard', 'priority', 'saver'], default: '' },
     isEnabled: { type: Boolean, default: true },
     isDefault: { type: Boolean, default: false },
     sortOrder: { type: Number, default: 0, min: 0 },
@@ -105,6 +107,8 @@ const quickDeliverySettingsSchema = new mongoose.Schema(
     // ---- Cart delivery speed ----
     deliverySpeedOptions: { type: [deliverySpeedOptionSchema], default: [] },
     autoSpeedByDistance: { type: Boolean, default: false },
+    // Distance-slab delivery pricing + dynamic ETA (see utils/deliverySlabPricing.js); off until the admin enables it
+    deliveryPricing: { type: mongoose.Schema.Types.Mixed, default: undefined },
 
     // ---- Peak hour / festival surcharges ----
     peakHourRules: { type: [peakHourRuleSchema], default: [] },

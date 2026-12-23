@@ -635,7 +635,16 @@ const CheckoutPage = () => {
     };
   }, []);
 
-  const speedOptions = deliveryOptions?.speedOptions || [];
+  // Delivery Pricing on: the server sends each mode's price add-on and distance-based ETA; they replace the typed ones.
+  const speedQuotes = pricingPreview?.deliveryFeeBreakdown?.speedQuotes;
+  const speedOptions = (deliveryOptions?.speedOptions || []).map((option) => {
+    const q = Array.isArray(speedQuotes) ? speedQuotes.find((x) => x.id === option.id) : null;
+    if (!q) return option;
+    const bd = pricingPreview.deliveryFeeBreakdown;
+    // full price of this mode (base slab fee + its add-on); free when delivery is waived
+    const totalFee = bd.speedSkippedBecauseFreeDelivery ? 0 : Math.max(0, Number(bd.baseFee || 0) + q.feeModifier);
+    return { ...option, feeModifier: q.feeModifier, time: q.time, estimatedTime: q.estimatedTime, totalFee };
+  });
   // "Auto apply by distance": the server picks the speed and returns it with the price.
   const speedAuto = Boolean(deliveryOptions?.autoByDistance);
   const appliedSpeed = pricingPreview?.speedOption || null;
@@ -1693,6 +1702,7 @@ const CheckoutPage = () => {
             peakHourCharge: Number(result.peakHourCharge || 0),
             peakHourRuleName: result.peakHourSurcharge?.name || null,
             speedOption: result.speedOption || null,
+            deliveryFeeBreakdown: result.deliveryFeeBreakdown || null,
           });
         } else {
           const result = calculateQuickCheckoutPricing({
@@ -1951,7 +1961,9 @@ const CheckoutPage = () => {
                           <span className="block text-[11px] text-slate-500">{option.time || option.description}</span>
                         </span>
                         <span className="text-[12px] font-semibold text-slate-700">
-                          {fee === 0 ? "Free" : fee > 0 ? `+₹${fee}` : `-₹${Math.abs(fee)}`}
+                          {option.totalFee != null
+                            ? (option.totalFee === 0 ? "Free" : `₹${option.totalFee}`)
+                            : fee === 0 ? "Free" : fee > 0 ? `+₹${fee}` : `-₹${Math.abs(fee)}`}
                         </span>
                       </div>
                     );

@@ -19,6 +19,12 @@ import {
 } from '../../admin/services/offer.service.js';
 import { ValidationError } from '../../../../core/auth/errors.js';
 import {
+  normalizeDeliveryPricing,
+  slabStandardFee,
+  modeFeeModifier,
+  buildSpeedQuotes,
+} from '../../../../utils/deliverySlabPricing.js';
+import {
   resolveDistanceSlabQuote,
   resolveOrderDistanceKmAsync,
   applyDeliverySurcharges,
@@ -300,7 +306,7 @@ export async function calculateOrderPricing(userId, dto) {
 
   const restaurantsRaw = await FoodRestaurant.find({ _id: { $in: restaurantIds } })
     .select(
-      'status location name restaurantName packagingFee profileImage coverImages isAcceptingOrders profileReviewStatus docsHold',
+      'status location name restaurantName packagingFee prepTimeMinutes profileImage coverImages isAcceptingOrders profileReviewStatus docsHold',
     )
     .lean();
 
@@ -429,6 +435,14 @@ export async function calculateOrderPricing(userId, dto) {
     }
   }
 
+  // Admin's Delivery Pricing slabs (off by default): the customer's base fee comes from the road km instead of
+  // the commission-rule slab. The rider's pay (baseRiderFee) still follows the commission rules above.
+  const slabCfg = normalizeDeliveryPricing(deliveryBoySettings?.deliveryPricing);
+  if (slabCfg.enabled && !isPickup) {
+    baseDeliveryFee = slabStandardFee(distanceKm, slabCfg);
+    deliveryFeeSource = isFreeByThreshold ? 'free' : 'distance';
+  }
+
   if (isPickup) {
     if (restaurants.length > 1) {
       throw new ValidationError('Pickup is available for one restaurant at a time');
@@ -456,7 +470,7 @@ export async function calculateOrderPricing(userId, dto) {
     }
   }
 
-  const matchedSpeedOption = speedOptions.length > 0
+  const pickedSpeedOption = speedOptions.length > 0
     ? resolveSpeedOption(
       deliveryBoySettings,
       dto.deliverySpeedOptionId,
@@ -464,6 +478,18 @@ export async function calculateOrderPricing(userId, dto) {
       distanceKm,
     )
     : null;
+  // Dynamic ETA + mode price add-on for options tied to a mode (Standard / Priority / Saver).
+  const prepMinutes = restaurants.reduce((m, r) => Math.max(m, Number(r.prepTimeMinutes) || 0), 0);
+  const speedQuotes = buildSpeedQuotes(speedOptions, { km: distanceKm, prepMinutes }, slabCfg);
+  const pickedQuote = speedQuotes.find((q) => q.id === pickedSpeedOption?.id) || null;
+  const matchedSpeedOption = pickedQuote
+    ? {
+      ...pickedSpeedOption,
+      feeModifier: modeFeeModifier(pickedQuote.speedMode, slabCfg),
+      time: pickedQuote.time,
+      estimatedTime: pickedQuote.estimatedTime,
+    }
+    : pickedSpeedOption;
   const rawSpeedFeeModifier = matchedSpeedOption
     ? Number(matchedSpeedOption.feeModifier) || 0
     : (speedOptions.length > 0
@@ -560,6 +586,10 @@ export async function calculateOrderPricing(userId, dto) {
     speedOptionId: matchedSpeedOption?.id || null,
     speedOptionName: matchedSpeedOption?.name || '',
     speedAutoByDistance: speedAuto,
+    // per-option price add-on + ETA for the cart cards (only while Delivery Pricing is on)
+    speedQuotes: speedQuotes.length ? speedQuotes : undefined,
+    speedEtaLabel: matchedSpeedOption?.time || '',
+    speedEtaMinutes: Number(matchedSpeedOption?.estimatedTime) || 0,
     speedFeeModifier,
     speedFeeModifierSelected: deliveryWaived ? rawSpeedFeeModifier : speedFeeModifier,
     speedSkippedBecauseFreeDelivery: deliveryWaived,

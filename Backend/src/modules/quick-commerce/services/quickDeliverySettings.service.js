@@ -3,6 +3,7 @@ import { sanitizeDeliverySpeedOptions } from '../../food/admin/services/admin.se
 import { isPeakHourRuleActiveAt, nowInZone } from '../../food/orders/services/order.helpers.js';
 import { getDispatchWaitSettings } from '../../food/orders/services/dispatchWait.service.js';
 import { getServiceCod } from '../../common/cod/cod.service.js';
+import { normalizeDeliveryPricing } from '../../../utils/deliverySlabPricing.js';
 
 /** Values used until an admin saves the settings page (and as the fallback for missing fields). */
 export const QUICK_DELIVERY_SETTINGS_DEFAULTS = Object.freeze({
@@ -83,6 +84,7 @@ const normalize = (raw = {}) => {
     maxSellersPerOrder: Math.round(clamp(raw.maxSellersPerOrder, 2, 3, d.maxSellersPerOrder)),
     deliverySpeedOptions: sanitizeDeliverySpeedOptions(raw.deliverySpeedOptions),
     autoSpeedByDistance: bool(raw.autoSpeedByDistance, d.autoSpeedByDistance),
+    deliveryPricing: normalizeDeliveryPricing(raw.deliveryPricing),
     // Peak hour rules have their own CRUD (add/update/delete/toggle below) — preserved here
     // untouched so a scalar-settings save never clobbers them.
     peakHourRules: Array.isArray(raw.peakHourRules) ? raw.peakHourRules : [],

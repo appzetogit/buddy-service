@@ -532,11 +532,15 @@ export async function createOrder(userId, dto, options = {}) {
     // same distance the price was worked out with
     recalculated.pricing?.deliveryFeeBreakdown?.distanceKm,
   );
+  // With Delivery Pricing on, the ETA is the distance-based one the customer saw (not the option's typed text).
+  const dynamicEta = recalculated.pricing?.deliveryFeeBreakdown?.speedQuotes?.find(
+    (q) => matchedSpeedOption && q.id === matchedSpeedOption.id,
+  );
   const speedEtaMinutes = matchedSpeedOption
-    ? Math.max(1, Number(matchedSpeedOption.estimatedTime) || 0)
+    ? Math.max(1, Number(dynamicEta?.estimatedTime ?? matchedSpeedOption.estimatedTime) || 0)
     : 0;
   const speedTimeLabel = matchedSpeedOption
-    ? String(matchedSpeedOption.time || '').trim()
+    ? String((dynamicEta?.time ?? matchedSpeedOption.time) || '').trim()
     : '';
   const speedOptionName = matchedSpeedOption
     ? String(matchedSpeedOption.name || '').trim()

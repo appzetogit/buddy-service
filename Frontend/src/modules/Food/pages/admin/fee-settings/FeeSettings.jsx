@@ -17,6 +17,7 @@ import PartnerSettingsSection, {
 import DistanceRulesSection from "./DistanceRulesSection"
 import DispatchWaitSettings from "@/shared/components/DispatchWaitSettings"
 import PeakHoursSection from "./PeakHoursSection"
+import DeliveryPricingCard, { SpeedModeSelect } from "@/shared/components/DeliveryPricingCard"
 
 const ADMIN_SPEED_ICONS = [
   { id: "bike", label: "Bike", Icon: Bike },
@@ -76,6 +77,7 @@ export default function FeeSettings() {
   const [partnerSettings, setPartnerSettings] = useState(DEFAULT_PARTNER_SETTINGS)
   const [deliverySpeedOptions, setDeliverySpeedOptions] = useState([])
   const [autoSpeed, setAutoSpeed] = useState(false)
+  const [deliveryPricing, setDeliveryPricing] = useState(null)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [togglingPartner, setTogglingPartner] = useState(false)
@@ -137,6 +139,7 @@ export default function FeeSettings() {
         const data = speedRes.data.data
         setDeliverySpeedOptions(data.deliverySpeedOptions || [])
         setAutoSpeed(Boolean(data.autoSpeedByDistance))
+        setDeliveryPricing(data.deliveryPricing || null)
         setPartnerSettings({
           multiOrderEnabled: data.multiOrderEnabled !== false,
           multiOrderMaxDistance: clampMultiOrderDistanceKm(
@@ -221,6 +224,7 @@ export default function FeeSettings() {
         splitOrderThreshold: Number(partnerSettings.splitOrderThreshold) || 20,
         maxConcurrentOrders: clampMaxConcurrentOrders(partnerSettings.maxConcurrentOrders),
         autoSpeedByDistance: autoSpeed,
+        ...(deliveryPricing ? { deliveryPricing } : {}),
         deliverySpeedOptions: deliverySpeedOptions.map((option, index) => {
           const feeModifier = Number(option.feeModifier) || 0
           const rawDriverShare = Number(option.driverShareAmount) || 0
@@ -654,6 +658,8 @@ export default function FeeSettings() {
                 </button>
               </div>
 
+<DeliveryPricingCard value={deliveryPricing} onChange={setDeliveryPricing} />
+
 <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 cursor-pointer">
                 <input type="checkbox" className="mt-1 h-4 w-4 accent-green-600" checked={autoSpeed} onChange={(e) => setAutoSpeed(e.target.checked)} />
                 <span>
@@ -717,6 +723,7 @@ export default function FeeSettings() {
                             <label className="block text-xs font-medium text-slate-500 mb-1">Est. minutes</label>
                             <input type="number" min="1" value={option.estimatedTime ?? 30} onChange={(e) => updateSpeedOption(index, "estimatedTime", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none" />
                           </div>
+                          <SpeedModeSelect value={option.speedMode} onChange={(v) => updateSpeedOption(index, "speedMode", v)} />
                           {autoSpeed && (
                             <div>
                               <label className="block text-xs font-medium text-slate-500 mb-1">Distance up to (km)</label>

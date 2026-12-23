@@ -5,6 +5,12 @@ import { QuickCategory } from '../../models/category.model.js';
 import { calculateHeaderGstAmount } from './commission.service.js';
 import { FEE_GST_FIELDS, computeFeeGst } from '../../../../utils/feeGst.js';
 import {
+  normalizeDeliveryPricing,
+  slabStandardFee,
+  modeFeeModifier,
+  buildSpeedQuotes,
+} from '../../../../utils/deliverySlabPricing.js';
+import {
   getQuickDeliverySettings,
   resolveActiveQuickPeakHourSurcharge,
 } from '../../services/quickDeliverySettings.service.js';
@@ -261,7 +267,11 @@ export async function calculateQuickPricing({
   const handlingFee = await calculateHandlingFeeFromProducts(products);
 
   const freeByCoupon = String(couponType || '').trim().toLowerCase() === 'free_delivery';
-  let baseDeliveryFee = freeByCoupon ? 0 : calculateCustomerDeliveryFee(feeSettings, distanceKm);
+  // Admin's Delivery Pricing slabs (off by default) replace the distance-range fee; rider pay is unchanged.
+  const slabCfg = normalizeDeliveryPricing(deliverySettings.deliveryPricing);
+  let baseDeliveryFee = freeByCoupon
+    ? 0
+    : (slabCfg.enabled ? slabStandardFee(distanceKm, slabCfg) : calculateCustomerDeliveryFee(feeSettings, distanceKm));
 
   const freeDeliveryThreshold = Number(feeSettings.freeDeliveryThreshold || 0);
   const freeByThreshold =
@@ -296,9 +306,20 @@ export async function calculateQuickPricing({
     );
     if (!found) throw new ValidationError('Selected delivery speed is no longer available');
   }
-  const matchedSpeedOption = speedOptions.length
+  const pickedSpeedOption = speedOptions.length
     ? resolveSpeedOption(speedSettings, deliverySpeedOptionId, deliveryOption, distanceKm)
     : null;
+  // Dynamic ETA + mode price add-on for options tied to a mode (Standard / Priority / Saver).
+  const speedQuotes = buildSpeedQuotes(speedOptions, { km: distanceKm, prepMinutes: 0 }, slabCfg);
+  const pickedQuote = speedQuotes.find((q) => q.id === pickedSpeedOption?.id) || null;
+  const matchedSpeedOption = pickedQuote
+    ? {
+      ...pickedSpeedOption,
+      feeModifier: modeFeeModifier(pickedQuote.speedMode, slabCfg),
+      time: pickedQuote.time,
+      estimatedTime: pickedQuote.estimatedTime,
+    }
+    : pickedSpeedOption;
   const rawSpeedFee = matchedSpeedOption ? Number(matchedSpeedOption.feeModifier) || 0 : 0;
 
   const multiCharge = isMultiSeller ? Math.max(0, Number(deliverySettings.multiOrderAdditionalCharge) || 0) : 0;
@@ -340,6 +361,7 @@ export async function calculateQuickPricing({
     multiplier: isSplitOrder ? 2 : 1,
     additionalCharge: customerSurcharge,
     speedOptionId: matchedSpeedOption?.id || null,
+    speedQuotes: speedQuotes.length ? speedQuotes : undefined,
     speedFeeModifier,
     speedSkippedBecauseFreeDelivery: deliveryWaived,
     speedShareAdmin: speedShares.speedShareAdmin,

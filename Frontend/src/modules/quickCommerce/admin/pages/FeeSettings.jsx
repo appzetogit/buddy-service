@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@shared/components/ui/Toast";
 import { adminApi } from "../services/adminApi";
 import DispatchWaitSettings from "@/shared/components/DispatchWaitSettings";
+import DeliveryPricingCard, { SpeedModeSelect } from "@/shared/components/DeliveryPricingCard";
 
 const dispatchWaitApi = { get: adminApi.getDispatchWait, save: adminApi.saveDispatchWait };
 import DistanceRulesSection from "./billing/DistanceRulesSection";
@@ -503,6 +504,8 @@ export default function FeeSettings() {
                 </button>
               </div>
 
+<DeliveryPricingCard value={deliverySettings?.deliveryPricing} onChange={(deliveryPricing) => updateDelivery({ deliveryPricing })} />
+
 <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 cursor-pointer">
                 <input type="checkbox" className="mt-1 h-4 w-4 accent-blue-600" checked={Boolean(deliverySettings?.autoSpeedByDistance)} onChange={(e) => updateDelivery({ autoSpeedByDistance: e.target.checked })} />
                 <span>
@@ -561,6 +564,7 @@ export default function FeeSettings() {
                           <Field label="Est. minutes">
                             <input type="number" min="1" value={option.estimatedTime ?? 30} onChange={(e) => updateOption(index, "estimatedTime", e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />
                           </Field>
+                          <SpeedModeSelect value={option.speedMode} onChange={(v) => updateOption(index, "speedMode", v)} />
                           {deliverySettings?.autoSpeedByDistance && (
                             <Field label="Distance up to (km)" hint={speedSlabLabel(options, option)}>
                               <input type="number" min="0" step="0.5" value={option.maxDistanceKm || ""} onChange={(e) => updateOption(index, "maxDistanceKm", e.target.value)} placeholder="No limit" className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none" />

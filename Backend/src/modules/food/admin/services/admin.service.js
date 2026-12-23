@@ -1344,6 +1344,7 @@ export async function getTaxReportDetail(restaurantId, query = {}) {
 
 // ----- Customers / Users (admin) -----
 import { customerCity } from '../../../../utils/customerCity.js';
+import { SPEED_MODES, normalizeDeliveryPricing } from '../../../../utils/deliverySlabPricing.js';
 
 export async function getCustomers(query = {}) {
     const limit = Math.min(Math.max(parseInt(query.limit, 10) || 30, 1), 100);
@@ -7141,6 +7142,7 @@ export function sanitizeDeliverySpeedOptions(list) {
                 detailTitle: String(o?.detailTitle || '').trim(),
                 image: String(o?.image || '').trim(),
                 icon: ALLOWED_SPEED_ICONS.has(o?.icon) ? o.icon : 'bike',
+                speedMode: SPEED_MODES.includes(o?.speedMode) ? o.speedMode : '',
                 isEnabled: o?.isEnabled !== false,
                 isDefault: Boolean(o?.isDefault),
                 sortOrder: Number.isFinite(Number(o?.sortOrder)) ? Number(o.sortOrder) : index,
@@ -7191,10 +7193,12 @@ export async function getDeliveryBoySettings() {
             maxConcurrentOrders: DEFAULT_MAX_CONCURRENT_ORDERS,
             deliverySpeedOptions: [],
             autoSpeedByDistance: false,
+            deliveryPricing: normalizeDeliveryPricing(null),
         };
     }
     return {
         ...settings,
+        deliveryPricing: normalizeDeliveryPricing(settings.deliveryPricing),
         // Legacy docs predate order stacking and have no value stored.
         maxConcurrentOrders: clampMaxConcurrentOrders(settings.maxConcurrentOrders),
         deliverySpeedOptions: sanitizeDeliverySpeedOptions(settings.deliverySpeedOptions),
@@ -7222,6 +7226,7 @@ export async function upsertDeliveryBoySettings(data) {
         updatePayload.deliverySpeedOptions = sanitizeDeliverySpeedOptions(data.deliverySpeedOptions);
     }
     if (data.autoSpeedByDistance !== undefined) updatePayload.autoSpeedByDistance = Boolean(data.autoSpeedByDistance);
+    if (data.deliveryPricing !== undefined) updatePayload.deliveryPricing = normalizeDeliveryPricing(data.deliveryPricing);
     if (data.isActive !== undefined) updatePayload.isActive = Boolean(data.isActive);
     if (updatePayload.isActive === undefined) updatePayload.isActive = true;
 
