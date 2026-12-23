@@ -66,6 +66,9 @@ export default function FeeSettings() {
     platformFee: "",
     packagingFee: "",
     gstRate: "",
+    deliveryGstRate: "",
+    platformFeeGstRate: "",
+    packagingGstRate: "",
     tipsEnabled: false,
     tipPresets: "10, 20, 30, 50",
     tipMaxAmount: "",
@@ -106,6 +109,9 @@ export default function FeeSettings() {
             platformFee: fs.platformFee ?? "",
             packagingFee: fs.packagingFee ?? "",
             gstRate: fs.gstRate ?? "",
+            deliveryGstRate: fs.deliveryGstRate ?? "",
+            platformFeeGstRate: fs.platformFeeGstRate ?? "",
+            packagingGstRate: fs.packagingGstRate ?? "",
             tipsEnabled: Boolean(fs.tipsEnabled),
             tipPresets: Array.isArray(fs.tipPresets) ? fs.tipPresets.join(", ") : "10, 20, 30, 50",
             tipMaxAmount: fs.tipMaxAmount ?? "",
@@ -117,6 +123,9 @@ export default function FeeSettings() {
             platformFee: "",
             packagingFee: "",
             gstRate: "",
+            deliveryGstRate: "",
+            platformFeeGstRate: "",
+            packagingGstRate: "",
             tipsEnabled: false,
             tipPresets: "10, 20, 30, 50",
             tipMaxAmount: "",
@@ -186,6 +195,10 @@ export default function FeeSettings() {
         platformFee: feeSettings.platformFee === "" ? undefined : Number(feeSettings.platformFee),
         packagingFee: feeSettings.packagingFee === "" ? undefined : Number(feeSettings.packagingFee),
         gstRate: feeSettings.gstRate === "" ? undefined : Number(feeSettings.gstRate),
+        // empty = no GST on that charge (null clears a rate that was set before)
+        deliveryGstRate: feeSettings.deliveryGstRate === "" ? null : Number(feeSettings.deliveryGstRate),
+        platformFeeGstRate: feeSettings.platformFeeGstRate === "" ? null : Number(feeSettings.platformFeeGstRate),
+        packagingGstRate: feeSettings.packagingGstRate === "" ? null : Number(feeSettings.packagingGstRate),
         tipsEnabled: Boolean(feeSettings.tipsEnabled),
         tipPresets: String(feeSettings.tipPresets || "")
           .split(",")
@@ -238,6 +251,9 @@ export default function FeeSettings() {
             platformFee: saved.platformFee ?? "",
             packagingFee: saved.packagingFee ?? "",
             gstRate: saved.gstRate ?? "",
+            deliveryGstRate: saved.deliveryGstRate ?? "",
+            platformFeeGstRate: saved.platformFeeGstRate ?? "",
+            packagingGstRate: saved.packagingGstRate ?? "",
             tipsEnabled: Boolean(saved.tipsEnabled),
             tipPresets: Array.isArray(saved.tipPresets) ? saved.tipPresets.join(", ") : "10, 20, 30, 50",
             tipMaxAmount: saved.tipMaxAmount ?? "",
@@ -490,7 +506,84 @@ export default function FeeSettings() {
                     className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
                     placeholder="5"
                   />
-                  <p className="text-xs text-slate-500">GST percentage applied on order subtotal</p>
+                  <p className="text-xs text-slate-500">GST percentage applied on food items subtotal (added on top)</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+                <h2 className="text-lg font-bold text-slate-900">GST on charges</h2>
+                <p className="text-sm text-slate-500 mt-0.5">
+                  Every GST here is added on top of the charge (excluded) and shown to the customer as one GST line. Leave empty for no GST.
+                </p>
+              </div>
+              <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                {[
+                  ["deliveryGstRate", "GST on Delivery Fee (%)"],
+                  ["platformFeeGstRate", "GST on Platform Fee (%)"],
+                  ["packagingGstRate", "GST on Packaging Charges (%)"],
+                ].map(([key, label]) => (
+                  <div key={key} className="space-y-2">
+                    <label className="block text-sm font-semibold text-slate-700">{label}</label>
+                    <input
+                      type="number"
+                      value={feeSettings[key]}
+                      onChange={(e) => setFeeSettings({ ...feeSettings, [key]: e.target.value })}
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+                      placeholder="0"
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="px-6 pb-6">
+                <div className="rounded-lg border border-green-100 bg-green-50/60 p-4">
+                  <p className="text-sm font-bold text-slate-800 mb-3">How the customer's bill will look (example: ₹200 of food)</p>
+                  {(() => {
+                    const n = (v) => (Number(v) > 0 ? Number(v) : 0)
+                    const food = 200
+                    const rows = [
+                      ["Food items", food, n(feeSettings.gstRate)],
+                      ["Delivery fee", n(feeSettings.deliveryFee), n(feeSettings.deliveryGstRate)],
+                      ["Platform fee", n(feeSettings.platformFee), n(feeSettings.platformFeeGstRate)],
+                      ["Packaging", n(feeSettings.packagingFee), n(feeSettings.packagingGstRate)],
+                    ].map(([label, amount, rate]) => ({ label, amount, rate, gst: Math.round(amount * rate / 100) }))
+                    const charges = rows.reduce((s, r) => s + r.amount, 0)
+                    const gst = rows.reduce((s, r) => s + r.gst, 0)
+                    return (
+                      <div className="text-sm">
+                        <table className="w-full">
+                          <thead>
+                            <tr className="text-xs text-slate-500 text-left">
+                              <th className="py-1 font-semibold">Item</th>
+                              <th className="py-1 font-semibold text-right">Amount</th>
+                              <th className="py-1 font-semibold text-right">GST %</th>
+                              <th className="py-1 font-semibold text-right">GST ₹</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {rows.map((r) => (
+                              <tr key={r.label} className="border-t border-green-100">
+                                <td className="py-1.5">{r.label}</td>
+                                <td className="py-1.5 text-right">₹{r.amount}</td>
+                                <td className="py-1.5 text-right">{r.rate}%</td>
+                                <td className="py-1.5 text-right">₹{r.gst}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <div className="mt-3 flex justify-between border-t border-green-200 pt-2 font-semibold text-slate-800">
+                          <span>Total GST (shown as one "GST" line)</span><span>₹{gst}</span>
+                        </div>
+                        <div className="flex justify-between font-bold text-slate-900">
+                          <span>Customer pays</span><span>₹{charges + gst}</span>
+                        </div>
+                      </div>
+                    )
+                  })()}
                 </div>
               </div>
             </div>

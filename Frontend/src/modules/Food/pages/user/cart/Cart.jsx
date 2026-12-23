@@ -1436,7 +1436,12 @@ function Cart() {
   const packagingFee = pricing != null
     ? (pricing.packagingFee ?? 0)
     : (feeSettings.packagingFee ?? 0) * Math.max(1, uniqueRestaurantIds.length)
-  const gstCharges = pricing != null ? (pricing.tax ?? 0) : Math.round(subtotal * ((feeSettings.gstRate ?? 0) / 100))
+  // Server pricing is authoritative; this fallback covers food + platform/packaging GST (delivery fee is not known yet).
+  const gstCharges = pricing != null
+    ? (pricing.tax ?? 0)
+    : Math.round(subtotal * ((feeSettings.gstRate ?? 0) / 100)) +
+      Math.round(platformFee * ((feeSettings.platformFeeGstRate ?? 0) / 100)) +
+      Math.round(packagingFee * ((feeSettings.packagingGstRate ?? 0) / 100))
 
   // Calculate discount from backend pricing or applied coupon
   const discount = (() => {

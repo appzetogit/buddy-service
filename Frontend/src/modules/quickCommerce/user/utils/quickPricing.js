@@ -159,3 +159,18 @@ export const calculateQuickHandlingFee = (cartItems = [], categoryFeeMap = {}) =
     (maxFee, item) => Math.max(maxFee, resolveInheritedRate(item, categoryFeeMap)),
     0,
   );
+
+/** GST the admin put on delivery / platform / packaging / handling (added on top). Mirrors Backend feeGst.js. */
+export const calculateQuickFeeGst = (feeSettings = {}, { deliveryFee = 0, platformFee = 0, packagingFee = 0, handlingFee = 0 } = {}) => {
+  const on = (amount, rate) => {
+    const a = Number(amount);
+    const r = Math.min(100, Number(rate));
+    return a > 0 && r > 0 ? Math.round(a * (r / 100)) : 0;
+  };
+  return (
+    on(deliveryFee, feeSettings?.deliveryGstRate) +
+    on(platformFee, feeSettings?.platformFeeGstRate) +
+    on(packagingFee, feeSettings?.packagingGstRate) +
+    on(handlingFee, feeSettings?.handlingFeeGstRate)
+  );
+};

@@ -19,6 +19,11 @@ const quickFeeSettingsSchema = new mongoose.Schema(
     deliveryFeeRanges: { type: [deliveryFeeRangeSchema], default: [] },
     freeDeliveryThreshold: { type: Number, min: 0, default: 0 },
     platformFee: { type: Number, min: 0, default: 0 },
+    // GST added on top of each platform charge (0 = none). Product GST comes from Header Categories.
+    deliveryGstRate: { type: Number, min: 0, max: 100, default: 0 },
+    platformFeeGstRate: { type: Number, min: 0, max: 100, default: 0 },
+    packagingGstRate: { type: Number, min: 0, max: 100, default: 0 },
+    handlingFeeGstRate: { type: Number, min: 0, max: 100, default: 0 },
 
     returnDeliveryCommission: { type: Number, min: 0, default: 0 },
     returnPickupFee: { type: Number, min: 0, default: 0 },

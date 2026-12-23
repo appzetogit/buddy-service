@@ -3,6 +3,7 @@ import { ValidationError } from '../../../../core/auth/errors.js';
 import { QuickFeeSettings } from '../models/feeSettings.model.js';
 import { QuickCategory } from '../../models/category.model.js';
 import { calculateHeaderGstAmount } from './commission.service.js';
+import { FEE_GST_FIELDS, computeFeeGst } from '../../../../utils/feeGst.js';
 import {
   getQuickDeliverySettings,
   resolveActiveQuickPeakHourSurcharge,
@@ -56,6 +57,11 @@ export async function upsertFeeSettings(body) {
     if (body.platformFee === null) $unset.platformFee = 1;
     else if (body.platformFee !== undefined) $set.platformFee = body.platformFee;
 
+    for (const k of FEE_GST_FIELDS) {
+      if (body[k] === null) $unset[k] = 1;
+      else if (body[k] !== undefined) $set[k] = body[k];
+    }
+
     if (body.freeDeliveryThreshold === null) $unset.freeDeliveryThreshold = 1;
     else if (body.freeDeliveryThreshold !== undefined) {
       $set.freeDeliveryThreshold = body.freeDeliveryThreshold;
@@ -89,6 +95,9 @@ export async function upsertFeeSettings(body) {
     maxWithdrawalAmount: body.maxWithdrawalAmount ?? 0,
   };
   if (body.platformFee !== undefined && body.platformFee !== null) payload.platformFee = body.platformFee;
+  for (const k of FEE_GST_FIELDS) {
+    if (body[k] !== undefined && body[k] !== null) payload[k] = body[k];
+  }
   if (body.freeDeliveryThreshold !== undefined && body.freeDeliveryThreshold !== null) {
     payload.freeDeliveryThreshold = body.freeDeliveryThreshold;
   }
@@ -367,15 +376,34 @@ export async function calculateQuickPricing({
     subtotal: taxableSubtotal,
   });
 
+  // GST on delivery / platform / packaging / handling charges: added on top and counted inside `gst`.
+  const feeTax = computeFeeGst(
+    { delivery: deliveryFee, platform: platformFee, packaging: safePackagingFee, handling: handlingFee },
+    {
+      delivery: feeSettings.deliveryGstRate,
+      platform: feeSettings.platformFeeGstRate,
+      packaging: feeSettings.packagingGstRate,
+      handling: feeSettings.handlingFeeGstRate,
+    },
+  );
+  const itemGst = gst;
+  const totalGst = itemGst + feeTax.feeGst;
+
   const total = Math.max(
     0,
-    safeSubtotal + deliveryFee + platformFee + gst + safePackagingFee + handlingFee - safeDiscount,
+    safeSubtotal + deliveryFee + platformFee + totalGst + safePackagingFee + handlingFee - safeDiscount,
   );
 
   return {
     pricing: {
       subtotal: safeSubtotal,
-      gst,
+      gst: totalGst,
+      itemGst,
+      feeGst: feeTax.feeGst,
+      deliveryGst: feeTax.deliveryGst,
+      platformFeeGst: feeTax.platformFeeGst,
+      packagingGst: feeTax.packagingGst,
+      handlingGst: feeTax.handlingGst,
       tax: 0,
       packagingFee: safePackagingFee,
       deliveryFee,

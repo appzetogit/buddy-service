@@ -2217,6 +2217,9 @@ export async function getPublicFeeSettings() {
             platformFee: doc.platformFee,
             packagingFee: doc.packagingFee,
             gstRate: doc.gstRate,
+            deliveryGstRate: doc.deliveryGstRate,
+            platformFeeGstRate: doc.platformFeeGstRate,
+            packagingGstRate: doc.packagingGstRate,
             tipsEnabled: Boolean(doc.tipsEnabled),
             tipPresets: Array.isArray(doc.tipPresets) ? doc.tipPresets : [],
             tipMaxAmount: doc.tipMaxAmount ?? null,
@@ -2274,6 +2277,11 @@ export async function upsertFeeSettings(body) {
         if (body.gstRate === null) $unset.gstRate = 1;
         else if (body.gstRate !== undefined) $set.gstRate = body.gstRate;
 
+        for (const k of ['deliveryGstRate', 'platformFeeGstRate', 'packagingGstRate']) {
+            if (body[k] === null) $unset[k] = 1;
+            else if (body[k] !== undefined) $set[k] = body[k];
+        }
+
         if (body.tipsEnabled !== undefined) $set.tipsEnabled = body.tipsEnabled;
         if (body.tipPresets !== undefined) $set.tipPresets = body.tipPresets;
         if (body.tipMaxAmount === null) $unset.tipMaxAmount = 1;
@@ -2299,6 +2307,9 @@ export async function upsertFeeSettings(body) {
     if (body.platformFee !== undefined && body.platformFee !== null) payload.platformFee = body.platformFee;
     if (body.packagingFee !== undefined && body.packagingFee !== null) payload.packagingFee = body.packagingFee;
     if (body.gstRate !== undefined && body.gstRate !== null) payload.gstRate = body.gstRate;
+    for (const k of ['deliveryGstRate', 'platformFeeGstRate', 'packagingGstRate']) {
+        if (body[k] !== undefined && body[k] !== null) payload[k] = body[k];
+    }
     if (body.tipsEnabled !== undefined) payload.tipsEnabled = body.tipsEnabled;
     if (body.tipPresets !== undefined) payload.tipPresets = body.tipPresets;
     if (body.tipMaxAmount !== undefined && body.tipMaxAmount !== null) payload.tipMaxAmount = body.tipMaxAmount;

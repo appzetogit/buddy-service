@@ -1,3 +1,4 @@
+import { computeFeeGst } from '../../../../utils/feeGst.js';
 import { isInTimeSlot, slotDescription } from '../../shared/timeSlot.js';
 import mongoose from 'mongoose';
 import { FoodRestaurant } from '../../restaurant/models/restaurant.model.js';
@@ -662,9 +663,15 @@ export async function calculateOrderPricing(userId, dto) {
   }
 
   const customerDeliveryFee = Math.max(0, deliveryFee - deliveryDiscount);
+  // GST on delivery / platform / packaging is added on top, like the GST on food (all shown to the customer as GST).
+  const feeTax = computeFeeGst(
+    { delivery: customerDeliveryFee, platform: platformFee, packaging: packagingFee },
+    { delivery: feeSettings.deliveryGstRate, platform: feeSettings.platformFeeGstRate, packaging: feeSettings.packagingGstRate },
+  );
+  const totalTax = tax + feeTax.feeGst;
   const total = Math.max(
     0,
-    foodSubtotal + packagingFee + customerDeliveryFee + platformFee + tax - discount + tip,
+    foodSubtotal + packagingFee + customerDeliveryFee + platformFee + totalTax - discount + tip,
   );
 
   return {
@@ -673,7 +680,12 @@ export async function calculateOrderPricing(userId, dto) {
     pricing: {
       subtotal,
       foodSubtotal,
-      tax,
+      tax: totalTax,
+      foodTax: tax,
+      feeGst: feeTax.feeGst,
+      deliveryGst: feeTax.deliveryGst,
+      platformFeeGst: feeTax.platformFeeGst,
+      packagingGst: feeTax.packagingGst,
       packagingFee,
       restaurantPackagingTotal: packagingFee,
       deliveryFee,

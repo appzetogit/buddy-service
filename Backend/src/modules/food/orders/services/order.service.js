@@ -337,6 +337,11 @@ export async function createOrder(userId, dto, options = {}) {
     subtotal: Number(recalculated.pricing?.subtotal ?? 0),
     foodSubtotal: Number(recalculated.pricing?.foodSubtotal ?? recalculated.pricing?.subtotal ?? 0),
     tax: Number(recalculated.pricing?.tax ?? 0),
+    foodTax: Number(recalculated.pricing?.foodTax ?? recalculated.pricing?.tax ?? 0),
+    feeGst: Number(recalculated.pricing?.feeGst ?? 0),
+    deliveryGst: Number(recalculated.pricing?.deliveryGst ?? 0),
+    platformFeeGst: Number(recalculated.pricing?.platformFeeGst ?? 0),
+    packagingGst: Number(recalculated.pricing?.packagingGst ?? 0),
     packagingFee: Number(recalculated.pricing?.packagingFee ?? 0),
     restaurantPackagingTotal: Number(
       recalculated.pricing?.restaurantPackagingTotal ?? recalculated.pricing?.packagingFee ?? 0,
@@ -2491,6 +2496,13 @@ async function finalizeDroppedRestaurantPartialContinue(order, restaurantId, not
     const lockedPlatformFee = Number(order.pricing.platformFee) || 0;
     const lockedDeliveryDiscount = Number(order.pricing.deliveryDiscount) || 0;
     const prevTotal = Number(order.pricing.total) || 0;
+    const prevTaxBefore = Number(order.pricing.tax) || 0;
+    const prevPackaging = Number(order.pricing.packagingFee) || 0;
+    const prevPackagingGst = Number(order.pricing.packagingGst) || 0;
+    const packagingGstShare =
+      prevPackagingGst > 0 && prevPackaging > 0
+        ? Math.min(prevPackagingGst, Math.round(prevPackagingGst * Math.min(1, refundBreakdown.packagingFee / prevPackaging)))
+        : 0;
     order.pricing.foodSubtotal = Math.max(
       0,
       Number(order.pricing.foodSubtotal || order.pricing.subtotal || 0) - refundBreakdown.foodAmount,
@@ -2502,6 +2514,9 @@ async function finalizeDroppedRestaurantPartialContinue(order, restaurantId, not
     );
     order.pricing.restaurantPackagingTotal = order.pricing.packagingFee;
     order.pricing.tax = Math.max(0, Number(order.pricing.tax || 0) - refundBreakdown.taxShare);
+    order.pricing.packagingGst = Math.max(0, prevPackagingGst - packagingGstShare);
+    order.pricing.foodTax = Math.max(0, (Number(order.pricing.foodTax) || Math.max(0, prevTaxBefore - Number(order.pricing.feeGst || 0))) - (refundBreakdown.taxShare - packagingGstShare));
+    order.pricing.feeGst = Math.max(0, Number(order.pricing.feeGst || 0) - packagingGstShare);
     order.pricing.deliveryFee = lockedDeliveryFee;
     order.pricing.platformFee = lockedPlatformFee;
     order.pricing.deliveryDiscount = lockedDeliveryDiscount;

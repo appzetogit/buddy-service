@@ -45,8 +45,11 @@ export const calculateQuickItemsSubtotal = (quickItems = []) =>
 export const resolveOrderCouponTotal = (orderPricing = {}) =>
   roundMoney(Number(orderPricing?.discount || 0));
 
+// Returns give back the GST on the products only; GST on delivery / platform / packaging / handling stays with those fees.
 export const resolveOrderTaxTotal = (orderPricing = {}) =>
-  roundMoney(Number(orderPricing?.tax || orderPricing?.gst || 0));
+  roundMoney(
+    Math.max(0, Number(orderPricing?.tax || orderPricing?.gst || 0) - Number(orderPricing?.feeGst || 0)),
+  );
 
 export const resolveCustomerPaidAmount = (order = {}) => {
   const pricingTotal = roundMoney(Number(order?.pricing?.total || 0));

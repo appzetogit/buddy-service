@@ -1446,6 +1446,14 @@ export default function ViewOrderDialog({ isOpen, onOpenChange, order }) {
               {(Number(data?.vatTax) > 0 || Number(pricing.tax) > 0) && (
                 <PriceRow label="Tax (GST)" value={data?.vatTax ?? pricing.tax} />
               )}
+              {Number(pricing.feeGst) > 0 && (
+                <div className="ml-3 space-y-0.5 border-l-2 border-slate-200 pl-3 text-xs text-slate-600">
+                  <div className="flex justify-between"><span>GST on food</span><span>{money(pricing.foodTax)}</span></div>
+                  {Number(pricing.deliveryGst) > 0 && <div className="flex justify-between"><span>GST on delivery fee</span><span>{money(pricing.deliveryGst)}</span></div>}
+                  {Number(pricing.platformFeeGst) > 0 && <div className="flex justify-between"><span>GST on platform fee</span><span>{money(pricing.platformFeeGst)}</span></div>}
+                  {Number(pricing.packagingGst) > 0 && <div className="flex justify-between"><span>GST on packaging</span><span>{money(pricing.packagingGst)}</span></div>}
+                </div>
+              )}
               {Number(data?.itemDiscount) > 0 && (
                 <PriceRow label="Item Discount" value={data.itemDiscount} negative />
               )}
@@ -1808,7 +1816,7 @@ export default function ViewOrderDialog({ isOpen, onOpenChange, order }) {
                     ) : null}
                     {(Number(sb?.customer?.tax ?? data?.vatTax ?? pricing.tax) > 0) && (
                       <PriceRow
-                        label="GST (on food)"
+                        label={Number(pricing.feeGst) > 0 ? "GST (food + charges)" : "GST (on food)"}
                         value={sb?.customer?.tax ?? data?.vatTax ?? pricing.tax}
                       />
                     )}

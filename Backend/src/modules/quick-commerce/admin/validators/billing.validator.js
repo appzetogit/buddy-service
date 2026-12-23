@@ -28,6 +28,10 @@ const rangeSchema = z.object({
 const feeSettingsUpsertSchema = z.object({
   deliveryFeeRanges: z.array(rangeSchema).optional(),
   platformFee: z.number().min(0).nullable().optional(),
+  deliveryGstRate: z.number().min(0).max(100).nullable().optional(),
+  platformFeeGstRate: z.number().min(0).max(100).nullable().optional(),
+  packagingGstRate: z.number().min(0).max(100).nullable().optional(),
+  handlingFeeGstRate: z.number().min(0).max(100).nullable().optional(),
   freeDeliveryThreshold: z.number().min(0).nullable().optional(),
   minWithdrawalAmount: z.number().min(0).nullable().optional(),
   maxWithdrawalAmount: z.number().min(0).nullable().optional(),
@@ -59,6 +63,12 @@ export const validateFeeSettingsUpsertDto = (body) => {
         : body?.freeDeliveryThreshold !== undefined
           ? Number(body.freeDeliveryThreshold)
           : undefined,
+    ...Object.fromEntries(
+      ['deliveryGstRate', 'platformFeeGstRate', 'packagingGstRate', 'handlingFeeGstRate'].map((k) => [
+        k,
+        body?.[k] === null ? null : body?.[k] !== undefined ? Number(body[k]) : undefined,
+      ]),
+    ),
     minWithdrawalAmount:
       body?.minWithdrawalAmount === null
         ? null

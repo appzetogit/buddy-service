@@ -45,6 +45,12 @@ const pricingSchema = new mongoose.Schema(
         subtotal: { type: Number, required: true, min: 0 },
         foodSubtotal: { type: Number, default: 0, min: 0 },
         tax: { type: Number, default: 0, min: 0 },
+        /** `tax` is the whole GST the customer pays. These split it: GST on food vs GST on the platform charges. */
+        foodTax: { type: Number, default: 0, min: 0 },
+        feeGst: { type: Number, default: 0, min: 0 },
+        deliveryGst: { type: Number, default: 0, min: 0 },
+        platformFeeGst: { type: Number, default: 0, min: 0 },
+        packagingGst: { type: Number, default: 0, min: 0 },
         packagingFee: { type: Number, default: 0, min: 0 },
         restaurantPackagingTotal: { type: Number, default: 0, min: 0 },
         deliveryFee: { type: Number, default: 0, min: 0 },

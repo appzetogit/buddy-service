@@ -450,6 +450,15 @@ export default function OrderDetail() {
                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">GST / Tax</span>
                                 <span className="text-sm font-bold text-slate-700">{formatCurrency(money.tax)}</span>
                             </div>
+                            {Number(order?.pricing?.feeGst) > 0 && (
+                                <div className="w-full max-w-[280px] space-y-0.5 border-l-2 border-slate-200 pl-3 text-[11px] text-slate-500">
+                                    <div className="flex justify-between"><span>GST on products</span><span>{formatCurrency(order.pricing.itemGst)}</span></div>
+                                    {Number(order.pricing.deliveryGst) > 0 && <div className="flex justify-between"><span>GST on delivery fee</span><span>{formatCurrency(order.pricing.deliveryGst)}</span></div>}
+                                    {Number(order.pricing.platformFeeGst) > 0 && <div className="flex justify-between"><span>GST on platform fee</span><span>{formatCurrency(order.pricing.platformFeeGst)}</span></div>}
+                                    {Number(order.pricing.packagingGst) > 0 && <div className="flex justify-between"><span>GST on packaging</span><span>{formatCurrency(order.pricing.packagingGst)}</span></div>}
+                                    {Number(order.pricing.handlingGst) > 0 && <div className="flex justify-between"><span>GST on handling fee</span><span>{formatCurrency(order.pricing.handlingGst)}</span></div>}
+                                </div>
+                            )}
                             <div className="h-px w-full max-w-[280px] bg-slate-200 my-1" />
                             <div className="flex items-center justify-between w-full max-w-[280px]">
                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Seller Commission</span>

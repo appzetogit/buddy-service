@@ -70,6 +70,7 @@ import {
   calculateQuickDeliveryFee,
   calculateQuickGstAmount,
   calculateQuickHandlingFee,
+  calculateQuickFeeGst,
 } from "../utils/quickPricing";
 import {
   computeQuickCouponDiscount,
@@ -143,7 +144,12 @@ const calculateQuickCheckoutPricing = ({
 
   const platformFeeCharged = Number(safeFees?.platformFee || 0);
   // GST % from Header Category only (mixed-category carts supported).
-  const gstAmount = calculateQuickGstAmount(cartItems, categoryGstMap, safeDiscount);
+  const gstAmount =
+    calculateQuickGstAmount(cartItems, categoryGstMap, safeDiscount) +
+    calculateQuickFeeGst(safeFees, {
+      deliveryFee: deliveryFeeCharged, platformFee: platformFeeCharged,
+      packagingFee: packagingFeeCharged, handlingFee: handlingFeeCharged,
+    });
 
   return {
     deliveryFeeCharged, handlingFeeCharged, platformFeeCharged, gstAmount, packagingFeeCharged,

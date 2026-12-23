@@ -89,7 +89,12 @@ export default function FeeSettings() {
     platformFee: "",
     freeDeliveryThreshold: "",
     deliveryFeeRanges: [],
+    deliveryGstRate: "",
+    platformFeeGstRate: "",
+    packagingGstRate: "",
+    handlingFeeGstRate: "",
   });
+  const [headerGst, setHeaderGst] = useState([]);
   const [deliverySettings, setDeliverySettings] = useState(null);
   const [activePeakHourSurcharge, setActivePeakHourSurcharge] = useState(null);
   const [uploadingImageIndex, setUploadingImageIndex] = useState(null);
@@ -112,7 +117,15 @@ export default function FeeSettings() {
         platformFee: fs?.platformFee ?? "",
         freeDeliveryThreshold: fs?.freeDeliveryThreshold ?? "",
         deliveryFeeRanges: Array.isArray(fs?.deliveryFeeRanges) ? fs.deliveryFeeRanges : [],
+        deliveryGstRate: fs?.deliveryGstRate || "",
+        platformFeeGstRate: fs?.platformFeeGstRate || "",
+        packagingGstRate: fs?.packagingGstRate || "",
+        handlingFeeGstRate: fs?.handlingFeeGstRate || "",
       });
+      adminApi.getCategories({ type: "header", limit: 500 }).then((r) => {
+        const rows = r?.data?.results || r?.data?.result?.items || [];
+        setHeaderGst(rows.filter((c) => (c.type || "header") === "header").map((c) => ({ id: c._id || c.id, name: c.name, gst: Number(c.gst) || 0 })));
+      }).catch(() => {});
       const ds = deliveryRes?.data?.data?.settings || deliveryRes?.data?.settings || {};
       setDeliverySettings(ds);
       fetchActivePeakHourSurcharge();
@@ -236,6 +249,10 @@ export default function FeeSettings() {
         platformFee: feeSettings.platformFee === "" ? undefined : Number(feeSettings.platformFee),
         freeDeliveryThreshold: feeSettings.freeDeliveryThreshold === "" ? undefined : Number(feeSettings.freeDeliveryThreshold),
         deliveryFeeRanges: feeSettings.deliveryFeeRanges,
+        // empty = no GST on that charge (null clears a rate that was set before)
+        ...Object.fromEntries(
+          ["deliveryGstRate", "platformFeeGstRate", "packagingGstRate", "handlingFeeGstRate"].map((k) => [k, feeSettings[k] === "" ? null : Number(feeSettings[k])]),
+        ),
         isActive: true,
       };
       if (deliverySettings?.autoSpeedByDistance && !options.some((o) => o.isEnabled !== false && Number(o.maxDistanceKm) > 0)) {
@@ -269,6 +286,10 @@ export default function FeeSettings() {
           platformFee: savedFee.platformFee ?? "",
           freeDeliveryThreshold: savedFee.freeDeliveryThreshold ?? "",
           deliveryFeeRanges: Array.isArray(savedFee.deliveryFeeRanges) ? savedFee.deliveryFeeRanges : [],
+          deliveryGstRate: savedFee.deliveryGstRate || "",
+          platformFeeGstRate: savedFee.platformFeeGstRate || "",
+          packagingGstRate: savedFee.packagingGstRate || "",
+          handlingFeeGstRate: savedFee.handlingFeeGstRate || "",
         });
       }
       const savedDelivery = deliveryRes?.data?.data?.settings || deliveryRes?.data?.settings;
@@ -357,6 +378,7 @@ export default function FeeSettings() {
 
       <div className="py-6">
         {pageTab === "fees" ? (
+          <div className="space-y-6">
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
               <h2 className="text-lg font-bold text-slate-900">Order Fees</h2>
@@ -388,6 +410,80 @@ export default function FeeSettings() {
                   placeholder="0"
                 />
                 <p className="text-xs text-slate-500">Set 0 to disable. When cart subtotal reaches this amount, delivery fee is waived.</p>
+              </div>
+            </div>
+          </div>
+
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+                <h2 className="text-lg font-bold text-slate-900">GST on charges</h2>
+                <p className="text-sm text-slate-500 mt-0.5">
+                  Added on top of each charge (excluded) and shown to the customer inside one GST line. Product GST comes from Header Categories (below). Leave empty for no GST.
+                </p>
+              </div>
+              <div className="p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+                {[
+                  ["deliveryGstRate", "GST on Delivery Fee (%)"],
+                  ["platformFeeGstRate", "GST on Platform Fee (%)"],
+                  ["packagingGstRate", "GST on Packaging (%)"],
+                  ["handlingFeeGstRate", "GST on Handling Fee (%)"],
+                ].map(([key, label]) => (
+                  <div key={key} className="space-y-2">
+                    <label className="block text-sm font-semibold text-slate-700">{label}</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      value={feeSettings[key]}
+                      onChange={(e) => setFeeSettings((prev) => ({ ...prev, [key]: e.target.value }))}
+                      className={inputClass}
+                      placeholder="0"
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="px-6 pb-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="rounded-lg border border-blue-100 bg-blue-50/50 p-4">
+                  <p className="text-sm font-bold text-slate-800 mb-2">Product GST (set per Header Category)</p>
+                  {headerGst.length === 0 ? (
+                    <p className="text-xs text-slate-500">No header categories found.</p>
+                  ) : (
+                    <div className="max-h-56 overflow-y-auto text-sm">
+                      {headerGst.map((c) => (
+                        <div key={c.id} className="flex justify-between border-b border-blue-100 py-1.5">
+                          <span className="text-slate-700">{c.name}</span>
+                          <span className={c.gst > 0 ? "font-bold text-slate-900" : "text-slate-400"}>{c.gst}%</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <p className="mt-2 text-xs text-slate-500">Change these in Categories → Header Categories.</p>
+                </div>
+                <div className="rounded-lg border border-blue-100 bg-blue-50/50 p-4">
+                  <p className="text-sm font-bold text-slate-800 mb-3">Customer bill example (₹500 of products at 12% GST)</p>
+                  {(() => {
+                    const n = (v) => (Number(v) > 0 ? Number(v) : 0)
+                    const rows = [
+                      ["Products", 500, 12],
+                      ["Delivery fee", sampleDeliveryBaseFee, n(feeSettings.deliveryGstRate)],
+                      ["Platform fee", n(feeSettings.platformFee), n(feeSettings.platformFeeGstRate)],
+                    ].map(([label, amount, rate]) => ({ label, amount, rate, gst: Math.round(amount * rate / 100) }))
+                    const charges = rows.reduce((s, r) => s + r.amount, 0)
+                    const gst = rows.reduce((s, r) => s + r.gst, 0)
+                    return (
+                      <div className="text-sm">
+                        {rows.map((r) => (
+                          <div key={r.label} className="flex justify-between border-b border-blue-100 py-1.5">
+                            <span>{r.label} ₹{r.amount}</span><span>GST {r.rate}% = ₹{r.gst}</span>
+                          </div>
+                        ))}
+                        <div className="mt-2 flex justify-between font-semibold"><span>Total GST (one line)</span><span>₹{gst}</span></div>
+                        <div className="flex justify-between font-bold text-slate-900"><span>Customer pays</span><span>₹{charges + gst}</span></div>
+                      </div>
+                    )
+                  })()}
+                </div>
               </div>
             </div>
           </div>

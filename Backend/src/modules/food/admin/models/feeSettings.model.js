@@ -18,6 +18,10 @@ const feeSettingsSchema = new mongoose.Schema(
         platformFee: { type: Number, min: 0 },
         packagingFee: { type: Number, min: 0 },
         gstRate: { type: Number, min: 0, max: 100 },
+        // GST added on top of each platform charge (0 / unset = no GST on that charge).
+        deliveryGstRate: { type: Number, min: 0, max: 100 },
+        platformFeeGstRate: { type: Number, min: 0, max: 100 },
+        packagingGstRate: { type: Number, min: 0, max: 100 },
         tipsEnabled: { type: Boolean, default: false },
         tipPresets: { type: [Number], default: [10, 20, 30, 50] },
         tipMaxAmount: { type: Number, min: 0 },

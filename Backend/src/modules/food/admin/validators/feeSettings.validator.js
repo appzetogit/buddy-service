@@ -14,6 +14,9 @@ const feeSettingsUpsertSchema = z.object({
     platformFee: z.number().min(0).nullable().optional(),
     packagingFee: z.number().min(0).nullable().optional(),
     gstRate: z.number().min(0).max(100).nullable().optional(),
+    deliveryGstRate: z.number().min(0).max(100).nullable().optional(),
+    platformFeeGstRate: z.number().min(0).max(100).nullable().optional(),
+    packagingGstRate: z.number().min(0).max(100).nullable().optional(),
     tipsEnabled: z.boolean().optional(),
     tipPresets: z.array(z.number().min(0)).optional(),
     tipMaxAmount: z.number().min(0).nullable().optional(),
@@ -47,6 +50,12 @@ export const validateFeeSettingsUpsertDto = (body) => {
             body?.packagingFee === null ? null : body?.packagingFee !== undefined ? Number(body.packagingFee) : undefined,
         gstRate:
             body?.gstRate === null ? null : body?.gstRate !== undefined ? Number(body.gstRate) : undefined,
+        deliveryGstRate:
+            body?.deliveryGstRate === null ? null : body?.deliveryGstRate !== undefined ? Number(body.deliveryGstRate) : undefined,
+        platformFeeGstRate:
+            body?.platformFeeGstRate === null ? null : body?.platformFeeGstRate !== undefined ? Number(body.platformFeeGstRate) : undefined,
+        packagingGstRate:
+            body?.packagingGstRate === null ? null : body?.packagingGstRate !== undefined ? Number(body.packagingGstRate) : undefined,
         tipsEnabled: body?.tipsEnabled !== undefined ? Boolean(body.tipsEnabled) : undefined,
         tipPresets: Array.isArray(body?.tipPresets)
             ? body.tipPresets.map((v) => Number(v))
