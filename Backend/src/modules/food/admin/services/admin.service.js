@@ -178,7 +178,7 @@ export async function getRestaurantComplaints(query = {}) {
         filter.restaurantId = new mongoose.Types.ObjectId(query.restaurantId);
     }
     if (query.search) {
-        const searchRegex = { $regex: query.search, $options: 'i' };
+        const searchRegex = { $regex: String(query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
         const restaurantIds = await FoodRestaurant.find({ restaurantName: searchRegex }).select('_id').lean();
         const userIds = await FoodUser.find({ name: searchRegex }).select('_id').lean();
         const orderIds = await FoodOrder.find({ orderId: searchRegex }).select('_id').lean();
@@ -888,7 +888,7 @@ export async function getTransactionReport(query = {}) {
     }
 
     if (search) {
-        const searchRegex = new RegExp(String(search).trim(), "i");
+        const searchRegex = new RegExp(String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "i");
         const matchingOrders = await FoodOrder.find({ orderId: { $regex: searchRegex } })
             .select('_id')
             .lean();
@@ -1246,7 +1246,7 @@ export async function getTaxReport(query = {}) {
 
     if (search) {
         // Search by order ID if provided
-        match.orderId = { $regex: search, $options: 'i' };
+        match.orderId = { $regex: String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
     }
 
     // Aggregate tax by income source (Restaurants, Delivery, Platform)
@@ -3052,7 +3052,7 @@ export async function getCategories(query) {
 
     const filter = {};
     if (query.search && String(query.search).trim()) {
-        const term = String(query.search).trim();
+        const term = String(query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         filter.$or = [{ name: { $regex: term, $options: 'i' } }];
     }
     const activeFilter = query.status !== undefined ? query.status : query.isActive;
@@ -3551,7 +3551,7 @@ export async function getFoods(query) {
         filter.restaurantId = query.restaurantId;
     }
     if (query.search && String(query.search).trim()) {
-        const term = String(query.search).trim();
+        const term = String(query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         filter.$or = [
             { name: { $regex: term, $options: 'i' } },
             { categoryName: { $regex: term, $options: 'i' } }
@@ -4476,7 +4476,7 @@ export async function getDeliverySupportTickets(query = {}) {
     if (status && String(status).trim()) filter.status = String(status).trim();
     if (priority && String(priority).trim()) filter.priority = String(priority).trim();
     if (search && typeof search === 'string' && search.trim()) {
-        const term = search.trim();
+        const term = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         filter.$or = [
             { subject: { $regex: term, $options: 'i' } },
             { description: { $regex: term, $options: 'i' } },
@@ -4555,7 +4555,7 @@ export async function getDeliveryPartners(query) {
         filter.identityId = { $in: await BuddyIdentity.find({ onboardingServices: String(service) }).distinct('_id') };
     }
     if (search && typeof search === 'string' && search.trim()) {
-        const term = search.trim();
+        const term = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         filter.$or = [
             { name: { $regex: term, $options: 'i' } },
             { phone: { $regex: term, $options: 'i' } },
@@ -4663,7 +4663,7 @@ export async function getDeliveryPartnerBonusTransactions(query = {}) {
 
     // For search (name/phone/email/transactionId) we do a two-step lookup to keep it simple.
     if (search && typeof search === 'string' && search.trim()) {
-        const term = search.trim();
+        const term = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const partnerIds = await FoodDeliveryPartner.find({
             $or: [
                 { name: { $regex: term, $options: 'i' } },
@@ -4830,7 +4830,7 @@ export async function getDeliveryEarnings(query = {}) {
 
     const search = String(query.search || '').trim();
     if (search) {
-        const regex = new RegExp(search, 'i');
+        const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 
         const [partners, restaurants] = await Promise.all([
             FoodDeliveryPartner.find({
@@ -5090,7 +5090,7 @@ export async function getAdminRevenue(query = {}) {
 
     const search = String(query.search || '').trim();
     if (search) {
-        const regex = new RegExp(search, 'i');
+        const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
         const [partners, restaurants] = await Promise.all([
             FoodDeliveryPartner.find({
                 $or: [{ name: regex }, { phone: regex }, { email: regex }],
@@ -5332,7 +5332,7 @@ export async function getEarningAddonHistory(query = {}) {
     let partnerIds = null;
     let offerIds = null;
     if (search && typeof search === 'string' && search.trim()) {
-        const term = search.trim();
+        const term = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         partnerIds = await FoodDeliveryPartner.find({
             $or: [
                 { name: { $regex: term, $options: 'i' } },
@@ -6691,8 +6691,8 @@ export async function getDeliveryWithdrawals(query = {}) {
     const search = String(query.search || '').trim();
     if (search) {
         const partnerOr = [
-            { name: new RegExp(search, 'i') },
-            { phone: new RegExp(search, 'i') },
+            { name: new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') },
+            { phone: new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') },
         ];
         if (mongoose.Types.ObjectId.isValid(search)) {
             partnerOr.push({ _id: new mongoose.Types.ObjectId(search) });
@@ -6868,8 +6868,8 @@ export async function getDeliveryWallets(query = {}) {
     const filter = { status: 'approved' };
     if (query.search) {
         filter.$or = [
-            { name: new RegExp(query.search, 'i') },
-            { phone: new RegExp(query.search, 'i') }
+            { name: new RegExp(String(query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') },
+            { phone: new RegExp(String(query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }
         ];
     }
 

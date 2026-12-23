@@ -171,7 +171,7 @@ export async function getJoinRequests(service, query = {}) {
 
   const andParts = [];
   if (query.search && typeof query.search === 'string' && query.search.trim()) {
-    const term = query.search.trim();
+    const term = query.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     andParts.push({
       $or: [
         { name: { $regex: term, $options: 'i' } },
@@ -181,7 +181,7 @@ export async function getJoinRequests(service, query = {}) {
     });
   }
   if (query.zone && String(query.zone).trim()) {
-    const z = String(query.zone).trim();
+    const z = String(query.zone).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     andParts.push({ city: { $regex: z, $options: 'i' } });
   }
   if (andParts.length) filter.$and = andParts;

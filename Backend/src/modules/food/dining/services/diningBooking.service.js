@@ -392,10 +392,10 @@ export async function listRestaurantBookings(restaurantId, query = {}) {
     if (query.q) {
         const q = String(query.q).trim();
         filter.$or = [
-            { bookingId: new RegExp(q, 'i') },
-            { reservationNumber: new RegExp(q, 'i') },
-            { 'guestInfo.name': new RegExp(q, 'i') },
-            { 'guestInfo.phone': new RegExp(q, 'i') }
+            { bookingId: new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') },
+            { reservationNumber: new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') },
+            { 'guestInfo.name': new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') },
+            { 'guestInfo.phone': new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }
         ];
     }
 
