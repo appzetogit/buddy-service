@@ -6,7 +6,7 @@ import {
   Bike, Leaf, Zap, Truck, Clock, ChevronUp, ChevronDown, Eye, Gauge, ImagePlus, X,
 } from "lucide-react"
 import { Button } from "@food/components/ui/button"
-import { adminAPI } from "@food/api"
+import { adminAPI, uploadAPI } from "@food/api"
 import { toast } from "sonner"
 import PartnerSettingsSection, {
   clampMultiOrderDistanceKm,
@@ -340,7 +340,7 @@ export default function FeeSettings() {
     }
     try {
       setUploadingImageIndex(index)
-      const response = await adminAPI.uploadMedia(file, { folder: "food/delivery-speed-options" })
+      const response = await uploadAPI.uploadMedia(file, { folder: "food/delivery-speed-options" })
       const url = response?.data?.data?.url || ""
       if (url) {
         updateSpeedOption(index, "image", url)
