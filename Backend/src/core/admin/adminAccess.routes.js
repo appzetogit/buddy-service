@@ -8,6 +8,8 @@ const router = express.Router();
 router.get('/me', c.accessMe); // any signed-in admin
 
 router.use(requireMainAdmin); // everything below: main admin only
+router.get('/my-login-code', c.myLoginCodeGet);
+router.put('/my-login-code', c.myLoginCodeSet);
 router.get('/zones', c.zonesList);
 router.get('/generate-password', c.generatePasswordHandler);
 router.get('/roles', c.rolesList);

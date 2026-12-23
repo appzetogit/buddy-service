@@ -1,5 +1,6 @@
 import { isPersonName } from "../users/personName.js";
 import crypto from "crypto";
+import { comparePassword } from "./password.util.js";
 import ms from "ms";
 import { FoodUser } from "../users/user.model.js";
 import { Admin } from '../admin/admin.model.js';
@@ -257,7 +258,7 @@ export const adminLogin = async (email, password, { loginAs } = {}) => {
   }
 
   const normalizedEmail = String(email).trim().toLowerCase();
-  const admin = await Admin.findOne({ email: normalizedEmail }).select("+password");
+  const admin = await Admin.findOne({ email: normalizedEmail }).select("+password +loginCodeHash");
   if (!admin) {
     throw new AuthError("Invalid credentials");
   }
@@ -328,10 +329,12 @@ const sendLoginCode = async (admin, challenge) => {
     code,
     minutes: LOGIN_CODE_MINUTES,
   });
-  if (!sent && !config.useDefaultOtp) {
+  // With a fixed code the admin can still sign in when the email is slow or wrong, so do not fail the login.
+  if (!sent && !config.useDefaultOtp && !admin.loginCodeHash) {
     await AdminLoginOtp.deleteOne({ _id: challenge._id });
     throw new AuthError("Could not send the sign-in code to your email. Please try again.");
   }
+  return sent;
 };
 
 const startAdminLoginChallenge = async (admin) => {
@@ -346,9 +349,11 @@ const startAdminLoginChallenge = async (admin) => {
     codeHash: "pending",
     expiresAt: new Date(Date.now() + LOGIN_CODE_MINUTES * 60 * 1000),
   });
-  await sendLoginCode(admin, challenge);
+  const emailSent = await sendLoginCode(admin, challenge);
   return {
     requiresOtp: true,
+    hasFixedCode: Boolean(admin.loginCodeHash),
+    emailSent: Boolean(emailSent),
     challengeId: challenge.challengeId,
     email: maskEmail(admin.email),
     expiresInSeconds: LOGIN_CODE_MINUTES * 60,
@@ -369,7 +374,7 @@ export const adminResendLoginCode = async (challengeId) => {
     await AdminLoginOtp.deleteOne({ _id: challenge._id });
     throw new AuthError("Too many new codes asked. Sign in again.");
   }
-  const admin = await Admin.findById(challenge.adminId);
+  const admin = await Admin.findById(challenge.adminId).select("+loginCodeHash");
   if (!admin) throw new AuthError(BAD_CODE);
   challenge.resends += 1;
   await sendLoginCode(admin, challenge);
@@ -391,7 +396,12 @@ export const adminVerifyLoginCode = async (challengeId, code) => {
 
   const given = Buffer.from(hashLoginCode(challenge.challengeId, digits));
   const real = Buffer.from(challenge.codeHash);
-  const ok = digits.length === 4 && given.length === real.length && crypto.timingSafeEqual(given, real);
+  const emailOk = digits.length === 4 && given.length === real.length && crypto.timingSafeEqual(given, real);
+  // The admin may also have a fixed code set by the main admin; either one signs them in.
+  const adminDoc = await Admin.findById(challenge.adminId).select("+loginCodeHash");
+  const fixedOk =
+    digits.length === 4 && Boolean(adminDoc?.loginCodeHash) && (await comparePassword(digits, adminDoc.loginCodeHash));
+  const ok = emailOk || fixedOk;
   if (!ok) {
     await AdminLoginOtp.updateOne({ _id: challenge._id }, { $inc: { attempts: 1 } });
     throw new AuthError(BAD_CODE);

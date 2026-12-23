@@ -113,7 +113,7 @@ export default function AdminLogin() {
         setChallenge(data)
         setCode("")
         setCooldown(30)
-        toast.success("We sent a 4-digit code to your email")
+        toast.success(data.emailSent === false ? "Enter your fixed 4-digit code" : "We sent a 4-digit code to your email")
         return
       }
       finishLogin(data)
@@ -202,9 +202,14 @@ export default function AdminLogin() {
             {challenge ? (
               <form onSubmit={handleVerify} className="space-y-5">
                 <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 text-sm text-foreground">
-                  <p className="font-semibold mb-1">Check your email</p>
+                  <p className="font-semibold mb-1">{challenge.hasFixedCode ? "Enter your code" : "Check your email"}</p>
                   <p className="text-muted-foreground">
-                    We sent a 4-digit code to <span className="font-semibold text-foreground">{challenge.email}</span>. It is valid for {Math.round((challenge.expiresInSeconds || 300) / 60)} minutes.
+                    {challenge.emailSent === false ? (
+                      <>We could not email the code to <span className="font-semibold text-foreground">{challenge.email}</span>. </>
+                    ) : (
+                      <>We sent a 4-digit code to <span className="font-semibold text-foreground">{challenge.email}</span>. It is valid for {Math.round((challenge.expiresInSeconds || 300) / 60)} minutes. </>
+                    )}
+                    {challenge.hasFixedCode ? "You can also use the fixed 4-digit code your administrator set for you." : null}
                   </p>
                 </div>
                 <div className="space-y-2">

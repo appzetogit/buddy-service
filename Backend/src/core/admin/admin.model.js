@@ -18,6 +18,8 @@ const adminSchema = new mongoose.Schema(
             required: true,
             select: false,
         },
+        /** bcrypt hash of an optional fixed 4-digit sign-in code the main admin sets (works instead of the emailed code). */
+        loginCodeHash: { type: String, select: false, default: '' },
         name: { type: String, trim: true, default: '' },
         phone: { type: String, trim: true, default: '' },
         profileImage: { type: String, trim: true, default: '' },

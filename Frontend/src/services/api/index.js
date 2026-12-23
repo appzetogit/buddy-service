@@ -254,6 +254,9 @@ export const adminAPI = {
     apiClient.post("/common/admin/access/employees", body, { contextModule: "admin" }),
   accessUpdateEmployee: (id, body) =>
     apiClient.patch(`/common/admin/access/employees/${id}`, body, { contextModule: "admin" }),
+  accessMyLoginCode: () => apiClient.get("/common/admin/access/my-login-code", { contextModule: "admin" }),
+  accessSetMyLoginCode: (code) =>
+    apiClient.put("/common/admin/access/my-login-code", { code }, { contextModule: "admin" }),
   accessDeleteEmployee: (id) =>
     apiClient.delete(`/common/admin/access/employees/${id}`, { contextModule: "admin" }),
   accessResendCredentials: (id) =>

@@ -25,4 +25,6 @@ export const zonesList = wrap(async () => svc.listAllZones());
 export const generatePasswordHandler = wrap(async () => ({ password: svc.generatePassword() }));
 /** The signed-in admin's own access (employees: role, pages, zones) - the app refreshes it on load. */
 export const accessMe = wrap(async (req) => svc.buildAccessProfile(req.user?.userId));
+export const myLoginCodeGet = wrap(async (req) => svc.getOwnLoginCodeStatus(req.user?.userId));
+export const myLoginCodeSet = wrap(async (req) => svc.setOwnLoginCode(req.user?.userId, req.body?.code), 200, 'Login code saved');
 export const loginRoles = wrap(async () => ({ roles: await svc.listLoginRoles() }));

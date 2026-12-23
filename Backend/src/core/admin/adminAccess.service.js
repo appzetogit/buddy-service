@@ -9,6 +9,8 @@ import { QuickZone } from '../../modules/quick-commerce/models/quick_zone.model.
 import { Zone as TaxiZone } from '../../modules/taxi/driver/models/Zone.js';
 import { sendEmployeeCredentialsEmail } from '../../utils/email.js';
 import { logger } from '../../utils/logger.js';
+import { hashPassword } from '../auth/password.util.js';
+import { normalizeLoginCode, assertEmailLooksRight } from './loginCode.util.js';
 
 export const ACCESS_MODULES = ['food', 'quick', 'taxi'];
 /** The admin app route each module lives under; a permission key is a page path inside one of these. */
@@ -233,6 +235,7 @@ const employeeView = (a, roleName = '') => ({
     isActive: !(a.isActive === false || a.active === false || String(a.status || '') === 'inactive'),
     lastLogin: a.lastLogin || null,
     createdAt: a.createdAt,
+    hasLoginCode: Boolean(a.loginCodeHash),
 });
 
 export const generatePassword = () => {
@@ -264,7 +267,7 @@ const assertRole = async (roleId) => {
 
 export const listEmployees = async () => {
     const [admins, roles] = await Promise.all([
-        Admin.find({ adminRoleId: { $ne: null } }).sort({ createdAt: -1 }).lean(),
+        Admin.find({ adminRoleId: { $ne: null } }).select('+loginCodeHash').sort({ createdAt: -1 }).lean(),
         AdminRole.find({}).select('name').lean(),
     ]);
     const names = new Map(roles.map((r) => [String(r._id), r.name]));
@@ -274,6 +277,8 @@ export const listEmployees = async () => {
 export const createEmployee = async (body, adminId) => {
     const email = clean(body?.email).toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ValidationError('Enter a valid email');
+    assertEmailLooksRight(email);
+    const loginCode = normalizeLoginCode(body?.loginCode);
     const name = clean(body?.name);
     if (name.length < 2) throw new ValidationError('Name is required');
     const password = clean(body?.password);
@@ -284,6 +289,7 @@ export const createEmployee = async (body, adminId) => {
     const admin = await Admin.create({
         email,
         password, // hashed by the model on save
+        loginCodeHash: loginCode ? await hashPassword(loginCode) : '',
         name,
         phone: clean(body?.phone),
         role: 'ADMIN', // platform role: the admin guards accept it; what they may do comes from adminRoleId
@@ -307,10 +313,23 @@ export const createEmployee = async (body, adminId) => {
 
 export const updateEmployee = async (id, body) => {
     if (!isId(id)) throw new ValidationError('Invalid employee id');
-    const admin = await Admin.findOne({ _id: toId(id), adminRoleId: { $ne: null } }).select('+password');
+    const admin = await Admin.findOne({ _id: toId(id), adminRoleId: { $ne: null } }).select('+password +loginCodeHash');
     if (!admin) throw new NotFoundError('Employee not found');
 
     let role = null;
+    let emailChanged = false;
+    if (body?.email !== undefined) {
+        const email = clean(body.email).toLowerCase();
+        if (email !== admin.email) {
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ValidationError('Enter a valid email');
+            assertEmailLooksRight(email);
+            if (await Admin.exists({ email, _id: { $ne: admin._id } })) throw new ValidationError('An account with this email already exists');
+            admin.email = email;
+            emailChanged = true;
+        }
+    }
+    const loginCode = normalizeLoginCode(body?.loginCode);
+    if (loginCode !== undefined) admin.loginCodeHash = loginCode ? await hashPassword(loginCode) : '';
     if (body?.name !== undefined) {
         const name = clean(body.name);
         if (name.length < 2) throw new ValidationError('Name is required');
@@ -335,7 +354,7 @@ export const updateEmployee = async (id, body) => {
     }
     await admin.save();
     invalidateAccessCache();
-    if (admin.isActive === false || newPassword) {
+    if (admin.isActive === false || newPassword || emailChanged) {
         // Sign out every open session: a deactivated or re-keyed employee must log in again.
         await FoodRefreshToken.deleteMany({ userId: admin._id }).catch(() => {});
     }
@@ -358,6 +377,18 @@ export const deleteEmployee = async (id) => {
     await admin.deleteOne();
     invalidateAccessCache();
     return { deleted: true };
+};
+
+/** The main admin's own fixed sign-in code (employees' codes are set through updateEmployee). */
+export const getOwnLoginCodeStatus = async (adminId) => {
+    const admin = await Admin.findById(adminId).select('+loginCodeHash').lean();
+    return { hasLoginCode: Boolean(admin?.loginCodeHash) };
+};
+export const setOwnLoginCode = async (adminId, code) => {
+    const next = normalizeLoginCode(code);
+    if (next === undefined) throw new ValidationError('Enter a 4 digit code, or leave empty to remove it');
+    await Admin.updateOne({ _id: adminId }, { loginCodeHash: next ? await hashPassword(next) : '' });
+    return { hasLoginCode: Boolean(next) };
 };
 
 /** Sets a fresh random password and emails it. */

@@ -4,7 +4,7 @@ import { UserCog, Plus, Pencil, Trash2, Loader2, X, Mail, Eye, EyeOff, Wand2, Co
 import { toast } from "sonner"
 import { adminAPI } from "@food/api"
 
-const emptyForm = { id: "", name: "", email: "", phone: "", roleId: "", password: "", isActive: true }
+const emptyForm = { id: "", name: "", email: "", phone: "", roleId: "", password: "", isActive: true, loginCode: "", clearCode: false, hasLoginCode: false }
 const fmt = (d) => (d ? new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "Never")
 const msg = (e, fallback) => e?.response?.data?.message || e?.message || fallback
 
@@ -16,6 +16,7 @@ export default function AccessEmployees() {
   const [saving, setSaving] = useState(false)
   const [showPw, setShowPw] = useState(false)
   const [busyId, setBusyId] = useState("")
+  const [myCode, setMyCode] = useState({ has: false, value: "", saving: false })
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -32,7 +33,21 @@ export default function AccessEmployees() {
 
   useEffect(() => {
     load()
+    adminAPI.accessMyLoginCode().then((r) => setMyCode((c) => ({ ...c, has: Boolean(r?.data?.data?.hasLoginCode) }))).catch(() => {})
   }, [load])
+
+  const saveMyCode = async (remove) => {
+    if (!remove && !/^\d{4}$/.test(myCode.value)) return toast.error("Enter exactly 4 digits")
+    setMyCode((c) => ({ ...c, saving: true }))
+    try {
+      const r = await adminAPI.accessSetMyLoginCode(remove ? "" : myCode.value)
+      setMyCode({ has: Boolean(r?.data?.data?.hasLoginCode), value: "", saving: false })
+      toast.success(remove ? "Your fixed code was removed" : "Your fixed code is saved")
+    } catch (e) {
+      setMyCode((c) => ({ ...c, saving: false }))
+      toast.error(msg(e, "Could not save the code"))
+    }
+  }
 
   const activeRoles = roles.filter((r) => r.isActive)
 
@@ -67,7 +82,8 @@ export default function AccessEmployees() {
   const save = async () => {
     const isNew = !form.id
     if (!form.name.trim()) return toast.error("Enter the employee's name")
-    if (isNew && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return toast.error("Enter a valid email")
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return toast.error("Enter a valid email")
+    if (form.loginCode && !/^\d{4}$/.test(form.loginCode)) return toast.error("Fixed login code must be exactly 4 digits")
     if (!form.roleId) return toast.error("Select a role")
     if (isNew && form.password.length < 8) return toast.error("Password must be at least 8 characters")
     if (!isNew && form.password && form.password.length < 8) return toast.error("Password must be at least 8 characters")
@@ -75,10 +91,10 @@ export default function AccessEmployees() {
     try {
       let res
       if (isNew) {
-        res = await adminAPI.accessCreateEmployee({ name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), roleId: form.roleId, password: form.password })
+        res = await adminAPI.accessCreateEmployee({ name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), roleId: form.roleId, password: form.password, ...(form.loginCode ? { loginCode: form.loginCode } : {}) })
         toast.success("Employee created")
       } else {
-        res = await adminAPI.accessUpdateEmployee(form.id, { name: form.name.trim(), phone: form.phone.trim(), roleId: form.roleId, isActive: form.isActive, ...(form.password ? { password: form.password } : {}) })
+        res = await adminAPI.accessUpdateEmployee(form.id, { name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), ...(form.loginCode ? { loginCode: form.loginCode } : form.clearCode ? { loginCode: "" } : {}), roleId: form.roleId, isActive: form.isActive, ...(form.password ? { password: form.password } : {}) })
         toast.success("Employee updated")
       }
       const data = res?.data?.data || {}
@@ -139,7 +155,7 @@ export default function AccessEmployees() {
   }
   const openEdit = (emp) => {
     setShowPw(false)
-    setForm({ id: emp.id, name: emp.name, email: emp.email, phone: emp.phone || "", roleId: emp.roleId, password: "", isActive: emp.isActive })
+    setForm({ id: emp.id, name: emp.name, email: emp.email, phone: emp.phone || "", roleId: emp.roleId, password: "", isActive: emp.isActive, loginCode: "", clearCode: false, hasLoginCode: Boolean(emp.hasLoginCode) })
   }
 
   return (
@@ -160,6 +176,17 @@ export default function AccessEmployees() {
             <Plus className="h-4 w-4" /> Add employee
           </button>
         </div>
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <KeyRound className="h-5 w-5 text-sky-600" />
+        <div className="min-w-[220px] flex-1">
+          <p className="text-sm font-bold text-slate-900">Your own fixed login code {myCode.has ? <span className="ml-1 rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-sky-700">Set</span> : null}</p>
+          <p className="text-xs text-slate-500">When you sign in you can type this 4-digit code instead of the one emailed to you.</p>
+        </div>
+        <input inputMode="numeric" maxLength={4} value={myCode.value} onChange={(e) => setMyCode((c) => ({ ...c, value: e.target.value.replace(/\D/g, "").slice(0, 4) }))} placeholder="4 digits" className="h-10 w-28 rounded-xl border border-slate-200 px-3 text-sm tracking-widest outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+        <button onClick={() => saveMyCode(false)} disabled={myCode.saving} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60">Save</button>
+        {myCode.has ? <button onClick={() => saveMyCode(true)} disabled={myCode.saving} className="rounded-xl border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60">Remove</button> : null}
       </div>
 
       {!loading && activeRoles.length === 0 ? (
@@ -194,7 +221,7 @@ export default function AccessEmployees() {
                       {emp.phone ? <div className="text-xs text-slate-400">{emp.phone}</div> : null}
                     </td>
                     <td className="px-4 py-3"><span className="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold text-violet-700">{emp.roleName || "-"}</span></td>
-                    <td className="px-4 py-3 text-xs text-slate-600">{fmt(emp.lastLogin)}</td>
+                    <td className="px-4 py-3 text-xs text-slate-600">{fmt(emp.lastLogin)}{emp.hasLoginCode ? <div className="mt-1 inline-flex rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-sky-700">Fixed code set</div> : null}</td>
                     <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${emp.isActive ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{emp.isActive ? "Active" : "Inactive"}</span></td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1.5">
@@ -230,8 +257,21 @@ export default function AccessEmployees() {
               </label>
               <label className="block">
                 <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Email (login ID) *</span>
-                <input type="email" value={form.email} disabled={Boolean(form.id)} onChange={(e) => setForm({ ...form, email: e.target.value })} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-500" />
+                <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+                {form.id ? <span className="mt-1 block text-xs text-slate-500">The sign-in code is emailed here. If you change it, the employee is signed out.</span> : null}
               </label>
+              <div>
+                <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Fixed login code (optional)</span>
+                <div className="flex items-center gap-2">
+                  <input inputMode="numeric" maxLength={4} value={form.loginCode} onChange={(e) => setForm({ ...form, loginCode: e.target.value.replace(/\D/g, "").slice(0, 4), clearCode: false })} placeholder={form.hasLoginCode ? "Set (enter 4 digits to change)" : "4 digits"} className="h-11 w-44 rounded-xl border border-slate-200 px-3 text-sm tracking-widest outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+                  {form.id && form.hasLoginCode ? (
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-rose-600">
+                      <input type="checkbox" checked={form.clearCode} onChange={(e) => setForm({ ...form, clearCode: e.target.checked, loginCode: "" })} className="h-4 w-4 accent-rose-600" /> Remove fixed code
+                    </label>
+                  ) : null}
+                </div>
+                <p className="mt-1.5 text-xs text-slate-500">At sign-in the employee can type either the code emailed to them or this fixed code. Leave empty to use the emailed code only.</p>
+              </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Phone</span>
