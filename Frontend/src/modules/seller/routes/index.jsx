@@ -9,6 +9,7 @@ import {
   isNativeLikeShell,
 } from "../utils/sellerSession";
 import SellerLiveUpdates from "../components/SellerLiveUpdates";
+import SellerOrderAlerts from "../components/SellerOrderAlerts";
 import Orders from "../pages/Orders";
 import VerificationChecklist from "@shared/components/VerificationChecklist"
 import {
@@ -206,6 +207,7 @@ const SellerAccessRouter = () => {
 const SellerRoutes = () => (
   <Suspense fallback={<Loader />}>
     <SellerLiveUpdates />
+    <SellerOrderAlerts />
     <SellerAccessRouter />
   </Suspense>
 );

@@ -479,6 +479,7 @@ const Orders = () => {
   const [total, setTotal] = useState(0);
   const hasMountedRef = useRef(false);
   const statusHandlerRef = useRef(null);
+  const refreshTimerRef = useRef(0);
 
   const getToken = () =>
     localStorage.getItem("auth_seller") ||
@@ -491,6 +492,10 @@ const Orders = () => {
     const off = onOrderStatusUpdate(getToken, (payload) => {
       const orderId = String(payload?.orderId || "").trim();
       if (!orderId) return;
+      // Re-read the list shortly after any status change, so the row, tab counts and buttons stay exact
+      // even if this payload lacks a field (debounced: many events arrive in a burst).
+      window.clearTimeout(refreshTimerRef.current);
+      refreshTimerRef.current = window.setTimeout(() => window.dispatchEvent(new Event("seller-orders-refresh")), 1200);
       const nextWorkflow = String(
         payload?.sellerWorkflowStatus || payload?.workflowStatus || "",
       ).trim();
