@@ -12,6 +12,7 @@ import sharp from 'sharp';
 import { v4 as uuidv4 } from 'uuid';
 import { config } from '../config/env.js';
 import { logger } from '../utils/logger.js';
+import { writeThumbs, removeThumbs } from '../utils/imageThumbs.js';
 
 const DEFAULT_QUALITY = Number(process.env.FOOD_IMAGE_QUALITY || 82);
 const MAX_DIMENSION = Number(process.env.FOOD_IMAGE_MAX_DIMENSION || 2048);
@@ -142,6 +143,7 @@ const uploadCompressedBuffer = async (buffer, folder, options = {}) => {
 
     const publicId = buildPublicId(folder);
     const relativePath = writeBufferToDisk(publicId, uploadFormat, uploadBuffer);
+    await writeThumbs(config.uploadRoot, relativePath, uploadBuffer); // small copies for ?w= requests, see utils/imageThumbs.js
     const secureUrl = absoluteUrlForRelativePath(relativePath);
 
     logger.info(`[LocalUpload] upload_successful ${JSON.stringify({
@@ -186,6 +188,7 @@ export const deleteFromCloudinary = async (publicId, options = {}) => {
             if (fs.existsSync(absolutePath)) {
                 fs.unlinkSync(absolutePath);
                 deletedAny = true;
+                await removeThumbs(config.uploadRoot, `${normalizedPublicId}.${ext}`);
             }
         } catch (error) {
             logger.error(`[LocalUpload] delete_failed ${error.message}`);

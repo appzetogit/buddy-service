@@ -11,8 +11,54 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const foodSrc = path.resolve(__dirname, './src/modules/Food')
 const servicesApi = path.resolve(__dirname, './src/services/api')
 
+// Customer-facing pages only: every <img> that does not choose for itself gets loading="lazy" decoding="async",
+// so a screen opens with the pictures in view and fetches the rest while the user scrolls.
+// A tag that already sets loading= / decoding= is left as it is, and the attributes go FIRST in the tag,
+// so a {...props} spread written later still wins.
+// Headers, logos and map/animation images are left alone (they sit above the fold or are drawn immediately).
+const CUSTOMER_PAGES = [
+  /[\\/]modules[\\/]Food[\\/](pages|components)[\\/]user[\\/]/,
+  /[\\/]modules[\\/]quickCommerce[\\/]user[\\/]/,
+  /[\\/]modules[\\/]taxi[\\/]modules[\\/]user[\\/]/,
+]
+const KEEP_EAGER = /(Header|Navbar|Logo|Splash|AddToCartAnimation|DeliveryTrackingMap|RideTracking|SearchingDriver)[^\\/]*\.jsx$/
+const addLazy = (code) => {
+  const tagStart = /<img(?=\s)/g
+  let out = ''
+  let copied = 0
+  let match
+  while ((match = tagStart.exec(code))) {
+    // Find the end of the opening tag: the first ">" outside {...} and outside quotes.
+    let i = match.index + 4
+    let depth = 0
+    let quote = ''
+    for (; i < code.length; i += 1) {
+      const ch = code[i]
+      if (quote) { if (ch === quote) quote = ''; continue }
+      if (ch === '"' || ch === "'" || ch === '`') quote = ch
+      else if (ch === '{') depth += 1
+      else if (ch === '}') depth -= 1
+      else if (ch === '>' && depth === 0) break
+    }
+    if (/\s(loading|decoding)\s*=/.test(code.slice(match.index, i))) continue
+    out += `${code.slice(copied, match.index + 4)} loading="lazy" decoding="async"`
+    copied = match.index + 4
+  }
+  return out + code.slice(copied)
+}
+const lazyCustomerImages = () => ({
+  name: 'lazy-customer-images',
+  enforce: 'pre',
+  transform(code, id) {
+    const file = id.split('?')[0]
+    if (!file.endsWith('.jsx') || KEEP_EAGER.test(file) || !CUSTOMER_PAGES.some((re) => re.test(file))) return null
+    const next = addLazy(code)
+    return next === code ? null : { code: next, map: null }
+  },
+})
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [lazyCustomerImages(), react(), tailwindcss()],
   resolve: {
     alias: [
       { find: '@food/api/axios', replacement: path.resolve(servicesApi, 'axios.js') },
