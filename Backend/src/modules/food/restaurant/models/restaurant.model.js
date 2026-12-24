@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { buildLocationSchema } from "../../../../core/location/location.schema.js";
 import { zoneScopePlugin, byFields } from '../../../../core/admin/zoneScope.js';
+import { addPublicCode } from '../../../../utils/publicCode.js';
 
 const normalizeRatingValue = (value) => {
   const numeric = Number(value);
@@ -482,6 +483,7 @@ restaurantSchema.index({ restaurantName: 'text', cuisines: 'text' }, { weights: 
 restaurantSchema.index({ status: 1, "location.city": 1, createdAt: -1 });
 
 restaurantSchema.plugin(zoneScopePlugin, { filter: byFields('food', 'zoneId') });
+addPublicCode(restaurantSchema, 'REST');
 export const FoodRestaurant = mongoose.model(
   "FoodRestaurant",
   restaurantSchema,

@@ -27,7 +27,7 @@ export default function AdminBulkUploadFoods() {
         const list = res?.data?.data?.restaurants || res?.data?.data || [];
         setRestaurants(
           (Array.isArray(list) ? list : [])
-            .map((r) => ({ id: String(r._id || r.id), label: r.restaurantName || r.name || "Restaurant" }))
+            .map((r) => ({ id: String(r._id || r.id), label: `${r.restaurantName || r.name || "Restaurant"}${r.publicCode ? ` (${r.publicCode})` : ""}` }))
             .sort((a, b) => a.label.localeCompare(b.label)),
         );
       })

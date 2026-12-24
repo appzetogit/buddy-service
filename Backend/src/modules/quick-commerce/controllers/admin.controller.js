@@ -1086,6 +1086,7 @@ const toSellerRequest = (seller, extras = {}) => ({
   businessCategoryIds: (seller.businessCategoryIds || []).map((id) => String(id)),
   businessCategories: extras.businessCategories || [],
   legacyBusinessType: seller.shopInfo?.businessType || '',
+  publicCode: seller.publicCode || '',
   applicationDate: seller.createdAt,
   approvedAt: seller.approvedAt || null,
   zoneId: seller.shopInfo?.zoneId || null,

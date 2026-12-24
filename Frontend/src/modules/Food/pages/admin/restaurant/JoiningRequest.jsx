@@ -34,6 +34,7 @@ const formatTime12Hour = (timeStr) => {
 const formatRestaurantId = (id) => {
   if (!id) return "REST000000"
   const idString = String(id)
+  if (/^REST\d{6}$/i.test(idString)) return idString.toUpperCase() // the stored code
   const parts = idString.split(/[-.]/)
   let lastDigits = ""
   if (parts.length > 0) {
@@ -999,7 +1000,7 @@ export default function JoiningRequest() {
                           )}
                           <div className="flex items-center gap-1.5 text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded-lg border border-slate-100">
                             <Building2 className="w-3 h-3" />
-                            <span className="text-[9px] font-bold tracking-wider">{formatRestaurantId(r?.restaurantId || r?._id)}</span>
+                            <span className="text-[9px] font-bold tracking-wider">{formatRestaurantId(r?.publicCode || r?.restaurantId || r?._id)}</span>
                           </div>
                           {r?.zone && (
                             <div className="flex items-center gap-1.5 text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded-lg border border-slate-100">

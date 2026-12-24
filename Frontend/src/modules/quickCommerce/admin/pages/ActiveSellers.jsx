@@ -232,6 +232,7 @@ const ActiveSellers = () => {
                           </div>
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold text-slate-900" title={seller.shopName || 'Store'}>{seller.shopName || 'Store'}</p>
+                            {seller.publicCode && <p className="text-[11px] font-bold tracking-wider text-slate-500">#{seller.publicCode}</p>}
                             <DocStatusTag status={seller.docStatus} missing={seller.missingDocs} />
                             <p className="truncate text-xs font-medium text-slate-500">{seller.ownerName || 'Seller'}</p>
                             <p className="mt-1 line-clamp-2 break-words text-xs text-slate-400" title={seller.location || ''}>

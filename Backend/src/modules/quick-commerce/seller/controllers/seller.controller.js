@@ -652,6 +652,7 @@ const serializeSellerAuthSession = (seller) => ({
 
 const serializeSellerProfile = (seller) => ({
   _id: seller._id,
+  publicCode: seller.publicCode || "",
   name: publicSellerName(seller),
   shopName: publicSellerShopName(seller),
   phone: seller.phoneLast10 || seller.phone || "",

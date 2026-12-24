@@ -243,6 +243,7 @@ export default function RestaurantsList() {
     if (!id) return "REST000000"
 
     const idString = String(id)
+    if (/^REST\d{6}$/i.test(idString)) return idString.toUpperCase() // the stored code
     // Extract last 6 digits from the ID
     // Handle formats like "REST-1768045396242-2829" or "1768045396242-2829"
     const parts = idString.split(/[-.]/)
@@ -1506,7 +1507,7 @@ export default function RestaurantsList() {
                                     <DocStatusTag status={restaurant.originalData?.docStatus} missing={restaurant.originalData?.missingDocs} />
                                   </span>
                                   <span className="text-xs text-slate-400 font-mono mt-0.5">
-                                    ID #{formatRestaurantId(restaurant.originalData?.restaurantId || restaurant.originalData?._id || restaurant._id || restaurant.id)}
+                                    ID #{formatRestaurantId(restaurant.originalData?.publicCode || restaurant.originalData?.restaurantId || restaurant.originalData?._id || restaurant._id || restaurant.id)}
                                   </span>
                                 </div>
                               </div>
@@ -1665,7 +1666,7 @@ export default function RestaurantsList() {
                                     <DocStatusTag status={restaurant.originalData?.docStatus} missing={restaurant.originalData?.missingDocs} />
                                   </button>
                                   <span className="text-[10px] text-slate-400 font-mono">
-                                    #{formatRestaurantId(restaurant.originalData?.restaurantId || restaurant.originalData?._id || restaurant._id || restaurant.id)}
+                                    #{formatRestaurantId(restaurant.originalData?.publicCode || restaurant.originalData?.restaurantId || restaurant.originalData?._id || restaurant._id || restaurant.id)}
                                   </span>
                                 </div>
                               </div>
@@ -2062,7 +2063,7 @@ export default function RestaurantsList() {
                         )}
                         <div className="flex items-center gap-1.5 text-slate-500 bg-slate-50 px-2 py-0.5 rounded-lg border border-slate-100">
                           <Building2 className="w-3.5 h-3.5" />
-                          <span className="text-[10px] font-bold tracking-wider">{formatRestaurantId(r?.restaurantId || r?._id)}</span>
+                          <span className="text-[10px] font-bold tracking-wider">{formatRestaurantId(r?.publicCode || r?.restaurantId || r?._id)}</span>
                         </div>
                         {zoneName && (
                           <div className="flex items-center gap-1.5 text-slate-500 bg-slate-50 px-2 py-0.5 rounded-lg border border-slate-100">
@@ -2372,7 +2373,7 @@ export default function RestaurantsList() {
                         {r.restaurantId && (
                           <div>
                             <p className="text-xs text-slate-500 mb-1">Restaurant ID</p>
-                            <p className="font-medium text-slate-900">{formatRestaurantId(r.restaurantId)}</p>
+                            <p className="font-medium text-slate-900">{formatRestaurantId(r.publicCode || r.restaurantId)}</p>
                           </div>
                         )}
                         {r.slug && (
@@ -2725,7 +2726,7 @@ export default function RestaurantsList() {
                         {r?.restaurantId && (
                           <div>
                             <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">Restaurant ID</p>
-                            <p className="font-semibold text-slate-800">{formatRestaurantId(r.restaurantId)}</p>
+                            <p className="font-semibold text-slate-800">{formatRestaurantId(r.publicCode || r.restaurantId)}</p>
                           </div>
                         )}
                         {r?.phoneVerified !== undefined && (

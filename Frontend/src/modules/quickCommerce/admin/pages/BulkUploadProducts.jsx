@@ -34,7 +34,7 @@ export default function BulkUploadProducts() {
           list
             .map((seller) => ({
               id: String(seller._id || seller.id || ''),
-              label: seller.shopName || seller.ownerName || 'Seller',
+              label: `${seller.shopName || seller.ownerName || 'Seller'}${seller.publicCode ? ` (${seller.publicCode})` : ''}`,
             }))
             .filter((seller) => seller.id)
             .sort((a, b) => a.label.localeCompare(b.label)),

@@ -5,6 +5,7 @@ import { FoodItem } from '../admin/models/food.model.js';
 import { FoodCategory } from '../admin/models/category.model.js';
 import { uploadImageBuffer } from '../../../services/localUpload.service.js';
 import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS, sheetName, markTemplateOwner, spellingIssue } from './bulkImage.js';
+import { normalizePublicCode, isPublicCode } from '../../../utils/publicCode.js';
 import { ACTIVE_PUBLIC_CATEGORY_FILTER, GLOBAL_CATEGORY_FILTER, categoryAllowsFoodType } from './categoryWorkflow.js';
 
 // Bulk Excel import for Foods and Addons, shared by both the admin panel and
@@ -91,12 +92,15 @@ async function resolveRestaurantIdByName(name) {
     return String(matches[0]._id);
 }
 
-/** Admin common template: the row's "Restaurant ID" picks the restaurant (the older "Restaurant Name" still works). */
+/** Admin common template: the row's "Restaurant ID" (REST482910, or the long database id) picks the restaurant; the older "Restaurant Name" still works. */
 async function resolveRestaurantTarget(row) {
     const id = String(row.restaurantid || '').trim();
     if (!id) return resolveRestaurantIdByName(row.restaurantname);
-    if (!/^[a-f\d]{24}$/i.test(id) || !(await FoodRestaurant.exists({ _id: id }))) throw new ValidationError(`Restaurant ID "${id}" not found`);
-    return id.toLowerCase();
+    const found = isPublicCode(id, 'REST')
+        ? await FoodRestaurant.findOne({ publicCode: normalizePublicCode(id) }).select('_id').lean()
+        : /^[a-f\d]{24}$/i.test(id) ? await FoodRestaurant.findById(id).select('_id').lean() : null;
+    if (!found) throw new ValidationError(`Restaurant ID "${id}" not found`);
+    return String(found._id);
 }
 
 async function uploadRowImage(row, imagesMap, folder) {
@@ -110,7 +114,7 @@ async function uploadRowImage(row, imagesMap, folder) {
 
 /** Categories this restaurant may use: its own + global, approved and active (pure veg: veg only). Own ones win a name clash. */
 async function loadRestaurantCategories(restaurantId) {
-    const restaurant = await FoodRestaurant.findById(restaurantId).select('pureVegRestaurant restaurantName').lean();
+    const restaurant = await FoodRestaurant.findById(restaurantId).select('pureVegRestaurant restaurantName publicCode').lean();
     if (!restaurant) throw new ValidationError('Restaurant not found');
     const approved = [{ approvalStatus: 'approved' }, { approvalStatus: { $exists: false }, isApproved: { $ne: false } }];
     const docs = await FoodCategory.find({
@@ -382,7 +386,7 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
     // The data sheet must stay first; the importer reads only that one.
     const notes = workbook.addWorksheet('Instructions');
     [
-        context ? `Restaurant: ${context.restaurant.restaurantName}` : 'Restaurant ID: copy it from the "Restaurants" sheet of this file. Each row is added to the restaurant of its ID, so one file can hold many restaurants.',
+        context ? `Restaurant: ${context.restaurant.restaurantName}` : 'Restaurant ID: copy it (like REST482910) from the "Restaurants" sheet of this file. Each row is added to the restaurant of its ID, so one file can hold many restaurants.',
         'Fill one row per item on the first sheet. The grey rows that start with EXAMPLE - only show how to fill; they are skipped on upload, so leave or delete them.',
         'Image URL = a direct http/https link to the picture (jpg, jpeg, png, webp, gif), up to 8MB.',
         'Food Type: pick from the dropdown (a pure veg restaurant is filled with Veg automatically).',
@@ -405,7 +409,7 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
             const values = {
                 'Food Name': it.name, 'Description': it.description || '', 'Price': variants ? '' : it.price ?? '',
                 'Food Type': it.foodType || '', 'Category': it.categoryName || '', 'Variants': variants,
-                'Image URL': it.image || '', 'Item ID': String(it._id), 'Restaurant ID': String(restaurantId), 'Action': '',
+                'Image URL': it.image || '', 'Item ID': String(it._id), 'Restaurant ID': context?.restaurant.publicCode || String(restaurantId), 'Action': '',
             };
             sheet.addRow(headers.map((h) => values[h] ?? ''));
         }
@@ -421,8 +425,8 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
         list.getRow(1).font = { bold: true };
         list.getColumn(1).width = 28;
         list.getColumn(2).width = 40;
-        const all = await FoodRestaurant.find({}).select('restaurantName').sort({ restaurantName: 1 }).limit(5000).lean();
-        all.forEach((r) => list.addRow([String(r._id), r.restaurantName || '']));
+        const all = await FoodRestaurant.find({}).select('restaurantName publicCode').sort({ restaurantName: 1 }).limit(5000).lean();
+        all.forEach((r) => list.addRow([r.publicCode || String(r._id), r.restaurantName || '']));
     }
     // Filled sample rows are written into the sheet itself further down.
     const sample = workbook.getWorksheet('Restaurants')?.getRow(2);

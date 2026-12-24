@@ -318,6 +318,7 @@ const PendingSellers = () => {
                         </div>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-slate-900" title={seller.shopName}>{seller.shopName}</p>
+                          {seller.publicCode && <p className="text-[11px] font-bold tracking-wider text-slate-500">#{seller.publicCode}</p>}
                           <p className="truncate text-xs font-medium text-slate-500">{seller.ownerName}</p>
                         </div>
                       </div>

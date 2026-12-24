@@ -9,6 +9,7 @@ import { Seller } from '../models/seller.model.js';
 import { SellerProduct } from '../models/sellerProduct.model.js';
 // Generic Excel-row / image helpers shared with the food module.
 import { parseWorkbookRows, buildImageMap } from '../../../food/shared/bulkImport.service.js';
+import { normalizePublicCode, isPublicCode } from '../../../../utils/publicCode.js';
 import { saveImageFromUrl, checkImageUrl, isImageUrl, splitImageList, addDropdown, MAX_BULK_ROWS, sheetName, markTemplateOwner, spellingIssue } from '../../../food/shared/bulkImage.js';
 
 export { parseWorkbookRows, buildImageMap };
@@ -235,8 +236,10 @@ async function resolveSellerTarget(row, cache) {
     if (!id) throw makeError('Seller ID is required');
     const key = id.toLowerCase();
     if (!cache.has(key)) {
-        const seller = /^[a-f\d]{24}$/i.test(id) ? await Seller.findById(id).select('shopName name').lean() : null;
-        cache.set(key, seller ? { id: key, label: seller.shopName || seller.name || '' } : null);
+        const seller = isPublicCode(id, 'SELL')
+            ? await Seller.findOne({ publicCode: normalizePublicCode(id) }).select('shopName name').lean()
+            : /^[a-f\d]{24}$/i.test(id) ? await Seller.findById(id).select('shopName name').lean() : null;
+        cache.set(key, seller ? { id: String(seller._id), label: seller.shopName || seller.name || '' } : null);
     }
     if (!cache.get(key)) throw makeError(`Seller ID "${id}" not found`);
     return cache.get(key);
@@ -341,7 +344,7 @@ export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId: fixe
 }
 
 export async function generateSellerTemplateBuffer(sellerId, { withItems = false, admin = false } = {}) {
-    const seller = sellerId ? await Seller.findById(sellerId).select('shopName name').lean() : null;
+    const seller = sellerId ? await Seller.findById(sellerId).select('shopName name publicCode').lean() : null;
     if (sellerId && !seller) throw makeError('Seller not found');
     const shopName = seller?.shopName || seller?.name || '';
     const workbook = new ExcelJS.Workbook();
@@ -362,7 +365,7 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
 
     const notes = workbook.addWorksheet('Instructions');
     [
-        ...(seller ? [`Store: ${shopName}`] : admin ? ['Seller ID: copy it from the "Sellers" sheet of this file. Each row is added to the seller of its ID, so one file can hold many sellers.'] : []),
+        ...(seller ? [`Store: ${shopName}`] : admin ? ['Seller ID: copy it (like SELL305177) from the "Sellers" sheet of this file. Each row is added to the seller of its ID, so one file can hold many sellers.'] : []),
         'Fill one row per product on the first sheet. The grey rows that start with EXAMPLE - only show how to fill; they are skipped on upload, so leave or delete them.',
         'Category Path: pick from the dropdown, or type Header > New Category > New Subcategory. A new category added by a seller goes to admin for approval; the header must already exist.',
         'Either fill Price / Stock / Image URLs (single product) OR Variants (several sizes/packs).',
@@ -389,7 +392,7 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
             const one = vs[0] || { price: p.price, salePrice: p.salePrice, stock: p.stock };
             const cell = (v) => [v.name, v.price, v.salePrice || '', v.stock ?? 0].join(':');
             sheet.addRow([
-                ...(withSellerId ? [String(sellerId)] : []),
+                ...(withSellerId ? [seller?.publicCode || String(sellerId)] : []),
                 p.name, p.description || '', p.brand || '',
                 [p.headerId, p.categoryId, p.subcategoryId].filter(Boolean).map((id) => catName.get(String(id))).filter(Boolean).join(' > '),
                 (p.tags || []).join(', '),
@@ -413,8 +416,8 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
         list.getRow(1).font = { bold: true };
         list.getColumn(1).width = 28;
         list.getColumn(2).width = 40;
-        (await Seller.find({}).select('shopName name').sort({ shopName: 1 }).limit(5000).lean())
-            .forEach((x) => list.addRow([String(x._id), x.shopName || x.name || '']));
+        (await Seller.find({}).select('shopName name publicCode').sort({ shopName: 1 }).limit(5000).lean())
+            .forEach((x) => list.addRow([x.publicCode || String(x._id), x.shopName || x.name || '']));
     }
     const sampleSeller = workbook.getWorksheet('Sellers')?.getRow(2).getCell(1).value || '';
     const path = categoryPaths[0] || 'Header > Category > Subcategory';

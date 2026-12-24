@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { zoneScopePlugin, byFields } from '../../../../core/admin/zoneScope.js';
+import { addPublicCode } from '../../../../utils/publicCode.js';
 
 const sellerLocationSchema = new mongoose.Schema(
   {
@@ -369,4 +370,5 @@ sellerSchema.index({ businessCategoryIds: 1, approvalStatus: 1 });
 sellerSchema.index({ "shopInfo.zoneId": 1 });
 
 sellerSchema.plugin(zoneScopePlugin, { filter: byFields('quick', 'shopInfo.zoneId') });
+addPublicCode(sellerSchema, 'SELL');
 export const Seller = mongoose.model('Seller', sellerSchema, 'quick_sellers');
