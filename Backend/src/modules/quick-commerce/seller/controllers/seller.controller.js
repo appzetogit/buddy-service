@@ -2982,20 +2982,8 @@ export const getSellerOrdersController = async (req, res) => {
       const { packingFee, productEarnings, couponDiscount, receivable } =
         resolveSellerEarnings(item?.pricing, quickOrder?.pricing);
 
-      let riderPhone = "";
-      if (acceptedPartner) {
-        const orderStatus = String(quickOrder?.orderStatus || "").toLowerCase();
-        const deliveryStatus = String(quickOrder?.deliveryState?.status || "").toLowerCase();
-        const reachedPickup =
-          deliveryStatus === "reached_pickup" ||
-          deliveryStatus === "picked_up" ||
-          ["picked_up", "reached_drop", "delivered"].includes(orderStatus);
-        const photoUploaded = !!quickOrder?.deliveryState?.billImageUrl;
-
-        riderPhone = (reachedPickup && photoUploaded)
-          ? (acceptedPartner.phone || "")
-          : "Hidden until photo upload";
-      }
+      // The shop sees the rider's number as soon as the rider has accepted the order.
+      const riderPhone = acceptedPartner ? (acceptedPartner.phone || "") : "";
 
       // Pickup OTP: seller sees only their own code (multi-store stop, or the whole order
       // when single-store). Never another seller's stop OTP.

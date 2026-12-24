@@ -163,7 +163,7 @@ const OrderMobileCard = React.memo(({
           </div>
           <p className="text-[11px] font-normal mt-1.5 text-slate-500">
             {order.deliveryPartner
-              ? `${order.dispatchStatus === "accepted" ? "Rider accepted" : "Rider notified"}: ${order.deliveryPartner.name} ${order.deliveryPartner.phone === "Hidden until photo upload" ? "(🔒 Hidden)" : ""}`
+              ? `${order.dispatchStatus === "accepted" ? "Rider accepted" : "Rider notified"}: ${order.deliveryPartner.name}${order.deliveryPartner.phone ? ` · ${order.deliveryPartner.phone}` : ""}`
               : order.dispatchStatus === "assigned"
                 ? "Waiting for acceptance"
                 : "No rider assigned"}
