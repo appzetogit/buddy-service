@@ -200,7 +200,7 @@ const OrderMobileCard = React.memo(({
           ) : null}
           <SellerKotButton
             orderRef={order.orderId || order.id}
-            className="px-2 py-1 rounded-lg text-[10px] font-black uppercase text-slate-600 hover:bg-slate-100"
+            className="px-3 py-1.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wider shadow-sm hover:bg-slate-700 active:scale-95 transition-all disabled:opacity-50"
           />
           <button
             type="button"
@@ -401,7 +401,7 @@ const OrderRow = React.memo(({
           <OrderDelayButton order={order} className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 transition-all text-[10px] font-black uppercase tracking-wider" />
           <SellerKotButton
             orderRef={order.orderId || order.id}
-            className="px-2 py-1 rounded-lg text-[10px] font-black uppercase text-slate-600 hover:bg-slate-100"
+            className="px-3 py-1.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wider shadow-sm hover:bg-slate-700 active:scale-95 transition-all disabled:opacity-50"
           />
           <button
             type="button"
