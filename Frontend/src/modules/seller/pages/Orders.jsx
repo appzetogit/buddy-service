@@ -51,6 +51,26 @@ const needsSellerAccept = (o) => {
   return s === "pending" || o?.sellerLegStatus === "pending";
 };
 
+// Rider-first: the order reads "confirmed" while the shop has not answered. Show what the shop still owes.
+const sellerStatusLabel = (o) => (needsSellerAccept(o) ? "awaiting accept" : String(o.status || "").replace(/_/g, " "));
+
+function AcceptTimer({ order }) {
+  const [now, setNow] = useState(() => Date.now());
+  const end = order?.ackExpiresAt ? new Date(order.ackExpiresAt).getTime() : 0;
+  useEffect(() => {
+    if (!end) return undefined;
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [end]);
+  if (!end || !needsSellerAccept(order)) return null;
+  const left = Math.max(0, Math.ceil((end - now) / 1000));
+  return (
+    <span className={`mt-1 block text-center text-[10px] font-black ${left < 60 ? "text-red-600" : "text-amber-700"}`}>
+      {String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")} left to accept
+    </span>
+  );
+}
+
 const getLegacyStatusFromOrder = (order) => {
   const bucket = getParentStatusBucket(order);
   if (bucket === "delivered" || bucket === "cancelled") return bucket;
@@ -187,10 +207,11 @@ const OrderMobileCard = React.memo(({
         </div>
         <div className="flex flex-col items-end gap-1.5 shrink-0">
           <Badge
-            variant={getStatusColor(order.status)}
+            variant={getStatusColor(needsSellerAccept(order) ? "pending" : order.status)}
             className="text-[9px] font-semibold uppercase px-2 py-0.5 rounded-md">
-            {order.status.replace(/_/g, " ")}
+            {sellerStatusLabel(order)}
           </Badge>
+          <AcceptTimer order={order} />
           {(order.hasReturn || order.returnStatus) ? (
             <Badge
               variant="secondary"
@@ -372,10 +393,11 @@ const OrderRow = React.memo(({
       </td>
       <td className="px-4 lg:px-6 py-3 lg:py-4">
         <Badge
-          variant={getStatusColor(order.status)}
+          variant={getStatusColor(needsSellerAccept(order) ? "pending" : order.status)}
           className="w-full text-[10px] py-1.5 font-black uppercase tracking-widest justify-center border-none shadow-sm">
-          {order.status.replace(/_/g, " ")}
+          {sellerStatusLabel(order)}
         </Badge>
+        <AcceptTimer order={order} />
         {(order.hasReturn || order.returnStatus) ? (
           <p className="mt-1 text-center text-[9px] font-black uppercase tracking-wider text-amber-700">
             {order.returnStatusLabel || String(order.returnStatus).replace(/_/g, " ")}
@@ -638,6 +660,7 @@ const Orders = () => {
         orderType: String(order.orderType || "quick").toLowerCase(),
         note: order.note || "",
         sellerLegStatus: String(order.sellerLegStatus || "").toLowerCase(),
+        ackExpiresAt: order.ackExpiresAt || null,
         status: getLegacyStatusFromOrder(order),
         workflowStatus: order.workflowStatus,
         workflowVersion: order.workflowVersion,
@@ -751,6 +774,12 @@ const Orders = () => {
   );
 
   const newOrderCount = useMemo(() => safeOrders.filter(needsSellerAccept).length, [safeOrders]);
+  // a new order lands in the New Orders tab right away (the popup does not cover this page)
+  const prevNewCountRef = useRef(0);
+  useEffect(() => {
+    if (newOrderCount > prevNewCountRef.current) setActiveTab("New");
+    prevNewCountRef.current = newOrderCount;
+  }, [newOrderCount]);
 
   const filteredOrders = useMemo(() => {
     return safeOrders.filter((order) => {

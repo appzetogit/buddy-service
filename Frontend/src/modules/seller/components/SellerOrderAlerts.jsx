@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@core/context/AuthContext";
 import { getOrderSocket } from "@core/services/orderSocket";
 import { sellerApi } from "../services/sellerApi";
@@ -38,6 +38,10 @@ const fromList = (o = {}) => ({
   total: Number(o.pricing?.receivable ?? o.pricing?.total ?? o.pricing?.subtotal ?? 0),
   note: o.note || "",
   customer: o.customer?.name || "",
+  phone: o.customer?.phone || "",
+  address: [o.address?.address, o.address?.landmark, o.address?.city].filter(Boolean).join(", "),
+  payment: o.payment?.method || o.payment?.type || "",
+  paid: String(o.payment?.status || "").toLowerCase(),
   scheduledAt: o.scheduledAt || null,
   expiresAt: o.ackExpiresAt || null,
   createdAt: o.createdAt || new Date().toISOString(),
@@ -51,6 +55,8 @@ const clock = (ms) => {
 export default function SellerOrderAlerts() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  // the Orders page lists them itself (New Orders tab), so the popup must not cover that screen
+  const onOrdersPage = /^\/seller\/orders/.test(useLocation().pathname);
   // orders only reach approved shops
   const approved = Boolean(user) && user.approved !== false && (!user.approvalStatus || user.approvalStatus === "approved");
   const [queue, setQueue] = useState([]);
@@ -62,6 +68,7 @@ export default function SellerOrderAlerts() {
   const audioRef = useRef(null);
   const startedRef = useRef(0);
   const unlockedRef = useRef(false);
+  const pollRef = useRef(null); // fetches the full order details (address, payment, timer) after a socket ping
   const doneRef = useRef(new Set()); // answered here: a late poll must not bring them back
 
   const [now, setNow] = useState(() => Date.now());
@@ -84,7 +91,11 @@ export default function SellerOrderAlerts() {
   const drop = useCallback((id) => setQueue((q) => q.filter((o) => o.orderId !== id)), []);
   const add = useCallback((order) => {
     if (!order.orderId || doneRef.current.has(order.orderId)) return;
-    setQueue((q) => (q.some((o) => o.orderId === order.orderId) ? q : [...q, order]));
+    setQueue((q) =>
+      q.some((o) => o.orderId === order.orderId)
+        ? q.map((o) => (o.orderId === order.orderId ? { ...o, ...Object.fromEntries(Object.entries(order).filter(([, v]) => v)) } : o))
+        : [...q, order],
+    );
   }, []);
 
   // browsers block sound until the first click/tap
@@ -123,6 +134,7 @@ export default function SellerOrderAlerts() {
       if (isDone(payload?.status) && !/pending|placed/i.test(String(payload?.status))) return;
       add(fromSocket(payload));
       refreshOrdersPage();
+      window.setTimeout(() => pollRef.current?.(), 800);
     };
     const onStatus = (payload) => {
       const id = keyOf(payload);
@@ -169,6 +181,7 @@ export default function SellerOrderAlerts() {
       }
     };
     poll();
+    pollRef.current = poll;
     const t = window.setInterval(poll, POLL_MS);
     return () => {
       stop = true;
@@ -224,7 +237,7 @@ export default function SellerOrderAlerts() {
     }
   };
 
-  if (!queue.length || typeof document === "undefined") return null;
+  if (!queue.length || onOrdersPage || typeof document === "undefined") return null;
 
   return createPortal(
     <div className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-slate-900/50 p-3" role="presentation">
@@ -253,6 +266,12 @@ export default function SellerOrderAlerts() {
                 </p>
               ) : null}
               {o.customer ? <p className="text-[11px] font-semibold text-slate-500">{o.customer}</p> : null}
+              {o.address ? <p className="text-[11px] font-semibold text-slate-500">📍 {o.address}</p> : null}
+              {o.payment ? (
+                <p className="text-[11px] font-bold uppercase text-slate-600">
+                  {/cod|cash/i.test(o.payment) ? "Cash on delivery" : "Paid online"}
+                </p>
+              ) : null}
               {o.scheduledAt ? (
                 <p className="mt-1 rounded-md bg-green-50 px-2 py-1 text-center text-[11px] font-black uppercase text-green-700">
                   Scheduled for {new Date(o.scheduledAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: true })}
@@ -264,6 +283,7 @@ export default function SellerOrderAlerts() {
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-emerald-50 font-black text-emerald-700">{it.quantity ?? it.qty}</span>
                     <span className="font-bold text-slate-800">
                       {it.name}
+                      {it.price ? <span className="font-semibold text-slate-500"> · {money(it.price)}</span> : null}
                       {it.variantName ? <span className="font-semibold text-slate-500"> ({it.variantName})</span> : null}
                     </span>
                   </div>
