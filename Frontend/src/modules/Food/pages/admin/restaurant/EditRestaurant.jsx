@@ -94,6 +94,21 @@ const normalizeDetailsFormFromRestaurant = (restaurant) => {
   }
 }
 
+const ACCOUNT_NUMBER_RE = /^\d{9,18}$/
+const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/
+
+const normalizeBankFormFromRestaurant = (restaurant) => {
+  const b = restaurant?.onboarding?.step3?.bank || {}
+  return {
+    accountHolderName: restaurant?.accountHolderName || b.accountHolderName || "",
+    accountNumber: restaurant?.accountNumber || b.accountNumber || "",
+    confirmAccountNumber: restaurant?.accountNumber || b.accountNumber || "",
+    ifscCode: restaurant?.ifscCode || b.ifscCode || "",
+    accountType: restaurant?.accountType || b.accountType || "",
+    upiId: restaurant?.upiId || b.upiId || "",
+  }
+}
+
 async function loadGooglePlaces() {
   if (window.google?.maps?.places?.Autocomplete) return true
   const apiKey = await getGoogleMapsApiKey()
@@ -144,6 +159,8 @@ export default function EditRestaurant() {
   const [detailsForm, setDetailsForm] = useState(() => normalizeDetailsFormFromRestaurant(null))
   const [locationForm, setLocationForm] = useState(() => normalizeLocationFormFromRestaurant(null))
   const [locationError, setLocationError] = useState("")
+  const [bankForm, setBankForm] = useState(() => normalizeBankFormFromRestaurant(null))
+  const [savingBank, setSavingBank] = useState(false)
 
   const locationSearchInputRef = useRef(null)
   const placesAutocompleteRef = useRef(null)
@@ -180,6 +197,7 @@ export default function EditRestaurant() {
         }
         setDetailsForm(normalizeDetailsFormFromRestaurant(merged))
         setLocationForm(normalizeLocationFormFromRestaurant(merged))
+        setBankForm(normalizeBankFormFromRestaurant(merged))
       } catch (e) {
         debugError(e)
         if (!mounted) return
@@ -345,6 +363,40 @@ export default function EditRestaurant() {
       alert(e?.response?.data?.message || "Failed to update restaurant details")
     } finally {
       setSavingDetails(false)
+    }
+  }
+
+  const handleSaveBank = async () => {
+    if (!restaurantId) return
+    const accountNumber = String(bankForm.accountNumber || "").replace(/\s|-/g, "")
+    const ifsc = String(bankForm.ifscCode || "").trim().toUpperCase()
+    const anyBank = accountNumber || ifsc || String(bankForm.accountHolderName || "").trim()
+    if (anyBank) {
+      if (!String(bankForm.accountHolderName || "").trim()) return alert("Account holder name is required")
+      if (!ACCOUNT_NUMBER_RE.test(accountNumber)) return alert("Account number must be 9 to 18 digits")
+      if (accountNumber !== String(bankForm.confirmAccountNumber || "").replace(/\s|-/g, "")) return alert("Account number and confirmation do not match")
+      if (!IFSC_RE.test(ifsc)) return alert("IFSC code must be in valid format (e.g. SBIN0001234)")
+    }
+    try {
+      setSavingBank(true)
+      const res = await adminAPI.updateRestaurant(restaurantId, {
+        accountHolderName: String(bankForm.accountHolderName || "").trim(),
+        accountNumber,
+        ifscCode: ifsc,
+        accountType: bankForm.accountType,
+        upiId: String(bankForm.upiId || "").trim(),
+      })
+      const updated = res?.data?.data?.restaurant || res?.data?.data || null
+      if (updated) {
+        setRestaurant((prev) => ({ ...(prev || {}), ...updated }))
+        setBankForm(normalizeBankFormFromRestaurant({ ...(restaurant || {}), ...updated }))
+      }
+      clearRestaurantListCache()
+      alert("Bank details updated successfully")
+    } catch (e) {
+      alert(e?.response?.data?.message || "Failed to update bank details")
+    } finally {
+      setSavingBank(false)
     }
   }
 
@@ -608,6 +660,70 @@ export default function EditRestaurant() {
                     onChange={(e) => setLocationForm((p) => ({ ...p, landmark: e.target.value }))}
                     className="mt-1"
                   />
+                </div>
+              </div>
+            </section>
+
+            <section className="bg-white rounded-xl border border-slate-200 p-6">
+              <div className="flex items-center justify-between gap-3 mb-4">
+                <h2 className="text-lg font-semibold text-slate-900">Bank Details</h2>
+                <Button onClick={handleSaveBank} disabled={savingBank}>
+                  {savingBank ? (
+                    <span className="inline-flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Saving...
+                    </span>
+                  ) : (
+                    "Save Bank Details"
+                  )}
+                </Button>
+              </div>
+              <p className="text-[11px] text-slate-500 mb-4">Payouts and withdrawals use these details. Changes made here go live at once (no approval needed).</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Account holder name</Label>
+                  <Input value={bankForm.accountHolderName} onChange={(e) => setBankForm((p) => ({ ...p, accountHolderName: e.target.value }))} className="mt-1" />
+                </div>
+                <div>
+                  <Label>Account type</Label>
+                  <select
+                    value={bankForm.accountType}
+                    onChange={(e) => setBankForm((p) => ({ ...p, accountType: e.target.value }))}
+                    className="mt-1 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm">
+                    <option value="">Select</option>
+                    <option value="Savings">Savings</option>
+                    <option value="Current">Current</option>
+                  </select>
+                </div>
+                <div>
+                  <Label>Account number</Label>
+                  <Input
+                    value={bankForm.accountNumber}
+                    inputMode="numeric"
+                    onChange={(e) => setBankForm((p) => ({ ...p, accountNumber: e.target.value.replace(/\D/g, "").slice(0, 18) }))}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label>Confirm account number</Label>
+                  <Input
+                    value={bankForm.confirmAccountNumber}
+                    inputMode="numeric"
+                    onChange={(e) => setBankForm((p) => ({ ...p, confirmAccountNumber: e.target.value.replace(/\D/g, "").slice(0, 18) }))}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label>IFSC code</Label>
+                  <Input
+                    value={bankForm.ifscCode}
+                    onChange={(e) => setBankForm((p) => ({ ...p, ifscCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 11) }))}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label>UPI ID (optional)</Label>
+                  <Input value={bankForm.upiId} onChange={(e) => setBankForm((p) => ({ ...p, upiId: e.target.value }))} className="mt-1" />
                 </div>
               </div>
             </section>
