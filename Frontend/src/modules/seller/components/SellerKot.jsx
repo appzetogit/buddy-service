@@ -36,6 +36,8 @@ export function SellerKotButton({ orderRef, className = "" }) {
     try {
       await printKot(orderRef)
       setPrinted(true)
+      // the KOT makes the pickup OTP if it did not exist yet: let the orders page show it right away
+      window.dispatchEvent(new Event("seller-orders-refresh"))
     } catch (error) {
       toast.error(error?.response?.data?.message || "Could not print the KOT")
     } finally {

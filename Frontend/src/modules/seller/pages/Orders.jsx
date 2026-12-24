@@ -653,6 +653,12 @@ const Orders = () => {
     }
   }, [pageSize, startDate, endDate, showToast]);
 
+  useEffect(() => {
+    const refresh = () => fetchOrders(page, false, { forceRefresh: true });
+    window.addEventListener("seller-orders-refresh", refresh);
+    return () => window.removeEventListener("seller-orders-refresh", refresh);
+  }, [page, fetchOrders]);
+
   // Auto-refresh fallback (like Admin) — forceRefresh bypasses short TTL cache
   useEffect(() => {
     const interval = window.setInterval(() => {

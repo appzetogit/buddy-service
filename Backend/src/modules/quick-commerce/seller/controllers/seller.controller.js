@@ -3111,6 +3111,8 @@ export const printSellerOrderKotController = async (req, res) => {
     order.customerName = resolveQuickOrderCustomer(order)?.name || "";
     const shop = await Seller.findById(sellerId).select("shopName name").lean();
     order.shopName = shop?.shopName || shop?.name || "";
+    order.pickupOtp = await quickOrderService.ensureSellerPickupOtp(order._id, sellerKey);
+    order.pickups = []; // the slip reads the single code resolved above
     const kot = buildQuickKot(order, sellerKey, req.body?.width, new Date(), quickKotPrintsBy(before, sellerKey));
     return sendResponse(res, 200, "KOT ready", { kot });
   } catch (error) {
@@ -3157,7 +3159,13 @@ export const updateSellerOrderStatusController = async (req, res) => {
       nextStatus,
       reason,
     );
-    return sendResponse(res, 200, "Order status updated", result);
+    // Show the rider's pickup OTP on the order card as soon as the seller accepts, not only at Ready.
+    let out = result;
+    if (["confirmed", "preparing", "packed", "ready_for_pickup"].includes(nextStatus) && !result?.pickupOtp && result?.parentOrderId) {
+      const otp = await quickOrderService.ensureSellerPickupOtp(result.parentOrderId, sellerId).catch(() => "");
+      if (otp) out = { ...(result?.toObject ? result.toObject() : result), pickupOtp: otp, pickupOtpVerified: false };
+    }
+    return sendResponse(res, 200, "Order status updated", out);
   } catch (error) {
     logger.error(
       `Update seller order status failed: ${error?.message || error}`,

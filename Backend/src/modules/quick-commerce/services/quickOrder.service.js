@@ -75,6 +75,33 @@ const SELLER_TO_WORKFLOW_MAP = {
 /**
  * Main service for Quick Commerce Order lifecycle
  */
+/**
+ * This seller's pickup OTP for the rider. Normally made when the seller marks Ready; the KOT prints and
+ * the order card shows it earlier, so make it then (once). Same as Food's ensurePickupOtp.
+ */
+export const ensureSellerPickupOtp = async (orderMongoId, sellerId) => {
+  const order = await QuickOrder.findById(orderMongoId).select('+pickupOtp orderStatus pickups').lean();
+  if (!order) return '';
+  const stop = (order.pickups || []).find((p) => String(p.restaurantId) === String(sellerId));
+  const existing = stop ? stop.pickupOtp : order.pickupOtp;
+  if (existing) return existing;
+  if (/cancel|reject|deliver|picked/i.test(String(order.orderStatus || ''))) return '';
+  const empty = { $in: ['', null] };
+  // atomic: two tills asking at once get the same code, never two different ones
+  await QuickOrder.updateOne(
+    stop
+      ? { _id: order._id, pickups: { $elemMatch: { restaurantId: stop.restaurantId, pickupOtp: empty } } }
+      : { _id: order._id, pickupOtp: empty },
+    stop
+      ? { $set: { 'pickups.$.pickupOtp': generateFourDigitDeliveryOtp(), 'pickups.$.pickupOtpVerified': false } }
+      : { $set: { pickupOtp: generateFourDigitDeliveryOtp(), pickupOtpVerified: false } },
+    { timestamps: false },
+  );
+  const fresh = await QuickOrder.findById(order._id).select('+pickupOtp pickups').lean();
+  const freshStop = (fresh?.pickups || []).find((p) => String(p.restaurantId) === String(sellerId));
+  return (freshStop ? freshStop.pickupOtp : fresh?.pickupOtp) || '';
+};
+
 export const updateSellerOrderStatus = async (sellerOrderId, sellerId, nextStatus, reason = '') => {
   const isId = mongoose.Types.ObjectId.isValid(sellerOrderId);
   const sellerOrder = await SellerOrder.findOne({

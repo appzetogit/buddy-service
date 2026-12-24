@@ -59,3 +59,9 @@ Notes: ...
         SooperBuddy
 ```
 **App me kya badalna hai:** sirf `lines` ko jaisa aaye waisa print karo (upar wala text server se aata hai, isliye shop ka naam / thank-you / OTP ke liye alag code nahi chahiye). Agar app abhi `kot.text` ya `lines` ke alawa header/footer khud jodta hai to hata do, warna double aayega.
+
+## PICKUP OTP (update)
+Ab OTP **KOT print karte hi ban jata hai** (agar pehle se nahi tha) — Ready dabane ka wait nahi. Seller accept (`confirmed`/`preparing`/`packed`) karta hai tab bhi `PUT /seller/orders/:orderId/status` ke response me `result.pickupOtp` aata hai.
+- Seller ke order card/detail me `OTP: xxxx` dikhao jab `pickupOtp` khali na ho aur `pickupOtpVerified == false` (orders list API `GET /seller/orders` me har order par ye dono fields aate hain).
+- KOT print ke baad orders list dobara fetch karo, taaki card par OTP aa jaye.
+- Rider ko OTP seller se hi milta hai; rider app me OTP pickup confirm par bhejna hota hai (pehle jaisa).
