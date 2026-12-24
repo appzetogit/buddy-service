@@ -2,6 +2,18 @@
 
 Ek hi common Excel template ab sab restaurants / sellers ke liye chalta hai. Pehle se chal rahe API aur purane per-restaurant / per-seller template **waise hi chalte hain**; app me kuch naya zaroori nahi hai. Niche wahi hai jo app me add kar sakte ho.
 
+## Restaurant / Seller ka public ID (naya)
+
+Har restaurant aur har seller ko ek **saved, unique ID** milti hai: restaurant `REST482910`, seller `SELL305177` (prefix + 6 digit). Ye naye restaurant/seller ke onboarding par apne aap ban jaati hai (admin ke dwara banaye gaye par bhi). Purane records ko ek baar backfill karke ID di gayi hai.
+
+- Admin panel ki lists me ye `#REST482910` / `#SELL305177` dikhti hai; bulk Excel me yehi ID likhni hai. Mongo wali lambi `_id` bhi chalti hai, par ab zaroorat nahi. `#` aur chhote/bade akshar ka fark nahi padta.
+- Field ka naam: `publicCode`.
+  - Seller app: `GET /seller/profile` ke response me `publicCode` aata hai.
+  - Restaurant app: restaurant profile response me `publicCode` aata hai.
+  - Admin lists (restaurants / sellers) me bhi har item par `publicCode`.
+- App me profile screen par "Your ID: REST482910" dikha sakte ho, taki restaurant/seller admin ko ID bata sake.
+- Bulk upload ke alawa baki API abhi bhi `_id` se hi chalte hain; `publicCode` sirf dikhane aur bulk Excel ke liye hai.
+
 ## Kaun kya karta hai
 
 | Kaun | Template me ID column | Server kya karta hai |
