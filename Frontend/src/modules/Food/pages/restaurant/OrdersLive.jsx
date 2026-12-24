@@ -2841,6 +2841,12 @@ export default function OrdersLive({ initialFilter = "new" }) {
 
 // Order Card Component
 // Order Card Component
+// Name and phone of the rider the server sent for this order (the kitchen reads the OTP to this person).
+const riderInfoOf = (order) => {
+  const p = order?.dispatch?.deliveryPartnerId;
+  return p && typeof p === "object" ? [p.name, p.phone].filter(Boolean).join(" · ") : "";
+};
+
 function OrderCard({
   orderId,
   mongoId,
@@ -2857,6 +2863,7 @@ function OrderCard({
   photoUrl,
   photoAlt,
   deliveryPartnerId,
+  riderInfo = "",
   dispatchStatus,
   onSelect,
   onCancel,
@@ -3018,6 +3025,10 @@ function OrderCard({
             <PrepTimeExtend orderRef={mongoId || orderId} className="mb-2" />
           )}
 
+          {riderInfo && fulfillment !== "pickup" && (
+            <p className="mb-1 text-[11px] font-semibold text-slate-600">🛵 Rider: {riderInfo}</p>
+          )}
+
           {/* Bottom Actions Row */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 mt-auto">
             {scheduledAt && !isPreparing ? (
@@ -3164,6 +3175,7 @@ function PreparingOrders({
               photoUrl: order.items?.[0]?.image || null,
               photoAlt: order.items?.[0]?.name || "Order",
               deliveryPartnerId: order.deliveryPartnerId || null,
+            riderInfo: riderInfoOf(order),
               dispatchStatus: order.dispatch?.status || null,
               paymentMethod:
                 order.paymentMethod || order.payment?.method || null,
@@ -3424,6 +3436,7 @@ function PreparingOrders({
                 photoAlt={order.photoAlt}
                 paymentMethod={order.paymentMethod}
                 deliveryPartnerId={order.deliveryPartnerId}
+                riderInfo={order.riderInfo}
                 dispatchStatus={order.dispatchStatus}
                 scheduledAt={order.scheduledAt}
                 restaurantNote={order.restaurantNote}
@@ -3492,6 +3505,7 @@ function ReadyOrders({ onSelectOrder, refreshToken = 0 }) {
             paymentMethod: order.paymentMethod || order.payment?.method || null,
             payment: order.payment || null,
             deliveryPartnerId: order.deliveryPartnerId || null,
+            riderInfo: riderInfoOf(order),
             dispatchStatus: order.dispatch?.status || null,
             scheduledAt: order.scheduledAt || null,
             restaurantNote: order.restaurantNote || null,
@@ -3614,6 +3628,7 @@ const OutForDeliveryOrders = ({ onSelectOrder, refreshToken = 0 }) => {
             paymentMethod: order.paymentMethod || order.payment?.method || null,
             payment: order.payment || null,
             deliveryPartnerId: order.deliveryPartnerId || null,
+            riderInfo: riderInfoOf(order),
             dispatchStatus: order.dispatch?.status || null,
             scheduledAt: order.scheduledAt || null,
             restaurantNote: order.restaurantNote || null,

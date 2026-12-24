@@ -55,6 +55,10 @@ export const transformOrderForList = (order) => ({
   paymentMethod: order.paymentMethod || order.payment?.method || null,
   payment: order.payment || null,
   deliveryPartnerId: order.deliveryPartnerId || null,
+  riderInfo: (() => {
+    const p = order.dispatch?.deliveryPartnerId;
+    return p && typeof p === "object" ? [p.name, p.phone].filter(Boolean).join(" · ") : "";
+  })(),
   dispatchStatus: order.dispatch?.status || null,
   preparingTimestamp: order.tracking?.preparing?.timestamp
     ? new Date(order.tracking.preparing.timestamp)
