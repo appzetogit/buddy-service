@@ -1030,7 +1030,13 @@ function ScheduledOrders({ onSelectOrder, refreshToken }) {
     const fetchScheduledOrders = async () => {
       try {
         const response = await restaurantAPI.getOrders({ page: 1, limit: 100 });
-        const list = response?.data?.data?.orders || [];
+        const main = response?.data?.data?.orders || [];
+        const seen = new Set(main.map((o) => String(o._id || o.orderId)));
+        // + scheduled orders still waiting for their slot (not in the main list)
+        const list = [
+          ...main,
+          ...(response?.data?.data?.upcomingScheduled || []).filter((o) => !seen.has(String(o._id || o.orderId))),
+        ];
 
         // Scheduled orders the kitchen has not started yet
         const scheduled = list
@@ -3008,13 +3014,13 @@ function OrderCard({
 
           {isSelfPickup && isReady && <PickupVerify orderRef={mongoId || orderId} className="mb-2" />}
 
-          {(isPreparing || normalizedStatus === "confirmed") && !scheduledAt && (
+          {(isPreparing || normalizedStatus === "confirmed") && (!scheduledAt || isPreparing) && (
             <PrepTimeExtend orderRef={mongoId || orderId} className="mb-2" />
           )}
 
           {/* Bottom Actions Row */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 mt-auto">
-            {scheduledAt ? (
+            {scheduledAt && !isPreparing ? (
               <div className="flex flex-col gap-0.5">
                 <span className="text-[10px] font-bold text-green-600 uppercase tracking-wider">Scheduled For</span>
                 <span className="text-xs font-bold text-green-700">
@@ -3164,6 +3170,8 @@ function PreparingOrders({
               payment: order.payment || null,
               scheduledAt: order.scheduledAt || null,
               restaurantNote: order.restaurantNote || null,
+              pickupOtp: order.pickupOtp || "",
+              pickupOtpVerified: Boolean(order.pickupOtpVerified),
             };
           });
 
@@ -3417,6 +3425,10 @@ function PreparingOrders({
                 paymentMethod={order.paymentMethod}
                 deliveryPartnerId={order.deliveryPartnerId}
                 dispatchStatus={order.dispatchStatus}
+                scheduledAt={order.scheduledAt}
+                restaurantNote={order.restaurantNote}
+                pickupOtp={order.pickupOtp}
+                pickupOtpVerified={order.pickupOtpVerified}
                 onSelect={onSelectOrder}
                 onCancel={onCancel}
                 onMarkReady={handleMarkReady}

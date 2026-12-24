@@ -36,7 +36,21 @@ import ShimmerButton from "@/components/ui/shimmer-button";
 import { sellerApi } from "../services/sellerApi";
 import OrderDelayButton from "../components/OrderDelayButton";
 import { useToast } from "@shared/components/ui/Toast";
-import { getLegacyStatusFromOrder } from "@/shared/utils/orderStatus";
+import { getLegacyStatusFromOrder as getParentStatusBucket } from "@/shared/utils/orderStatus";
+
+// The shared helper only knows pending/confirmed/packed/out_for_delivery/delivered/cancelled and turns
+// everything else (preparing, ready_for_pickup, picked_up) into "pending". The seller API sends those,
+// so keep the seller's own status when it is one of them.
+const SELLER_STATUS_ALIAS = { preparing: "confirmed", ready: "ready_for_pickup", picked_up: "out_for_delivery" };
+const SELLER_OWN_STATUSES = ["confirmed", "packed", "ready_for_pickup", "out_for_delivery"];
+const getLegacyStatusFromOrder = (order) => {
+  const bucket = getParentStatusBucket(order);
+  if (bucket === "delivered" || bucket === "cancelled") return bucket;
+  const raw = String(order?.status || "").toLowerCase();
+  const own = SELLER_STATUS_ALIAS[raw] || raw;
+  // a still-"pending" row keeps the shared derivation (rider already ahead -> confirmed)
+  return SELLER_OWN_STATUSES.includes(own) ? own : bucket;
+};
 import { Loader2 } from "lucide-react";
 import Pagination from "@shared/components/ui/Pagination";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -464,7 +478,8 @@ const Orders = () => {
               ...(payload?.sellerStatus
                 ? { status: payload.sellerStatus }
                 : {}),
-              ...(payload?.orderStatus ? { status: payload.orderStatus } : {}),
+              // the parent status is another store's progress on a multi-store order: own status wins
+              ...(!payload?.sellerStatus && payload?.orderStatus ? { status: payload.orderStatus } : {}),
               ...(payload?.sellerWorkflowStatus
                 ? { workflowStatus: payload.sellerWorkflowStatus }
                 : {}),
@@ -583,6 +598,7 @@ const Orders = () => {
           receivable: resolveSellerReceivable(order),
         },
         orderType: String(order.orderType || "quick").toLowerCase(),
+        note: order.note || "",
         status: getLegacyStatusFromOrder(order),
         workflowStatus: order.workflowStatus,
         workflowVersion: order.workflowVersion,
@@ -878,7 +894,7 @@ const Orders = () => {
     if (order?.deliveryPartner && dispatchStatus === "accepted") return false;
     if (["delivered", "cancelled"].includes(sellerStatus)) return false;
 
-    return ["confirmed", "packed", "out_for_delivery"].includes(sellerStatus);
+    return ["confirmed", "packed", "ready_for_pickup", "out_for_delivery"].includes(sellerStatus);
   }, []);
 
   const exportOrders = () => {
@@ -1459,6 +1475,14 @@ const Orders = () => {
                             </p>
                           </div>
                         </div>
+                        {selectedOrder.note ? (
+                          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 sm:p-4">
+                            <h4 className="text-xs font-black text-amber-700 uppercase tracking-widest mb-1">
+                              Customer note
+                            </h4>
+                            <p className="text-xs font-bold text-slate-800 break-words">{selectedOrder.note}</p>
+                          </div>
+                        ) : null}
                         {selectedOrder.pickupOtp && !selectedOrder.pickupOtpVerified ? (
                           <div className="rounded-2xl border border-orange-200 bg-orange-50 p-3 sm:p-4 flex items-center justify-between">
                             <h4 className="text-xs font-black text-orange-600 uppercase tracking-widest">

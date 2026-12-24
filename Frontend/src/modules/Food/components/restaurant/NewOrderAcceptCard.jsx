@@ -293,6 +293,12 @@ export default function NewOrderAcceptCard({
             Customer Self Pickup
           </p>
         )}
+        {order?.scheduledAt && (
+          <p className="rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-center text-xs font-black uppercase tracking-wide text-green-700">
+            Scheduled for{" "}
+            {new Date(order.scheduledAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: true })}
+          </p>
+        )}
         <div className="border-b border-gray-100 pb-3">
           <p className="text-[11px] text-gray-400 font-bold uppercase tracking-widest mb-2">
             Order Details

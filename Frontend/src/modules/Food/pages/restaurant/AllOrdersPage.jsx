@@ -251,8 +251,8 @@ export default function AllOrdersPage() {
     // Determine tags based on order properties
     const tags = []
     if (order.scheduledAt) tags.push('SCHEDULED')
-    if (order.sendCutlery) tags.push('CUTLERY')
-    tags.push('HOME DELIVERY')
+    if (order.sendCutlery === false) tags.push('NO CUTLERY')
+    tags.push(order.fulfillment === 'pickup' ? 'SELF PICKUP' : 'HOME DELIVERY')
     // Check if all items are veg
     const allVeg = items.every(item => item.isVeg !== false)
     if (allVeg && items.length > 0) tags.push('VEG ONLY')

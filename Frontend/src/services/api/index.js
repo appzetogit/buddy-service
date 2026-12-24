@@ -1720,11 +1720,21 @@ export const restaurantAPI = {
             return { ...o, status, address, total, paymentMethod };
           });
           const meta = payload.meta || payload.pagination || {};
+          // Scheduled orders still waiting for their slot come separately from the main list.
+          const upcomingScheduled = Array.isArray(payload.upcomingScheduledOrders)
+            ? payload.upcomingScheduledOrders.map((o) => ({
+                ...o,
+                status: normalizeStatus(o.orderStatus || o.status, o),
+                address: o.deliveryAddress || o.address,
+                total: o.pricing?.total ?? o.total ?? 0,
+                paymentMethod: o.payment?.method || o.paymentMethod || null,
+              }))
+            : [];
           const normalized = {
             ...res,
             data: {
               ...res.data,
-              data: { orders: rows, meta, pagination: meta },
+              data: { orders: rows, meta, pagination: meta, upcomingScheduled },
             },
           };
 
