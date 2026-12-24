@@ -253,9 +253,10 @@ export default function SellerOrderAlerts() {
             {muted ? "Sound off" : "Sound on"}
           </button>
         </div>
-        <div className="flex-1 space-y-3 overflow-y-auto p-3 bg-slate-50">
+        <div className="flex-1 overflow-y-auto bg-slate-50">
+        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto p-3">
           {queue.map((o) => (
-            <div key={o.orderId} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <div key={o.orderId} className={`snap-center shrink-0 self-start rounded-xl border border-slate-200 bg-white p-3 shadow-sm ${queue.length > 1 ? "w-[88%]" : "w-full"}`}>
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-black text-slate-900">#{o.orderId}</p>
                 <p className="text-sm font-black text-emerald-700">{money(o.total)}</p>
@@ -314,7 +315,9 @@ export default function SellerOrderAlerts() {
               )}
             </div>
           ))}
-          {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">{error}</p> : null}
+        </div>
+          {error ? <p className="mx-3 mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">{error}</p> : null}
+          {queue.length > 1 ? <p className="pb-2 text-center text-[10px] font-bold uppercase text-slate-400">Swipe sideways for the next order</p> : null}
         </div>
         <button type="button" onClick={() => navigate("/seller/orders")} className="border-t border-slate-200 bg-white py-2.5 text-xs font-black uppercase tracking-wide text-slate-600 hover:bg-slate-50">
           Open orders page
