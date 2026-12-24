@@ -8,6 +8,24 @@ Server side par images ab chhote size me bhi milti hain. Flutter app me **sirf U
 - Images ko browser/app **30 din cache** kar sakta hai (`immutable`): ek baar download hone ke baad dobara network par nahi jaati.
 - Example: ek 441 KB ki dish image `?w=400` par ~29 KB ki aati hai.
 
+## 1.5 Image kahan se aati hai — Flutter ko kya URL dena hai
+
+**Naya upload kabhi Cloudinary par nahi jaata.** Admin / restaurant / seller / bulk Excel se jo bhi image daalte ho, wo hamare server par save hoti hai aur API me URL aisa aata hai: `https://sooperbuddy.in/uploads/food/items/<id>.webp`. Flutter ko **alag koi image URL ya alag API nahi chahiye**: API jo image field deti hai (image / images[] / mainImage / galleryImages / logo / banner ka URL), wahi URL lo aur dikhate waqt peeche `?w=` jodo.
+
+Sirf **purana data** abhi bhi Cloudinary par hai (lagbhag 500 images: zyadatar Marketplace ke purane products aur categories, thode Food categories / restaurants). Unke URL `https://res.cloudinary.com/...` se shuru hote hain. Unhe Flutter ko waise hi dikhana hai (koi `?w=` nahi); wo pehle jaise chalenge. Jab admin us item ki image dobara upload karega, to wo hamare server par aa jaayegi aur `?w=` ka fayda milega.
+
+| Screen / jagah | API ka field (jo URL aaye) | Dikhane ka URL |
+|---|---|---|
+| Food home dish / restaurant card, list, search result | item image, restaurant image | `url?w=400` |
+| Category icon (Food / Marketplace), cart row, order item | category image, item image | `url?w=400` |
+| Marketplace product grid / card | product `mainImage` / variant `images[0]` | `url?w=400` |
+| Home banner, restaurant cover, dining banner | banner / cover image | `url?w=800` |
+| Product / dish detail ki badi image, gallery | `images[]` / `galleryImages[]` | `url?w=800` |
+| Zoom / full screen | same URL | bina `?w=` (original) |
+| Taxi vehicle icon, taxi banner | vehicle / banner image | `url?w=400` (chhota icon) / `?w=800` (banner) |
+
+Agar URL `res.cloudinary.com` ka ho to upar ki table ke bajay URL waise hi use karo.
+
 ## 2. `?w=` kaise lagana hai
 Sirf apni images par (`https://sooperbuddy.in/uploads/...`):
 
