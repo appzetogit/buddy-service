@@ -3014,6 +3014,9 @@ export const getSellerOrdersController = async (req, res) => {
 
       return {
         ...item,
+        // The shop's own step, before the read-time drift above: a rider-first order shows "confirmed"
+        // while the shop itself still has to accept (pending) it.
+        sellerLegStatus: item.status,
         ...(statusDrift ? { status: statusDrift.status, workflowStatus: statusDrift.workflowStatus } : {}),
         // Customer's note for the seller lives on the parent QuickOrder, not on the SellerOrder
         // snapshot (older/most rows were built before `note` existed on that model) — read it

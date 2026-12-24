@@ -91,8 +91,10 @@ export default function SellerOrderAlerts() {
     };
     const onStatus = (payload) => {
       const id = keyOf(payload);
-      const s = payload?.sellerStatus || payload?.orderStatus;
-      if (id && isDone(s)) drop(id);
+      // "confirmed" on the order only means the rider accepted (rider-first); the shop still has to answer.
+      // Drop it when the shop's own step moved, or the order itself ended.
+      const closed = /cancel|reject|deliver|picked|out_for/i.test(String(payload?.orderStatus || ""));
+      if (id && ((payload?.sellerStatus && isDone(payload.sellerStatus)) || closed)) drop(id);
       // the Orders page refreshes itself (debounced) on status events
     };
     socket.on("new_order", onNew);
@@ -117,7 +119,12 @@ export default function SellerOrderAlerts() {
         const p = res?.data?.result || res?.data?.data || {};
         const rows = Array.isArray(p.items) ? p.items : Array.isArray(p.orders) ? p.orders : [];
         if (stop) return;
-        const waiting = rows.filter((o) => String(o.status || "").toLowerCase() === "pending");
+        // the shop's own step, not the derived one: a rider-first order already reads "confirmed"
+        const waiting = rows.filter((o) => {
+          const own = String(o.sellerLegStatus || o.status || "").toLowerCase();
+          const shown = String(o.status || "").toLowerCase();
+          return own === "pending" && !/cancel|deliver|out_for|picked/.test(shown);
+        });
         const waitingIds = new Set(waiting.map(keyOf));
         waiting.forEach((o) => add(fromList(o)));
         // anything the server no longer lists as pending was answered somewhere else

@@ -43,6 +43,14 @@ import { getLegacyStatusFromOrder as getParentStatusBucket } from "@/shared/util
 // so keep the seller's own status when it is one of them.
 const SELLER_STATUS_ALIAS = { preparing: "confirmed", ready: "ready_for_pickup", picked_up: "out_for_delivery" };
 const SELLER_OWN_STATUSES = ["confirmed", "packed", "ready_for_pickup", "out_for_delivery"];
+// The shop still has to accept: its own step is pending, even when the list shows "confirmed"
+// because the rider already accepted (rider-first dispatch).
+const needsSellerAccept = (o) => {
+  const s = String(o?.status || "").toLowerCase();
+  if (["cancelled", "delivered", "out_for_delivery"].includes(s)) return false;
+  return s === "pending" || o?.sellerLegStatus === "pending";
+};
+
 const getLegacyStatusFromOrder = (order) => {
   const bucket = getParentStatusBucket(order);
   if (bucket === "delivered" || bucket === "cancelled") return bucket;
@@ -218,7 +226,7 @@ const OrderMobileCard = React.memo(({
         </div>
       </div>
       {/* Accept / Cancel actions for Pending orders on mobile */}
-      {order.status.toLowerCase() === "pending" && (
+      {needsSellerAccept(order) && (
         <div className="flex gap-2 mt-2.5 pt-2.5 border-t border-slate-100">
           <button
             onClick={(e) => {
@@ -244,7 +252,7 @@ const OrderMobileCard = React.memo(({
         </div>
       )}
       {/* Accepted by the seller (also when the rider accepted first): the shop must be able to mark it ready */}
-      {["confirmed", "packed"].includes(order.status.toLowerCase()) && (
+      {["confirmed", "packed"].includes(order.status.toLowerCase()) && !needsSellerAccept(order) && (
         <div className="flex gap-2 mt-2.5 pt-2.5 border-t border-slate-100">
           <button
             onClick={(e) => {
@@ -408,7 +416,7 @@ const OrderRow = React.memo(({
             className="p-1.5 hover:bg-white hover:text-green-600 rounded-lg transition-all text-slate-600 shadow-sm ring-1 ring-slate-100">
             <HiOutlineEye className="h-4 w-4" />
           </button>
-          {["confirmed", "packed"].includes(String(order.status).toLowerCase()) && (
+          {["confirmed", "packed"].includes(String(order.status).toLowerCase()) && !needsSellerAccept(order) && (
             <button
               title="Mark ready for pickup"
               onClick={(e) => {
@@ -419,7 +427,7 @@ const OrderRow = React.memo(({
               Mark Ready
             </button>
           )}
-          {String(order.status).toLowerCase() === "pending" && (
+          {needsSellerAccept(order) && (
             <>
               <button
                 onClick={(e) => {
@@ -629,6 +637,7 @@ const Orders = () => {
         },
         orderType: String(order.orderType || "quick").toLowerCase(),
         note: order.note || "",
+        sellerLegStatus: String(order.sellerLegStatus || "").toLowerCase(),
         status: getLegacyStatusFromOrder(order),
         workflowStatus: order.workflowStatus,
         workflowVersion: order.workflowVersion,
@@ -844,6 +853,7 @@ const Orders = () => {
             ? {
               ...order,
               status: normalizedStatus,
+              sellerLegStatus: normalizedStatus,
               ...(pickupOtp ? { pickupOtp, pickupOtpVerified: false } : {}),
             }
             : order,
@@ -855,6 +865,7 @@ const Orders = () => {
           return {
             ...prev,
             status: normalizedStatus,
+            sellerLegStatus: normalizedStatus,
             ...(pickupOtp ? { pickupOtp, pickupOtpVerified: false } : {}),
           };
         return prev;
@@ -1948,7 +1959,7 @@ const Orders = () => {
                   <div className="px-4 py-3 sm:px-6 sm:py-4 border-t border-slate-100 bg-slate-50 flex flex-col sm:flex-row gap-3 sm:gap-0 sm:items-center justify-end">
                     <div className="flex gap-2 items-center flex-wrap">
                       {/* Accept button — visible only when order is still Pending */}
-                      {selectedOrder.status.toLowerCase() === "pending" && (
+                      {needsSellerAccept(selectedOrder) && (
                         <button
                           onClick={() => {
                           handleStatusUpdate(selectedOrder.id, "confirmed");
@@ -1959,7 +1970,7 @@ const Orders = () => {
                           Accept Order
                         </button>
                       )}
-                      {["confirmed", "packed"].includes(selectedOrder.status.toLowerCase()) && (
+                      {["confirmed", "packed"].includes(selectedOrder.status.toLowerCase()) && !needsSellerAccept(selectedOrder) && (
                         <button
                           onClick={() => {
                             handleStatusUpdate(selectedOrder.id, "ready_for_pickup");
