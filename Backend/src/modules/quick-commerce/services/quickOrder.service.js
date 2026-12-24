@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { applyPrepExtension, MAX_EXTRA_PREP_MINUTES } from '../utils/prepExtend.helpers.js';
 import { logger } from '../../../utils/logger.js';
 import { getIO, rooms } from '../../../config/socket.js';
 import { Seller } from '../seller/models/seller.model.js';
@@ -100,6 +101,77 @@ export const ensureSellerPickupOtp = async (orderMongoId, sellerId) => {
   const fresh = await QuickOrder.findById(order._id).select('+pickupOtp pickups').lean();
   const freshStop = (fresh?.pickups || []).find((p) => String(p.restaurantId) === String(sellerId));
   return (freshStop ? freshStop.pickupOtp : fresh?.pickupOtp) || '';
+};
+
+/** Seller asks for more preparation time (QC counterpart of Food's "need more time"). */
+export const extendSellerPrepTime = async (sellerOrderRef, sellerId, addMinutes) => {
+  const add = Number(addMinutes);
+  const isId = mongoose.Types.ObjectId.isValid(sellerOrderRef);
+  const sellerOrder = await SellerOrder.findOne({
+    sellerId,
+    $or: [...(isId ? [{ _id: sellerOrderRef }] : []), { orderId: sellerOrderRef }],
+  });
+  if (!sellerOrder) throw new NotFoundError('Seller order not found');
+  const order = sellerOrder.parentOrderId
+    ? await QuickOrder.findById(sellerOrder.parentOrderId)
+    : await QuickOrder.findOne({ orderType: { $in: ['quick', 'mixed'] }, orderId: sellerOrder.orderId });
+  if (!order) throw new NotFoundError('Order not found');
+
+  const orderStatus = String(order.orderStatus || '').toLowerCase();
+  const stop = (order.pickups || []).find((p) => String(p.restaurantId) === String(sellerId));
+  const multi = Boolean(order.isMultiSeller) && (order.pickups || []).length > 1;
+  const open =
+    ['confirmed', 'packed', 'preparing'].includes(String(sellerOrder.status)) &&
+    !/cancel|picked_up|reached_drop|delivered/.test(orderStatus) &&
+    (multi
+      ? !(stop && (stop.permanentlyDropped || ['ready', 'picked_up', 'cancelled'].includes(stop.status)))
+      : orderStatus !== 'ready_for_pickup');
+  if (!open) throw new ValidationError('Time can be added only after you accept and before the order is ready');
+
+  const previous = Number(order.prepExtraMinutes) || 0;
+  let delta;
+  try {
+    delta = applyPrepExtension(order, multi ? stop : undefined, add);
+  } catch (err) {
+    if (err.code) throw new ValidationError(err.message);
+    throw err;
+  }
+  if (multi) order.markModified('pickups');
+  // two taps (or two devices) at once must not overwrite each other
+  order.$where = { prepExtraMinutes: previous === 0 ? { $in: [0, null] } : previous };
+  try {
+    await order.save();
+  } catch (err) {
+    if (err?.name === 'DocumentNotFoundError') throw new ValidationError('The order just changed. Please try again.');
+    throw err;
+  }
+
+  const own = (multi && stop ? stop : order).prepExtraMinutes;
+  const message = delta > 0 ? `Your order will take about ${delta} more minutes.` : 'A store needs a little more time.';
+  void emitQuickCommerceStatusUpdate(order, {
+    sellerId,
+    sellerStatus: sellerOrder.status,
+    sellerWorkflowStatus: sellerOrder.workflowStatus,
+    message,
+  });
+  if (delta > 0) {
+    const targets = [{ ownerType: 'USER', ownerId: order.userId }];
+    if (order.dispatch?.deliveryPartnerId) targets.push({ ownerType: 'DELIVERY_PARTNER', ownerId: order.dispatch.deliveryPartnerId });
+    void notifyOwnersSafely(targets, {
+      title: 'Preparation needs a little longer ⏱️',
+      body: message,
+      data: { type: 'prep_time_update', orderId: String(order.orderId), orderMongoId: String(order._id), addedMinutes: String(add), delayMinutes: String(delta) },
+    }).catch(() => {});
+  }
+  return {
+    orderId: order.orderId,
+    addedMinutes: add,
+    totalExtraMinutes: own,
+    remainingExtraMinutes: MAX_EXTRA_PREP_MINUTES - own,
+    delayMinutes: delta,
+    estimatedTime: order.estimatedTime ?? null,
+    deliveryTime: order.deliveryTime || '',
+  };
 };
 
 export const updateSellerOrderStatus = async (sellerOrderId, sellerId, nextStatus, reason = '') => {

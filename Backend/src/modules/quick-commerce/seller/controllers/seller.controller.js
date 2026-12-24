@@ -3009,6 +3009,10 @@ export const getSellerOrdersController = async (req, res) => {
         // The shop's own step, before the read-time drift above: a rider-first order shows "confirmed"
         // while the shop itself still has to accept (pending) it.
         sellerLegStatus: item.status,
+        prepExtraMinutes: Number(
+          (Array.isArray(quickOrder?.pickups) ? quickOrder.pickups.find((p) => String(p.restaurantId || '') === sellerKey) : null)?.prepExtraMinutes ??
+            quickOrder?.prepExtraMinutes,
+        ) || 0,
         // when the shop's accept window ends (auto-cancel), for the countdown on the popup
         ackExpiresAt:
           item.status === 'pending' && quickOrder?.dispatch?.acceptedAt
@@ -3175,6 +3179,16 @@ export const updateSellerOrderStatusController = async (req, res) => {
       error.statusCode || 500,
       error.message || "Failed to update order status",
     );
+  }
+};
+
+export const extendSellerPrepTimeController = async (req, res) => {
+  try {
+    const sellerId = sellerScope(req);
+    const result = await quickOrderService.extendSellerPrepTime(req.params.orderId, sellerId, req.body?.addMinutes);
+    return sendResponse(res, 200, "More time added", result);
+  } catch (error) {
+    return sendError(res, error.statusCode || 500, error.message || "Failed to add time");
   }
 };
 

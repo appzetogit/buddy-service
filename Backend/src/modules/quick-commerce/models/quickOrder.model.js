@@ -406,6 +406,8 @@ const pickupStopSchema = new mongoose.Schema(
         /** Visit order (0-based). The stop nearest the customer is last. */
         sequence: { type: Number, default: 0 },
         prepMinutes: { type: Number, default: 0, min: 0 },
+        /** Extra minutes this store asked for while preparing (shifts the customer's promised time). */
+        prepExtraMinutes: { type: Number, default: 0, min: 0 },
         readyAt: { type: Date, default: null },
         permanentlyDropped: { type: Boolean, default: false },
         pickedAt: { type: Date, default: null },
@@ -668,6 +670,8 @@ const orderSchema = new mongoose.Schema(
         deliverySpeedOptionId: { type: String, default: '', trim: true },
         deliveryTime: { type: String, default: '', trim: true },
         estimatedTime: { type: Number, default: null, min: 1 },
+        /** Largest extra prep time any store added (see prepExtend.helpers). */
+        prepExtraMinutes: { type: Number, default: 0, min: 0 },
         /** True once a second rider joined and the order runs as two independent legs. */
         /** Money returned for a store that dropped out of a multi-store order. */
         partialRefunds: [

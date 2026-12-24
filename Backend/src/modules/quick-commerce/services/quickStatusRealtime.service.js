@@ -76,6 +76,10 @@ export async function emitQuickCommerceStatusUpdate(orderDoc, options = {}) {
       deliveryPartner: deliveryPartnerPayload,
       deliveryState: order?.deliveryState,
       deliveryVerification: order?.deliveryVerification,
+      // moves when a store asks for more preparation time
+      estimatedTime: order?.estimatedTime ?? null,
+      deliveryTime: order?.deliveryTime || "",
+      prepExtraMinutes: Number(order?.prepExtraMinutes) || 0,
       ...(options.message ? { message: String(options.message) } : {}),
       ...(options.sellerId ? { sellerId: String(options.sellerId) } : {}),
       ...(options.sellerStatus ? { sellerStatus: String(options.sellerStatus) } : {}),

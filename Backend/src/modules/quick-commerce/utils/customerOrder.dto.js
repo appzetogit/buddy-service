@@ -483,6 +483,7 @@ export const toQuickCustomerOrderDetail = ({
     deliveryOption: str(order.deliveryOption),
     deliveryTime: str(order.deliveryTime),
     estimatedTime: order.estimatedTime || null,
+    prepExtraMinutes: Number(order.prepExtraMinutes) || 0,
     pickups: (Array.isArray(order.pickups) ? order.pickups : []).map((p) => ({
       sellerId: p.restaurantId ? String(p.restaurantId) : '',
       restaurantId: p.restaurantId ? String(p.restaurantId) : '',

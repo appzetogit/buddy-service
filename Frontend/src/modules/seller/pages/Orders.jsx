@@ -25,6 +25,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import ProductImage from "@shared/components/ProductImage";
 import { SellerKotButton, SellerKotWidthSelect } from "../components/SellerKot";
+import SellerPrepTime, { SELLER_PREP_EXTENDED_EVENT } from "../components/SellerPrepTime";
 import { downloadOrderInvoice } from "@shared/utils/invoiceDownload";
 import ReturnItemsDetailList from "@shared/components/returns/ReturnItemsDetailList";
 
@@ -274,7 +275,8 @@ const OrderMobileCard = React.memo(({
       )}
       {/* Accepted by the seller (also when the rider accepted first): the shop must be able to mark it ready */}
       {["confirmed", "packed"].includes(order.status.toLowerCase()) && !needsSellerAccept(order) && (
-        <div className="flex gap-2 mt-2.5 pt-2.5 border-t border-slate-100">
+        <div className="flex flex-col gap-2 mt-2.5 pt-2.5 border-t border-slate-100">
+          <SellerPrepTime order={order} />
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -398,6 +400,9 @@ const OrderRow = React.memo(({
           {sellerStatusLabel(order)}
         </Badge>
         <AcceptTimer order={order} />
+        {["confirmed", "packed"].includes(String(order.status).toLowerCase()) && !needsSellerAccept(order) ? (
+          <SellerPrepTime order={order} className="mt-1.5 justify-center" />
+        ) : null}
         {(order.hasReturn || order.returnStatus) ? (
           <p className="mt-1 text-center text-[9px] font-black uppercase tracking-wider text-amber-700">
             {order.returnStatusLabel || String(order.returnStatus).replace(/_/g, " ")}
@@ -661,6 +666,7 @@ const Orders = () => {
         note: order.note || "",
         sellerLegStatus: String(order.sellerLegStatus || "").toLowerCase(),
         ackExpiresAt: order.ackExpiresAt || null,
+        prepExtraMinutes: Number(order.prepExtraMinutes) || 0,
         status: getLegacyStatusFromOrder(order),
         workflowStatus: order.workflowStatus,
         workflowVersion: order.workflowVersion,
@@ -733,8 +739,17 @@ const Orders = () => {
 
   useEffect(() => {
     const refresh = () => fetchOrders(page, false, { forceRefresh: true });
+    const onPrep = (e) => {
+      const { orderId, total } = e.detail || {};
+      setOrders((prev) => (Array.isArray(prev) ? prev : []).map((o) => (o.id === orderId ? { ...o, prepExtraMinutes: total } : o)));
+      setSelectedOrder((o) => (o && o.id === orderId ? { ...o, prepExtraMinutes: total } : o));
+    };
+    window.addEventListener(SELLER_PREP_EXTENDED_EVENT, onPrep);
     window.addEventListener("seller-orders-refresh", refresh);
-    return () => window.removeEventListener("seller-orders-refresh", refresh);
+    return () => {
+      window.removeEventListener("seller-orders-refresh", refresh);
+      window.removeEventListener(SELLER_PREP_EXTENDED_EVENT, onPrep);
+    };
   }, [page, fetchOrders]);
 
   // Auto-refresh fallback (like Admin) — forceRefresh bypasses short TTL cache
@@ -2011,6 +2026,9 @@ const Orders = () => {
                           <HiOutlineCheck className="h-3.5 w-3.5" />
                           Accept Order
                         </button>
+                      )}
+                      {["confirmed", "packed"].includes(selectedOrder.status.toLowerCase()) && !needsSellerAccept(selectedOrder) && (
+                        <SellerPrepTime order={selectedOrder} className="mr-2" />
                       )}
                       {["confirmed", "packed"].includes(selectedOrder.status.toLowerCase()) && !needsSellerAccept(selectedOrder) && (
                         <button
