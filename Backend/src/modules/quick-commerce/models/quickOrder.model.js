@@ -642,6 +642,8 @@ const orderSchema = new mongoose.Schema(
         /** Customer's note for the seller (not the rider — see deliveryInstructions for that). */
         note: { type: String, default: '', trim: true, maxlength: 200 },
         restaurantNote: { type: String, default: '', trim: true },
+        /** Every seller KOT print, per seller: a later print is labelled REPRINT. */
+        kotPrints: { type: [{ _id: false, sellerId: mongoose.Schema.Types.ObjectId, at: Date }], default: undefined },
         /** Mirrors Food's `deliveryInstructions` — kept separate from `note` to match Food's split. */
         deliveryInstructions: { type: String, default: '', trim: true, maxlength: 240 },
         /** Customer tip at checkout; credited on top of riderEarning when delivery completes (see quickRiderFlow.service.js). */

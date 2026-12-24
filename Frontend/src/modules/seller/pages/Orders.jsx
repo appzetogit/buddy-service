@@ -24,6 +24,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import ProductImage from "@shared/components/ProductImage";
+import { SellerKotButton, SellerKotWidthSelect } from "../components/SellerKot";
 import { downloadOrderInvoice } from "@shared/utils/invoiceDownload";
 import ReturnItemsDetailList from "@shared/components/returns/ReturnItemsDetailList";
 
@@ -175,6 +176,10 @@ const OrderMobileCard = React.memo(({
               Return
             </Badge>
           ) : null}
+          <SellerKotButton
+            orderRef={order.orderId || order.id}
+            className="px-2 py-1 rounded-lg text-[10px] font-black uppercase text-slate-600 hover:bg-slate-100"
+          />
           <button
             type="button"
             title="Print invoice"
@@ -358,6 +363,10 @@ const OrderRow = React.memo(({
             </button>
           )}
           <OrderDelayButton order={order} className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 transition-all text-[10px] font-black uppercase tracking-wider" />
+          <SellerKotButton
+            orderRef={order.orderId || order.id}
+            className="px-2 py-1 rounded-lg text-[10px] font-black uppercase text-slate-600 hover:bg-slate-100"
+          />
           <button
             type="button"
             title="Print invoice"
@@ -997,6 +1006,7 @@ const Orders = () => {
               </div>
             </div>
 
+            <div className="px-3 pt-2 flex justify-end"><SellerKotWidthSelect /></div>
             {/* Toolbox */}
             <div className="p-2.5 sm:p-3 border-b border-slate-200/60 flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between bg-slate-50/20">
               <div className="relative flex-1 group w-full">

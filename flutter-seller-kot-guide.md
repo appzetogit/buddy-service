@@ -1,0 +1,39 @@
+# Flutter: Seller (QC) KOT print
+
+Restaurant app jaisa hi KOT, ab QC seller ke liye. Server slip ki lines banake deta hai — app ko sirf print karna hai (same code jo restaurant KOT ke liye hai, bas endpoint alag).
+
+## API
+`POST /api/v1/seller/orders/:orderId/kot`  (seller token, `Authorization: Bearer ...`)
+
+- `:orderId` = seller order list wala `orderId` (jaise `QC-1001`) ya order ka `_id`.
+- Body: `{ "width": 58 }` ya `{ "width": 80 }` (default 80). Paper size printer ke hisaab se app me save karo (SharedPreferences), seller ek baar chune.
+
+Response:
+```json
+{ "success": true, "message": "KOT ready",
+  "result": { "kot": {
+    "orderId": "QC-1001", "width": 58, "columns": 24, "itemCount": 2, "reprint": false,
+    "lines": [ { "text": "  SOOPERBUDDY QC ORDER", "style": "bold" }, { "text": "------------------------", "style": "normal" } ],
+    "text": "poora slip plain text"
+  } } }
+```
+(Response `data.kot` me bhi milta hai; dono same hain.)
+
+## Print kaise karna hai
+- `lines` ko upar se neeche ek-ek line print karo. `style == "bold"` ho to **bold** (ESC/POS bold ya bold monospace font); baaki normal.
+- Line me spaces already daale hue hain (centre alignment) — **trim mat karna, left-align + monospace font** use karo.
+- `columns` = ek line me characters (58mm → 24, 80mm → 36). Isse zyada kabhi nahi aata, wrap karne ki zaroorat nahi.
+- Web me yeh style use hoti hai: monospace (Courier New), 3.3mm font, bold wali lines extra bold. Thermal printer me double-strike / bold on rakho taaki text dark aaye.
+- Print ke baad 3–4 blank lines feed + cut.
+
+## Slip me kya aata hai
+Header `SOOPERBUDDY QC ORDER`, Order ID, date-time, (cancelled ho to `*** CANCELLED - DO NOT PACK ***`), customer ka naam, `Total Items`, items (`2 x Milk (1 L)`, item note), customer ka note, aur **PICKUP OTP** (rider ko dikhane ke liye). Isme price, phone number ya address nahi aata. Sirf **is seller ke items** aate hain (multi-seller order me dusre seller ke nahi).
+
+## Reprint
+Har baar API call karne par print count badhta hai; dobara print par slip par `*** REPRINT n ***` aata hai. Isliye sirf tabhi call karo jab seller sach me print dabaye (preview ke liye alag call mat karo).
+
+## Errors
+`404 Order not found` — order is seller ka nahi ya payment pending hone se seller ko dikhta nahi.
+
+## PICKUP OTP kab aata hai
+OTP order accept / rider assign hone par banta hai (seller ke order screen par jo OTP dikhta hai wahi). Us se pehle print karoge to slip par OTP line nahi hogi — accept ke baad dobara print karo (REPRINT likha aayega).

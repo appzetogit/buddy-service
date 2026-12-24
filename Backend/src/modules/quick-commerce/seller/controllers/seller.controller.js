@@ -48,6 +48,7 @@ import { parseOpeningHoursRange } from "../../utils/timeFormat.helpers.js";
 import { getSellerVisibleQuickOrderPaymentFilter, isQuickOrderVisibleToSeller } from "../../utils/sellerOrderVisibility.helpers.js";
 import { resolveQuickOrderCustomer } from "../../utils/customer.helpers.js";
 import { resolveSellerReceivable, resolveSellerEarnings } from "../../utils/sellerReceivable.helpers.js";
+import { buildQuickKot, printsBy as quickKotPrintsBy } from "../../services/quickKot.service.js";
 import { buildSellerInvoicePdf } from "../../services/quickInvoice.service.js";
 import { attachReturnSummaryToOrder, loadReturnsByOrderIds } from "../../utils/orderReturnSummary.helpers.js";
 import { allocateQuickCouponEarnings } from "../../utils/quickCouponEarnings.helpers.js";
@@ -3081,6 +3082,37 @@ export const getSellerOrderInvoiceController = async (req, res) => {
     return res.send(invoice.pdf);
   } catch (error) {
     return sendError(res, 500, error.message || "Failed to make the invoice");
+  }
+};
+
+/** Prints a kitchen/packing ticket (KOT) for 58mm / 80mm paper ({ width }) and records the print. */
+export const printSellerOrderKotController = async (req, res) => {
+  try {
+    const sellerId = sellerScope(req);
+    const sellerKey = String(sellerId);
+    const id = String(req.params.orderId || "").trim();
+    const objectId = objectIdOrNull(id);
+    const order = await QuickOrder.findOne({
+      $or: [{ orderId: id }, ...(objectId ? [{ _id: objectId }] : [])],
+      items: { $elemMatch: { sourceId: sellerKey, type: "quick" } },
+      ...getSellerVisibleQuickOrderPaymentFilter(),
+    })
+      .select("+pickupOtp")
+      .populate("userId")
+      .lean();
+    if (!order) return sendError(res, 404, "Order not found");
+
+    // atomic: two tills printing at once get "original" and "reprint", never two originals
+    const before = await QuickOrder.findOneAndUpdate(
+      { _id: order._id },
+      { $push: { kotPrints: { $each: [{ sellerId, at: new Date() }], $slice: -50 } } },
+      { projection: { kotPrints: 1 }, timestamps: false },
+    ).lean();
+    order.customerName = resolveQuickOrderCustomer(order)?.name || "";
+    const kot = buildQuickKot(order, sellerKey, req.body?.width, new Date(), quickKotPrintsBy(before, sellerKey));
+    return sendResponse(res, 200, "KOT ready", { kot });
+  } catch (error) {
+    return sendError(res, 500, error.message || "Failed to make the KOT");
   }
 };
 

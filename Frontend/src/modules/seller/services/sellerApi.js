@@ -143,6 +143,9 @@ export const sellerApi = {
       return res;
     }),
 
+  getOrderKot: (orderId, width) =>
+    call(axiosInstance.post(`/seller/orders/${String(orderId)}/kot`, { width })),
+
   resendOrderDispatch: (orderId) =>
     call(axiosInstance.post(`/seller/orders/${String(orderId)}/resend-dispatch`)),
 
