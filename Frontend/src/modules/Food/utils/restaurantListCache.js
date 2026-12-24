@@ -92,3 +92,13 @@ export function clearRestaurantListCache() {
   listCache.clear()
   listInFlight.clear()
 }
+
+// Same auto-refresh: after 60s+ in background, next list fetch hits the server.
+if (typeof document !== 'undefined') {
+  let hiddenAt = 0
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return }
+    if (hiddenAt && Date.now() - hiddenAt > 60 * 1000) listCache.clear()
+    hiddenAt = 0
+  })
+}

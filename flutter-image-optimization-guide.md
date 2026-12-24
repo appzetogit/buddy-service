@@ -74,3 +74,22 @@ String thumb(String? url, {int width = 400}) {
 
 ## 5. Web (React) me kya ho chuka
 Customer pages ki images me `loading="lazy"` + `decoding="async"` laga diya gaya hai, aur Cloudinary ke liye `preconnect`. Food ka `OptimizedImage` pehle se `?w=` maangta tha, ab server use sach me chhota karke deta hai.
+
+---
+
+## 7. Caching, refresh aur pagination (Flutter side)
+
+**Pagination (sab list me zaroori):**
+- Food restaurants list, Food items/menu, QC products, categories — kabhi bhi "sab ek saath" mat mangwao. `page` + `limit` use karo (limit 15–30), list ke end par agla page (infinite scroll).
+- QC products API: `limit` max 100 (default 50), `page` bhejo tabhi pagination milta hai.
+- Food menu bhi pages me aata hai (15/page). Admin API (`/food/admin/...`) customer app me kabhi call mat karo (401 dega).
+
+**Cache (web jaisa):**
+- Same GET dobara na bhejo: in-flight request share karo (same URL par 2 call ho to ek hi chalao).
+- Memory cache TTL: products 2 min, categories/home 3–5 min, cart 5 sec, profile 30 sec.
+- Images: `cached_network_image` (disk cache) — URL same rahe to dobara download nahi hoti.
+
+**Update par auto refresh:**
+- App background se wapas aaye (`WidgetsBindingObserver.didChangeAppLifecycleState` → `resumed`) aur 60 sec se zyada background me tha → memory cache clear karke home/list dobara fetch karo.
+- Har list par pull-to-refresh (`RefreshIndicator`) → cache bypass karke fresh fetch.
+- Cart/checkout/order screen par hamesha fresh data lo (cache mat use karo).

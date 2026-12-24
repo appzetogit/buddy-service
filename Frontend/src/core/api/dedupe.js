@@ -70,3 +70,13 @@ export const invalidateCache = (pattern) => {
 export const clearAllCache = () => {
     apiCache.clear();
 };
+
+// Auto-refresh: after the app was in background for 60s+, drop cached GETs so the next screen/fetch is fresh.
+if (typeof document !== 'undefined') {
+    let hiddenAt = 0;
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        if (hiddenAt && Date.now() - hiddenAt > 60 * 1000) clearAllCache();
+        hiddenAt = 0;
+    });
+}

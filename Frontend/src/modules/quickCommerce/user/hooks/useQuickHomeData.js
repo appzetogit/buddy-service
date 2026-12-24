@@ -169,7 +169,7 @@ const ALL_CATEGORY = {
 // ---------------------------------------------------------------------------
 
 const QUICK_HEADER_RETURN_STORAGE_KEY = "food.quick.headerReturn";
-const CACHE_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes (content rarely changes this fast)
+const CACHE_EXPIRY_MS = 3 * 60 * 1000; // 3 minutes (admin changes show up within this)
 const HEADER_HERO_CACHE_TTL_MS = 60 * 1000; // 1 minute — admin hero edits should show quickly
 
 let globalQuickHomeCache = {

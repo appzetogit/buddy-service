@@ -173,6 +173,9 @@ export default function CategoryPage() {
 
   useEffect(() => {
     let cancelled = false
+    // The foods list API is admin-only: for customers it just 401s, so skip the 1000-item call on mount.
+    // (Fallback menu below still calls fetchApprovedFoods lazily when needed.)
+    if (typeof localStorage === "undefined" || !localStorage.getItem("admin_accessToken")) return
 
     void (async () => {
       const foods = await fetchApprovedFoods()
