@@ -733,6 +733,7 @@ const Orders = () => {
   }, [page, pageSize, startDate, endDate, fetchOrders]);
 
   const tabs = [
+    "New",
     "All",
     "Pending",
     "Confirmed",
@@ -749,6 +750,8 @@ const Orders = () => {
     [orders],
   );
 
+  const newOrderCount = useMemo(() => safeOrders.filter(needsSellerAccept).length, [safeOrders]);
+
   const filteredOrders = useMemo(() => {
     return safeOrders.filter((order) => {
       const matchesSearch =
@@ -760,8 +763,13 @@ const Orders = () => {
           : activeTab === "Ready for Pickup"
             ? "ready_for_pickup"
             : activeTab.toLowerCase();
+      // New = waiting for the shop to accept. It leaves the other tabs until accepted, then moves on by status.
+      const waitingForShop = needsSellerAccept(order);
       const matchesTab =
-        activeTab === "All" || order.status.toLowerCase() === statusToMatch;
+        activeTab === "New"
+          ? waitingForShop
+          : activeTab === "All" ||
+            (order.status.toLowerCase() === statusToMatch && (!waitingForShop || statusToMatch === "pending"));
       return matchesSearch && matchesTab;
     });
   }, [safeOrders, searchTerm, activeTab]);
@@ -1058,6 +1066,11 @@ const Orders = () => {
                         : "text-slate-600 hover:text-slate-900",
                     )}>
                     {tab}
+                    {tab === "New" && newOrderCount > 0 && (
+                      <span className="ml-1.5 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-black text-white animate-pulse">
+                        {newOrderCount}
+                      </span>
+                    )}
                     {activeTab === tab && (
                       <motion.div
                         layoutId="tab-underline"
