@@ -180,7 +180,7 @@ const OrderMobileCard = React.memo(({
             </p>
           ) : null}
           {order.pickupOtp && !order.pickupOtpVerified ? (
-            <p className="text-[11px] font-black text-orange-700 mt-1 tracking-widest">
+            <p className="text-[13px] font-black text-orange-700 mt-1 tracking-widest">
               OTP: {order.pickupOtp}
             </p>
           ) : null}
@@ -382,7 +382,7 @@ const OrderRow = React.memo(({
           </p>
         ) : null}
         {order.pickupOtp && !order.pickupOtpVerified ? (
-          <p className="mt-1 text-center text-[10px] font-black tracking-widest text-orange-700">
+          <p className="mt-1 text-center text-[13px] font-black tracking-widest text-orange-700">
             OTP: {order.pickupOtp}
           </p>
         ) : null}
