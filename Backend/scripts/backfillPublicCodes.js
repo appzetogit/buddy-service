@@ -38,8 +38,8 @@ async function run() {
     await mongoose.connect(mongoUri);
     await fill(FoodRestaurant, 'REST', shownNumber);
     await fill(Seller, 'SELL');
-    await FoodRestaurant.createIndexes(); // only adds the publicCode index, never drops one
-    await Seller.createIndexes();
+    // Only this one index (Model.createIndexes would also retry other, older indexes of the schema).
+    if (!dry) for (const Model of [FoodRestaurant, Seller]) await Model.collection.createIndex({ publicCode: 1 }, { unique: true, sparse: true, name: 'publicCode_1' });
     await mongoose.disconnect();
 }
 
