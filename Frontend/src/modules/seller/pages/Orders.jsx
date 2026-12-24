@@ -1489,6 +1489,45 @@ const Orders = () => {
                   </div>
 
                   <div className="px-4 py-4 sm:px-6 sm:py-5 overflow-y-auto scrollbar-hide flex-1">
+                    <h4 className="text-xs font-black text-slate-600 uppercase tracking-widest mb-3 sm:mb-4">
+                      Items Ordered ({selectedOrder.items.length})
+                    </h4>
+                    <div className="space-y-3 max-h-52 sm:max-h-64 overflow-y-auto pr-1 mb-5 sm:mb-6">
+                      {selectedOrder.items.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center justify-between p-3 bg-white ring-1 ring-slate-100 rounded-2xl group hover:shadow-md transition-all">
+                          <div className="flex items-center gap-4">
+                            <div className="h-12 w-12 rounded-xl overflow-hidden bg-slate-50 ring-1 ring-slate-200">
+                              <ProductImage
+                                product={item}
+                                alt={item.name}
+                                className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                loading="lazy"
+                              />
+                            </div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-900">
+                                {item.name}
+                              </p>
+                              {item.variantName ? (
+                                <p className="text-[10px] font-semibold text-green-600 mt-0.5">
+                                  {item.variantName}
+                                </p>
+                              ) : null}
+                              <p className="text-xs font-semibold text-slate-600 mt-0.5">
+                                ₹{item.price.toFixed(2)} × {item.qty}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-xs font-black text-slate-900">
+                              ₹{(item.price * item.qty).toFixed(2)}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
                       <div className="space-y-3 sm:space-y-4">
                         <div>
@@ -1927,46 +1966,6 @@ const Orders = () => {
                         </div>
                       </>
                     ) : null}
-
-                    <h4 className="text-xs font-black text-slate-600 uppercase tracking-widest mb-3 sm:mb-4">
-                      Items Ordered ({selectedOrder.items.length})
-                    </h4>
-                    <div className="space-y-3 max-h-52 sm:max-h-64 overflow-y-auto pr-1">
-                      {selectedOrder.items.map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center justify-between p-3 bg-white ring-1 ring-slate-100 rounded-2xl group hover:shadow-md transition-all">
-                          <div className="flex items-center gap-4">
-                            <div className="h-12 w-12 rounded-xl overflow-hidden bg-slate-50 ring-1 ring-slate-200">
-                              <ProductImage
-                                product={item}
-                                alt={item.name}
-                                className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500"
-                                loading="lazy"
-                              />
-                            </div>
-                            <div>
-                              <p className="text-xs font-bold text-slate-900">
-                                {item.name}
-                              </p>
-                              {item.variantName ? (
-                                <p className="text-[10px] font-semibold text-green-600 mt-0.5">
-                                  {item.variantName}
-                                </p>
-                              ) : null}
-                              <p className="text-xs font-semibold text-slate-600 mt-0.5">
-                                ₹{item.price.toFixed(2)} × {item.qty}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-xs font-black text-slate-900">
-                              ₹{(item.price * item.qty).toFixed(2)}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
                   </div>
 
                   {/* Modal Footer */}
