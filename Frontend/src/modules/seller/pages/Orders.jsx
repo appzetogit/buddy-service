@@ -852,6 +852,7 @@ const Orders = () => {
         status: newStatus.toLowerCase(),
       });
       const normalizedStatus = String(newStatus || "").toLowerCase();
+      window.dispatchEvent(new CustomEvent("seller-order-answered", { detail: { orderId } })); // stops the ring/popup
       const resultData = response?.data?.result || response?.data?.data || {};
       const pickupOtp = resultData.pickupOtp || "";
 
@@ -1065,7 +1066,7 @@ const Orders = () => {
                         ? "text-green-600 font-semibold"
                         : "text-slate-600 hover:text-slate-900",
                     )}>
-                    {tab}
+                    {tab === "New" ? "New Orders" : tab}
                     {tab === "New" && newOrderCount > 0 && (
                       <span className="ml-1.5 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-black text-white animate-pulse">
                         {newOrderCount}

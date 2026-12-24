@@ -77,6 +77,18 @@ export default function SellerOrderAlerts() {
     };
   }, []);
 
+  // answered on the Orders page: drop it here at once so the ring stops
+  useEffect(() => {
+    const onAnswered = (e) => {
+      const id = String(e?.detail?.orderId || "");
+      if (!id) return;
+      doneRef.current.add(id);
+      drop(id);
+    };
+    window.addEventListener("seller-order-answered", onAnswered);
+    return () => window.removeEventListener("seller-order-answered", onAnswered);
+  }, [drop]);
+
   // live: new orders and status changes
   useEffect(() => {
     const token = localStorage.getItem("auth_seller");
@@ -157,7 +169,10 @@ export default function SellerOrderAlerts() {
     };
     play();
     const t = window.setInterval(play, RING_EVERY_MS);
-    return () => window.clearInterval(t);
+    return () => {
+      window.clearInterval(t);
+      audioRef.current?.pause(); // a ring already playing stops with the last answered order
+    };
   }, [queue.length > 0, muted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

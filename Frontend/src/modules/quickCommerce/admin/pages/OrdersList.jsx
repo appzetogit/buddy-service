@@ -79,6 +79,20 @@ const matchesDateRange = (createdAt, rangeId) => {
     return createdAtDate >= rangeStart;
 };
 
+// Exact step of the order (the shared helper folds ready-for-pickup into "confirmed").
+const ADMIN_STEP = {
+    placed: 'pending', created: 'pending', pending: 'pending', confirmed: 'confirmed',
+    preparing: 'packed', packed: 'packed', ready: 'ready_for_pickup', ready_for_pickup: 'ready_for_pickup',
+    picked_up: 'out_for_delivery', reached_drop: 'out_for_delivery', out_for_delivery: 'out_for_delivery',
+};
+const adminStatusOf = (o) => {
+    const base = getLegacyStatusFromOrder(o);
+    if (base === 'delivered' || base === 'cancelled') return base;
+    const raw = String(o?.orderStatus || '').toLowerCase();
+    if (raw.startsWith('cancel')) return 'cancelled';
+    return ADMIN_STEP[raw] || base;
+};
+
 const OrdersList = () => {
     const { status = 'all' } = useParams();
     const navigate = useNavigate();
@@ -156,7 +170,7 @@ const OrdersList = () => {
                               Number(o.refundedAmount || 0),
                           ),
                     ),
-                    status: String(getLegacyStatusFromOrder(o) || 'pending'),
+                    status: adminStatusOf(o),
                     rawStatus: String(o.orderStatus || ''),
                     workflowStatus: o.workflowStatus,
                     workflowVersion: o.workflowVersion,
@@ -218,13 +232,9 @@ const OrdersList = () => {
         const off = onOrderStatusUpdate(getToken, (payload) => {
             const orderId = String(payload?.orderId || "").trim();
             if (!orderId) return;
-            const raw = String(payload?.sellerStatus || payload?.orderStatus || "").trim().toLowerCase();
-            if (!raw) return;
-            const nextStatus =
-                raw === "picked_up" ? "out_for_delivery" :
-                raw === "preparing" ? "packed" :
-                    raw === "placed" || raw === "created" ? "pending" :
-                        raw;
+            // the order's own status is the truth for admin (one store of several must not decide it)
+            const nextStatus = adminStatusOf({ orderStatus: payload?.orderStatus || payload?.sellerStatus });
+            if (!String(payload?.orderStatus || payload?.sellerStatus || "").trim()) return;
 
             setOrders((prev) =>
                 (Array.isArray(prev) ? prev : []).map((row) =>
@@ -278,7 +288,12 @@ const OrdersList = () => {
                 customerName.includes(term) ||
                 sellerName.includes(term);
 
-            const matchesStatus = adminRouteMatchesOrder(status, order);
+            const matchesStatus =
+                status === 'processed'
+                    ? ['confirmed', 'packed', 'ready_for_pickup'].includes(order.status)
+                    : ['all', 'pending', 'out-for-delivery', 'delivered', 'cancelled'].includes(status)
+                        ? status === 'all' || order.status === status.replace(/-/g, '_')
+                        : adminRouteMatchesOrder(status, order);
             const matchesDate = matchesDateRange(order.createdAt, dateRangeId);
             const matchesPayment =
                 paymentFilter === 'all' ||
