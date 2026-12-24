@@ -1,3 +1,4 @@
+import { getQuickDeliverySettings } from './quickDeliverySettings.service.js';
 import mongoose from 'mongoose';
 import { getIO, rooms } from '../../../config/socket.js';
 import { logger } from '../../../utils/logger.js';
@@ -85,9 +86,11 @@ export const emitQuickSellerOrders = async (sellerOrders) => {
       logger.warn(`Seller notify import failed: ${importErr?.message || importErr}`);
     }
 
+    const ackMs = Number((await getQuickDeliverySettings().catch(() => null))?.sellerAckTimeoutMinutes || 5) * 60 * 1000;
     for (const sellerOrder of sellerOrders) {
       if (!sellerOrder?.sellerId) continue;
       const payload = {
+        ackExpiresAt: new Date(Date.now() + ackMs).toISOString(),
         orderId: sellerOrder.orderId,
         sellerOrderId: sellerOrder._id?.toString?.() || '',
         status: sellerOrder.status,

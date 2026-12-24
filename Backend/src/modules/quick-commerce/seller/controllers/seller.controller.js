@@ -1,3 +1,4 @@
+import { getQuickDeliverySettings } from "../../services/quickDeliverySettings.service.js";
 import { resolveSellerBusinessCategories } from '../../services/businessCategory.service.js';
 import crypto from "crypto";
 import ms from "ms";
@@ -208,7 +209,8 @@ const buildSellerOrderFromParentOrder = async (order, sellerId) => {
     packingFee: allocatedPackingFee,
   });
 
-  const derived = deriveSellerStatusFromParent(order?.orderStatus);
+  // a rider-accepted ("confirmed") parent does not mean the shop accepted
+  const derived = String(order?.orderStatus || "").toLowerCase() === "confirmed" ? null : deriveSellerStatusFromParent(order?.orderStatus);
   const sellerStatus = derived?.status || "pending";
   const workflowStatus = derived?.workflowStatus || "SELLER_PENDING";
 
@@ -2893,7 +2895,8 @@ export const getSellerOrdersController = async (req, res) => {
             update: { $set: { status: "cancelled", workflowStatus: "CANCELLED" } },
           },
         });
-      } else if (so.status === "pending") {
+      } else if (so.status === "pending" && parentStatus !== "confirmed") {
+        // "confirmed" on the parent is only the rider's accept: the shop has not answered, so it stays pending (and times out).
         // Rider-first dispatch can carry the parent past 'pending' without ever touching this
         // seller leg (see deriveSellerStatusFromParent) — persist the catch-up, not just the response.
         const drift = deriveSellerStatusFromParent(parentStatus);
@@ -2969,6 +2972,7 @@ export const getSellerOrdersController = async (req, res) => {
       filteredItems.map((item) => item.orderId).filter(Boolean),
     );
 
+    const ackMs = Number((await getQuickDeliverySettings())?.sellerAckTimeoutMinutes || 5) * 60 * 1000;
     const enrichedItems = filteredItems.map((item) => {
       const quickOrder = quickOrderMap.get(String(item.orderId));
       const acceptedPartner = quickOrder?.dispatch?.deliveryPartnerId
@@ -3005,6 +3009,11 @@ export const getSellerOrdersController = async (req, res) => {
         // The shop's own step, before the read-time drift above: a rider-first order shows "confirmed"
         // while the shop itself still has to accept (pending) it.
         sellerLegStatus: item.status,
+        // when the shop's accept window ends (auto-cancel), for the countdown on the popup
+        ackExpiresAt:
+          item.status === 'pending' && quickOrder?.dispatch?.acceptedAt
+            ? new Date(new Date(quickOrder.dispatch.acceptedAt).getTime() + ackMs).toISOString()
+            : null,
         ...(statusDrift ? { status: statusDrift.status, workflowStatus: statusDrift.workflowStatus } : {}),
         // Customer's note for the seller lives on the parent QuickOrder, not on the SellerOrder
         // snapshot (older/most rows were built before `note` existed on that model) — read it

@@ -28,6 +28,7 @@ const fromSocket = (p = {}) => ({
   total: Number(p.pricing?.total ?? p.pricing?.subtotal ?? 0),
   note: p.note || "",
   scheduledAt: p.scheduledAt || null,
+  expiresAt: p.ackExpiresAt || null,
   createdAt: p.createdAt || new Date().toISOString(),
 });
 
@@ -38,8 +39,14 @@ const fromList = (o = {}) => ({
   note: o.note || "",
   customer: o.customer?.name || "",
   scheduledAt: o.scheduledAt || null,
+  expiresAt: o.ackExpiresAt || null,
   createdAt: o.createdAt || new Date().toISOString(),
 });
+
+const clock = (ms) => {
+  const t = Math.max(0, Math.ceil(ms / 1000));
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+};
 
 export default function SellerOrderAlerts() {
   const { user } = useAuth();
@@ -56,6 +63,22 @@ export default function SellerOrderAlerts() {
   const startedRef = useRef(0);
   const unlockedRef = useRef(false);
   const doneRef = useRef(new Set()); // answered here: a late poll must not bring them back
+
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!queue.some((o) => o.expiresAt)) return undefined;
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [queue]);
+  // the server auto-cancels an order the shop never answered: take it off the popup when its time is up
+  useEffect(() => {
+    const over = queue.filter((o) => o.expiresAt && new Date(o.expiresAt).getTime() <= now).map((o) => o.orderId);
+    if (over.length) {
+      over.forEach((id) => doneRef.current.add(id));
+      setQueue((q) => q.filter((o) => !over.includes(o.orderId)));
+      window.dispatchEvent(new Event(SELLER_ORDERS_REFRESH_EVENT));
+    }
+  }, [now, queue]);
 
   const refreshOrdersPage = () => window.dispatchEvent(new Event(SELLER_ORDERS_REFRESH_EVENT));
   const drop = useCallback((id) => setQueue((q) => q.filter((o) => o.orderId !== id)), []);
@@ -224,6 +247,11 @@ export default function SellerOrderAlerts() {
                 <p className="text-sm font-black text-slate-900">#{o.orderId}</p>
                 <p className="text-sm font-black text-emerald-700">{money(o.total)}</p>
               </div>
+              {o.expiresAt ? (
+                <p className={`mt-1 rounded-md px-2 py-1 text-center text-[11px] font-black uppercase ${new Date(o.expiresAt).getTime() - now < 60000 ? "bg-red-50 text-red-600" : "bg-amber-50 text-amber-700"}`}>
+                  Respond within {clock(new Date(o.expiresAt).getTime() - now)} or it is cancelled
+                </p>
+              ) : null}
               {o.customer ? <p className="text-[11px] font-semibold text-slate-500">{o.customer}</p> : null}
               {o.scheduledAt ? (
                 <p className="mt-1 rounded-md bg-green-50 px-2 py-1 text-center text-[11px] font-black uppercase text-green-700">
@@ -260,7 +288,7 @@ export default function SellerOrderAlerts() {
                 <div className="mt-3 flex gap-2">
                   <button type="button" onClick={() => { setRejecting(o.orderId); setReason(REJECT_REASONS[0]); }} className="flex-1 rounded-lg bg-red-50 py-2 text-xs font-black uppercase text-red-600 hover:bg-red-100">Reject</button>
                   <button type="button" disabled={busy === o.orderId} onClick={() => answer(o, "confirmed")} className="flex-[2] rounded-lg bg-emerald-600 py-2 text-xs font-black uppercase text-white hover:bg-emerald-700 disabled:opacity-60">
-                    {busy === o.orderId ? "..." : "Accept order"}
+                    {busy === o.orderId ? "..." : o.expiresAt ? `Accept order (${clock(new Date(o.expiresAt).getTime() - now)})` : "Accept order"}
                   </button>
                 </div>
               )}
