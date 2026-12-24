@@ -423,6 +423,24 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
         const all = await FoodRestaurant.find({}).select('restaurantName').sort({ restaurantName: 1 }).limit(5000).lean();
         all.forEach((r) => list.addRow([String(r._id), r.restaurantName || '']));
     }
+    // A filled example on its own sheet (the importer reads only the first sheet, so it is never uploaded by mistake).
+    const sample = workbook.getWorksheet('Restaurants')?.getRow(2);
+    const exampleRows = kind === 'food'
+        ? [
+            { 'Food Name': 'Paneer Butter Masala', 'Description': 'Creamy paneer curry', 'Price': 249, 'Food Type': 'Veg', 'Category': 'Main Course', 'Image URL': 'https://example.com/paneer.jpg' },
+            { 'Food Name': 'Margherita Pizza', 'Description': 'Size wise price: leave Price blank', 'Food Type': 'Veg', 'Category': 'Pizza', 'Variants': 'Small:149:piece;Large:299:piece' },
+            { 'Food Name': 'Chicken Biryani', 'Price': 299, 'Food Type': 'Non-Veg', 'Category': 'Biryani' },
+        ]
+        : [{ 'Addon Name': 'Extra Cheese', 'Description': 'One slice', 'Price': 30, 'Food Type': 'Veg' }, { 'Addon Name': 'Cold Drink', 'Price': 40, 'Food Type': 'Veg' }];
+    const example = workbook.addWorksheet('Example');
+    example.addRow(['EXAMPLE ONLY: copy the style of these rows into the first sheet. This sheet is never uploaded.']);
+    example.getRow(1).font = { bold: true, color: { argb: 'FFC00000' } };
+    const exampleHeaders = headers.filter((h) => h !== 'Action' && h !== 'Item ID');
+    example.addRow(exampleHeaders).font = { bold: true };
+    exampleHeaders.forEach((h, i) => { example.getColumn(i + 1).width = h === 'Image URL' ? 40 : 24; });
+    exampleRows.forEach((values) => example.addRow(exampleHeaders.map((h) => (h === 'Restaurant ID' ? sample?.getCell(1).value || '' : values[h] ?? ''))));
+    if (!context) example.addRow(['Restaurant ID above is a real one from your list: copy the ID of the restaurant each row belongs to from the "Restaurants" sheet.']);
+
     addDropdown(workbook, sheet, column('Food Type'), context?.restaurant.pureVegRestaurant ? ['Veg'] : ['Veg', 'Non-Veg']);
     if (context) addDropdown(workbook, sheet, column('Category'), [...context.byName.values()].map((c) => c.name), { allowOther: true });
     if (context?.restaurant.pureVegRestaurant && !withItems) {

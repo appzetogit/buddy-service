@@ -403,7 +403,8 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
         }
         sheet.getColumn(headers.length).width = 28;
     }
-    addDropdown(workbook, sheet, headers.indexOf('Category Path') + 1, [...(await listCategoryPaths()).values()].map((p) => p.label), { allowOther: true });
+    const categoryPaths = [...(await listCategoryPaths()).values()].map((p) => p.label);
+    addDropdown(workbook, sheet, headers.indexOf('Category Path') + 1, categoryPaths, { allowOther: true });
     if (withItems) addDropdown(workbook, sheet, headers.indexOf('Action') + 1, ['Delete']);
     if (admin && !sellerId) {
         // shortcut: lists the first 5000 sellers, an admin with more can still copy an id from the seller page.
@@ -415,6 +416,20 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
         (await Seller.find({}).select('shopName name').sort({ shopName: 1 }).limit(5000).lean())
             .forEach((x) => list.addRow([String(x._id), x.shopName || x.name || '']));
     }
+    // A filled example on its own sheet (the importer reads only the first sheet, so it is never uploaded by mistake).
+    const sampleSeller = workbook.getWorksheet('Sellers')?.getRow(2).getCell(1).value || '';
+    const path = categoryPaths[0] || 'Header > Category > Subcategory';
+    const exampleRows = [
+        { 'Product Name': 'Basmati Rice 5kg', 'Description': 'Long grain rice', 'Brand': 'Daawat', 'Category Path': path, 'Tags': 'rice, grocery', 'Price': 650, 'Sale Price': 599, 'Stock': 40, 'Image URLs': 'https://example.com/rice.jpg' },
+        { 'Product Name': 'Milk', 'Category Path': path, 'Variants': 'Half litre:30:28:100;1 litre:58:55:80', 'Variant Image URLs': 'https://example.com/milk-half.jpg|https://example.com/milk-1l.jpg' },
+    ];
+    const example = workbook.addWorksheet('Example');
+    example.addRow(['EXAMPLE ONLY: copy the style of these rows into the first sheet. This sheet is never uploaded. A product with several sizes uses the Variants column and leaves Price / Stock blank.']);
+    example.getRow(1).font = { bold: true, color: { argb: 'FFC00000' } };
+    const exampleHeaders = headers.filter((h) => h !== 'Action' && h !== 'Product ID');
+    example.addRow(exampleHeaders).font = { bold: true };
+    exampleHeaders.forEach((h, i) => { example.getColumn(i + 1).width = /URL|Path/.test(h) ? 50 : 22; });
+    exampleRows.forEach((values) => example.addRow(exampleHeaders.map((h) => (h === 'Seller ID' ? sampleSeller : values[h] ?? ''))));
     if (seller) markTemplateOwner(workbook, sellerId, shopName);
 
     return workbook.xlsx.writeBuffer();
