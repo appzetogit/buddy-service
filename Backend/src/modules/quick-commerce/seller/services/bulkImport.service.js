@@ -416,8 +416,10 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
         list.getRow(1).font = { bold: true };
         list.getColumn(1).width = 28;
         list.getColumn(2).width = 40;
-        (await Seller.find({}).select('shopName name publicCode').sort({ shopName: 1 }).limit(5000).lean())
-            .forEach((x) => list.addRow([x.publicCode || String(x._id), x.shopName || x.name || '']));
+        // A seller who only logged in (draft) has no shop name yet: show the phone so the row can still be recognised.
+        (await Seller.find({}).select('shopName name phone approvalStatus publicCode').sort({ shopName: 1 }).limit(5000).lean())
+            .sort((a, b) => !(a.shopName || a.name) - !(b.shopName || b.name)) // named shops first, drafts last
+            .forEach((x) => list.addRow([x.publicCode || String(x._id), x.shopName || x.name || `${x.phone || 'No name'} (onboarding not finished)`]));
     }
     const sampleSeller = workbook.getWorksheet('Sellers')?.getRow(2).getCell(1).value || '';
     const path = categoryPaths[0] || 'Header > Category > Subcategory';
