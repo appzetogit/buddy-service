@@ -363,7 +363,7 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
     const notes = workbook.addWorksheet('Instructions');
     [
         ...(seller ? [`Store: ${shopName}`] : admin ? ['Seller ID: copy it from the "Sellers" sheet of this file. Each row is added to the seller of its ID, so one file can hold many sellers.'] : []),
-        'Fill one row per product on the first sheet.',
+        'Fill one row per product on the first sheet. The grey rows that start with EXAMPLE - only show how to fill; they are skipped on upload, so leave or delete them.',
         'Category Path: pick from the dropdown, or type Header > New Category > New Subcategory. A new category added by a seller goes to admin for approval; the header must already exist.',
         'Either fill Price / Stock / Image URLs (single product) OR Variants (several sizes/packs).',
         'Image URLs: direct http/https links (jpg, jpeg, png, webp, gif), up to 3, separated by commas.',
@@ -416,20 +416,22 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
         (await Seller.find({}).select('shopName name').sort({ shopName: 1 }).limit(5000).lean())
             .forEach((x) => list.addRow([String(x._id), x.shopName || x.name || '']));
     }
-    // A filled example on its own sheet (the importer reads only the first sheet, so it is never uploaded by mistake).
     const sampleSeller = workbook.getWorksheet('Sellers')?.getRow(2).getCell(1).value || '';
     const path = categoryPaths[0] || 'Header > Category > Subcategory';
     const exampleRows = [
         { 'Product Name': 'Basmati Rice 5kg', 'Description': 'Long grain rice', 'Brand': 'Daawat', 'Category Path': path, 'Tags': 'rice, grocery', 'Price': 650, 'Sale Price': 599, 'Stock': 40, 'Image URLs': 'https://example.com/rice.jpg' },
         { 'Product Name': 'Milk', 'Category Path': path, 'Variants': 'Half litre:30:28:100;1 litre:58:55:80', 'Variant Image URLs': 'https://example.com/milk-half.jpg|https://example.com/milk-1l.jpg' },
     ];
-    const example = workbook.addWorksheet('Example');
-    example.addRow(['EXAMPLE ONLY: copy the style of these rows into the first sheet. This sheet is never uploaded. A product with several sizes uses the Variants column and leaves Price / Stock blank.']);
-    example.getRow(1).font = { bold: true, color: { argb: 'FFC00000' } };
-    const exampleHeaders = headers.filter((h) => h !== 'Action' && h !== 'Product ID');
-    example.addRow(exampleHeaders).font = { bold: true };
-    exampleHeaders.forEach((h, i) => { example.getColumn(i + 1).width = /URL|Path/.test(h) ? 50 : 22; });
-    exampleRows.forEach((values) => example.addRow(exampleHeaders.map((h) => (h === 'Seller ID' ? sampleSeller : values[h] ?? ''))));
+    // Grey "EXAMPLE - " rows show how to fill the sheet; the importer skips them, so they can stay or be deleted.
+    if (!withItems) {
+        exampleRows.forEach((values, i) => {
+            const row = sheet.getRow(i + 2);
+            headers.forEach((h, c) => {
+                row.getCell(c + 1).value = h === 'Seller ID' ? sampleSeller : h === 'Product Name' ? `EXAMPLE - ${values[h]}` : values[h] ?? '';
+            });
+            row.font = { italic: true, color: { argb: 'FF808080' } };
+        });
+    }
     if (seller) markTemplateOwner(workbook, sellerId, shopName);
 
     return workbook.xlsx.writeBuffer();

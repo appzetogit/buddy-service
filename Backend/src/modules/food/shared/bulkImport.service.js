@@ -49,7 +49,8 @@ export async function parseWorkbookRows(buffer) {
             if (value) hasValue = true;
             obj[key] = value;
         });
-        if (hasValue) rows.push(obj);
+        // "EXAMPLE - " rows of the downloaded template are never imported.
+        if (hasValue && !/^example\s*-/i.test(obj.foodname || obj.name || obj.productname || obj.addonname || '')) rows.push(obj);
     }
     if (rows.length > MAX_BULK_ROWS) throw new ValidationError(`Maximum ${MAX_BULK_ROWS} rows per upload`);
     return rows;
@@ -382,7 +383,7 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
     const notes = workbook.addWorksheet('Instructions');
     [
         context ? `Restaurant: ${context.restaurant.restaurantName}` : 'Restaurant ID: copy it from the "Restaurants" sheet of this file. Each row is added to the restaurant of its ID, so one file can hold many restaurants.',
-        'Fill one row per item on the first sheet.',
+        'Fill one row per item on the first sheet. The grey rows that start with EXAMPLE - only show how to fill; they are skipped on upload, so leave or delete them.',
         'Image URL = a direct http/https link to the picture (jpg, jpeg, png, webp, gif), up to 8MB.',
         'Food Type: pick from the dropdown (a pure veg restaurant is filled with Veg automatically).',
         kind === 'food' ? (context ? 'Category: pick from the dropdown, or type a new name. A new category added by a restaurant goes to admin for approval.' : 'Category: type the name of one of that restaurant\'s categories, or a new name (a new category added by admin is live at once).') : '',
@@ -423,7 +424,7 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
         const all = await FoodRestaurant.find({}).select('restaurantName').sort({ restaurantName: 1 }).limit(5000).lean();
         all.forEach((r) => list.addRow([String(r._id), r.restaurantName || '']));
     }
-    // A filled example on its own sheet (the importer reads only the first sheet, so it is never uploaded by mistake).
+    // Filled sample rows are written into the sheet itself further down.
     const sample = workbook.getWorksheet('Restaurants')?.getRow(2);
     const exampleRows = kind === 'food'
         ? [
@@ -432,14 +433,6 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
             { 'Food Name': 'Chicken Biryani', 'Price': 299, 'Food Type': 'Non-Veg', 'Category': 'Biryani' },
         ]
         : [{ 'Addon Name': 'Extra Cheese', 'Description': 'One slice', 'Price': 30, 'Food Type': 'Veg' }, { 'Addon Name': 'Cold Drink', 'Price': 40, 'Food Type': 'Veg' }];
-    const example = workbook.addWorksheet('Example');
-    example.addRow(['EXAMPLE ONLY: copy the style of these rows into the first sheet. This sheet is never uploaded.']);
-    example.getRow(1).font = { bold: true, color: { argb: 'FFC00000' } };
-    const exampleHeaders = headers.filter((h) => h !== 'Action' && h !== 'Item ID');
-    example.addRow(exampleHeaders).font = { bold: true };
-    exampleHeaders.forEach((h, i) => { example.getColumn(i + 1).width = h === 'Image URL' ? 40 : 24; });
-    exampleRows.forEach((values) => example.addRow(exampleHeaders.map((h) => (h === 'Restaurant ID' ? sample?.getCell(1).value || '' : values[h] ?? ''))));
-    if (!context) example.addRow(['Restaurant ID above is a real one from your list: copy the ID of the restaurant each row belongs to from the "Restaurants" sheet.']);
 
     addDropdown(workbook, sheet, column('Food Type'), context?.restaurant.pureVegRestaurant ? ['Veg'] : ['Veg', 'Non-Veg']);
     if (context) addDropdown(workbook, sheet, column('Category'), [...context.byName.values()].map((c) => c.name), { allowOther: true });
@@ -447,6 +440,18 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
         const letter = sheet.getColumn(column('Food Type')).letter;
         // Shows "Veg" as soon as the row has a name; empty rows stay empty.
         for (let r = 2; r <= MAX_BULK_ROWS + 1; r += 1) sheet.getCell(`${letter}${r}`).value = { formula: `IF(A${r}="","","Veg")`, result: '' };
+    }
+
+    // Grey "EXAMPLE - " rows show how to fill the sheet; the importer skips them, so they can stay or be deleted.
+    if (!withItems) {
+        const nameHeader = kind === 'food' ? 'Food Name' : 'Addon Name';
+        exampleRows.forEach((values, i) => {
+            const row = sheet.getRow(i + 2);
+            headers.forEach((h, c) => {
+                row.getCell(c + 1).value = h === 'Restaurant ID' ? sample?.getCell(1).value || '' : h === nameHeader ? `EXAMPLE - ${values[h]}` : values[h] ?? '';
+            });
+            row.font = { italic: true, color: { argb: 'FF808080' } };
+        });
     }
 
     if (context) markTemplateOwner(workbook, restaurantId, context.restaurant.restaurantName);
