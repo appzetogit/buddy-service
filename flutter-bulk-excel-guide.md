@@ -19,10 +19,10 @@ Restaurant app (token = restaurant):
 - `GET  /food/restaurant/foods/bulk-upload/:jobId` – progress
 
 Seller app (token = seller):
-- `GET  /quick-commerce/seller/products/bulk-template`
-- `GET  /quick-commerce/seller/products/bulk-export`
-- `POST /quick-commerce/seller/products/bulk-upload`
-- `GET  /quick-commerce/seller/products/bulk-upload/:jobId`
+- `GET  /seller/products/bulk-template`
+- `GET  /seller/products/bulk-export`
+- `POST /seller/products/bulk-upload`
+- `GET  /seller/products/bulk-upload/:jobId`
 
 Admin (sirf web panel use karta hai; app me chahiye to):
 - `GET /food/admin/foods/bulk-template` (restaurantId optional — na do to common template), `bulk-export?restaurantId=` (zaroori)
