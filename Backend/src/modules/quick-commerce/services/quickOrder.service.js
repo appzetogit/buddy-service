@@ -147,18 +147,19 @@ export const extendSellerPrepTime = async (sellerOrderRef, sellerId, addMinutes)
   }
 
   const own = (multi && stop ? stop : order).prepExtraMinutes;
-  const message = delta > 0 ? `Your order will take about ${delta} more minutes.` : 'A store needs a little more time.';
+  const message =
+    delta > 0 ? `Your order will take about ${delta} more minutes.` : delta < 0 ? `Good news: your order is ${-delta} minutes sooner.` : 'A store needs a little more time.';
   void emitQuickCommerceStatusUpdate(order, {
     sellerId,
     sellerStatus: sellerOrder.status,
     sellerWorkflowStatus: sellerOrder.workflowStatus,
     message,
   });
-  if (delta > 0) {
+  if (delta !== 0) {
     const targets = [{ ownerType: 'USER', ownerId: order.userId }];
     if (order.dispatch?.deliveryPartnerId) targets.push({ ownerType: 'DELIVERY_PARTNER', ownerId: order.dispatch.deliveryPartnerId });
     void notifyOwnersSafely(targets, {
-      title: 'Preparation needs a little longer ⏱️',
+      title: delta > 0 ? 'Preparation needs a little longer ⏱️' : 'Order time updated ⏱️',
       body: message,
       data: { type: 'prep_time_update', orderId: String(order.orderId), orderMongoId: String(order._id), addedMinutes: String(add), delayMinutes: String(delta) },
     }).catch(() => {});

@@ -40,3 +40,14 @@ test('no time info at all: still records the extra, nothing to shift', () => {
   assert.equal(applyPrepExtension(o, undefined, 5), 5);
   assert.equal(o.estimatedTime, undefined);
 });
+
+test('taking time back moves the customer time back, never below nothing added', () => {
+  const o = { estimatedTime: 20, deliveryTime: '20 mins', pickups: [] };
+  applyPrepExtension(o, undefined, 15);
+  assert.equal(applyPrepExtension(o, undefined, -5), -5);
+  assert.equal(o.prepExtraMinutes, 10);
+  assert.equal(o.estimatedTime, 30);
+  assert.equal(o.deliveryTime, '30 mins');
+  assert.throws(() => applyPrepExtension(o, undefined, -15), /Only 10 minutes/);
+  assert.throws(() => applyPrepExtension({ pickups: [] }, undefined, -5), /No extra time/);
+});
