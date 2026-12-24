@@ -13,7 +13,7 @@ Response:
 { "success": true, "message": "KOT ready",
   "result": { "kot": {
     "orderId": "QC-1001", "width": 58, "columns": 24, "itemCount": 2, "reprint": false,
-    "lines": [ { "text": "  SOOPERBUDDY QC ORDER", "style": "bold" }, { "text": "------------------------", "style": "normal" } ],
+    "lines": [ { "text": "  SOOPERBUDDY", "style": "bold" }, { "text": "------------------------", "style": "normal" } ],
     "text": "poora slip plain text"
   } } }
 ```
@@ -36,13 +36,13 @@ Har baar API call karne par print count badhta hai; dobara print par slip par `*
 `404 Order not found` — order is seller ka nahi ya payment pending hone se seller ko dikhta nahi.
 
 ## PICKUP OTP kab aata hai
-OTP order accept / rider assign hone par banta hai (seller ke order screen par jo OTP dikhta hai wahi). Us se pehle print karoge to slip par OTP line nahi hogi — accept ke baad dobara print karo (REPRINT likha aayega).
+OTP ab KOT print ya accept par hi ban jata hai (neeche "PICKUP OTP (update)" dekho).
 
 ## Slip ka layout (server banata hai — app me kuch hard-code mat karo)
 ```
       SOOPERBUDDY            <- bold
      <Seller ki shop ka naam>  <- bold
-        QC ORDER
+   MARKETPLACE ORDER
 ========================
 Order ID: QC-1001          <- bold
 24 Dec 2026 at 02:15 PM

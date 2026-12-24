@@ -42,7 +42,7 @@ export function buildQuickKot(order, sellerId, width = 80, now = new Date(), ear
 
     center('SOOPERBUDDY', 'bold');
     if (clean(order.shopName)) center(clean(order.shopName), 'bold');
-    center('QC ORDER');
+    center('MARKETPLACE ORDER');
     rule('=');
     center(`Order ID: ${orderId}`, 'bold');
     center(when(order.createdAt || now));
