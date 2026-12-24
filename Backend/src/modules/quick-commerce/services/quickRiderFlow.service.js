@@ -1,5 +1,5 @@
-/**
 import { withAttemptLimit } from '../../../utils/attemptLimiter.js';
+/**
  * Rider-side trip steps for Quick Commerce, with the same rules Food has:
  *
  *  - pickup is only allowed once the store marked the order ready

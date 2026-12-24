@@ -87,6 +87,9 @@ export async function emitQuickCommerceStatusUpdate(orderDoc, options = {}) {
     // Always emit to tracking (admins join tracking for live ops).
     io.to(rooms.tracking(orderId)).emit("order_status_update", payload);
     io.to(rooms.tracking(orderId)).emit("order:status:update", payload);
+    // Admin order lists update live: admins cannot join per-order tracking rooms (those are for the customer, shop and rider only).
+    io.to(rooms.adminBroadcast()).emit("order_status_update", payload);
+    io.to(rooms.adminBroadcast()).emit("order:status:update", payload);
 
     if (order?.userId) {
       io.to(rooms.user(order.userId)).emit("order_status_update", payload);

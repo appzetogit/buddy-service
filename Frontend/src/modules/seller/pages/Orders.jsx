@@ -243,6 +243,20 @@ const OrderMobileCard = React.memo(({
           </button>
         </div>
       )}
+      {/* Accepted by the seller (also when the rider accepted first): the shop must be able to mark it ready */}
+      {["confirmed", "packed"].includes(order.status.toLowerCase()) && (
+        <div className="flex gap-2 mt-2.5 pt-2.5 border-t border-slate-100">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleStatusUpdate(order.id, "ready_for_pickup");
+            }}
+            className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold uppercase tracking-wider shadow-xs active:scale-95 transition-all">
+            <HiOutlineCheck className="h-3.5 w-3.5" />
+            Mark Ready
+          </button>
+        </div>
+      )}
     </motion.div>
   );
 });
@@ -394,7 +408,18 @@ const OrderRow = React.memo(({
             className="p-1.5 hover:bg-white hover:text-green-600 rounded-lg transition-all text-slate-600 shadow-sm ring-1 ring-slate-100">
             <HiOutlineEye className="h-4 w-4" />
           </button>
-          {order.status === "Pending" && (
+          {["confirmed", "packed"].includes(String(order.status).toLowerCase()) && (
+            <button
+              title="Mark ready for pickup"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleStatusUpdate(order.id, "ready_for_pickup");
+              }}
+              className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-all text-[10px] font-black uppercase tracking-wider">
+              Mark Ready
+            </button>
+          )}
+          {String(order.status).toLowerCase() === "pending" && (
             <>
               <button
                 onClick={(e) => {
@@ -1927,6 +1952,17 @@ const Orders = () => {
                           className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white bg-emerald-500 hover:bg-emerald-600 transition-all shadow-md shadow-emerald-500/20 active:scale-95">
                           <HiOutlineCheck className="h-3.5 w-3.5" />
                           Accept Order
+                        </button>
+                      )}
+                      {["confirmed", "packed"].includes(selectedOrder.status.toLowerCase()) && (
+                        <button
+                          onClick={() => {
+                            handleStatusUpdate(selectedOrder.id, "ready_for_pickup");
+                            setIsDetailsModalOpen(false);
+                          }}
+                          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white bg-emerald-500 hover:bg-emerald-600 transition-all shadow-md shadow-emerald-500/20 active:scale-95">
+                          <HiOutlineCheck className="h-3.5 w-3.5" />
+                          Mark Ready
                         </button>
                       )}
                       {canCancelOrder(selectedOrder) && (

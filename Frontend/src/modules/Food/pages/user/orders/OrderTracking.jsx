@@ -50,6 +50,10 @@ const SAFE_CUSTOMER_PIN = typeof CUSTOMER_PIN_SVG !== 'undefined' ? CUSTOMER_PIN
 const DEFAULT_RESTAURANT_PIN = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#FF6B35"><path d="M12 2C8.13 2 5 5.13 5 9c0 4.17 4.42 9.92 6.24 12.11.4.48 1.08.48 1.52 0C14.58 18.92 19 13.17 19 9c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5 14.5 7.62 14.5 9 13.38 11.5 12 11.5z"/><circle cx="12" cy="9" r="3" fill="#FFFFFF"/></svg>`;
 const SAFE_RESTAURANT_PIN = typeof RESTAURANT_PIN_SVG !== 'undefined' ? RESTAURANT_PIN_SVG : DEFAULT_RESTAURANT_PIN;
 
+// Food sends the per-rider codes as legHandoverOtps, Quick Commerce as legOtps.
+const apiLegOtpsOf = (o) =>
+  Array.isArray(o?.legHandoverOtps) ? o.legHandoverOtps : Array.isArray(o?.legOtps) ? o.legOtps : null
+
 const debugLog = (...args) => console.log('[OrderTracking]', ...args)
 const debugWarn = (...args) => console.warn('[OrderTracking]', ...args)
 const debugError = (...args) => console.error('[OrderTracking]', ...args)
@@ -465,7 +469,7 @@ const transformOrderForTracking = (apiOrder, previousOrder = null, explicitResta
     })(),
     isDualLeg: Boolean(apiOrder?.isDualLeg || apiOrder?.dispatch?.sharedPartnerId) || previousOrder?.isDualLeg || false,
     legHandoverOtps: (() => {
-      const fromApi = Array.isArray(apiOrder?.legHandoverOtps) ? apiOrder.legHandoverOtps : null;
+      const fromApi = apiLegOtpsOf(apiOrder);
       if (fromApi?.length) return fromApi;
       return previousOrder?.legHandoverOtps || [];
     })(),
@@ -508,7 +512,7 @@ const transformOrderForTracking = (apiOrder, previousOrder = null, explicitResta
       // 3. Nested code field in API response (if ever present)
       // Dual-leg: never stash a single handover code — that couples both drivers.
       const isDual = Boolean(apiOrder?.isDualLeg) ||
-        (Array.isArray(apiOrder?.legHandoverOtps) && apiOrder.legHandoverOtps.length > 1) ||
+        ((apiLegOtpsOf(apiOrder) || []).length > 1) ||
         (Array.isArray(previousOrder?.legHandoverOtps) && previousOrder.legHandoverOtps.length > 1)
       const finalCode = isDual
         ? null
@@ -522,8 +526,8 @@ const transformOrderForTracking = (apiOrder, previousOrder = null, explicitResta
         }
       }
       // Preserve multi-leg OTP codes across polls
-      if (Array.isArray(apiOrder?.legHandoverOtps) && apiOrder.legHandoverOtps.length) {
-        merged.legOtps = apiOrder.legHandoverOtps
+      if (apiLegOtpsOf(apiOrder)?.length) {
+        merged.legOtps = apiLegOtpsOf(apiOrder)
       } else if (Array.isArray(prevDV?.legOtps) && prevDV.legOtps.length) {
         merged.legOtps = prevDV.legOtps
       }

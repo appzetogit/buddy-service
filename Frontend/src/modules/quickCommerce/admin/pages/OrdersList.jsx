@@ -222,6 +222,7 @@ const OrdersList = () => {
             if (!raw) return;
             const nextStatus =
                 raw === "picked_up" ? "out_for_delivery" :
+                raw === "preparing" ? "packed" :
                     raw === "placed" || raw === "created" ? "pending" :
                         raw;
 
