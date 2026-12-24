@@ -672,7 +672,7 @@ const AddProduct = () => {
               <li>Download the excel template below and fill one row per product.</li>
               <li>Pick Category Path from the dropdown, and paste picture links in the Image URL columns.</li>
               <li>Upload the filled excel. Products with the same name are updated.</li>
-            <li>To change products already added (price, stock etc.), download the existing products, edit and upload it back. Rows are matched by Product ID, so keep that column.</li>
+            <li>To change products already added (price, stock etc.), download the existing products, edit and upload it back. Rows are matched by Product ID, so keep that column. To remove a product, choose Delete in its Action cell; the file check shows it before anything is deleted.</li>
             </ol>
 
             <button

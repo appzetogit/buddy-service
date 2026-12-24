@@ -102,7 +102,7 @@ export default function BulkUploadFoods() {
             <li>Download the excel template below and fill one row per food item.</li>
             <li>Pick Category and Food Type from the dropdowns, and paste each picture's link in Image URL.</li>
             <li>Upload the filled excel. Items with the same name are updated.</li>
-            <li>To change items already added (price etc.), download the existing items, edit and upload it back. Rows are matched by Item ID, so keep that column.</li>
+            <li>To change items already added (price etc.), download the existing items, edit and upload it back. Rows are matched by Item ID, so keep that column. To remove an item, choose Delete in its Action cell; the file check shows it before anything is deleted.</li>
           </ol>
 
           <button
