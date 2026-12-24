@@ -79,7 +79,7 @@ export function parseVariantsCell(value) {
 
 async function resolveRestaurantIdByName(name) {
     const trimmed = String(name || '').trim();
-    if (!trimmed) throw new ValidationError('Restaurant Name is required');
+    if (!trimmed) throw new ValidationError('Restaurant ID is required');
     const exact = `^${trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`;
     const matches = await FoodRestaurant.find({ restaurantName: { $regex: exact, $options: 'i' } })
         .select('_id')
@@ -88,6 +88,14 @@ async function resolveRestaurantIdByName(name) {
     if (matches.length === 0) throw new ValidationError(`Restaurant "${trimmed}" not found`);
     if (matches.length > 1) throw new ValidationError(`Multiple restaurants match "${trimmed}" — rename one or use a more specific name`);
     return String(matches[0]._id);
+}
+
+/** Admin common template: the row's "Restaurant ID" picks the restaurant (the older "Restaurant Name" still works). */
+async function resolveRestaurantTarget(row) {
+    const id = String(row.restaurantid || '').trim();
+    if (!id) return resolveRestaurantIdByName(row.restaurantname);
+    if (!/^[a-f\d]{24}$/i.test(id) || !(await FoodRestaurant.exists({ _id: id }))) throw new ValidationError(`Restaurant ID "${id}" not found`);
+    return id.toLowerCase();
 }
 
 async function uploadRowImage(row, imagesMap, folder) {
@@ -140,6 +148,7 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
 
     const created = [];
     const updated = [];
+    const deleted = [];
     const failed = [];
     const ok = [];
     const categoryCache = new Map();
@@ -161,9 +170,11 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
             if (!name) issues.push('Food Name is required');
             if (name.length > 200) issues.push('Food Name is too long (max 200)');
 
-            const targetId = restaurantId || await resolveRestaurantIdByName(row.restaurantname);
+            // A restaurant (or the admin's selected one) always wins over any Restaurant ID typed in the file.
+            const targetId = restaurantId || await resolveRestaurantTarget(row);
             if (!categoryCache.has(targetId)) categoryCache.set(targetId, await loadRestaurantCategories(targetId));
             const { restaurant, byName, ownByName } = categoryCache.get(targetId);
+            view.restaurant = restaurant.restaurantName || '';
 
             // Item ID (from "Download existing items") wins over the name, so a row can rename its item.
             const itemId = String(row.itemid || '').trim();
@@ -179,6 +190,23 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
                 existing = await FoodItem.findOne({ restaurantId: targetId, name: exactName(name) }).lean();
             }
 
+            // Action = Delete removes one existing item; it needs the Item ID, a name match is never enough.
+            if (norm(row.action) === 'delete') {
+                if (!itemId) throw new ValidationError('Item ID is required to delete an item (use "Download existing items")');
+                if (!existing) throw new ValidationError(issues.find((i) => i.startsWith('Item ID')) || 'Item not found');
+                view.action = 'delete';
+                view.name = name || existing.name;
+                view.category = existing.categoryName || '';
+                if (dryRun) { ok.push({ row: row.rowNumber, name: view.name, action: 'delete' }); continue; }
+                const { deleteFood } = await import('../admin/services/admin.service.js');
+                const { deleteRestaurantFood } = await import('../restaurant/services/restaurantFood.service.js');
+                if (isAdmin) await deleteFood(String(existing._id));
+                else await deleteRestaurantFood(targetId, String(existing._id));
+                deleted.push({ row: row.rowNumber, id: String(existing._id), name: view.name });
+                continue;
+            }
+            if (issues.length && issues.some((i) => i.startsWith('Item ID'))) throw new ValidationError(issues.join(' | '));
+
             const categoryName = row.category || row.categoryname || '';
             let category = categoryName ? byName.get(norm(categoryName)) : null;
             let isNewCategory = false;
@@ -189,7 +217,7 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
                 else if (own) { category = own; view.newCategory = true; }
                 else {
                     const unknown = rows
-                        .filter((r) => restaurantId || norm(r.restaurantname) === norm(row.restaurantname))
+                        .filter((r) => restaurantId || norm(r.restaurantid || r.restaurantname) === norm(row.restaurantid || row.restaurantname))
                         .map((r) => String(r.category || r.categoryname || ''))
                         .filter((n) => n && !byName.has(norm(n)) && !ownByName.has(norm(n)));
                     const typo = spellingIssue(categoryName, [...byName.values(), ...ownByName.values()].map((c) => c.name), unknown);
@@ -294,7 +322,7 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
         });
     }
 
-    return { dryRun, ok, created, updated, failed, rows: preview, newCategories, totalRows: rows.length };
+    return { dryRun, ok, created, updated, deleted, failed, rows: preview, newCategories, totalRows: rows.length };
 }
 
 export async function bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId, folder = 'appzeto/bulk/addons', onProgress }) {
@@ -322,7 +350,7 @@ export async function bulkCreateAddons({ rows, imagesMap, isAdmin, restaurantId,
                 images: image ? [image] : []
             };
 
-            const doc = await createRestaurantAddon(restaurantId || await resolveRestaurantIdByName(row.restaurantname), body);
+            const doc = await createRestaurantAddon(restaurantId || await resolveRestaurantTarget(row), body);
 
             created.push({ row: row.rowNumber, id: String(doc._id), name });
         } catch (err) {
@@ -343,7 +371,8 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
         ? ['Food Name', 'Description', 'Price', 'Food Type', 'Category', 'Variants', 'Image URL']
         : ['Addon Name', 'Description', 'Price', 'Food Type', 'Image URL'];
     // Item ID stays the LAST column: the pure-veg formula below reads column A as the name.
-    const headers = [...(includeRestaurant && !restaurantId ? ['Restaurant Name'] : []), ...baseHeaders, ...(withItems ? ['Item ID'] : [])];
+    // Admin common template: Restaurant ID picks the restaurant of each row. An admin export carries it prefilled.
+    const headers = [...(includeRestaurant && (!restaurantId || withItems) ? ['Restaurant ID'] : []), ...baseHeaders, ...(withItems ? ['Action', 'Item ID'] : [])];
 
     sheet.addRow(headers);
     sheet.getRow(1).font = { bold: true };
@@ -352,11 +381,11 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
     // The data sheet must stay first; the importer reads only that one.
     const notes = workbook.addWorksheet('Instructions');
     [
-        context ? `Restaurant: ${context.restaurant.restaurantName}` : 'Restaurant Name must exactly match an existing restaurant.',
+        context ? `Restaurant: ${context.restaurant.restaurantName}` : 'Restaurant ID: copy it from the "Restaurants" sheet of this file. Each row is added to the restaurant of its ID, so one file can hold many restaurants.',
         'Fill one row per item on the first sheet.',
         'Image URL = a direct http/https link to the picture (jpg, jpeg, png, webp, gif), up to 8MB.',
         'Food Type: pick from the dropdown (a pure veg restaurant is filled with Veg automatically).',
-        kind === 'food' ? 'Category: pick from the dropdown, or type a new name. A new category added by a restaurant goes to admin for approval.' : '',
+        kind === 'food' ? (context ? 'Category: pick from the dropdown, or type a new name. A new category added by a restaurant goes to admin for approval.' : 'Category: type the name of one of that restaurant\'s categories, or a new name (a new category added by admin is live at once).') : '',
         kind === 'food' ? 'Variants (optional) = Name:Price:Unit separated by ; e.g. Small:149:piece;Large:299:piece. Leave blank to use Price.' : '',
         kind === 'food' ? 'An item with the same name is updated; blank cells keep the current value.' : '',
         `Maximum ${MAX_BULK_ROWS} rows per file.`,
@@ -367,13 +396,15 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
         notes.addRow(['This file holds the current items. Change any cell and upload it back; blank cells keep the current value.']);
         notes.addRow(['Item ID (last column) must stay as it is: it is how each row finds its item. You may rename an item by editing Food Name.']);
         notes.addRow(['Delete the whole row to skip an item; a row without Item ID is added as a new item (or matched by name).']);
+        notes.addRow(['To remove an item from the menu, choose Delete in its Action cell. It needs the Item ID, and the file check shows it before anything is deleted.']);
         const items = await FoodItem.find({ restaurantId }).sort({ name: 1 }).limit(MAX_BULK_ROWS).lean();
+        const restaurantName = context?.restaurant.restaurantName;
         for (const it of items) {
             const variants = (it.variants || []).map((v) => `${v.name}:${v.price}:${v.unit || 'piece'}`).join(';');
             const values = {
                 'Food Name': it.name, 'Description': it.description || '', 'Price': variants ? '' : it.price ?? '',
                 'Food Type': it.foodType || '', 'Category': it.categoryName || '', 'Variants': variants,
-                'Image URL': it.image || '', 'Item ID': String(it._id),
+                'Image URL': it.image || '', 'Item ID': String(it._id), 'Restaurant ID': String(restaurantId), 'Action': '',
             };
             sheet.addRow(headers.map((h) => values[h] ?? ''));
         }
@@ -381,6 +412,17 @@ export async function generateTemplateBuffer({ kind, includeRestaurant, restaura
     }
 
     const column = (title) => headers.indexOf(title) + 1;
+    if (withItems) addDropdown(workbook, sheet, column('Action'), ['Delete']);
+    if (includeRestaurant && !restaurantId) {
+        // shortcut: lists the first 5000 restaurants, an admin with more can still copy an id from the restaurant page.
+        const list = workbook.addWorksheet('Restaurants');
+        list.addRow(['Restaurant ID', 'Restaurant Name']);
+        list.getRow(1).font = { bold: true };
+        list.getColumn(1).width = 28;
+        list.getColumn(2).width = 40;
+        const all = await FoodRestaurant.find({}).select('restaurantName').sort({ restaurantName: 1 }).limit(5000).lean();
+        all.forEach((r) => list.addRow([String(r._id), r.restaurantName || '']));
+    }
     addDropdown(workbook, sheet, column('Food Type'), context?.restaurant.pureVegRestaurant ? ['Veg'] : ['Veg', 'Non-Veg']);
     if (context) addDropdown(workbook, sheet, column('Category'), [...context.byName.values()].map((c) => c.name), { allowOther: true });
     if (context?.restaurant.pureVegRestaurant && !withItems) {

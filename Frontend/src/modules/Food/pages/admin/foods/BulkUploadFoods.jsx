@@ -36,8 +36,8 @@ export default function AdminBulkUploadFoods() {
 
   const downloadTemplate = async (existing = false) => {
     if (downloadingTemplate) return;
-    if (!restaurantId) {
-      toast.error("Please select a restaurant first");
+    if (existing && !restaurantId) {
+      toast.error("Select a restaurant to download its existing items");
       return;
     }
     try {
@@ -49,7 +49,7 @@ export default function AdminBulkUploadFoods() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", `${existing ? "current-" : ""}food-${restaurants.find((r) => r.id === restaurantId)?.label || "restaurant"}.xlsx`);
+      link.setAttribute("download", `${existing ? "current-" : ""}food-${restaurants.find((r) => r.id === restaurantId)?.label || "all-restaurants"}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -63,10 +63,6 @@ export default function AdminBulkUploadFoods() {
 
   const handleBulkUpload = async (e) => {
     e.preventDefault();
-    if (!restaurantId) {
-      toast.error("Please select a restaurant first");
-      return;
-    }
     if (!excelFile) {
       toast.error("Please select the filled excel file first");
       return;
@@ -78,7 +74,7 @@ export default function AdminBulkUploadFoods() {
 
     try {
       const data = new FormData();
-      data.append("restaurantId", restaurantId);
+      if (restaurantId) data.append("restaurantId", restaurantId);
       data.append("file", excelFile);
       imageFiles.forEach((file) => data.append("images", file));
 
@@ -91,6 +87,9 @@ export default function AdminBulkUploadFoods() {
       }
       if ((result.updated || []).length > 0) {
         toast.success(`${result.updated.length} food item(s) updated`);
+      }
+      if ((result.deleted || []).length > 0) {
+        toast.success(`${result.deleted.length} item(s) deleted`);
       }
       if ((result.failed || []).length > 0) {
         toast.error(`${result.failed.length} row(s) failed — see details below`);
@@ -118,20 +117,20 @@ export default function AdminBulkUploadFoods() {
         <div>
           <h3 className="text-base sm:text-lg font-semibold text-gray-900 tracking-tight">Bulk Food Upload</h3>
           <p className="text-xs text-gray-500 mt-0.5">
-            Pick a restaurant, fill its excel (variants and image links included) and upload it.
+            Use one common excel for every restaurant: write each row's Restaurant ID in the first column. Or pick a restaurant below to get its own file.
           </p>
         </div>
 
         <form onSubmit={handleBulkUpload} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Restaurant</label>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Restaurant (optional)</label>
             <select
               value={restaurantId}
               onChange={(e) => { setRestaurantId(e.target.value); setBulkResult(null); }}
               disabled={isUploading}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-xs bg-white"
             >
-              <option value="">Select restaurant</option>
+              <option value="">All restaurants (common file with Restaurant ID)</option>
               {restaurants.map((r) => (
                 <option key={r.id} value={r.id}>{r.label}</option>
               ))}
@@ -139,10 +138,10 @@ export default function AdminBulkUploadFoods() {
           </div>
 
           <ol className="text-xs text-gray-600 list-decimal list-inside space-y-1 bg-gray-50 rounded-xl p-3.5 border border-gray-200">
-            <li>Select the restaurant, download its excel template and fill one row per food item.</li>
-            <li>Pick Category and Food Type from the dropdowns, and paste each picture's link in Image URL.</li>
+            <li>Download the template and fill one row per food item. With no restaurant selected, copy each row's Restaurant ID from the Restaurants sheet of the file.</li>
+            <li>Pick Food Type from the dropdown, write the Category name (a restaurant's own file has a Category dropdown), and paste each picture's link in Image URL.</li>
             <li>Upload the filled excel. Items with the same name are updated.</li>
-            <li>To change items already added (price etc.), download the existing items, edit and upload it back. Rows are matched by Item ID, so keep that column.</li>
+            <li>To change items already added (price etc.), download the existing items, edit and upload it back. Rows are matched by Item ID, so keep that column. To remove an item choose Delete in its Action cell; the file check shows it first.</li>
           </ol>
 
           <button
@@ -168,7 +167,7 @@ export default function AdminBulkUploadFoods() {
             <ExcelFilePicker file={excelFile} onSelect={setExcelFile} disabled={isUploading} />
           </div>
 
-          <BulkFileCheck file={excelFile} upload={adminAPI.bulkUploadFoodsExcel} field="restaurantId" value={restaurantId} />
+          <BulkFileCheck file={excelFile} upload={adminAPI.bulkUploadFoodsExcel} field={restaurantId ? "restaurantId" : undefined} value={restaurantId} />
 
           {/* Folder upload hidden: images now come from the Image URL column in the excel.
           <div>
@@ -195,7 +194,7 @@ export default function AdminBulkUploadFoods() {
             <div className="border border-gray-200 rounded-lg divide-y divide-gray-100 text-xs">
               <div className="px-3 py-2 flex items-center justify-between bg-gray-50">
                 <span className="font-medium text-gray-700">
-                  {bulkResult.created?.length || 0} created, {bulkResult.updated?.length || 0} updated of {bulkResult.totalRows || 0}
+                  {bulkResult.created?.length || 0} created, {bulkResult.updated?.length || 0} updated{bulkResult.deleted?.length ? `, ${bulkResult.deleted.length} deleted` : ""} of {bulkResult.totalRows || 0}
                 </span>
               </div>
               {(bulkResult.created || []).map((row) => (
@@ -206,6 +205,11 @@ export default function AdminBulkUploadFoods() {
               {(bulkResult.updated || []).map((row) => (
                 <div key={`u-${row.row}`} className="px-3 py-2 text-blue-700">
                   Row {row.row}: {row.name} (updated)
+                </div>
+              ))}
+              {(bulkResult.deleted || []).map((row) => (
+                <div key={`d-${row.row}`} className="px-3 py-2 text-orange-700">
+                  Row {row.row}: {row.name} (deleted)
                 </div>
               ))}
               {(bulkResult.failed || []).map((row, i) => (

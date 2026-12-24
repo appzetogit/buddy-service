@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { QuickCategory } from '../../models/category.model.js';
 import { clearContentCache } from '../../services/content.service.js';
 import { generateUniqueSlug } from '../../utils/category.helpers.js';
-import { createSellerProductController, updateSellerProductController } from '../controllers/seller.controller.js';
+import { createSellerProductController, updateSellerProductController, deleteSellerProductController } from '../controllers/seller.controller.js';
 import { buildSellerCategoryTree } from './sellerCatalog.service.js';
 import { Seller } from '../models/seller.model.js';
 import { SellerProduct } from '../models/sellerProduct.model.js';
@@ -229,10 +229,25 @@ async function runController(controller, req) {
 const pathOf = (row) => row.categorypath
     || [row.headercategory || row.header, row.category, row.subcategory].filter(Boolean).join('>');
 
-export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryRun = false, isAdmin = false, onProgress }) {
+/** Admin common template: the row's "Seller ID" picks the seller. */
+async function resolveSellerTarget(row, cache) {
+    const id = String(row.sellerid || '').trim();
+    if (!id) throw makeError('Seller ID is required');
+    const key = id.toLowerCase();
+    if (!cache.has(key)) {
+        const seller = /^[a-f\d]{24}$/i.test(id) ? await Seller.findById(id).select('shopName name').lean() : null;
+        cache.set(key, seller ? { id: key, label: seller.shopName || seller.name || '' } : null);
+    }
+    if (!cache.get(key)) throw makeError(`Seller ID "${id}" not found`);
+    return cache.get(key);
+}
+
+export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId: fixedSellerId, dryRun = false, isAdmin = false, onProgress }) {
     const ok = [];
     const created = [];
     const updated = [];
+    const deleted = [];
+    const sellerCache = new Map();
     const failed = [];
     const preview = [];
     const newCategories = new Set();
@@ -252,9 +267,25 @@ export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryR
         };
         preview.push(view);
         try {
+            // The logged-in seller (or the seller the admin selected) always wins over any Seller ID typed in the file.
+            const target = fixedSellerId ? { id: fixedSellerId } : await resolveSellerTarget(row, sellerCache);
+            const sellerId = target.id;
+            if (target.label) view.seller = target.label;
+            const productId = String(row.productid || '').trim();
+            // Action = Delete removes one existing product; it needs the Product ID, a name match is never enough.
+            if (norm(row.action) === 'delete') {
+                const found = /^[a-f\d]{24}$/i.test(productId) ? await SellerProduct.findOne({ _id: productId, sellerId }).lean() : null;
+                if (!productId) throw makeError('Product ID is required to delete a product (use "Download existing items")');
+                if (!found) throw makeError(`Product ID "${productId}" not found for this seller`);
+                view.action = 'delete';
+                view.name = name || found.name;
+                if (dryRun) { ok.push({ row: row.rowNumber, name: view.name, action: 'delete' }); continue; }
+                await runController(deleteSellerProductController, { user: { userId: sellerId }, params: { productId } });
+                deleted.push({ row: row.rowNumber, id: productId, name: view.name });
+                continue;
+            }
             if (!name) throw makeError('Product Name is required');
             // Product ID (from "Download existing items") wins over the name, so a row can rename its product.
-            const productId = String(row.productid || '').trim();
             let existing;
             if (productId) {
                 existing = /^[a-f\d]{24}$/i.test(productId) ? await SellerProduct.findOne({ _id: productId, sellerId }).lean() : null;
@@ -306,21 +337,24 @@ export async function bulkCreateSellerProducts({ rows, imagesMap, sellerId, dryR
         }
     }
 
-    return { dryRun, ok, created, updated, failed, rows: preview, newCategories: [...newCategories], totalRows: rows.length };
+    return { dryRun, ok, created, updated, deleted, failed, rows: preview, newCategories: [...newCategories], totalRows: rows.length };
 }
 
-export async function generateSellerTemplateBuffer(sellerId, { withItems = false } = {}) {
+export async function generateSellerTemplateBuffer(sellerId, { withItems = false, admin = false } = {}) {
     const seller = sellerId ? await Seller.findById(sellerId).select('shopName name').lean() : null;
     if (sellerId && !seller) throw makeError('Seller not found');
     const shopName = seller?.shopName || seller?.name || '';
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet(sheetName(shopName, 'Products'));
 
+    // Admin common template (no seller picked): Seller ID picks the seller of each row. An admin export carries it prefilled.
+    const withSellerId = admin && (!sellerId || withItems);
     const headers = [
+        ...(withSellerId ? ['Seller ID'] : []),
         'Product Name', 'Description', 'Brand', 'Category Path', 'Tags',
         'Price', 'Sale Price', 'Stock', 'Variant Label', 'Image URLs',
         'Variants', 'Variant Image URLs',
-        ...(withItems ? ['Product ID'] : []),
+        ...(withItems ? ['Action', 'Product ID'] : []),
     ];
     sheet.addRow(headers);
     sheet.getRow(1).font = { bold: true };
@@ -328,7 +362,7 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
 
     const notes = workbook.addWorksheet('Instructions');
     [
-        ...(seller ? [`Store: ${shopName}`] : []),
+        ...(seller ? [`Store: ${shopName}`] : admin ? ['Seller ID: copy it from the "Sellers" sheet of this file. Each row is added to the seller of its ID, so one file can hold many sellers.'] : []),
         'Fill one row per product on the first sheet.',
         'Category Path: pick from the dropdown, or type Header > New Category > New Subcategory. A new category added by a seller goes to admin for approval; the header must already exist.',
         'Either fill Price / Stock / Image URLs (single product) OR Variants (several sizes/packs).',
@@ -344,6 +378,7 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
         notes.addRow(['This file holds the current products. Change any cell and upload it back; blank cells keep the current value.']);
         notes.addRow(['Product ID (last column) must stay as it is: it is how each row finds its product. You may rename a product by editing Product Name.']);
         notes.addRow(['Delete the whole row to skip a product; a row without Product ID is added as a new product (or matched by name).']);
+        notes.addRow(['To remove a product, choose Delete in its Action cell. It needs the Product ID, and the file check shows it before anything is deleted.']);
         const products = await SellerProduct.find({ sellerId }).sort({ name: 1 }).limit(MAX_BULK_ROWS).lean();
         const cats = await QuickCategory.find({ _id: { $in: products.flatMap((p) => [p.headerId, p.categoryId, p.subcategoryId]).filter(Boolean) } }).select('name').lean();
         const catName = new Map(cats.map((c) => [String(c._id), c.name]));
@@ -354,6 +389,7 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
             const one = vs[0] || { price: p.price, salePrice: p.salePrice, stock: p.stock };
             const cell = (v) => [v.name, v.price, v.salePrice || '', v.stock ?? 0].join(':');
             sheet.addRow([
+                ...(withSellerId ? [String(sellerId)] : []),
                 p.name, p.description || '', p.brand || '',
                 [p.headerId, p.categoryId, p.subcategoryId].filter(Boolean).map((id) => catName.get(String(id))).filter(Boolean).join(' > '),
                 (p.tags || []).join(', '),
@@ -361,12 +397,24 @@ export async function generateSellerTemplateBuffer(sellerId, { withItems = false
                 multi ? '' : (one.images?.length ? one.images : [p.mainImage || p.image, ...(p.galleryImages || p.images || [])].filter(Boolean)).join(', '),
                 multi ? vs.map(cell).join(';') : '',
                 multi ? vs.map((v) => (v.images || []).join(',')).join('|') : '',
+                '',
                 String(p._id),
             ]);
         }
         sheet.getColumn(headers.length).width = 28;
     }
     addDropdown(workbook, sheet, headers.indexOf('Category Path') + 1, [...(await listCategoryPaths()).values()].map((p) => p.label), { allowOther: true });
+    if (withItems) addDropdown(workbook, sheet, headers.indexOf('Action') + 1, ['Delete']);
+    if (admin && !sellerId) {
+        // shortcut: lists the first 5000 sellers, an admin with more can still copy an id from the seller page.
+        const list = workbook.addWorksheet('Sellers');
+        list.addRow(['Seller ID', 'Shop Name']);
+        list.getRow(1).font = { bold: true };
+        list.getColumn(1).width = 28;
+        list.getColumn(2).width = 40;
+        (await Seller.find({}).select('shopName name').sort({ shopName: 1 }).limit(5000).lean())
+            .forEach((x) => list.addRow([String(x._id), x.shopName || x.name || '']));
+    }
     if (seller) markTemplateOwner(workbook, sellerId, shopName);
 
     return workbook.xlsx.writeBuffer();

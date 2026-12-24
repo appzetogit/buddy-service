@@ -566,6 +566,9 @@ const AddProduct = () => {
       if ((result.updated || []).length > 0) {
         toast.success(`${result.updated.length} product(s) updated`);
       }
+      if ((result.deleted || []).length > 0) {
+        toast.success(`${result.deleted.length} item(s) deleted`);
+      }
       if ((result.failed || []).length > 0) {
         toast.error(`${result.failed.length} row(s) failed — see details below`);
       }
@@ -732,7 +735,7 @@ const AddProduct = () => {
               <div className="border border-slate-200 rounded-lg divide-y divide-slate-100 text-xs">
                 <div className="px-3 py-2 flex items-center justify-between bg-slate-50">
                   <span className="font-medium text-slate-700">
-                    {bulkResult.created?.length || 0} created, {bulkResult.updated?.length || 0} updated of {bulkResult.totalRows || 0}
+                    {bulkResult.created?.length || 0} created, {bulkResult.updated?.length || 0} updated{bulkResult.deleted?.length ? `, ${bulkResult.deleted.length} deleted` : ""} of {bulkResult.totalRows || 0}
                   </span>
                 </div>
                 {(bulkResult.created || []).map((row) => (
@@ -743,6 +746,11 @@ const AddProduct = () => {
                 {(bulkResult.updated || []).map((row) => (
                   <div key={`u-${row.row}`} className="px-3 py-2 text-blue-700">
                     Row {row.row}: {row.name} (updated)
+                  </div>
+                ))}
+                {(bulkResult.deleted || []).map((row) => (
+                  <div key={`d-${row.row}`} className="px-3 py-2 text-orange-700">
+                    Row {row.row}: {row.name} (deleted)
                   </div>
                 ))}
                 {(bulkResult.failed || []).map((row, i) => (

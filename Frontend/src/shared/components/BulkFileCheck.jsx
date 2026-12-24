@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 const STATUS = {
   create: ["New", "bg-green-100 text-green-700"],
   update: ["Will update", "bg-blue-100 text-blue-700"],
+  delete: ["Will DELETE", "bg-orange-100 text-orange-700"],
   error: ["Error", "bg-red-100 text-red-700"],
 };
 
@@ -49,7 +50,7 @@ export default function BulkFileCheck({ file, upload, field, value }) {
     <div className="border border-gray-200 rounded-lg text-xs divide-y divide-gray-100 text-left" role="status">
       <div className="px-3 py-2 bg-gray-50 flex flex-wrap items-center justify-between gap-2">
         <span className="font-semibold text-gray-700">
-          File check: {totalRows} rows — {count("create")} new, {count("update")} will update, {failed.length} with errors
+          File check: {totalRows} rows — {count("create")} new, {count("update")} will update, {count("delete")} will be deleted, {failed.length} with errors
         </span>
         {failed.length > 0 && (
           <label className="flex items-center gap-1 cursor-pointer text-gray-600">
@@ -88,7 +89,10 @@ export default function BulkFileCheck({ file, upload, field, value }) {
                       "—"
                     )}
                   </td>
-                  <td className="px-2 py-2 text-gray-900 break-words max-w-[180px]">{row.name || "—"}</td>
+                  <td className="px-2 py-2 text-gray-900 break-words max-w-[180px]">
+                    {row.name || "—"}
+                    {(row.restaurant || row.seller) && <span className="block text-[10px] text-gray-500">{row.restaurant || row.seller}</span>}
+                  </td>
                   <td className="px-2 py-2 text-gray-700 break-words max-w-[200px]">
                     {row.category || "—"}
                     {row.newCategory && <span className="ml-1 rounded bg-amber-100 px-1 text-amber-800">new</span>}

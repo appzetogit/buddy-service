@@ -47,8 +47,8 @@ export default function BulkUploadProducts() {
 
   const downloadTemplate = async (existing = false) => {
     if (downloadingTemplate) return;
-    if (!sellerId) {
-      toast.error('Please select a seller first');
+    if (existing && !sellerId) {
+      toast.error('Select a seller to download their existing products');
       return;
     }
     try {
@@ -60,7 +60,7 @@ export default function BulkUploadProducts() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `${existing ? 'current-' : ''}products-${sellerOptions.find((s) => s.id === sellerId)?.label || 'seller'}.xlsx`);
+      link.setAttribute('download', `${existing ? 'current-' : ''}products-${sellerOptions.find((s) => s.id === sellerId)?.label || 'all-sellers'}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -74,10 +74,6 @@ export default function BulkUploadProducts() {
 
   const handleBulkUpload = async (e) => {
     e.preventDefault();
-    if (!sellerId) {
-      toast.error('Please select a seller first');
-      return;
-    }
     if (!excelFile) {
       toast.error('Please select the filled excel file first');
       return;
@@ -89,7 +85,7 @@ export default function BulkUploadProducts() {
 
     try {
       const data = new FormData();
-      data.append('sellerId', sellerId);
+      if (sellerId) data.append('sellerId', sellerId);
       data.append('file', excelFile);
       imageFiles.forEach((file) => data.append('images', file));
 
@@ -102,6 +98,9 @@ export default function BulkUploadProducts() {
       }
       if ((result.updated || []).length > 0) {
         toast.success(`${result.updated.length} product(s) updated`);
+      }
+      if ((result.deleted || []).length > 0) {
+        toast.success(`${result.deleted.length} item(s) deleted`);
       }
       if ((result.failed || []).length > 0) {
         toast.error(`${result.failed.length} row(s) failed — see details below`);
@@ -129,20 +128,20 @@ export default function BulkUploadProducts() {
         <div>
           <h3 className="text-base sm:text-lg font-semibold text-gray-900 tracking-tight">Bulk Product Upload</h3>
           <p className="text-xs text-gray-500 mt-0.5">
-            Pick a seller, fill an excel with their products (variants and image links included) and upload it.
+            Use one common excel for every seller: write each row's Seller ID in the first column. Or pick a seller below to get their own file.
           </p>
         </div>
 
         <form onSubmit={handleBulkUpload} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Seller</label>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Seller (optional)</label>
             <select
               value={sellerId}
               onChange={(e) => setSellerId(e.target.value)}
               disabled={isUploading}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-xs bg-white"
             >
-              <option value="">Select seller</option>
+              <option value="">All sellers (common file with Seller ID)</option>
               {sellerOptions.map((seller) => (
                 <option key={seller.id} value={seller.id}>
                   {seller.label}
@@ -152,10 +151,10 @@ export default function BulkUploadProducts() {
           </div>
 
           <ol className="text-xs text-gray-600 list-decimal list-inside space-y-1 bg-gray-50 rounded-xl p-3.5 border border-gray-200">
-            <li>Download the excel template below and fill one row per product.</li>
+            <li>Download the excel template below and fill one row per product. With no seller selected, copy each row's Seller ID from the Sellers sheet of the file.</li>
             <li>Pick Category Path from the dropdown, and paste picture links in the Image URL columns.</li>
             <li>Upload the filled excel. Products with the same name are updated.</li>
-            <li>To change products already added (price, stock etc.), download the existing products, edit and upload it back. Rows are matched by Product ID, so keep that column.</li>
+            <li>To change products already added (price, stock etc.), download the existing products, edit and upload it back. Rows are matched by Product ID, so keep that column. To remove a product choose Delete in its Action cell; the file check shows it first.</li>
           </ol>
 
           <button
@@ -181,7 +180,7 @@ export default function BulkUploadProducts() {
             <ExcelFilePicker file={excelFile} onSelect={setExcelFile} disabled={isUploading} />
           </div>
 
-          <BulkFileCheck file={excelFile} upload={adminApi.bulkUploadProductsExcel} field="sellerId" value={sellerId} />
+          <BulkFileCheck file={excelFile} upload={adminApi.bulkUploadProductsExcel} field={sellerId ? "sellerId" : undefined} value={sellerId} />
 
           {/* Folder upload hidden: images now come from the Image URL column in the excel.
           <div>
@@ -208,7 +207,7 @@ export default function BulkUploadProducts() {
             <div className="border border-gray-200 rounded-lg divide-y divide-gray-100 text-xs">
               <div className="px-3 py-2 flex items-center justify-between bg-gray-50">
                 <span className="font-medium text-gray-700">
-                  {bulkResult.created?.length || 0} created, {bulkResult.updated?.length || 0} updated of {bulkResult.totalRows || 0}
+                  {bulkResult.created?.length || 0} created, {bulkResult.updated?.length || 0} updated{bulkResult.deleted?.length ? `, ${bulkResult.deleted.length} deleted` : ""} of {bulkResult.totalRows || 0}
                 </span>
               </div>
               {(bulkResult.created || []).map((row) => (
@@ -221,6 +220,11 @@ export default function BulkUploadProducts() {
                   Row {row.row}: {row.name} (updated)
                 </div>
               ))}
+              {(bulkResult.deleted || []).map((row) => (
+                <div key={`d-${row.row}`} className="px-3 py-2 text-orange-700">
+                  Row {row.row}: {row.name} (deleted)
+                </div>
+              ))}
               {(bulkResult.failed || []).map((row, i) => (
                 <div key={i} className="px-3 py-2 text-red-600">
                   Row {row.row}: {row.name || '—'} — {row.reason}
@@ -231,7 +235,7 @@ export default function BulkUploadProducts() {
 
           <BulkImportButton
             progress={progress}
-            disabled={isUploading || !excelFile || !sellerId}
+            disabled={isUploading || !excelFile}
             className="w-full px-3 py-2.5 bg-gray-900 text-white rounded-lg text-xs font-semibold hover:bg-gray-800 transition-all disabled:opacity-50"
           />
         </form>
