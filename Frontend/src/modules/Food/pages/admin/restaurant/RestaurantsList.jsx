@@ -209,6 +209,12 @@ export default function RestaurantsList() {
     estimatedDeliveryTime: "",
     outletTimings: getDefaultDays(),
     isActive: true,
+    accountHolderName: "",
+    accountNumber: "",
+    confirmAccountNumber: "",
+    ifscCode: "",
+    accountType: "",
+    upiId: "",
   })
   const [profileImageFile, setProfileImageFile] = useState(null)
   const [profileImagePreview, setProfileImagePreview] = useState("")
@@ -809,6 +815,20 @@ export default function RestaurantsList() {
     return restaurantDetails || selectedRestaurant?.originalData || selectedRestaurant || null
   }
 
+  // Bank details live on the restaurant itself (onboarding copy is the fallback for older records).
+  const bankFormFields = (r) => {
+    const b = r?.onboarding?.step3?.bank || {}
+    const accountNumber = r?.accountNumber || b.accountNumber || ""
+    return {
+      accountHolderName: r?.accountHolderName || b.accountHolderName || "",
+      accountNumber,
+      confirmAccountNumber: accountNumber,
+      ifscCode: r?.ifscCode || b.ifscCode || "",
+      accountType: r?.accountType || b.accountType || "",
+      upiId: r?.upiId || b.upiId || "",
+    }
+  }
+
   const buildDetailsFormFromRestaurant = (restaurant) => {
     if (!restaurant) {
       return {
@@ -822,6 +842,7 @@ export default function RestaurantsList() {
         estimatedDeliveryTime: "",
         outletTimings: getDefaultDays(),
         isActive: true,
+        ...bankFormFields(null),
       }
     }
 
@@ -831,6 +852,7 @@ export default function RestaurantsList() {
       ""
 
     return {
+      ...bankFormFields(restaurant),
       name: restaurant.restaurantName || restaurant.name || "",
       pureVegRestaurant:
         typeof restaurant.pureVegRestaurant === "boolean"
@@ -942,6 +964,26 @@ export default function RestaurantsList() {
         isActive: detailsForm.isActive,
       }
 
+      // Bank details are sent only when changed here, so an old record with an odd value never blocks other edits.
+      const bankBefore = bankFormFields(source)
+      const bankNow = {
+        accountHolderName: String(detailsForm.accountHolderName || "").trim(),
+        accountNumber: String(detailsForm.accountNumber || "").replace(/\s|-/g, ""),
+        ifscCode: String(detailsForm.ifscCode || "").trim().toUpperCase(),
+        accountType: detailsForm.accountType || "",
+        upiId: String(detailsForm.upiId || "").trim(),
+      }
+      const bankChanged = Object.keys(bankNow).some((k) => bankNow[k] !== String(bankBefore[k] || ""))
+      if (bankChanged) {
+        if (bankNow.accountHolderName || bankNow.accountNumber || bankNow.ifscCode) {
+          if (!bankNow.accountHolderName) throw new Error("Account holder name is required")
+          if (!/^\d{9,18}$/.test(bankNow.accountNumber)) throw new Error("Account number must be 9 to 18 digits")
+          if (bankNow.accountNumber !== String(detailsForm.confirmAccountNumber || "").replace(/\s|-/g, "")) throw new Error("Account number and confirmation do not match")
+          if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(bankNow.ifscCode)) throw new Error("IFSC code must be in valid format (e.g. SBIN0001234)")
+        }
+        Object.assign(payload, bankNow)
+      }
+
       if (profileImage) {
         payload.profileImage = profileImage
       }
@@ -986,7 +1028,7 @@ export default function RestaurantsList() {
       alert("Restaurant details updated successfully")
     } catch (err) {
       debugError("Error updating restaurant details:", err)
-      alert(err?.response?.data?.message || "Failed to update restaurant details")
+      alert(err?.response?.data?.message || err?.message || "Failed to update restaurant details")
     } finally {
       setSavingDetails(false)
     }
@@ -1929,6 +1971,44 @@ export default function RestaurantsList() {
                     <div>
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Preparation Time (mins, applies to all items)</label>
                       <input type="text" value={detailsForm.estimatedDeliveryTime} onChange={(e) => setDetailsForm((prev) => ({ ...prev, estimatedDeliveryTime: e.target.value }))} className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all" />
+                    </div>
+                    <div className="md:col-span-2 pt-1">
+                      <p className="text-[10px] font-black text-slate-500 uppercase tracking-wider">Bank Details (used for payouts)</p>
+                    </div>
+                    {[
+                      ["accountHolderName", "Account holder name", "text"],
+                      ["accountNumber", "Account number", "numeric"],
+                      ["confirmAccountNumber", "Confirm account number", "numeric"],
+                      ["ifscCode", "IFSC code", "text"],
+                      ["upiId", "UPI ID (optional)", "text"],
+                    ].map(([key, label, mode]) => (
+                      <div key={key}>
+                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">{label}</label>
+                        <input
+                          type="text"
+                          inputMode={mode === "numeric" ? "numeric" : undefined}
+                          value={detailsForm[key] || ""}
+                          onChange={(e) => {
+                            let v = e.target.value
+                            if (key === "accountNumber" || key === "confirmAccountNumber") v = v.replace(/\D/g, "").slice(0, 18)
+                            if (key === "ifscCode") v = v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 11)
+                            setDetailsForm((prev) => ({ ...prev, [key]: v }))
+                          }}
+                          className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                        />
+                      </div>
+                    ))}
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Account type</label>
+                      <select
+                        value={detailsForm.accountType || ""}
+                        onChange={(e) => setDetailsForm((prev) => ({ ...prev, accountType: e.target.value }))}
+                        className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none"
+                      >
+                        <option value="">Select</option>
+                        <option value="Savings">Savings</option>
+                        <option value="Current">Current</option>
+                      </select>
                     </div>
                     <div className="md:col-span-2 flex items-center gap-2 bg-slate-50 border border-slate-100 p-2.5 rounded-lg">
                       <input
