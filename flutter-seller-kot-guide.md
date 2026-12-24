@@ -65,3 +65,6 @@ Ab OTP **KOT print karte hi ban jata hai** (agar pehle se nahi tha) — Ready da
 - Seller ke order card/detail me `OTP: xxxx` dikhao jab `pickupOtp` khali na ho aur `pickupOtpVerified == false` (orders list API `GET /seller/orders` me har order par ye dono fields aate hain).
 - KOT print ke baad orders list dobara fetch karo, taaki card par OTP aa jaye.
 - Rider ko OTP seller se hi milta hai; rider app me OTP pickup confirm par bhejna hota hai (pehle jaisa).
+
+## Print weight (update)
+Web KOT ab halka kar diya hai: `normal` lines normal weight me, sirf `style == "bold"` lines bold. App me bhi yahi rakho — har line bold/double-strike mat karo (text dhundhla/dark ho jata hai).

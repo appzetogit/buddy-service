@@ -12,8 +12,8 @@ export function kotHtml(kot) {
   return `<!doctype html><html><head><meta charset="utf-8"><title>KOT ${esc(kot.orderId)}</title><style>
 @page { margin: 0; }
 html, body { margin: 0; padding: 0; width: ${paper}mm; color: #000; background: #fff; }
-#kot { width: ${PRINTABLE_MM[paper]}mm; margin: 0 auto; padding: 2mm 0 6mm; font: 700 3.3mm/1.3 "Courier New", Consolas, monospace; -webkit-text-stroke: 0.1mm #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#kot { width: ${PRINTABLE_MM[paper]}mm; margin: 0 auto; padding: 2mm 0 6mm; font: 400 3.3mm/1.3 "Courier New", Consolas, monospace; -webkit-text-stroke: 0.04mm #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 #kot div { white-space: pre; }
-#kot .b { font-weight: 900; -webkit-text-stroke: 0.22mm #000; }
+#kot .b { font-weight: 700; -webkit-text-stroke: 0.1mm #000; }
 </style></head><body><div id="kot">${rows}</div></body></html>`
 }

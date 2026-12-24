@@ -67,8 +67,9 @@ it as an image, make the image exactly as tall as the text.
 
 ## Printing
 Lines are at most **24 characters (58mm) / 36 (80mm)** (was 32/48) so the text can be big and dark.
-Print every line emphasised (`ESC E 1`) and double height (`GS ! 0x01`); if the printer is still faint, add
-double-strike (`ESC G 1`). If you draw the ticket as an image, use a bold font of about 26 px (both sizes).
+Print only the lines with `style == "bold"` emphasised (`ESC E 1`); print `normal` lines with emphasis off (`ESC E 0`), so the
+ticket is clear and not smeared. Keep normal height; use double-strike (`ESC G 1`) only if a printer is really faint.
+If you draw the ticket as an image, use a regular weight (~24 px) for normal lines and bold (~26 px) for bold lines.
 Packages: `print_bluetooth_thermal` (or your printer's SDK) + `esc_pos_utils_plus`.
 
 ```dart
