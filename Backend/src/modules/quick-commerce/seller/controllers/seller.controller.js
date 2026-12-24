@@ -3109,6 +3109,8 @@ export const printSellerOrderKotController = async (req, res) => {
       { projection: { kotPrints: 1 }, timestamps: false },
     ).lean();
     order.customerName = resolveQuickOrderCustomer(order)?.name || "";
+    const shop = await Seller.findById(sellerId).select("shopName name").lean();
+    order.shopName = shop?.shopName || shop?.name || "";
     const kot = buildQuickKot(order, sellerKey, req.body?.width, new Date(), quickKotPrintsBy(before, sellerKey));
     return sendResponse(res, 200, "KOT ready", { kot });
   } catch (error) {

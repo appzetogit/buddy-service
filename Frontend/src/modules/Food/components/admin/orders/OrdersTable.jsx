@@ -529,7 +529,7 @@ export default function OrdersTable({
                           <Printer className="w-4 h-4" />
                           <span>Print Invoice</span>
                         </DropdownMenuItem>
-                        {!isActiveOrder(order) && onDeleteOrder && (
+                        {onDeleteOrder && (
                           <DropdownMenuItem
                             onClick={() => onDeleteOrder(order)}
                             disabled={actionLoadingOrderId === (order.id || order.orderId)}

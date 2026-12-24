@@ -1,6 +1,7 @@
 import SharedStatCard from "@/shared/components/admin/StatCard";
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronDown, Filter, LoaderCircle, MoreVertical, Trash2, Search, CheckCircle, Clock, XCircle, MapPin, Truck, ChevronRight, X, FileText, Eye, Download, User, CreditCard, Image as ImageIcon, Info, Maximize2 } from 'lucide-react';
+import ConfirmDeleteDialog from '@shared/components/ConfirmDeleteDialog';
 import { adminService } from '../../services/adminService';
 import { useNavigate } from '@taxi/shared/router';
 import toast from 'react-hot-toast';
@@ -301,12 +302,8 @@ const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onProofPhotos, onPayme
               <MenuItem icon={XCircle} label="Cancel Delivery" onClick={run(onCancel)} danger />
             </>
           )}
-          {(isCompleted || isCancelled) && (
-            <>
-              <div className="my-1 border-t border-slate-100" />
-              <MenuItem icon={Trash2} label="Delete Delivery" onClick={run(onDelete)} danger />
-            </>
-          )}
+          <div className="my-1 border-t border-slate-100" />
+          <MenuItem icon={Trash2} label="Delete Delivery" onClick={run(onDelete)} danger />
         </FloatingMenu>
       )}
     </div>
@@ -536,14 +533,22 @@ const Deliveries = () => {
     }
   };
 
-  const deleteDelivery = async (row) => {
-    if (!window.confirm(`Delete delivery ${row.requestId} from the list? Earnings and reports keep it.`)) return;
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const deleteDelivery = (row) => setDeleteTarget(row);
+  const confirmDeleteDelivery = async () => {
+    const row = deleteTarget;
+    if (!row) return;
+    setDeleting(true);
     try {
       await adminService.deleteRideRequest(row.id);
       toast.success(`Delivery ${row.requestId} deleted`);
+      setDeleteTarget(null);
       setReloadKey((k) => k + 1);
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Could not delete the delivery');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -563,6 +568,15 @@ const Deliveries = () => {
 
   return (
     <div className="bg-slate-50 flex flex-col font-sans">
+      <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        noun="delivery"
+        subject={deleteTarget ? `Delivery ${deleteTarget.requestId}` : ''}
+        live={deleteTarget ? !['COMPLETED', 'CANCELLED'].includes(deleteTarget.tripStatus) : false}
+        busy={deleting}
+        onConfirm={confirmDeleteDelivery}
+        onCancel={() => setDeleteTarget(null)}
+      />
       <div className="px-4 py-2 md:px-6 md:pt-2 md:pb-6 space-y-4 max-w-full">
         
         {/* Header */}

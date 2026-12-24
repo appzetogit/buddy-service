@@ -1,6 +1,7 @@
 // Comprehensive Order Management System
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import ConfirmDeleteDialog from '@shared/components/ConfirmDeleteDialog';
 import Card from '@shared/components/ui/Card';
 import Badge from '@shared/components/ui/Badge';
 import Pagination from '@shared/components/ui/Pagination';
@@ -100,14 +101,22 @@ const OrdersList = () => {
         localStorage.getItem("accessToken") ||
         "";
 
-    const deleteOrder = async (order) => {
-        if (!window.confirm(`Delete order ${order.id} from the admin list? Payments and reports keep it.`)) return;
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+    const deleteOrder = (order) => setDeleteTarget(order);
+    const confirmDeleteOrder = async () => {
+        const order = deleteTarget;
+        if (!order) return;
+        setDeleting(true);
         try {
             await adminApi.deleteOrder(order._id || order.id);
             showToast(`Order ${order.id} deleted`, 'success');
+            setDeleteTarget(null);
             await fetchOrders(page);
         } catch (error) {
             showToast(error.response?.data?.message || 'Could not delete the order', 'error');
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -385,6 +394,15 @@ const OrdersList = () => {
 
     return (
         <div className="ds-section-spacing animate-in fade-in slide-in-from-bottom-4 duration-700 pb-12">
+            <ConfirmDeleteDialog
+                open={Boolean(deleteTarget)}
+                noun="order"
+                subject={deleteTarget ? `Order ${deleteTarget.id}` : ''}
+                live={deleteTarget ? !(deleteTarget.rawStatus === 'delivered' || String(deleteTarget.rawStatus || '').startsWith('cancelled')) : false}
+                busy={deleting}
+                onConfirm={confirmDeleteOrder}
+                onCancel={() => setDeleteTarget(null)}
+            />
             {/* Header Section */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 px-1">
                 <div>
@@ -652,7 +670,7 @@ const OrdersList = () => {
                                             >
                                                 <Eye className="h-4 w-4" />
                                             </button>
-                                            {(order.rawStatus === 'delivered' || order.rawStatus.startsWith('cancelled')) && (
+                                            {(
                                                 <button
                                                     onClick={(e) => {
                                                         e.stopPropagation();

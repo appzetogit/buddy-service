@@ -1,4 +1,4 @@
-import { HIDE_REFUSED, canHideOrder, hideOrder } from '../../../../core/admin/hideOrder.js';
+import { canHideOrder, hideOrder } from '../../../../core/admin/hideOrder.js';
 import { buildDeliveryPhotos } from './dropProof.util.js';
 import { assertNotLocked, recordFailure, clearFailures } from '../../../../utils/attemptLimiter.js';
 import { getDispatchWaitSettings, foodHuntLimitMs, huntStartedAt } from './dispatchWait.service.js';
@@ -4357,9 +4357,14 @@ export async function hideOrderAdmin(orderId, adminId) {
   if (!identity) throw new ValidationError("Order id required");
   const order = await FoodOrder.findOne(identity).lean();
   if (!order) throw new NotFoundError("Order not found");
-  if (!canHideOrder(order)) throw new ValidationError(HIDE_REFUSED);
+  // A live order is cancelled first (frees the rider, refunds), then hidden: nothing is left hanging.
+  let cancelled = false;
+  if (!canHideOrder(order)) {
+    await cancelOrderAdmin(orderId, adminId, "Order deleted by admin");
+    cancelled = true;
+  }
   await hideOrder(FoodOrder, order, adminId);
-  return { deleted: true, orderMongoId: String(order._id) };
+  return { deleted: true, cancelled, orderMongoId: String(order._id) };
 }
 
 /** Permanent removal, including the payment record. Not reachable from the admin screens. */

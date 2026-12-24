@@ -33,6 +33,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import ConfirmDeleteDialog from '@shared/components/ConfirmDeleteDialog';
 import { adminService } from '../../services/adminService';
 import { useNavigate } from '@taxi/shared/router';
 import toast from 'react-hot-toast';
@@ -626,9 +627,9 @@ const ActionMenu = ({ row, onViewDetails, onPrintInvoice, onCancel, onDelete, on
             <XCircle size={14} /> Cancel Trip
           </button>
           <button
-            disabled={!(isCompleted || isCancelled) || busy}
+            disabled={busy}
             onClick={() => { setIsOpen(false); onDelete(); }}
-            title={isCompleted || isCancelled ? 'Remove this trip from the list' : 'Cancel the trip first'}
+            title={isCompleted || isCancelled ? 'Remove this trip from the list' : 'Cancels the trip, then removes it from the list'}
             className="w-full text-left px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center gap-2 disabled:opacity-40 disabled:hover:bg-white"
           >
             <Trash2 size={14} /> Delete Trip
@@ -766,12 +767,16 @@ const Trips = () => {
     }
   };
 
-  const deleteTrip = async (row) => {
-    if (!window.confirm(`Delete trip ${row.requestId} from the list? Earnings and reports keep it.`)) return;
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const deleteTrip = (row) => setDeleteTarget(row);
+  const confirmDeleteTrip = async () => {
+    const row = deleteTarget;
+    if (!row) return;
     setBusyId(rideIdOf(row));
     try {
       await adminService.deleteRideRequest(rideIdOf(row));
       toast.success(`Trip ${row.requestId} deleted`);
+      setDeleteTarget(null);
       await loadRows();
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Could not delete the trip');
@@ -806,6 +811,15 @@ const Trips = () => {
 
   return (
     <div className="bg-slate-50 flex flex-col font-sans">
+      <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        noun="trip"
+        subject={deleteTarget ? `Trip ${deleteTarget.requestId}` : ''}
+        live={deleteTarget ? !['COMPLETED', 'CANCELLED'].includes(deleteTarget.tripStatus) : false}
+        busy={Boolean(busyId) && Boolean(deleteTarget)}
+        onConfirm={confirmDeleteTrip}
+        onCancel={() => setDeleteTarget(null)}
+      />
       <div className="px-4 py-2 md:px-6 md:pt-2 md:pb-6 space-y-4 max-w-full">
 
         {/* Header */}

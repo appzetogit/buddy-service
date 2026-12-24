@@ -28,7 +28,9 @@ test('only this seller\'s quick items are on the slip', () => {
 
 test('header, customer, note and pickup OTP are printed', () => {
     const { text, lines } = buildQuickKot(order, 's1', 80);
-    assert.match(lines[0].text, /SOOPERBUDDY QC ORDER/);
+    assert.match(lines[0].text, /SOOPERBUDDY/);
+    assert.match(buildQuickKot({ ...order, shopName: 'Mega Shop' }, 's1').text, /Mega Shop/);
+    assert.match(text, /Thank you for choosing/);
     assert.match(text, /Order ID: QC-1001/);
     assert.match(text, /Name: Praneeti/);
     assert.match(text, /Notes: Pack carefully/);

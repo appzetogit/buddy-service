@@ -27,7 +27,7 @@ Response:
 - Print ke baad 3–4 blank lines feed + cut.
 
 ## Slip me kya aata hai
-Header `SOOPERBUDDY QC ORDER`, Order ID, date-time, (cancelled ho to `*** CANCELLED - DO NOT PACK ***`), customer ka naam, `Total Items`, items (`2 x Milk (1 L)`, item note), customer ka note, aur **PICKUP OTP** (rider ko dikhane ke liye). Isme price, phone number ya address nahi aata. Sirf **is seller ke items** aate hain (multi-seller order me dusre seller ke nahi).
+Header `SOOPERBUDDY` + seller ki shop ka naam, Order ID, date-time, (cancelled ho to `*** CANCELLED - DO NOT PACK ***`), customer ka naam, `Total Items`, items (`2 x Milk (1 L)`, item note), customer ka note, **PICKUP OTP** (rider ko dikhane ke liye) aur sabse neeche "Thank you for choosing SooperBuddy". Isme price, phone number ya address nahi aata. Sirf **is seller ke items** aate hain (multi-seller order me dusre seller ke nahi).
 
 ## Reprint
 Har baar API call karne par print count badhta hai; dobara print par slip par `*** REPRINT n ***` aata hai. Isliye sirf tabhi call karo jab seller sach me print dabaye (preview ke liye alag call mat karo).
@@ -37,3 +37,25 @@ Har baar API call karne par print count badhta hai; dobara print par slip par `*
 
 ## PICKUP OTP kab aata hai
 OTP order accept / rider assign hone par banta hai (seller ke order screen par jo OTP dikhta hai wahi). Us se pehle print karoge to slip par OTP line nahi hogi — accept ke baad dobara print karo (REPRINT likha aayega).
+
+## Slip ka layout (server banata hai — app me kuch hard-code mat karo)
+```
+      SOOPERBUDDY            <- bold
+     <Seller ki shop ka naam>  <- bold
+        QC ORDER
+========================
+Order ID: QC-1001          <- bold
+24 Dec 2026 at 02:15 PM
+Name: <customer>
+Total Items: 3
+------------------------
+2 x Milk (1 L)             <- bold
+------------------------
+Notes: ...
+     PICKUP OTP: 4821      <- bold (rider se pickup ke time ye OTP verify hota hai)
+  Share OTP with Rider
+------------------------
+   Thank you for choosing  <- bold
+        SooperBuddy
+```
+**App me kya badalna hai:** sirf `lines` ko jaisa aaye waisa print karo (upar wala text server se aata hai, isliye shop ka naam / thank-you / OTP ke liye alag code nahi chahiye). Agar app abhi `kot.text` ya `lines` ke alawa header/footer khud jodta hai to hata do, warna double aayega.

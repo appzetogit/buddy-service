@@ -40,7 +40,9 @@ export function buildQuickKot(order, sellerId, width = 80, now = new Date(), ear
     const status = clean(order.orderStatus).toLowerCase();
     const cancelled = status.includes('cancel') || status.includes('reject');
 
-    center('SOOPERBUDDY QC ORDER', 'bold');
+    center('SOOPERBUDDY', 'bold');
+    if (clean(order.shopName)) center(clean(order.shopName), 'bold');
+    center('QC ORDER');
     rule('=');
     center(`Order ID: ${orderId}`, 'bold');
     center(when(order.createdAt || now));
@@ -76,6 +78,10 @@ export function buildQuickKot(order, sellerId, width = 80, now = new Date(), ear
         center('Share OTP with Rider');
         center('to verify pickup');
     }
+    gap();
+    rule();
+    center('Thank you for choosing', 'bold');
+    center('SooperBuddy', 'bold');
 
     return { orderId, width: paper, columns, itemCount: count, reprint: earlierPrints > 0, lines, text: lines.map((l) => l.text).join('\n') };
 }

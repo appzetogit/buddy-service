@@ -5373,8 +5373,9 @@ export const deleteRideRequestAsAdmin = async (rideId, currentAdmin = null) => {
     assertAdminPermission(currentAdmin, 'trips.view', 'trips');
   }
   const ride = await loadRideForAdminAction(rideId);
+  // A live trip is cancelled first (frees driver and rider, tells both apps), then hidden.
   if (!FINISHED_RIDE_STATUSES.has(ride.status)) {
-    throw new ApiError(409, 'Cancel this trip first - only completed or cancelled trips can be deleted');
+    await cancelRideRequestAsAdmin(rideId, { reason: 'Deleted by admin' }, currentAdmin);
   }
 
   await Ride.updateOne(

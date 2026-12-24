@@ -1,5 +1,6 @@
 import { customerCity } from '../../../utils/customerCity.js';
-import { HIDE_REFUSED, canHideOrder, hideOrder } from '../../../core/admin/hideOrder.js';
+import { canHideOrder, hideOrder } from '../../../core/admin/hideOrder.js';
+import { adminCancelQuickOrder } from '../services/quickOrderFlows.service.js';
 import { buildDeliveryPhotos } from '../../food/orders/services/dropProof.util.js';
 import mongoose from 'mongoose';
 
@@ -2702,9 +2703,18 @@ export const deleteAdminOrder = async (req, res) => {
 
   // The admin screens only hide the order; `?permanent=true` removes it for good.
   if (req.query?.permanent !== 'true') {
-    if (!canHideOrder(order)) return res.status(409).json({ success: false, message: HIDE_REFUSED });
+    // A live order is cancelled first (frees the rider, refunds), then hidden.
+    let cancelled = false;
+    if (!canHideOrder(order)) {
+      try {
+        await adminCancelQuickOrder(order._id, req.user?.userId, 'Order deleted by admin');
+      } catch (error) {
+        return res.status(/Validation/.test(error?.name || '') ? 400 : 500).json({ success: false, message: error?.message || 'Could not cancel the order before deleting' });
+      }
+      cancelled = true;
+    }
     await hideOrder(QuickOrder, order, req.user?.userId);
-    return res.json({ success: true, result: { deleted: true, orderId: order.orderId } });
+    return res.json({ success: true, result: { deleted: true, cancelled, orderId: order.orderId } });
   }
 
   const linkedSellerOrders = await SellerOrder.find({ orderId: order.orderId })

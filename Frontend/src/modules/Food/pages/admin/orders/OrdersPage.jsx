@@ -14,6 +14,7 @@ import RefundModal from "@food/components/admin/orders/RefundModal"
 import ReassignDriverModal from "@food/components/admin/orders/ReassignDriverModal"
 import { useOrdersManagement } from "@food/components/admin/orders/useOrdersManagement"
 import { Loader2 } from "lucide-react"
+import ConfirmDeleteDialog from "@shared/components/ConfirmDeleteDialog"
 import { OrdersDashboardSkeleton } from "@food/components/ui/loading-skeletons"
 import { useDelayedLoading } from "@food/hooks/useDelayedLoading"
 const alertSound = "/alert.mp3"
@@ -700,13 +701,16 @@ export default function OrdersPage({ statusKey = "all" }) {
     }
   }
 
-  const handleDeleteOrder = async (order) => {
-    if (!window.confirm(`Delete order ${order.orderId} from the admin list? Payments and reports keep it.`)) return
-
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const handleDeleteOrder = (order) => setDeleteTarget(order)
+  const confirmDeleteOrder = async () => {
+    const order = deleteTarget
+    if (!order) return
     try {
       setProcessingActionOrderId(order.id || order.orderId)
       await adminAPI.deleteOrder(order.id || order._id)
       toast.success(`Order ${order.orderId} deleted`)
+      setDeleteTarget(null)
       await fetchOrders({ silent: true, page: currentPageRef.current })
     } catch (error) {
       toast.error(error.response?.data?.message || "Could not delete the order")
@@ -908,6 +912,15 @@ export default function OrdersPage({ statusKey = "all" }) {
 
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen w-full max-w-full overflow-x-hidden">
+      <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        noun="order"
+        subject={deleteTarget ? `Order ${deleteTarget.orderId}` : ""}
+        live={deleteTarget ? !/deliver|cancel|reject/i.test(String(deleteTarget.orderStatus || deleteTarget.status || "")) : false}
+        busy={Boolean(processingActionOrderId) && Boolean(deleteTarget)}
+        onConfirm={confirmDeleteOrder}
+        onCancel={() => setDeleteTarget(null)}
+      />
       {userIdFromUrl && (
         <div className="mb-4 flex items-center gap-3">
           <button
