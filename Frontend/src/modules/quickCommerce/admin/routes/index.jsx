@@ -30,6 +30,7 @@ const SupportTickets = React.lazy(() => import("../pages/SupportTickets"))
 const ReviewModeration = React.lazy(() => import("../pages/ReviewModeration"))
 const CouponManagement = React.lazy(() => import("../pages/CouponManagement"))
 const ContentManager = React.lazy(() => import("../pages/ContentManager"))
+const Banners = React.lazy(() => import("../pages/Banners"))
 const HeroCategoriesPerPage = React.lazy(() => import("../pages/HeroCategoriesPerPage"))
 const NotificationComposer = React.lazy(() => import("../pages/NotificationComposer"))
 const OfferSectionsManagement = React.lazy(() => import("../pages/OfferSectionsManagement"))
@@ -74,7 +75,9 @@ function QuickCommerceAdminRoutesInner() {
       <Route path="/sellers/active/:id" element={<SellerDetail />} />
       <Route path="/support-tickets" element={<SupportTickets />} />
       <Route path="/moderation" element={<ReviewModeration />} />
-      <Route path="/experience-studio" element={<ContentManager />} />
+      <Route path="/banners" element={<Banners />} />
+      <Route path="/experience-studio" element={<Banners />} />
+      <Route path="/experience-studio-legacy" element={<ContentManager />} />
       <Route path="/hero-categories" element={<HeroCategoriesPerPage />} />
       <Route path="/notifications" element={<NotificationComposer />} />
       <Route path="/offer-sections" element={<OfferSectionsManagement />} />
