@@ -2034,6 +2034,22 @@ const assertParcelProof = (ride, nextStatus) => {
   }
 };
 
+/// A sender-pays cash parcel is paid at pickup: the trip may not start until
+/// the fare is in (cash marked collected, or the company Razorpay link paid).
+/// Without this a rider could start, and the fare was then asked of the receiver.
+const SENDER_PAID_LINK = new Set(['paid', 'captured', 'completed']);
+export const assertSenderPaid = (ride, nextStatus) => {
+  if (nextStatus !== RIDE_LIVE_STATUS.STARTED) return;
+  if (String(ride?.serviceType || '') !== 'parcel') return;
+  if (String(ride?.paymentMethod || 'cash').toLowerCase() !== 'cash') return;
+  if (String(ride?.parcel?.cashPayer || 'sender') === 'receiver') return;
+  const link = ride?.driverPaymentCollection;
+  if (ride?.cashCollectedAt || link?.paidAt || SENDER_PAID_LINK.has(String(link?.status || '').toLowerCase())) return;
+  const due = rideAmountDue(ride);
+  if (due <= 0) return;
+  throw new ApiError(409, `Collect ₹${due} from the sender before starting the delivery`);
+};
+
 /// Records a parcel proof photo against the ride.
 ///
 /// `stage` is 'pickup' or 'delivery'. For multi-pickup parcels, `stopIndex` (0..2)
@@ -2113,6 +2129,7 @@ export const updateRideLifecycle = async ({ rideId, driverId, nextStatus, paymen
   }
 
   assertParcelProof(ride, nextStatus);
+  assertSenderPaid(ride, nextStatus);
 
   if (!config.allowedCurrent.includes(ride.liveStatus)) {
     throw new ApiError(409, `Ride cannot move from ${ride.liveStatus} to ${nextStatus}`);
