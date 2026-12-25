@@ -1207,6 +1207,8 @@ export default function OrdersLive({ initialFilter = "new" }) {
   // Pending counts for tabs
   const [pendingBookingsCount, setPendingBookingsCount] = useState(0);
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
+  // red count on every tab: how many orders sit in that state (from the last 100 orders, refreshed every 30s)
+  const [tabCounts, setTabCounts] = useState({});
   const [pendingDiningRequest, setPendingDiningRequest] = useState(null);
   const seenBookingsRef = useRef(0);
 
@@ -1268,6 +1270,21 @@ export default function OrdersLive({ initialFilter = "new" }) {
             );
           }).length;
           setPendingOrdersCount(pending);
+          const withItems = (o) => o.items && o.items.length > 0;
+          const stat = (o) => String(o.orderStatus || o.status || "").toLowerCase();
+          const seenIds = new Set(orders.map((o) => String(o._id || o.orderId)));
+          const upcoming = (ordersRes.data.data?.upcomingScheduled || []).filter((o) => !seenIds.has(String(o._id || o.orderId)));
+          setTabCounts({
+            all: orders.length,
+            preparing: orders.filter((o) => o.status === "preparing" && withItems(o)).length,
+            ready: orders.filter((o) => o.status === "ready" && withItems(o)).length,
+            "out-for-delivery": orders.filter((o) => o.status === "out_for_delivery" && withItems(o)).length,
+            completed: orders.filter((o) => (o.status === "delivered" || o.status === "completed") && withItems(o)).length,
+            cancelled: orders.filter((o) => o.status === "cancelled").length,
+            scheduled: [...orders, ...upcoming].filter(
+              (o) => (o.scheduledAt || o.isScheduled) && ["scheduled", "created", "confirmed"].includes(stat(o)) && withItems(o),
+            ).length,
+          });
         }
       } catch (error) {
         // Non-blocking
@@ -2423,9 +2440,9 @@ export default function OrdersLive({ initialFilter = "new" }) {
                         {pendingBookingsCount}
                       </span>
                     )}
-                    {tab.id === 'all' && pendingOrdersCount > 0 && (
-                      <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-amber-500 text-white text-[9px] font-bold">
-                        {pendingOrdersCount}
+                    {!['new', 'table-booking'].includes(tab.id) && tabCounts[tab.id] > 0 && (
+                      <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-red-500 text-white text-[9px] font-bold">
+                        {tabCounts[tab.id]}
                       </span>
                     )}
 

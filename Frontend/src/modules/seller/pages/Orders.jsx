@@ -796,27 +796,28 @@ const Orders = () => {
     prevNewCountRef.current = newOrderCount;
   }, [newOrderCount]);
 
+  // New = waiting for the shop to accept. It leaves the other tabs until accepted, then moves on by status.
+  const orderInTab = (order, tab) => {
+    const statusToMatch =
+      tab === "Out for Delivery" ? "out_for_delivery" : tab === "Ready for Pickup" ? "ready_for_pickup" : tab.toLowerCase();
+    const waitingForShop = needsSellerAccept(order);
+    if (tab === "New") return waitingForShop;
+    return tab === "All" || (order.status.toLowerCase() === statusToMatch && (!waitingForShop || statusToMatch === "pending"));
+  };
+  // red count on every tab (orders of the loaded page)
+  const tabCounts = useMemo(
+    () => Object.fromEntries(tabs.map((t) => [t, safeOrders.filter((o) => orderInTab(o, t)).length])),
+    [safeOrders], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
   const filteredOrders = useMemo(() => {
     return safeOrders.filter((order) => {
       const matchesSearch =
         order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
         order.customer.name.toLowerCase().includes(searchTerm.toLowerCase());
-      const statusToMatch =
-        activeTab === "Out for Delivery"
-          ? "out_for_delivery"
-          : activeTab === "Ready for Pickup"
-            ? "ready_for_pickup"
-            : activeTab.toLowerCase();
-      // New = waiting for the shop to accept. It leaves the other tabs until accepted, then moves on by status.
-      const waitingForShop = needsSellerAccept(order);
-      const matchesTab =
-        activeTab === "New"
-          ? waitingForShop
-          : activeTab === "All" ||
-            (order.status.toLowerCase() === statusToMatch && (!waitingForShop || statusToMatch === "pending"));
-      return matchesSearch && matchesTab;
+      return matchesSearch && orderInTab(order, activeTab);
     });
-  }, [safeOrders, searchTerm, activeTab]);
+  }, [safeOrders, searchTerm, activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const stats = useMemo(
     () => [
@@ -1111,9 +1112,9 @@ const Orders = () => {
                         : "text-slate-600 hover:text-slate-900",
                     )}>
                     {tab === "New" ? "New Orders" : tab}
-                    {tab === "New" && newOrderCount > 0 && (
-                      <span className="ml-1.5 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-black text-white animate-pulse">
-                        {newOrderCount}
+                    {tabCounts[tab] > 0 && (
+                      <span className={`ml-1.5 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-black text-white ${tab === "New" ? "animate-pulse" : ""}`}>
+                        {tabCounts[tab]}
                       </span>
                     )}
                     {activeTab === tab && (
