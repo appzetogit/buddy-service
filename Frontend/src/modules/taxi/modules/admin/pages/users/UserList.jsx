@@ -29,6 +29,14 @@ const GENDER_LABELS = {
 const UserList = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
+  const [zoneId, setZoneId] = useState('');
+  const [zones, setZones] = useState([]);
+  useEffect(() => {
+    adminService.getZones().then((res) => {
+      const raw = res?.data?.results || res?.data || [];
+      setZones(Array.isArray(raw) ? raw : []);
+    }).catch(() => {});
+  }, []);
   const [activeMenu, setActiveMenu] = useState(null);
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
   const [isLoading, setIsLoading] = useState(true);
@@ -57,7 +65,7 @@ const UserList = () => {
       setIsLoading(showInitialLoader);
       setIsRefreshing(!showInitialLoader);
       setError(null);
-      const resData = await adminService.getUsers(nextPage, nextLimit, String(nextSearch || '').trim());
+      const resData = await adminService.getUsers(nextPage, nextLimit, String(nextSearch || '').trim(), { zoneId });
       if (requestId !== latestRequestId.current) return;
 
       if (resData.success) {
@@ -89,7 +97,7 @@ const UserList = () => {
         setIsRefreshing(false);
       }
     }
-  }, [itemsPerPage, page, searchTerm]);
+  }, [itemsPerPage, page, searchTerm, zoneId]);
 
   useEffect(() => {
     const trimmedSearch = String(searchTerm || '').trim();
@@ -246,6 +254,10 @@ const UserList = () => {
               className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-lg bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 outline-none"
             />
           </div>
+          <select value={zoneId} onChange={(e) => { setZoneId(e.target.value); setPage(1); }} className="px-3 py-2.5 text-sm border border-slate-200 rounded-lg bg-white outline-none">
+  <option value="">All zones</option>
+  {zones.map((z) => (<option key={z._id || z.id} value={z._id || z.id}>{z.name || z.zoneName || z.zone_name}</option>))}
+</select>
           <div className="flex items-center gap-2 text-sm text-slate-500">
             <span>Show</span>
             <select

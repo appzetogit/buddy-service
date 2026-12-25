@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Search, ChevronLeft, ChevronRight, Eye, User, Star, ArrowUpDown, Settings, FileText, FileSpreadsheet, Loader2, Check, Columns, ExternalLink, Calendar, MapPin, CreditCard, Mail, Phone, Bike, FileCheck, Save, Trash2, MoreVertical, History, IndianRupee } from "lucide-react"
 import { adminAPI } from "@food/api"
+import { getZonesCached } from "@food/utils/adminRestaurantCache"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@food/components/ui/dropdown-menu"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@food/components/ui/dialog"
 import { exportDeliverymenToExcel, exportDeliverymenToPDF } from "@food/components/admin/deliveryman/deliverymanExportUtils"
@@ -161,21 +162,15 @@ export default function DeliverymanList() {
 
   useVerificationChanged(() => fetchDeliverymen())
 
+  // Dropdown lists the real admin-created zones (partner's typed city is free text: duplicates/typos)
+  const [realZones, setRealZones] = useState([])
+  useEffect(() => {
+    getZonesCached().then((z) => setRealZones(Array.isArray(z) ? z : [])).catch(() => {})
+  }, [])
   const zonesList = useMemo(() => {
-    const list = []
-    const seen = new Set()
-    deliverymen.forEach((dm) => {
-      const z = dm.zoneName || dm.zone
-      if (z) {
-        const zoneStr = String(z)
-        if (!seen.has(zoneStr)) {
-          seen.add(zoneStr)
-          list.push(zoneStr)
-        }
-      }
-    })
-    return list.sort((a, b) => a.localeCompare(b))
-  }, [deliverymen])
+    const names = realZones.map((z) => String(z.name || z.zoneName || "").trim()).filter(Boolean)
+    return [...new Set(names)].sort((a, b) => a.localeCompare(b))
+  }, [realZones])
 
   const filteredDeliverymen = useMemo(() => {
     let result = [...deliverymen]
@@ -183,7 +178,8 @@ export default function DeliverymanList() {
       result = result.filter((dm) => String(dm.status || "").toLowerCase() === statusFilter.toLowerCase())
     }
     if (zoneFilter !== "all") {
-      result = result.filter((dm) => String(dm.zoneName || dm.zone || "") === zoneFilter)
+      const want = zoneFilter.trim().toLowerCase()
+      result = result.filter((dm) => String(dm.zoneName || dm.zone || "").trim().toLowerCase() === want)
     }
     return result
   }, [deliverymen, statusFilter, zoneFilter])

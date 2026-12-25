@@ -1,3 +1,4 @@
+import { userZoneFilterFromQuery } from '../../../utils/userZoneFilter.js';
 import { buildAdminOtps } from '../../common/utils/adminOtps.js';
 import { customerCity } from '../../../utils/customerCity.js';
 import { canHideOrder, hideOrder } from '../../../core/admin/hideOrder.js';
@@ -2560,6 +2561,8 @@ export const getAdminCustomers = async (req, res) => {
       { phone: { $regex: normalizedSearch, $options: 'i' } }
     ];
   }
+  const zoneUsers = await userZoneFilterFromQuery(req.query?.zoneId, QuickZone);
+  if (zoneUsers) filter.$and = [zoneUsers];
 
   const [users, total] = await Promise.all([
     FoodUser.find(filter)

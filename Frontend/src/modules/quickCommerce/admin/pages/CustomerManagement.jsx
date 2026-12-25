@@ -29,6 +29,11 @@ const AUTO_REFRESH_INTERVAL_MS = 30000;
 const CustomerManagement = () => {
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
+    const [zoneId, setZoneId] = useState('');
+    const [zones, setZones] = useState([]);
+    useEffect(() => {
+        adminApi.getZones({ limit: 1000 }).then((r) => setZones(r?.data?.data?.zones || [])).catch(() => {});
+    }, []);
     const [filterStatus, setFilterStatus] = useState('all');
     const [isExporting, setIsExporting] = useState(false);
     const [customers, setCustomers] = useState([]);
@@ -56,6 +61,7 @@ const CustomerManagement = () => {
                 page: requestedPage,
                 limit: pageSize,
                 search: searchTerm || undefined,
+                zoneId: zoneId || undefined,
             });
             if (data.success) {
                 const payload = data.result || {};
@@ -88,7 +94,7 @@ const CustomerManagement = () => {
 
         return () => window.clearTimeout(timeout);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [searchTerm]);
+    }, [searchTerm, zoneId]);
 
     useEffect(() => {
         const interval = window.setInterval(() => {
@@ -97,7 +103,7 @@ const CustomerManagement = () => {
 
         return () => window.clearInterval(interval);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [page, pageSize, searchTerm]);
+    }, [page, pageSize, searchTerm, zoneId]);
 
     const stats = useMemo(() => {
         const safeCustomers = Array.isArray(customers) ? customers : [];
@@ -135,6 +141,7 @@ const CustomerManagement = () => {
                 page: 1,
                 limit: 10000,
                 search: searchTerm || undefined,
+                zoneId: zoneId || undefined,
             });
 
             const payload = data?.result || {};
@@ -237,6 +244,11 @@ const CustomerManagement = () => {
                             className="ds-input pl-9"
                         />
                     </div>
+
+                    <select value={zoneId} onChange={(e) => setZoneId(e.target.value)} className="ds-input lg:w-48">
+  <option value="">All zones</option>
+  {zones.map((z) => (<option key={z._id || z.id} value={z._id || z.id}>{z.name || z.zoneName || z.zone_name}</option>))}
+</select>
 
                     <div className="flex items-center gap-2">
                         {isRefreshing && (

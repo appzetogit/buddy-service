@@ -17,6 +17,7 @@ import { FoodDeliveryPartner } from '../../delivery/models/deliveryPartner.model
 import { BuddyIdentity } from '../../../../core/identity/buddyIdentity.model.js';
 import { DeliverySupportTicket } from '../../delivery/models/supportTicket.model.js';
 import { FoodZone } from '../models/zone.model.js';
+import { userZoneFilterFromQuery } from '../../../../utils/userZoneFilter.js';
 import { gigPayoutTotal } from '../../../common/gigs/gig.service.js';
 import { FoodOfferBanner } from '../models/offerBanner.model.js';
 import { FoodOrderRejectionReason } from '../models/orderRejectionReason.model.js';
@@ -1398,6 +1399,10 @@ export async function getCustomers(query = {}) {
             { phone: { $regex: term, $options: 'i' } }
         ];
     }
+
+    // Customers whose saved address / last location is inside the chosen zone
+    const zoneUsers = await userZoneFilterFromQuery(query.zoneId, FoodZone);
+    if (zoneUsers) filter.$and = [...(filter.$and || []), zoneUsers];
 
     const sanitizeUrl = (s) => {
         if (!s) return '';

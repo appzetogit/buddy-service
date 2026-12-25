@@ -55,6 +55,7 @@ import { ServiceLocation } from '../models/ServiceLocation.js';
 import { Vehicle } from '../models/Vehicle.js';
 import { Driver } from '../../driver/models/Driver.js';
 import { Zone } from '../../driver/models/Zone.js';
+import { userZoneFilterFromQuery } from '../../../../utils/userZoneFilter.js';
 import { getScope, idsFor, runWithScope } from '../../../../core/admin/zoneScope.js';
 import { Ride } from '../../user/models/Ride.js';
 import { BuddyIdentity } from '../../../../core/identity/buddyIdentity.model.js';
@@ -2665,11 +2666,14 @@ export const listUsers = async ({
   page = 1,
   limit = 50,
   search = '',
+  zoneId = '',
 }) => {
   const safePage = Math.max(1, Number(page) || 1);
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
   const start = (safePage - 1) * safeLimit;
   const query = { deletedAt: null };
+  const zoneUsers = await userZoneFilterFromQuery(zoneId, Zone, 'geometry');
+  if (zoneUsers) query.$and = [zoneUsers];
   const normalizedSearch = String(search || '').trim();
 
   if (normalizedSearch) {

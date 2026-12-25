@@ -24,6 +24,7 @@ export const adminService = {
     if (String(search || '').trim()) {
       params.set('search', String(search).trim());
     }
+    if (filters?.zoneId) params.set('zoneId', filters.zoneId);
     return api.get(`/admin/users?${params.toString()}`);
   },
   

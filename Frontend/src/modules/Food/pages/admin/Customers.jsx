@@ -44,6 +44,7 @@ import {
   exportCustomersToPDF,
 } from "@food/components/admin/customers/customersExportUtils"
 import { adminAPI } from "@food/api"
+import { getZonesCached } from "@food/utils/adminRestaurantCache"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@food/components/ui/dialog"
 import { extractPagination } from "@food/utils/pagination"
@@ -72,6 +73,9 @@ export default function Customers() {
   const userIdFromUrl = searchParams.get("userId")
 
   const [searchQuery, setSearchQuery] = useState("")
+  const [zoneId, setZoneId] = useState("")
+  const [zones, setZones] = useState([])
+  useEffect(() => { getZonesCached().then((z) => setZones(Array.isArray(z) ? z : [])).catch(() => {}) }, [])
   const [debouncedSearch, setDebouncedSearch] = useState("")
   const [customers, setCustomers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -105,6 +109,7 @@ export default function Customers() {
         limit: PAGE_SIZE,
         page: currentPage,
         ...(debouncedSearch && { search: debouncedSearch }),
+        ...(zoneId && { zoneId }),
         ...(appliedFilters.status && { status: appliedFilters.status }),
         ...(appliedFilters.codStatus && { codStatus: appliedFilters.codStatus }),
         ...(appliedFilters.joiningDate && { joiningDate: appliedFilters.joiningDate }),
@@ -141,7 +146,7 @@ export default function Customers() {
     } finally {
       setLoading(false)
     }
-  }, [currentPage, debouncedSearch, appliedFilters])
+  }, [currentPage, debouncedSearch, appliedFilters, zoneId])
 
   useEffect(() => {
     fetchCustomers()
@@ -507,6 +512,14 @@ export default function Customers() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
               />
+            </div>
+
+            <div className="max-w-xs">
+              <label className="block text-xs font-medium text-slate-500 mb-1.5">Zone</label>
+              <select value={zoneId} onChange={(e) => { setZoneId(e.target.value); setCurrentPage(1) }} className="w-full px-3 py-2.5 text-sm rounded-lg border border-slate-200 bg-white">
+  <option value="">All zones</option>
+  {zones.map((z) => (<option key={z._id || z.id} value={z._id || z.id}>{z.name || z.zoneName || z.zone_name}</option>))}
+</select>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
