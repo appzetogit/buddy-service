@@ -93,6 +93,7 @@ export default function Banners() {
         <div>
           <h1 className="ds-h1">Banners</h1>
           <p className="ds-description mt-1">Banners shown at the top of the customer Marketplace home page, in this order.</p>
+          <p className="text-xs font-bold text-slate-500 mt-1">Best size: 1200 × 450 px (landscape, 8:3), JPG/PNG/WebP. Keep text in the middle; the edges can be cropped on small phones.</p>
         </div>
         <div className="flex items-center gap-2">
           <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => addFiles(e.target.files)} />
@@ -117,7 +118,7 @@ export default function Banners() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((b, i) => (
               <div key={`${b.imageUrl}-${i}`} className="rounded-xl border border-slate-200 overflow-hidden bg-white">
-                <img src={resolveQuickImageUrl(b.imageUrl)} alt={`Banner ${i + 1}`} className="w-full h-36 object-cover bg-slate-100" />
+                <img src={resolveQuickImageUrl(b.imageUrl)} alt={`Banner ${i + 1}`} className="w-full aspect-[8/3] object-cover bg-slate-100" />
                 <div className="flex items-center justify-between px-3 py-2">
                   <span className="text-xs font-bold text-slate-500">#{i + 1}</span>
                   <div className="flex items-center gap-1">
