@@ -451,7 +451,8 @@ async function completeDeliveryUnlimited(orderId, partnerId, { otp = '' } = {}) 
     }
   }
   pushHistory(order, partnerId, 'picked_up', 'delivered', `Delivery completed by ${isPrimary ? 'primary' : 'second'} partner`);
-  // Handover codes are single-use.
+  // Handover codes are single-use (admin keeps seeing the used one through the archive copy).
+  if (order.deliveryOtp) order.deliveryOtpArchive = order.deliveryOtp;
   order.deliveryOtp = '';
   // Tip goes entirely to the primary rider's earning, added exactly once here (final completion only —
   // never on the earlier "waitingForPartner" leg-return above), mirroring how Food shows tip on top of

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import DeliveryPhotos from "@shared/components/DeliveryPhotos"
+import OtpSummary from "@shared/components/OtpSummary"
 import {
   Eye,
   MapPin,
@@ -358,6 +359,7 @@ export default function ViewOrderDialog({ isOpen, onOpenChange, order }) {
               order.deliveryPartnerPhone ||
               full.dispatch?.deliveryPartnerId?.phone ||
               full.dispatch?.deliveryPartnerId?.phoneNumber,
+            otps: Array.isArray(full.otps) ? full.otps : order.otps,
             orderOtp: full.deliveryOtp || order.orderOtp || order.deliveryOtp,
             legHandoverOtps: Array.isArray(full.legHandoverOtps)
               ? full.legHandoverOtps
@@ -825,7 +827,9 @@ export default function ViewOrderDialog({ isOpen, onOpenChange, order }) {
                     : formatDateTime(data?.createdAt)
                 }
               />
-              {Array.isArray(data?.legHandoverOtps) && data.legHandoverOtps.length > 0 ? (
+              {Array.isArray(data?.otps) && data.otps.length > 0 ? (
+                <OtpSummary otps={data.otps} className="md:col-span-2" />
+              ) : Array.isArray(data?.legHandoverOtps) && data.legHandoverOtps.length > 0 ? (
                 <div className="md:col-span-2 space-y-2">
                   <p className="text-[11px] font-semibold text-orange-600 uppercase tracking-wider flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />

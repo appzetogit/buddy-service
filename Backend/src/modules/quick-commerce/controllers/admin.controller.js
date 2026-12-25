@@ -1,3 +1,4 @@
+import { buildAdminOtps } from '../../common/utils/adminOtps.js';
 import { customerCity } from '../../../utils/customerCity.js';
 import { canHideOrder, hideOrder } from '../../../core/admin/hideOrder.js';
 import { adminCancelQuickOrder } from '../services/quickOrderFlows.service.js';
@@ -2473,7 +2474,10 @@ export const getAdminOrderById = async (req, res) => {
     ],
   };
 
-  const order = await QuickOrder.findOne(query).populate('userId', 'name phone email').lean();
+  const order = await QuickOrder.findOne(query)
+    .populate('userId', 'name phone email')
+    .select('+pickupOtp +deliveryOtp +deliveryOtpArchive')
+    .lean();
   if (!order) {
     return res.status(404).json({ success: false, message: 'Order not found' });
   }
@@ -2526,6 +2530,8 @@ export const getAdminOrderById = async (req, res) => {
     returnAttachment.returnSummary,
   );
   result.deliveryPhotos = buildDeliveryPhotos(order);
+  const onlyShop = sellerMap[sellerIds[0]];
+  result.otps = buildAdminOtps(order, { shopRole: 'seller', singleShopName: onlyShop?.shopName || onlyShop?.name || '' });
   const sharedPartnerId = order?.dispatch?.sharedPartnerId;
   if (sharedPartnerId && mongoose.isValidObjectId(String(sharedPartnerId))) {
     const sharedPartner = await FoodDeliveryPartner.findById(sharedPartnerId)

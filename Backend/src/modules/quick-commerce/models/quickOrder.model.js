@@ -710,6 +710,8 @@ const orderSchema = new mongoose.Schema(
         financialsLockedAt: { type: Date, default: null },
         /** Plain 4-digit OTP for handover; cleared after successful verify (never expose to partner in API responses). */
         deliveryOtp: { type: String, default: '', select: false },
+        /** Copy of the drop code kept after delivery (the live code is cleared) so admin can still see what was used. */
+        deliveryOtpArchive: { type: String, default: '', select: false },
         deliveryVerification: {
             type: deliveryVerificationSchema,
             default: () => ({})

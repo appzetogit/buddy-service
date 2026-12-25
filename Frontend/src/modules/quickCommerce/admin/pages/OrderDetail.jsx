@@ -5,6 +5,7 @@ import Badge from '@shared/components/ui/Badge';
 import { adminApi } from '../services/adminApi';
 import OrderDispatchPanel from '../components/OrderDispatchPanel';
 import DeliveryPhotos from '@shared/components/DeliveryPhotos';
+import OtpSummary from '@shared/components/OtpSummary';
 import {
     AlertCircle,
     Box,
@@ -701,6 +702,11 @@ export default function OrderDetail() {
                 </div>
 
                 <div className="space-y-6">
+                    {Array.isArray(order.otps) && order.otps.length > 0 ? (
+                        <Card className="border border-slate-200 shadow-sm bg-white rounded-xl p-6">
+                            <OtpSummary otps={order.otps} />
+                        </Card>
+                    ) : null}
                     <Card className="border border-slate-200 shadow-sm bg-white rounded-xl p-6">
                         <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-6 flex items-center gap-2">
                             <User className="h-4 w-4" />

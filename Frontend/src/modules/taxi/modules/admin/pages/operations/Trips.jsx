@@ -33,6 +33,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import OtpSummary from '@shared/components/OtpSummary';
 import ConfirmDeleteDialog from '@shared/components/ConfirmDeleteDialog';
 import { adminService } from '../../services/adminService';
 import { useNavigate } from '@taxi/shared/router';
@@ -238,6 +239,8 @@ const TripDetailsModal = ({ trip, onClose, onTrack }) => {
                   </div>
                 </div>
               )}
+
+              {Array.isArray(trip.otps) && trip.otps.length > 0 ? <OtpSummary otps={trip.otps} /> : null}
 
               {/* Parcel Specific Banner */}
               {isParcel && (

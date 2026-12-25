@@ -5248,6 +5248,22 @@ const listAdminRides = async ({
   return buildDatabasePaginator(rides.map(serializer), page, limit, total);
 };
 
+// Every code of a trip for the admin panel: the ride/delivery OTP and the OTP of each pickup stop.
+const rideOtps = (ride) => {
+  const out = [];
+  const code = String(ride?.otp || '').trim();
+  const started = [RIDE_STATUS.ONGOING, RIDE_STATUS.COMPLETED].includes(String(ride?.status || '').toLowerCase());
+  if (code) {
+    out.push({ key: 'ride', role: 'customer', label: ride.serviceType === 'parcel' ? 'Delivery OTP' : 'Ride start OTP', code, verified: started });
+  }
+  (ride?.pickupStops || []).forEach((stop, i) => {
+    const stopCode = String(stop?.otp || '').trim();
+    if (stopCode) out.push({ key: `stop-${i}`, role: 'sender', label: `Pickup stop ${'ABC'[stop.stopIndex ?? i] || i + 1} OTP`, code: stopCode, verified: Boolean(stop.otpVerifiedAt) });
+  });
+  return out;
+};
+const withOtps = (serializer) => (ride) => ({ ...serializer(ride), otps: rideOtps(ride) });
+
 export const listOngoingRides = async (query = {}) => {
   return listAdminRides({
     query,
@@ -5255,7 +5271,7 @@ export const listOngoingRides = async (query = {}) => {
       status: { $in: [RIDE_STATUS.SEARCHING, RIDE_STATUS.ACCEPTED, RIDE_STATUS.ONGOING] },
     },
     variant: 'ongoing_rides',
-    serializer: toAdminRideRow,
+    serializer: withOtps(toAdminRideRow),
     includeParcel: true,
     includeIntercity: true,
   });
@@ -5266,7 +5282,7 @@ export const listRideRequests = async (query = {}) => {
     query,
     baseFilter: {},
     variant: 'ride_requests',
-    serializer: toAdminRideRow,
+    serializer: withOtps(toAdminRideRow),
     includeParcel: true,
     includeIntercity: true,
   });
@@ -5280,7 +5296,7 @@ export const listDeliveries = async (query = {}) => {
         serviceType: 'parcel',
       },
       variant: 'deliveries',
-      serializer: toAdminDeliveryRow,
+      serializer: withOtps(toAdminDeliveryRow),
       includeParcel: true,
     }),
     getDeliveryStats(),
