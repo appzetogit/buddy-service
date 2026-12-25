@@ -8,12 +8,13 @@ const serviceOf = (ride) => (ride.serviceType === 'parcel' ? 'parcel' : 'taxi');
  * driver pay, so it is left alone: the booking fee the customer paid is handed back to their wallet when
  * the trip completes (creditRideMembership), and the platform bears it. Never blocks a booking.
  */
-export async function applyRideMembership(ride) {
+export async function applyRideMembership(ride, extra = {}) {
   try {
     const fee = Number(ride?.pricingSnapshot?.rider_platform_fee) || 0;
-    if (!ride?.userId || fee <= 0) return;
+    const multiPickup = Number(extra.multiPickup) || 0;
+    if (!ride?.userId || (fee <= 0 && multiPickup <= 0)) return;
     const service = serviceOf(ride);
-    const m = await previewWaiver(ride.userId, service, { platformFee: fee });
+    const m = await previewWaiver(ride.userId, service, { platformFee: fee, multiPickup });
     if (!m?.total) return;
     const used = await recordUsage({
       userId: ride.userId, membershipId: m.membershipId, service,

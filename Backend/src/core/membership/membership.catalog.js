@@ -8,6 +8,7 @@ export const SERVICES = ['food', 'quick', 'taxi', 'parcel'];
 export const CHARGE_CATALOG = {
   food: [
     { key: 'delivery', label: 'Delivery fee (incl. speed / peak-hour charge)' },
+    { key: 'multiStore', label: 'Multi-restaurant / split-order delivery charge' },
     { key: 'platformFee', label: 'Platform fee' },
     { key: 'packaging', label: 'Packaging fee' },
   ],
@@ -19,8 +20,10 @@ export const CHARGE_CATALOG = {
     { key: 'packaging', label: 'Packaging fee' },
   ],
   taxi: [{ key: 'platformFee', label: 'Booking / platform fee' }],
-  // shortcut: Taxi parcel has no separate "extra pickup" charge today; add a multiPickup entry here once one exists.
-  parcel: [{ key: 'platformFee', label: 'Booking / platform fee' }],
+  parcel: [
+    { key: 'platformFee', label: 'Booking / platform fee' },
+    { key: 'multiPickup', label: 'Extra charge for multiple pickups' },
+  ],
 };
 
 export const TIERS = ['basic', 'silver', 'gold'];

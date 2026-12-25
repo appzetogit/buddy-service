@@ -11,13 +11,13 @@ Base URL: `/api/v1`. All customer calls need the normal customer `Authorization:
   "_id": "…", "name": "Buddy Gold", "tier": "gold", "description": "…",
   "price": 199, "durationValue": 1, "durationUnit": "month", "durationDays": 30,
   "benefits": {
-    "food":   { "enabled": true,  "charges": ["delivery","platformFee","packaging"], "maxOrders": 10 },
+    "food":   { "enabled": true,  "charges": ["delivery","multiStore","platformFee","packaging"], "maxOrders": 10 },
     "quick":  { "enabled": true,  "charges": ["delivery","multiStore","platformFee","handlingFee","packaging"], "maxOrders": 0 },
     "taxi":   { "enabled": true,  "charges": ["platformFee"], "maxOrders": 5 },
-    "parcel": { "enabled": false, "charges": [], "maxOrders": 0 }
+    "parcel": { "enabled": false, "charges": ["platformFee","multiPickup"], "maxOrders": 0 }
   } } ] } }
 ```
-`maxOrders: 0` = unlimited inside the plan period. Plans marked "selected customers" are only returned to those customers.
+`maxOrders: 0` = unlimited inside the plan period. Plans limited to "selected customers" or to "chosen zones" (Food / Marketplace / Taxi zones; the customer's saved address or last location must be inside) are only returned to matching customers.
 
 ## 2. My membership, remaining, history, usage log
 `GET /membership/me`
@@ -64,7 +64,7 @@ Same two fields: `pricing.membership`, `pricing.packagingWaived`. `deliveryFee`,
 The fare the app sends is NOT changed. If the plan makes the **booking / platform fee** free, the ride gets
 `ride.membership = { planName, tier, waived:{platformFee:9}, total:9, creditedAt:null }`
 (also inside the realtime ride object), and the fee is **returned to the customer's wallet when the trip completes** (`creditedAt` is then set; wallet title: "Membership: booking fee returned"). Show: *"Premium: ₹9 booking fee will be added to your wallet after the ride"*. Cancelled ride = benefit returned to the plan.
-Parcel: there is no separate "extra pickup" charge in the tariff today, so only the booking fee can be made free.
+Parcel: admin can now set an **extra charge per additional pickup** (Taxi admin > Transport ride settings > Parcel). It is already inside the quoted/booked parcel fare (`/deliveries/quote` returns `extraPickupCharge`). If the plan ticks "multiPickup", that amount is returned to the wallet after delivery together with the booking fee (`ride.membership.waived.multiPickup`).
 
 ## 5. Suggested screens
 * Profile → **Sooper Buddy Premium** (plans, buy button, current plan with "x free orders left", validity, savings).

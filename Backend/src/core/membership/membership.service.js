@@ -29,7 +29,12 @@ export async function savePlan(body = {}, id = null) {
   if (!days) throw bad('Duration must be a whole number of days, weeks or months');
   const benefits = normalizeBenefits(body.benefits);
   if (!SERVICES.some((s) => benefits[s].enabled)) throw bad('Tick at least one charge to make free');
-  const audience = body.audience === 'selected' ? 'selected' : 'all';
+  const audience = ['selected', 'zones'].includes(body.audience) ? body.audience : 'all';
+  const zoneIds = (list) => [...new Set((Array.isArray(list) ? list : []).map(String))].filter((x) => mongoose.isValidObjectId(x)).map(oid);
+  const zones = audience === 'zones'
+    ? { food: zoneIds(body.zones?.food), quick: zoneIds(body.zones?.quick), taxi: zoneIds(body.zones?.taxi) }
+    : { food: [], quick: [], taxi: [] };
+  if (audience === 'zones' && !zones.food.length && !zones.quick.length && !zones.taxi.length) throw bad('Pick at least one zone');
   const allowedUserIds = audience === 'selected'
     ? [...new Set((Array.isArray(body.allowedUserIds) ? body.allowedUserIds : []).map(String))].filter((x) => mongoose.isValidObjectId(x)).map(oid)
     : [];
@@ -38,12 +43,27 @@ export async function savePlan(body = {}, id = null) {
   const doc = {
     name, tier, price, description: String(body.description || '').trim(),
     durationValue: Math.floor(Number(body.durationValue)), durationUnit: unit, durationDays: days,
-    benefits, audience, allowedUserIds, isActive: body.isActive !== false, sortOrder: Number(body.sortOrder) || 0,
+    benefits, audience, allowedUserIds, zones, isActive: body.isActive !== false, sortOrder: Number(body.sortOrder) || 0,
   };
   if (!id) return MembershipPlan.create(doc);
   const updated = await MembershipPlan.findByIdAndUpdate(id, { $set: doc }, { new: true });
   if (!updated) throw bad('Plan not found', 404);
   return updated;
+}
+
+export async function listZonesAdmin() {
+  const [{ FoodZone }, { QuickZone }, { Zone }] = await Promise.all([
+    import('../../modules/food/admin/models/zone.model.js'),
+    import('../../modules/quick-commerce/models/quick_zone.model.js'),
+    import('../../modules/taxi/driver/models/Zone.js'),
+  ]);
+  const shape = (rows) => rows.map((z) => ({ id: String(z._id), name: z.name || z.zoneName || z.zone_name || 'Zone' })).sort((a, b) => a.name.localeCompare(b.name));
+  const [food, quick, taxi] = await Promise.all([
+    FoodZone.find({}).select('name zoneName').lean(),
+    QuickZone.find({}).select('name zoneName').lean(),
+    Zone.find({}).select('name').lean(),
+  ]);
+  return { food: shape(food), quick: shape(quick), taxi: shape(taxi) };
 }
 
 export const listPlansAdmin = () => MembershipPlan.find({}).sort({ sortOrder: 1, price: 1 }).lean();
@@ -68,12 +88,38 @@ export async function getActiveMembership(userId) {
   return UserMembership.findOne({ userId: oid(userId), status: 'active', expiresAt: { $gt: now } }).lean();
 }
 
+/** True when the customer lives in any zone the plan was limited to (saved address or last location inside the area). */
+async function userInPlanZones(userId, zones = {}) {
+  const [{ FoodZone }, { QuickZone }, { Zone }, { FoodUser }] = await Promise.all([
+    import('../../modules/food/admin/models/zone.model.js'),
+    import('../../modules/quick-commerce/models/quick_zone.model.js'),
+    import('../../modules/taxi/driver/models/Zone.js'),
+    import('../users/user.model.js'),
+  ]);
+  const { userInZoneFilter } = await import('../../utils/userZoneFilter.js');
+  const lists = [[FoodZone, zones.food, 'coordinates'], [QuickZone, zones.quick, 'coordinates'], [Zone, zones.taxi, 'geometry']];
+  const filters = [];
+  for (const [Model, ids, field] of lists) {
+    if (!ids?.length) continue;
+    const docs = await Model.find({ _id: { $in: ids } }).select(field).lean();
+    docs.forEach((z) => filters.push(userInZoneFilter(z)));
+  }
+  if (!filters.length) return false;
+  return Boolean(await FoodUser.exists({ _id: oid(userId), $or: filters }));
+}
+
+async function canSeePlan(plan, userId) {
+  if (plan.audience === 'selected') return (plan.allowedUserIds || []).some((id) => String(id) === String(userId));
+  if (plan.audience === 'zones') return userInZoneFilterSafe(userId, plan.zones);
+  return true;
+}
+const userInZoneFilterSafe = (userId, zones) => userInPlanZones(userId, zones).catch(() => false);
+
 export async function listPlansForUser(userId) {
-  const plans = await MembershipPlan.find({
-    isActive: true,
-    $or: [{ audience: 'all' }, { audience: 'selected', allowedUserIds: oid(userId) }],
-  }).sort({ sortOrder: 1, price: 1 }).select('-allowedUserIds').lean();
-  return plans;
+  const plans = await MembershipPlan.find({ isActive: true }).sort({ sortOrder: 1, price: 1 }).lean();
+  const visible = [];
+  for (const p of plans) if (await canSeePlan(p, userId)) visible.push(p);
+  return visible.map(({ allowedUserIds, zones, ...rest }) => rest);
 }
 
 const remainingOf = (m) => Object.fromEntries(SERVICES.map((s) => {
@@ -97,11 +143,8 @@ export async function getMyMembership(userId) {
 
 export async function createPurchase(userId, planId) {
   if (!mongoose.isValidObjectId(String(planId || ''))) throw bad('Invalid plan');
-  const plan = await MembershipPlan.findOne({
-    _id: planId, isActive: true,
-    $or: [{ audience: 'all' }, { audience: 'selected', allowedUserIds: oid(userId) }],
-  }).lean();
-  if (!plan) throw bad('This plan is not available', 404);
+  const plan = await MembershipPlan.findOne({ _id: planId, isActive: true }).lean();
+  if (!plan || !(await canSeePlan(plan, userId))) throw bad('This plan is not available', 404);
   if (await getActiveMembership(userId)) throw bad('You already have an active membership. Buy again after it ends.', 409);
 
   const amountPaise = Math.round(plan.price * 100);
@@ -257,6 +300,26 @@ export async function getMembershipAdmin(id) {
     MembershipUsage.find({ membershipId: m._id }).sort({ createdAt: -1 }).limit(300).lean(),
   ]);
   return { ...m, user, remaining: remainingOf(m), usageLogs: logs };
+}
+
+/** Dashboard figures for a date range: money received for plans, and charges made free (borne by the platform). */
+export async function membershipTotals(range = null) {
+  try {
+    const within = (path) => {
+      const m = {};
+      if (range?.start) m.$gte = new Date(range.start);
+      if (range?.end) m.$lte = new Date(range.end);
+      return Object.keys(m).length ? { [path]: m } : {};
+    };
+    const [rev, used] = await Promise.all([
+      UserMembership.aggregate([{ $match: { status: { $in: ['active', 'expired'] }, ...within('payment.paidAt') } }, { $group: { _id: null, a: { $sum: '$payment.amount' }, n: { $sum: 1 } } }]),
+      MembershipUsage.aggregate([{ $match: { status: 'used', ...within('createdAt') } }, { $group: { _id: null, a: { $sum: '$totalSaved' } } }]),
+    ]);
+    return { revenue: round2(rev[0]?.a || 0), sold: rev[0]?.n || 0, freeGiven: round2(used[0]?.a || 0) };
+  } catch (err) {
+    logger.warn(`[Membership] dashboard totals failed: ${err.message}`);
+    return { revenue: 0, sold: 0, freeGiven: 0 };
+  }
 }
 
 export async function statsAdmin() {

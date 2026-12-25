@@ -54,3 +54,7 @@ test('savePlan refuses bad plans before touching the database', async () => {
   await assert.rejects(savePlan({ ...okBody(), benefits: {} }), /at least one charge/);
   await assert.rejects(savePlan({ ...okBody(), audience: 'selected', allowedUserIds: [] }), /Pick at least one customer/);
 });
+
+test('zone plan needs at least one zone', async () => {
+  await assert.rejects(savePlan({ ...okBody(), audience: 'zones', zones: {} }), /at least one zone/);
+});

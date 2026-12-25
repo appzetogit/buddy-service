@@ -958,6 +958,7 @@ export const createRideRecord = async ({
   pickupAddress,
   dropAddress,
   fare,
+  extraPickupCharge = 0, // parcel only: already inside `fare`; kept so a membership can return it
   estimatedDistanceMeters,
   estimatedDurationMinutes,
   vehicleTypeId,
@@ -1339,7 +1340,7 @@ export const createRideRecord = async ({
 
     if (!reservation) user.currentRideId = ride._id;
     await user.save();
-    await applyRideMembership(ride);
+    await applyRideMembership(ride, { multiPickup: extraPickupCharge });
     await syncDeliveryWithRide(ride);
 
     return ride;
@@ -1420,7 +1421,7 @@ export const createRideRecord = async ({
       });
 
       await session.commitTransaction();
-      await applyRideMembership(rideDoc);
+      await applyRideMembership(rideDoc, { multiPickup: extraPickupCharge });
       await syncDeliveryWithRide(rideDoc);
       return rideDoc;
     } catch (error) {

@@ -58,6 +58,8 @@ export const createDefaultBusinessSettings = () => ({
   },
   transport_ride: {
     trip_dispatch_type: '1',
+    // Parcel: extra charge (Rs) for each pickup stop after the first. 0 = no charge.
+    parcel_extra_pickup_charge: '0',
     maximum_time_for_accept_reject_bidding_ride: '60',
     maximum_time_for_find_drivers_for_bitting_ride: '300',
     maximum_time_for_find_drivers_for_regular_ride: '300',

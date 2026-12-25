@@ -14,9 +14,15 @@ const planSchema = new mongoose.Schema(
     durationUnit: { type: String, enum: ['day', 'week', 'month'], required: true },
     durationDays: { type: Number, required: true, min: 1 },
     benefits: benefitsShape,
-    // 'all' = every customer sees it; 'selected' = only allowedUserIds
-    audience: { type: String, enum: ['all', 'selected'], default: 'all' },
+    // 'all' = every customer; 'selected' = only allowedUserIds; 'zones' = customers living in the chosen zones
+    audience: { type: String, enum: ['all', 'selected', 'zones'], default: 'all' },
     allowedUserIds: [{ type: mongoose.Schema.Types.ObjectId }],
+    zones: {
+      food: [{ type: mongoose.Schema.Types.ObjectId }],
+      quick: [{ type: mongoose.Schema.Types.ObjectId }],
+      taxi: [{ type: mongoose.Schema.Types.ObjectId }],
+      _id: false,
+    },
     isActive: { type: Boolean, default: true },
     sortOrder: { type: Number, default: 0 },
   },

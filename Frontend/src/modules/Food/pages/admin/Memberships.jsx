@@ -14,55 +14,97 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractio
 const errorOf = (e, f) => e?.response?.data?.message || e?.message || f
 const day = (d) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-")
 const emptyBenefits = () => Object.fromEntries(SERVICES.map((s) => [s.key, { enabled: false, charges: [], maxOrders: 0 }]))
-const emptyPlan = () => ({ name: "", tier: "basic", price: "", durationValue: 1, durationUnit: "month", description: "", audience: "all", allowedUserIds: [], isActive: true, benefits: emptyBenefits() })
+const emptyPlan = () => ({ zones: { food: [], quick: [], taxi: [] }, name: "", tier: "basic", price: "", durationValue: 1, durationUnit: "month", description: "", audience: "all", allowedUserIds: [], isActive: true, benefits: emptyBenefits() })
 const durationText = (p) => `${p.durationValue} ${p.durationUnit}${p.durationValue > 1 ? "s" : ""}`
 
+const PAGE = 30
+
+/** Customer list with tick boxes: search, scroll, "select all shown", load more. */
 function CustomerPicker({ selected, onChange }) {
   const [q, setQ] = useState("")
-  const [found, setFound] = useState([])
+  const [rows, setRows] = useState([])
+  const [page, setPage] = useState(1)
+  const [more, setMore] = useState(false)
+  const [loading, setLoading] = useState(false)
   const [names, setNames] = useState({})
+  const idOf = (c) => String(c._id || c.id)
+
+  const load = useCallback(async (pg, term, append) => {
+    setLoading(true)
+    try {
+      const res = await adminAPI.getCustomers({ search: term || undefined, limit: PAGE, page: pg })
+      const d = res?.data?.data || res?.data
+      const list = d?.customers || d?.users || []
+      setRows((prev) => (append ? [...prev, ...list] : list))
+      setMore(list.length >= PAGE)
+      setNames((n) => ({ ...n, ...Object.fromEntries(list.map((c) => [idOf(c), `${c.name || "Customer"} ${c.phone || ""}`])) }))
+    } catch { if (!append) setRows([]) } finally { setLoading(false) }
+  }, [])
   useEffect(() => {
-    if (q.trim().length < 2) return setFound([])
-    const t = setTimeout(async () => {
-      try {
-        const res = await adminAPI.getCustomers({ search: q.trim(), limit: 8, page: 1 })
-        const d = res?.data?.data || res?.data
-        setFound(d?.customers || d?.users || [])
-      } catch { setFound([]) }
-    }, 300)
+    const t = setTimeout(() => { setPage(1); load(1, q.trim(), false) }, 300)
     return () => clearTimeout(t)
-  }, [q])
-  const add = (c) => {
-    const id = String(c._id || c.id)
-    setNames((n) => ({ ...n, [id]: `${c.name || "Customer"} ${c.phone || ""}` }))
-    if (!selected.includes(id)) onChange([...selected, id])
-    setQ("")
-  }
+  }, [q, load])
+
+  const toggle = (id) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
+  const allShown = rows.length > 0 && rows.every((c) => selected.includes(idOf(c)))
+  const toggleAllShown = () => onChange(allShown ? selected.filter((id) => !rows.some((c) => idOf(c) === id)) : [...new Set([...selected, ...rows.map(idOf)])])
+
   return (
     <div className="space-y-2">
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search customer by name / phone / email" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-      {found.length > 0 && (
-        <div className="max-h-40 overflow-auto rounded-lg border border-slate-200">
-          {found.map((c) => (
-            <button type="button" key={c._id || c.id} onClick={() => add(c)} className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50">
-              {c.name || "Customer"} <span className="text-slate-500">{c.phone} {c.email}</span>
-            </button>
+      <div className="max-h-60 overflow-auto rounded-lg border border-slate-200">
+        <label className="flex items-center gap-2 border-b bg-slate-50 px-3 py-2 text-xs font-bold">
+          <input type="checkbox" checked={allShown} onChange={toggleAllShown} /> Select all shown ({rows.length}) · {selected.length} selected
+        </label>
+        {rows.map((c) => (
+          <label key={idOf(c)} className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-slate-50">
+            <input type="checkbox" checked={selected.includes(idOf(c))} onChange={() => toggle(idOf(c))} />
+            <span>{c.name || "Customer"} <span className="text-slate-500">{c.phone} {c.email}</span></span>
+          </label>
+        ))}
+        {!rows.length && !loading && <p className="p-3 text-center text-sm text-slate-400">No customers found</p>}
+        {more && <button type="button" disabled={loading} onClick={() => { const n = page + 1; setPage(n); load(n, q.trim(), true) }} className="w-full py-2 text-sm font-semibold text-blue-600">{loading ? "Loading…" : "Load more"}</button>}
+      </div>
+      {selected.length > 0 && (
+        <div className="flex max-h-24 flex-wrap gap-2 overflow-auto">
+          {selected.map((id) => (
+            <span key={id} className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+              {names[id] || `Customer …${id.slice(-5)}`}
+              <button type="button" onClick={() => toggle(id)}><X className="h-3 w-3" /></button>
+            </span>
           ))}
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
-        {selected.map((id) => (
-          <span key={id} className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-            {names[id] || `Customer …${id.slice(-5)}`}
-            <button type="button" onClick={() => onChange(selected.filter((x) => x !== id))}><X className="h-3 w-3" /></button>
-          </span>
-        ))}
-      </div>
     </div>
   )
 }
 
-function PlanForm({ initial, catalog, onClose, onSaved }) {
+/** Zones of Food, Marketplace and Taxi, each its own list; tick any number. */
+function ZonePicker({ zones, value, onChange }) {
+  const groups = [["food", "Food zones"], ["quick", "Marketplace zones"], ["taxi", "Taxi zones"]]
+  const toggle = (svc, id) => {
+    const cur = value[svc] || []
+    onChange({ ...value, [svc]: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] })
+  }
+  const setAll = (svc, on) => onChange({ ...value, [svc]: on ? (zones[svc] || []).map((z) => z.id) : [] })
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      {groups.map(([svc, label]) => (
+        <div key={svc} className="rounded-xl border border-slate-200 p-3">
+          <div className="mb-1 flex items-center justify-between"><p className="text-sm font-bold">{label}</p>
+            <span className="text-xs"><button type="button" className="text-blue-600" onClick={() => setAll(svc, true)}>All</button> · <button type="button" className="text-slate-500" onClick={() => setAll(svc, false)}>None</button></span>
+          </div>
+          {(zones[svc] || []).map((z) => (
+            <label key={z.id} className="flex items-center gap-2 py-0.5 text-sm"><input type="checkbox" checked={(value[svc] || []).includes(z.id)} onChange={() => toggle(svc, z.id)} /> {z.name}</label>
+          ))}
+          {!(zones[svc] || []).length && <p className="text-xs text-slate-400">No zones</p>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function PlanForm({ initial, catalog, zones, onClose, onSaved }) {
   const [plan, setPlan] = useState(initial)
   const [saving, setSaving] = useState(false)
   const set = (patch) => setPlan((p) => ({ ...p, ...patch }))
@@ -135,8 +177,15 @@ function PlanForm({ initial, catalog, onClose, onSaved }) {
         <div className="mt-2 flex gap-4 text-sm">
           <label className="flex items-center gap-2"><input type="radio" checked={plan.audience === "all"} onChange={() => set({ audience: "all" })} /> All customers</label>
           <label className="flex items-center gap-2"><input type="radio" checked={plan.audience === "selected"} onChange={() => set({ audience: "selected" })} /> Only selected customers</label>
+          <label className="flex items-center gap-2"><input type="radio" checked={plan.audience === "zones"} onChange={() => set({ audience: "zones" })} /> Customers of chosen zones</label>
         </div>
         {plan.audience === "selected" && <div className="mt-2"><CustomerPicker selected={plan.allowedUserIds.map(String)} onChange={(ids) => set({ allowedUserIds: ids })} /></div>}
+        {plan.audience === "zones" && (
+          <div className="mt-2">
+            <p className="mb-2 text-xs text-slate-500">A customer sees this plan if their saved address or last location is inside any ticked zone (Food, Marketplace or Taxi).</p>
+            <ZonePicker zones={zones} value={plan.zones || {}} onChange={(z) => set({ zones: z })} />
+          </div>
+        )}
 
         <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={plan.isActive} onChange={(e) => set({ isActive: e.target.checked })} /> Plan is on sale</label>
         <div className="mt-5 flex justify-end gap-2">
@@ -205,6 +254,7 @@ export default function Memberships() {
   const [tab, setTab] = useState("plans")
   const [plans, setPlans] = useState([])
   const [catalog, setCatalog] = useState({})
+  const [zones, setZones] = useState({})
   const [stats, setStats] = useState(null)
   const [members, setMembers] = useState({ items: [], total: 0 })
   const [q, setQ] = useState("")
@@ -217,6 +267,7 @@ export default function Memberships() {
       const [p, meta, s] = await Promise.all([adminAPI.getMembershipPlans(), adminAPI.getMembershipMeta(), adminAPI.getMembershipStats()])
       setPlans(p?.data?.data?.plans || [])
       setCatalog(meta?.data?.data?.catalog || {})
+      adminAPI.getMembershipZones().then((z) => setZones(z?.data?.data || {})).catch(() => {})
       setStats(s?.data?.data || null)
     } catch (e) { toast.error(errorOf(e, "Failed to load memberships")) }
   }, [])
@@ -229,7 +280,7 @@ export default function Memberships() {
   useEffect(() => { loadPlans() }, [loadPlans])
   useEffect(() => { if (tab === "members") { const t = setTimeout(loadMembers, 250); return () => clearTimeout(t) } }, [tab, loadMembers])
 
-  const openEdit = (p) => setEditing(p ? { ...p, price: p.price, benefits: { ...emptyBenefits(), ...p.benefits }, allowedUserIds: (p.allowedUserIds || []).map(String) } : emptyPlan())
+  const openEdit = (p) => setEditing(p ? { ...p, price: p.price, benefits: { ...emptyBenefits(), ...p.benefits }, allowedUserIds: (p.allowedUserIds || []).map(String), zones: { food: (p.zones?.food || []).map(String), quick: (p.zones?.quick || []).map(String), taxi: (p.zones?.taxi || []).map(String) } } : emptyPlan())
   const remove = async (p) => {
     if (!window.confirm(`Delete "${p.name}"? Plans already bought by customers stay valid.`)) return
     try { await adminAPI.deleteMembershipPlan(p._id); toast.success("Done"); loadPlans() } catch (e) { toast.error(errorOf(e, "Could not delete")) }
@@ -276,7 +327,7 @@ export default function Memberships() {
                 {SERVICES.filter((s) => p.benefits?.[s.key]?.enabled).map((s) => (
                   <p key={s.key}><b>{s.label}:</b> {p.benefits[s.key].charges.map((c) => (catalog[s.key] || []).find((x) => x.key === c)?.label || c).join(", ")} · {p.benefits[s.key].maxOrders ? `${p.benefits[s.key].maxOrders} orders` : "unlimited orders"}</p>
                 ))}
-                <p><b>Shown to:</b> {p.audience === "all" ? "All customers" : `${p.allowedUserIds?.length || 0} selected customer(s)`}</p>
+                <p><b>Shown to:</b> {p.audience === "all" ? "All customers" : p.audience === "zones" ? `Customers of ${(p.zones?.food?.length || 0) + (p.zones?.quick?.length || 0) + (p.zones?.taxi?.length || 0)} chosen zone(s)` : `${p.allowedUserIds?.length || 0} selected customer(s)`}</p>
               </div>
               <div className="mt-3 flex gap-2">
                 <button onClick={() => openEdit(p)} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold"><Pencil className="h-3 w-3" /> Edit</button>
@@ -316,7 +367,7 @@ export default function Memberships() {
         </div>
       )}
 
-      {editing && <PlanForm initial={editing} catalog={catalog} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); loadPlans() }} />}
+      {editing && <PlanForm initial={editing} catalog={catalog} zones={zones} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); loadPlans() }} />}
       {detailId && <MemberDetail id={detailId} onClose={() => setDetailId(null)} />}
     </div>
   )

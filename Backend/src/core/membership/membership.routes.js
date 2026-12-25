@@ -24,6 +24,7 @@ adminRouter.get('/meta', wrap(async () => {
   const { CHARGE_CATALOG, TIERS } = await import('./membership.catalog.js');
   return { catalog: CHARGE_CATALOG, tiers: TIERS };
 }));
+adminRouter.get('/zones', wrap(() => svc.listZonesAdmin()));
 adminRouter.get('/stats', wrap(() => svc.statsAdmin()));
 adminRouter.get('/plans', wrap(async () => ({ plans: await svc.listPlansAdmin() })));
 adminRouter.post('/plans', wrap((req) => svc.savePlan(req.body)));

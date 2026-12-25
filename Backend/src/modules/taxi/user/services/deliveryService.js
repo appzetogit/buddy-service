@@ -7,6 +7,7 @@ import { findZoneByPickup } from '../../services/matchingService.js';
 import { Delivery } from '../models/Delivery.js';
 import { Ride } from '../models/Ride.js';
 import { resolveDeliveryTariff } from '../../services/deliveryTariffService.js';
+import { getTransportRideSettings } from '../../services/transportSettingsService.js';
 import { resolveRouteCached } from '../../services/routeService.js';
 import {
   createRideRecord,
@@ -248,7 +249,14 @@ const resolveDeliveryDistance = async (pickupCoords, dropCoords, waypointCoords 
 
 /// The fare for one parcel: the tariff for the zone it is picked up in, over
 /// the distance resolveDeliveryDistance found.
-const computeDeliveryFareBreakdown = ({ tariff = {}, distanceKm: tripKm = 0 }) => {
+/// Admin's charge for each pickup stop after the first (Taxi settings > Transport ride). 0 when unset.
+const loadExtraPickupFee = async () => {
+  const settings = await getTransportRideSettings().catch(() => null);
+  const fee = Number(settings?.parcel_extra_pickup_charge);
+  return Number.isFinite(fee) && fee > 0 ? fee : 0;
+};
+
+const computeDeliveryFareBreakdown = ({ tariff = {}, distanceKm: tripKm = 0, extraPickups = 0, extraPickupFee = 0 }) => {
   // Reported by both branches — priced and unpriced — since the quote screen
   // shows the distance even when the vehicle has no fare configured.
   const distanceKm = Math.max(0, Number(tripKm) || 0);
@@ -271,10 +279,12 @@ const computeDeliveryFareBreakdown = ({ tariff = {}, distanceKm: tripKm = 0 }) =
   const extraDistanceKm = Math.max(distanceKm - baseDistance, 0);
   const subtotal = basePrice + extraDistanceKm * distancePrice;
   const serviceTaxAmount = (subtotal * serviceTaxPercentage) / 100;
+  const extraPickupCharge = roundCurrency(Math.max(0, Number(extraPickups) || 0) * Math.max(0, Number(extraPickupFee) || 0));
 
   return {
     // Whole rupees, same as the booked fare (createRideRecord rounds it).
-    total: Math.round(subtotal + serviceTaxAmount),
+    total: Math.round(subtotal + serviceTaxAmount + extraPickupCharge),
+    extraPickupCharge,
     subtotal: roundCurrency(subtotal),
     serviceTaxPercentage: roundCurrency(serviceTaxPercentage),
     serviceTaxAmount: roundCurrency(serviceTaxAmount),
@@ -336,11 +346,12 @@ export const createDeliveryRecord = async ({
   if (kg != null && maxKg > 0 && kg > maxKg) {
     throw new ApiError(400, `${vehicle.name || 'This vehicle'} carries up to ${maxKg} kg. Please choose a bigger vehicle.`, { code: 'PARCEL_TOO_HEAVY' });
   }
-  const [tariff, distance] = await Promise.all([
+  const [tariff, distance, extraPickupFee] = await Promise.all([
     resolveDeliveryTariff({ vehicle, zone: pricingZone }),
     resolveDeliveryDistance(pickupCoords, dropCoords, waypointCoords),
+    loadExtraPickupFee(),
   ]);
-  const fareBreakdown = computeDeliveryFareBreakdown({ tariff, distanceKm: distance.distanceKm });
+  const fareBreakdown = computeDeliveryFareBreakdown({ tariff, distanceKm: distance.distanceKm, extraPickups: waypointCoords.length, extraPickupFee });
 
   // The server's price is the only one a parcel books at. This used to fall
   // back to whatever `fare` the app sent whenever the server could not price
@@ -356,6 +367,7 @@ export const createDeliveryRecord = async ({
     pickupAddress: resolvedPickupAddress,
     dropAddress,
     fare: fareBreakdown.total,
+    extraPickupCharge: fareBreakdown.extraPickupCharge || 0,
     // A fallback only: createRideRecord routes the trip itself and prefers its
     // own figures, but if that lookup fails the ride still records these.
     estimatedDistanceMeters: distance.source === 'road'
@@ -445,11 +457,12 @@ export const getDeliveryQuote = async ({ vehicleTypeId, pickup, drop, parcel, pi
     throw new ApiError(404, 'Vehicle type not found');
   }
 
-  const [tariff, distance] = await Promise.all([
+  const [tariff, distance, extraPickupFee] = await Promise.all([
     resolveDeliveryTariff({ vehicle, zone: pricingZone }),
     resolveDeliveryDistance(pickupCoords, dropCoords, waypointCoords),
+    loadExtraPickupFee(),
   ]);
-  const fareBreakdown = computeDeliveryFareBreakdown({ tariff, distanceKm: distance.distanceKm });
+  const fareBreakdown = computeDeliveryFareBreakdown({ tariff, distanceKm: distance.distanceKm, extraPickups: waypointCoords.length, extraPickupFee });
 
   return {
     vehicleTypeId: String(vehicleTypeId),

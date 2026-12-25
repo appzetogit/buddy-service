@@ -943,6 +943,7 @@ export const adminAPI = {
   getGigEarnings: (params = {}) => apiClient.get("/gigs/admin/earnings", { params, contextModule: "admin" }),
   getCodSettings: () => apiClient.get("/common/admin/cod-settings", { contextModule: "admin" }),
   // Premium membership (plans, buyers, payments, usage)
+  getMembershipZones: () => apiClient.get("/membership/admin/zones", { contextModule: "admin" }),
   getMembershipMeta: () => apiClient.get("/membership/admin/meta", { contextModule: "admin" }),
   getMembershipStats: () => apiClient.get("/membership/admin/stats", { contextModule: "admin" }),
   getMembershipPlans: () => apiClient.get("/membership/admin/plans", { contextModule: "admin" }),

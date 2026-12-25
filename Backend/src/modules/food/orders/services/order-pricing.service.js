@@ -697,11 +697,14 @@ export async function calculateOrderPricing(userId, dto) {
   let membership = null;
   let packagingWaived = 0;
   {
-    const m = await previewWaiver(userId, 'food', { delivery: Math.max(0, deliveryFee - deliveryDiscount), platformFee, packaging: packagingFee });
+    const deliveryLeft = Math.max(0, deliveryFee - deliveryDiscount);
+    const surcharge = Math.min(deliveryLeft, customerSurcharge);
+    const m = await previewWaiver(userId, 'food', { delivery: deliveryLeft - surcharge, multiStore: surcharge, platformFee, packaging: packagingFee });
     if (m) {
-      if (m.waived.delivery) {
-        deliveryDiscount += m.waived.delivery;
-        platformSubsidy += m.waived.delivery;
+      const deliveryWaivedByPlan = (m.waived.delivery || 0) + (m.waived.multiStore || 0);
+      if (deliveryWaivedByPlan) {
+        deliveryDiscount += deliveryWaivedByPlan;
+        platformSubsidy += deliveryWaivedByPlan;
       }
       if (m.waived.platformFee) platformFee = Math.max(0, platformFee - m.waived.platformFee);
       // Restaurant still gets its packaging (settlement reads packagingFee); only the customer's bill drops.

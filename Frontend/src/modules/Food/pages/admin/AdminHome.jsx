@@ -166,6 +166,9 @@ export default function AdminHome() {
 
   const activityFeed = dashboardData?.liveSignals || []
   const gigPayoutsTotal = dashboardData?.gigPayouts?.total || 0
+  const membershipRevenue = dashboardData?.membership?.revenue || 0
+  const membershipSold = dashboardData?.membership?.sold || 0
+  const membershipFree = dashboardData?.membership?.freeGiven || 0
   const totalRevenueHelper = [
     `Comm: ${formatCurrency(commissionTotal)}`,
     `Platform: ${formatCurrency(platformFeeTotal)}`,
@@ -295,6 +298,14 @@ export default function AdminHome() {
               icon={<IndianRupee className="h-5 w-5 text-rose-600" />}
               accent="bg-rose-200/40"
               path="/admin/food/gigs/bookings"
+            />
+            <MetricCard
+              title="Premium Membership"
+              value={formatCurrency(membershipRevenue, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              helper={`${membershipSold} plan(s) sold, added to Platform Total. Free charges given: ${formatCurrency(membershipFree)}`}
+              icon={<IndianRupee className="h-5 w-5 text-amber-600" />}
+              accent="bg-amber-200/40"
+              path="/admin/food/memberships"
             />
             <MetricCard
               title="Total restaurants"

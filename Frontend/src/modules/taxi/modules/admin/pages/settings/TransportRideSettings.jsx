@@ -211,6 +211,24 @@ const TransportRideSettings = () => {
                 </div>
              </div>
 
+             <div className="mt-10 pt-8 border-t border-slate-200">
+                <h4 className="text-sm font-bold text-gray-700 uppercase tracking-tight mb-1">Parcel</h4>
+                <p className="text-sm text-gray-500 mb-6">
+                   Charged to the customer for every pickup stop after the first (a parcel can have up to 3 pickups).
+                   Leave 0 for no extra charge. A Premium membership can make this free.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
+                   <InputField
+                      label="Extra charge per additional pickup (₹)"
+                      name="parcel_extra_pickup_charge"
+                      value={settings.parcel_extra_pickup_charge}
+                      onChange={handleChange}
+                      type="number"
+                      placeholder="0"
+                   />
+                </div>
+             </div>
+
              <div className="mt-10 flex justify-end pt-6 border-t border-slate-200">
                 <button 
                   onClick={handleUpdate}

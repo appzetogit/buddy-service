@@ -19,6 +19,7 @@ import { DeliverySupportTicket } from '../../delivery/models/supportTicket.model
 import { FoodZone } from '../models/zone.model.js';
 import { userZoneFilterFromQuery } from '../../../../utils/userZoneFilter.js';
 import { gigPayoutTotal } from '../../../common/gigs/gig.service.js';
+import { membershipTotals } from '../../../../core/membership/membership.service.js';
 import { FoodOfferBanner } from '../models/offerBanner.model.js';
 import { FoodOrderRejectionReason } from '../models/orderRejectionReason.model.js';
 import { FoodCategory } from '../models/category.model.js';
@@ -800,6 +801,8 @@ export async function getDashboardStats(query = {}) {
 
     const now = new Date();
     const gigPayoutsFood = zoneRestricted ? 0 : await gigPayoutTotal('food', periodRange);
+    // Premium membership money (not tied to a zone, like gig payouts).
+    const membershipMoney = zoneRestricted ? { revenue: 0, sold: 0, freeGiven: 0 } : await membershipTotals(periodRange);
     const monthlyMap = new Map(
         (monthlyAgg || []).map((row) => {
             const key = `${row._id?.year}-${row._id?.month}`;
@@ -837,8 +840,10 @@ export async function getDashboardStats(query = {}) {
         deliveryFee: { total: Number(totals.deliveryFeeTotal || 0) },
         gst: { total: Number(totals.gstTotal || 0) },
         // Gig extras paid to riders on Food orders come out of the admin earning (the gig payouts have no zone, so a zone view leaves them out).
-        totalAdminEarnings: Number(totals.adminNetProfit || 0) + Number(totals.gstTotal || 0) - gigPayoutsFood,
+        // Membership plan sales are platform income; the charges it made free are already inside the order figures.
+        totalAdminEarnings: Number(totals.adminNetProfit || 0) + Number(totals.gstTotal || 0) - gigPayoutsFood + membershipMoney.revenue,
         gigPayouts: { total: gigPayoutsFood },
+        membership: membershipMoney,
         deliveryProfit: Number(totals.adminNetProfit || 0) - Number(totals.commissionTotal || 0) - Number(totals.platformFeeTotal || 0),
         platformSubsidy: { total: Number(totals.platformSubsidyTotal || 0) },
         riderPayout: { total: Number(totals.riderPayoutTotal || 0) },
