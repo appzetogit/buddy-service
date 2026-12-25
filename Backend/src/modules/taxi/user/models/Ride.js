@@ -476,6 +476,8 @@ const rideSchema = new mongoose.Schema(
     },
     // Removed from the admin trip lists by an admin. The ride itself is kept,
     // so earnings, wallet history and reports still add up.
+    /** Set once when the "late ride" alert has been sent (core/lateOrderAlerts.service.js). */
+    lateAlertedAt: { type: Date, default: null },
     adminDeletedAt: {
       type: Date,
       default: null,

@@ -115,6 +115,14 @@ const startServer = async () => {
             logger.error(`Taxi module failed to start (Food / Quick Commerce unaffected): ${err.message}`);
         }
 
+        // Late Food / QC / Taxi orders: one alert to admin (+ restaurant / seller). Isolated like the others.
+        try {
+            const { startLateOrderAlerts } = await import('./src/core/lateOrderAlerts.service.js');
+            startLateOrderAlerts();
+        } catch (err) {
+            logger.error(`Late-order alerts failed to start (orders unaffected): ${err.message}`);
+        }
+
         if (config.redisEnabled) {
             await connectRedis();
         }

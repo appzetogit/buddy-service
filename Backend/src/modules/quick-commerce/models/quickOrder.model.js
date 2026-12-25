@@ -595,6 +595,8 @@ const orderSchema = new mongoose.Schema(
         },
         // Removed from the admin order lists only; see core/admin/hideOrder.js.
         adminDeletedAt: { type: Date, default: null },
+        /** Set once when the "late order" alert has been sent (core/lateOrderAlerts.service.js). */
+        lateAlertedAt: { type: Date, default: null },
         adminDeletedBy: { type: String },
         orderStatus: {
             type: String,
