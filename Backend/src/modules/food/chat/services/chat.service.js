@@ -6,6 +6,7 @@ import { QuickOrder } from '../../../quick-commerce/models/order.model.js';
 import { Ride } from '../../../taxi/user/models/Ride.js';
 import { resolvePartnerFromAccountId } from '../../../taxi/shared/partner.js';
 import { ValidationError, ForbiddenError, NotFoundError } from '../../../../core/auth/errors.js';
+import { extractImagePublicIdFromUrl } from '../../../../services/localUpload.service.js';
 import { getIO, rooms } from '../../../../config/socket.js';
 import { notifyOwnerSafely, notifyAdminsSafely } from '../../../../core/notifications/firebase.service.js';
 
@@ -194,14 +195,19 @@ export async function listMessages(reqUser, { peerRole, peerId, orderId, convers
             id: String(m._id),
             senderToken: m.senderToken,
             text: m.text,
+            ...(m.imageUrl ? { imageUrl: m.imageUrl } : {}),
             createdAt: m.createdAt,
         })),
     };
 }
 
-export async function sendMessage(reqUser, { peerRole, peerId, orderId, text, conversationId }) {
+export async function sendMessage(reqUser, { peerRole, peerId, orderId, text, imageUrl, conversationId }) {
     const trimmed = String(text || '').trim();
-    if (!trimmed) throw new ValidationError('Message text is required');
+    const image = String(imageUrl || '').trim();
+    // Only photos uploaded to our own /uploads (POST /v1/uploads/image), never outside links.
+    if (image && !extractImagePublicIdFromUrl(image)) throw new ValidationError('Invalid image');
+    if (!trimmed && !image) throw new ValidationError('Message text is required');
+    const preview = trimmed || '📷 Photo';
 
     const myToken = myTokenFromReqUser(reqUser);
     if (conversationId && !peerRole) {
@@ -221,10 +227,11 @@ export async function sendMessage(reqUser, { peerRole, peerId, orderId, text, co
         conversationId: conversation._id,
         senderToken: myToken,
         text: trimmed,
+        imageUrl: image,
     });
 
     const peerUnreadField = unreadFieldFor(conversation, peerToken);
-    conversation.lastMessage = trimmed;
+    conversation.lastMessage = preview;
     conversation.lastAt = message.createdAt;
     conversation.lastSenderToken = myToken;
     conversation[peerUnreadField] = (conversation[peerUnreadField] || 0) + 1;
@@ -241,6 +248,7 @@ export async function sendMessage(reqUser, { peerRole, peerId, orderId, text, co
                 senderToken: myToken,
                 peerToken: myToken, // from the peer's point of view, I am their peer
                 text: trimmed,
+                ...(image ? { imageUrl: image } : {}),
                 createdAt: message.createdAt,
             };
             if (peerRoleResolved === 'ADMIN') {
@@ -262,7 +270,7 @@ export async function sendMessage(reqUser, { peerRole, peerId, orderId, text, co
         if (peerToken === 'ADMIN') {
             await notifyAdminsSafely({
                 title: 'New message',
-                body: trimmed.slice(0, 120),
+                body: preview.slice(0, 120),
                 data: { type: 'chat_message', orderId: orderId ? String(orderId) : '', peerRole: parseToken(myToken).role },
             });
         } else {
@@ -270,11 +278,12 @@ export async function sendMessage(reqUser, { peerRole, peerId, orderId, text, co
             if (target) {
                 await notifyOwnerSafely(target, {
                     title: 'New message',
-                    body: trimmed.slice(0, 120),
+                    body: preview.slice(0, 120),
                     data: {
                         type: 'chat_message',
                         orderId: orderId ? String(orderId) : '',
                         peerRole: parseToken(myToken).role,
+                        ...(image ? { imageUrl: image } : {}),
                     },
                 });
             }
@@ -285,7 +294,7 @@ export async function sendMessage(reqUser, { peerRole, peerId, orderId, text, co
 
     return {
         conversationId: String(conversation._id),
-        message: { id: String(message._id), senderToken: myToken, text: trimmed, createdAt: message.createdAt },
+        message: { id: String(message._id), senderToken: myToken, text: trimmed, ...(image ? { imageUrl: image } : {}), createdAt: message.createdAt },
     };
 }
 

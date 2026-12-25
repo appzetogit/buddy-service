@@ -33,6 +33,7 @@ export async function sendMessageController(req, res, next) {
             peerId: req.body?.peerId,
             orderId: req.body?.orderId,
             text: req.body?.text,
+            imageUrl: req.body?.imageUrl,
             conversationId: req.body?.conversationId,
         });
         return sendResponse(res, 201, 'Message sent successfully', data);
