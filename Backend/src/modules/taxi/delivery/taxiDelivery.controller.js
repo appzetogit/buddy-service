@@ -440,7 +440,7 @@ export const reachedDropController = transition(RIDE_LIVE_STATUS.ARRIVED, 'Reach
 /** Fare collected (or already paid online); the ride is settled. */
 export const completeRideController = transition(RIDE_LIVE_STATUS.COMPLETED, 'Ride completed');
 
-/** Cash/Personal-UPI trips: the driver marks the fare as received (sender at pickup, or receiver at drop). Idempotent. */
+/** Cash trips: the driver marks the fare as received (sender at pickup, or receiver at drop). Idempotent. */
 export const cashCollectedController = async (req, res) => {
   try {
     const partnerId = await resolveRider(req);
@@ -451,7 +451,11 @@ export const cashCollectedController = async (req, res) => {
     if (ride.driverPaymentCollection?.paidAt || PAID_LINK_STATUSES.has(String(ride.driverPaymentCollection?.status || ''))) {
       throw new ApiError(409, 'This trip is already paid online - no cash to collect');
     }
-    const tender = String(req.body?.collectedVia || '').trim().toLowerCase() === 'upi' ? 'upi' : 'cash';
+    // The driver's own UPI is not allowed: the fare is cash or the company Razorpay QR.
+    if (String(req.body?.collectedVia || '').trim().toLowerCase() === 'upi') {
+      throw new ApiError(400, "Own UPI is not allowed. Take cash, or show the company QR (Razorpay QR / Link).");
+    }
+    const tender = 'cash';
     const update = { collectedVia: tender };
     if (!ride.cashCollectedAt) {
       update.cashCollectedAt = new Date();
@@ -459,7 +463,7 @@ export const cashCollectedController = async (req, res) => {
     await Ride.updateOne({ _id: ride._id }, { $set: update });
     await broadcastRideProgress(req.params.rideId);
     const fresh = await loadOwnedRide(req.params.rideId, partnerId);
-    return sendResponse(res, 200, tender === 'upi' ? 'UPI payment marked as collected' : 'Cash marked as collected', {
+    return sendResponse(res, 200, 'Cash marked as collected', {
       order: await buildRideJob(fresh, { partnerId, riderPosition: await riderPositionOf(partnerId) }),
     });
   } catch (error) {
