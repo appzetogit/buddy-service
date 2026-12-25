@@ -3,6 +3,8 @@ import { FoodChatConversation } from '../models/chatConversation.model.js';
 import { FoodChatMessage } from '../models/chatMessage.model.js';
 import { FoodOrder } from '../../orders/models/order.model.js';
 import { QuickOrder } from '../../../quick-commerce/models/order.model.js';
+import { Ride } from '../../../taxi/user/models/Ride.js';
+import { resolvePartnerFromAccountId } from '../../../taxi/shared/partner.js';
 import { ValidationError, ForbiddenError, NotFoundError } from '../../../../core/auth/errors.js';
 import { getIO, rooms } from '../../../../config/socket.js';
 import { notifyOwnerSafely, notifyAdminsSafely } from '../../../../core/notifications/firebase.service.js';
@@ -39,6 +41,21 @@ async function assertOrderMembership(orderId, token) {
         order = await QuickOrder.findById(orderId)
             .select('userId dispatch.deliveryPartnerId dispatch.sharedPartnerId')
             .lean();
+    }
+    if (!order) {
+        // Taxi / parcel: the passenger (or sender) and the driver.
+        const ride = await Ride.findById(orderId).select('userId driverId').lean();
+        if (ride) {
+            const { role: rRole, id: rId } = parseToken(token);
+            let ok = false;
+            if (rRole === 'USER') ok = String(ride.userId || '') === String(rId || '');
+            else if (rRole === 'DELIVERY_PARTNER') {
+                const partner = await resolvePartnerFromAccountId(rId);
+                ok = [String(rId || ''), String(partner?._id || '')].includes(String(ride.driverId || ''));
+            }
+            if (!ok) throw new ForbiddenError('You are not a party to this order');
+            return ride;
+        }
     }
     if (!order) throw new NotFoundError('Order not found');
 

@@ -90,6 +90,8 @@ export const buildRideJob = async (ride, { riderPosition = null, partnerId = nul
     rideId: id,
     order_id: shortId(raw),
     displayOrderId: shortId(raw),
+    // The passenger / sender, so the driver can open the order chat.
+    customerId: rider._id ? String(rider._id) : (raw.userId ? String(raw.userId) : null),
     orderKind: 'taxi',
     orderType: 'taxi',
     serviceType: raw.serviceType || 'ride',
