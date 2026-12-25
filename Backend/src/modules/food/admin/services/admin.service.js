@@ -3063,12 +3063,17 @@ export async function getCategories(query) {
     if (query.isGlobal === true) {
         filter.$and = [...(filter.$and || []), { $or: GLOBAL_CATEGORY_FILTER }];
     }
+    let restaurantScopeId = null;
     if (query.restaurantId && mongoose.Types.ObjectId.isValid(String(query.restaurantId))) {
         const restaurantObjectId = new mongoose.Types.ObjectId(String(query.restaurantId));
+        restaurantScopeId = restaurantObjectId;
+        // Its own categories, plus the admin (global) categories its foods are filed under.
+        const usedGlobalIds = (await FoodItem.distinct('categoryId', { restaurantId: restaurantObjectId })).filter(Boolean);
         filter.$and = [...(filter.$and || []), {
             $or: [
                 { restaurantId: restaurantObjectId },
-                { createdByRestaurantId: restaurantObjectId }
+                { createdByRestaurantId: restaurantObjectId },
+                ...(usedGlobalIds.length ? [{ _id: { $in: usedGlobalIds }, $or: GLOBAL_CATEGORY_FILTER }] : [])
             ]
         }];
     }
@@ -3129,6 +3134,22 @@ export async function getCategories(query) {
     ]);
 
     const statsById = await backfillLegacyCategoryWorkflow(list);
+    if (restaurantScopeId) {
+        // A global category is shared by many restaurants: in this restaurant's view count only its own foods.
+        const globalIds = list.filter((c) => !c.restaurantId).map((c) => c._id);
+        if (globalIds.length) {
+            const own = await FoodItem.aggregate([
+                { $match: { restaurantId: restaurantScopeId, categoryId: { $in: globalIds } } },
+                { $group: {
+                    _id: '$categoryId',
+                    totalFoods: { $sum: 1 },
+                    vegFoods: { $sum: { $cond: [{ $eq: ['$foodType', 'Veg'] }, 1, 0] } },
+                    approvedFoods: { $sum: { $cond: [{ $eq: ['$approvalStatus', 'approved'] }, 1, 0] } },
+                } },
+            ]);
+            for (const row of own) statsById.set(String(row._id), row);
+        }
+    }
     const restaurantIds = Array.from(
         new Set(
             list
