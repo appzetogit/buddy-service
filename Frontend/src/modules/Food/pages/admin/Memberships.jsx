@@ -9,7 +9,8 @@ const SERVICES = [
   { key: "taxi", label: "Taxi" },
   { key: "parcel", label: "Parcel" },
 ]
-const TIER_HEAD = { basic: "from-slate-600 to-slate-800", silver: "from-sky-500 to-indigo-600", gold: "from-amber-400 to-orange-600" }
+const TIER_STYLE = { basic: { from: "#475569", to: "#0f172a", border: "#cbd5e1" }, silver: { from: "#0ea5e9", to: "#4f46e5", border: "#a5b4fc" }, gold: { from: "#f59e0b", to: "#ea580c", border: "#fcd34d" } }
+const TIER_HEAD_UNUSED = { basic: "from-slate-600 to-slate-800", silver: "from-sky-500 to-indigo-600", gold: "from-amber-400 to-orange-600" }
 // "Delivery fee (incl. speed / peak-hour charge)" -> "Delivery fee": the long text is for the form, not the card.
 const shortLabel = (catalog, svc, key) => ((catalog[svc] || []).find((c) => c.key === key)?.label || key).replace(/\s*\(.*?\)\s*/g, "").replace("Multi-restaurant / split-order delivery charge", "Multi-restaurant charge").replace("Multi-store / split-order delivery charge", "Multi-store charge").replace("Extra charge for multiple pickups", "Extra pickup charge")
 const TIER_TONE = { basic: "bg-slate-100 text-slate-700", silver: "bg-zinc-200 text-zinc-800", gold: "bg-amber-100 text-amber-800" }
@@ -319,51 +320,67 @@ export default function Memberships() {
       </div>
 
       {tab === "plans" && (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {plans.map((p) => {
-            const head = TIER_HEAD[p.tier] || TIER_HEAD.basic
+            const t = TIER_STYLE[p.tier] || TIER_STYLE.basic
             const zoneCount = (p.zones?.food?.length || 0) + (p.zones?.quick?.length || 0) + (p.zones?.taxi?.length || 0)
-            const shownTo = p.audience === "all" ? "All customers" : p.audience === "zones" ? `Customers of ${zoneCount} zone(s)` : `${p.allowedUserIds?.length || 0} selected customer(s)`
+            const shownTo = p.audience === "all" ? "All customers" : p.audience === "zones" ? `Customers of ${zoneCount} chosen zone(s)` : `${p.allowedUserIds?.length || 0} selected customer(s)`
+            const days = p.durationDays || 0
+            // Inline colours on purpose: the admin theme restyles stat-like cards and Tailwind colour classes.
             return (
-              <div key={p._id} className={`flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition hover:shadow-md ${p.isActive ? "border-slate-200" : "border-red-200 opacity-80"}`}>
-                <div className={`bg-gradient-to-br ${head} px-5 py-4 text-white`}>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="rounded-full bg-white/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">{p.tier}</span>
-                      <p className="mt-2 text-xl font-extrabold leading-tight">{p.name}</p>
-                    </div>
-                    {!p.isActive && <span className="rounded-md bg-red-600 px-2 py-0.5 text-xs font-bold">OFF</span>}
+              <div key={p._id} style={{ borderColor: t.border, borderWidth: 2, borderStyle: "solid", opacity: p.isActive ? 1 : 0.75 }} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm">
+                <div style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})`, color: "#fff", padding: "12px 16px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span style={{ background: "#fff", color: t.to, borderRadius: 999, padding: "2px 10px", fontSize: 10, fontWeight: 800, letterSpacing: 1.2 }}>{p.tier.toUpperCase()}</span>
+                    <span style={{ background: p.isActive ? "rgba(255,255,255,0.25)" : "#dc2626", borderRadius: 999, padding: "2px 8px", fontSize: 10, fontWeight: 700 }}>{p.isActive ? "ON SALE" : "OFF"}</span>
                   </div>
-                  <p className="mt-3 flex items-baseline gap-1">
-                    <span className="text-4xl font-extrabold">{inr(p.price)}</span>
-                    <span className="text-sm opacity-90">/ {durationText(p)}</span>
-                  </p>
-                  {p.description && <p className="mt-1 text-xs opacity-90">{p.description}</p>}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 6 }}>
+                    <p style={{ fontSize: 17, fontWeight: 800 }}>{p.name}</p>
+                    <p><span style={{ fontSize: 26, fontWeight: 800 }}>{inr(p.price)}</span> <span style={{ fontSize: 12, opacity: 0.9 }}>/ {durationText(p)}</span></p>
+                  </div>
+                  <p style={{ fontSize: 11, opacity: 0.9, marginTop: 2 }}>Valid {days} day{days === 1 ? "" : "s"} from purchase</p>
                 </div>
 
-                <div className="flex-1 space-y-3 px-5 py-4">
-                  {SERVICES.filter((s) => p.benefits?.[s.key]?.enabled).map((s) => (
-                    <div key={s.key}>
-                      <div className="mb-1.5 flex items-center justify-between">
-                        <p className="text-sm font-bold text-slate-800">{s.label}</p>
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">{p.benefits[s.key].maxOrders ? `${p.benefits[s.key].maxOrders} orders` : "Unlimited orders"}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {p.benefits[s.key].charges.map((c) => (
-                          <span key={c} className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 ring-1 ring-green-100">
-                            <Check className="h-3 w-3" />{shortLabel(catalog, s.key, c)}
-                          </span>
-                        ))}
-                      </div>
+                <div style={{ display: "flex", borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
+                  {[["Bought", p.sold || 0], ["Active now", p.activeNow || 0], ["Revenue", inr(p.revenue)]].map(([l, v]) => (
+                    <div key={l} style={{ flex: 1, padding: "5px 8px", textAlign: "center" }}>
+                      <p style={{ fontSize: 13, fontWeight: 800, color: "#0f172a" }}>{v}</p>
+                      <p style={{ fontSize: 10, color: "#64748b" }}>{l}</p>
                     </div>
                   ))}
                 </div>
 
-                <div className="border-t border-slate-100 px-5 py-3">
-                  <p className="mb-3 text-xs text-slate-500"><b className="text-slate-700">Shown to:</b> {shownTo}</p>
-                  <div className="flex gap-2">
-                    <button onClick={() => openEdit(p)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 py-2 text-sm font-semibold hover:bg-slate-50"><Pencil className="h-3.5 w-3.5" /> Edit</button>
-                    <button onClick={() => remove(p)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-200 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
+                <div className="flex-1" style={{ padding: "10px 16px", display: "grid", gap: 8 }}>
+                  {SERVICES.filter((s) => p.benefits?.[s.key]?.enabled).map((s) => {
+                    const b = p.benefits[s.key]
+                    return (
+                      <div key={s.key}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 3 }}>
+                          <span style={{ fontSize: 13, fontWeight: 800, color: "#0f172a" }}>{s.label}</span>
+                          <span style={{ fontSize: 10, fontWeight: 700, borderRadius: 6, padding: "1px 7px", background: "#eef2ff", color: "#4338ca" }}>
+                            {b.maxOrders ? `${b.maxOrders} free orders` : "Unlimited"}
+                          </span>
+                        </div>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                          {b.charges.map((c) => (
+                            <span key={c} style={{ display: "inline-flex", alignItems: "center", gap: 3, background: "#ecfdf5", color: "#047857", border: "1px solid #a7f3d0", borderRadius: 999, padding: "1px 8px", fontSize: 11, fontWeight: 600 }}>
+                              <Check style={{ width: 10, height: 10 }} />{shortLabel(catalog, s.key, c)}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  })}
+                  {SERVICES.some((s) => !p.benefits?.[s.key]?.enabled) && (
+                    <p style={{ fontSize: 11, color: "#94a3b8" }}>Not included: {SERVICES.filter((s) => !p.benefits?.[s.key]?.enabled).map((s) => s.label).join(", ")}</p>
+                  )}
+                </div>
+
+                <div style={{ borderTop: "1px solid #e2e8f0", padding: "8px 16px" }}>
+                  <p style={{ fontSize: 11, color: "#475569", marginBottom: 6 }}><b>Shown to:</b> {shownTo}</p>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button onClick={() => openEdit(p)} style={{ flex: 1, border: "1px solid #cbd5e1", borderRadius: 8, padding: "5px 0", fontSize: 13, fontWeight: 700, color: "#0f172a", background: "#fff" }}><Pencil style={{ width: 14, height: 14, display: "inline", marginRight: 6 }} />Edit</button>
+                    <button onClick={() => remove(p)} style={{ flex: 1, border: "1px solid #fecaca", borderRadius: 8, padding: "5px 0", fontSize: 13, fontWeight: 700, color: "#dc2626", background: "#fff" }}><Trash2 style={{ width: 14, height: 14, display: "inline", marginRight: 6 }} />Delete</button>
                   </div>
                 </div>
               </div>

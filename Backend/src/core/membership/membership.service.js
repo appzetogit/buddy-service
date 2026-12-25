@@ -66,7 +66,17 @@ export async function listZonesAdmin() {
   return { food: shape(food), quick: shape(quick), taxi: shape(taxi) };
 }
 
-export const listPlansAdmin = () => MembershipPlan.find({}).sort({ sortOrder: 1, price: 1 }).lean();
+export async function listPlansAdmin() {
+  const [plans, counts] = await Promise.all([
+    MembershipPlan.find({}).sort({ sortOrder: 1, price: 1 }).lean(),
+    UserMembership.aggregate([
+      { $match: { status: { $in: ['active', 'expired'] } } },
+      { $group: { _id: '$planId', sold: { $sum: 1 }, active: { $sum: { $cond: [{ $and: [{ $eq: ['$status', 'active'] }, { $gt: ['$expiresAt', new Date()] }] }, 1, 0] } }, revenue: { $sum: '$payment.amount' } } },
+    ]),
+  ]);
+  const byPlan = new Map(counts.map((c) => [String(c._id), c]));
+  return plans.map((p) => ({ ...p, sold: byPlan.get(String(p._id))?.sold || 0, activeNow: byPlan.get(String(p._id))?.active || 0, revenue: byPlan.get(String(p._id))?.revenue || 0 }));
+}
 
 export async function deletePlan(id) {
   // Plans already bought are kept (they hold their own copy); only stop selling this one.
