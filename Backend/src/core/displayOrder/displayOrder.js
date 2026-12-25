@@ -30,8 +30,8 @@ export function displayOrderHandlers(types, afterSave) {
     return {
         async list(req, res) {
             try {
-                const { Model, filter, fields, view } = pick(req.query.type, req.query.parentId);
-                const docs = await Model.find(filter).select(`${fields} displayRank`).sort({ displayRank: -1, createdAt: -1 }).limit(MAX_POSITIONS).lean();
+                const { Model, filter, fields, view, sort } = pick(req.query.type, req.query.parentId);
+                const docs = await Model.find(filter).select(`${fields} displayRank`).sort({ displayRank: -1, ...(sort || {}), createdAt: -1 }).limit(MAX_POSITIONS).lean();
                 let position = 0;
                 const items = docs.map((doc) => ({ id: String(doc._id), ...view(doc), position: doc.displayRank ? ++position : null }));
                 return res.json({ success: true, data: { items } });

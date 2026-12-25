@@ -17,6 +17,8 @@ export const foodDisplayOrder = displayOrderHandlers({
         Model: FoodCategory,
         scope: () => ({ isActive: { $ne: false }, adminDeactivated: { $ne: true }, approvalStatus: { $nin: ['pending', 'rejected'] } }),
         fields: 'name image restaurantId',
+        // Admin-made (global) categories first; there are far fewer of them than restaurant ones.
+        sort: { restaurantId: 1 },
         view: (d) => ({ name: d.name, image: url(d.image), note: d.restaurantId ? 'Restaurant category' : 'Admin category' }),
     },
     food: {
