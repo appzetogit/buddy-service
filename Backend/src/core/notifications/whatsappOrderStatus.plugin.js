@@ -24,7 +24,7 @@ import { config } from '../../config/env.js';
 // shortcut: in-process dedupe only; with several server instances a rare duplicate message is possible.
 const recent = new Map();
 
-export const whatsappOrderStatusPlugin = (schema, { statusPath, delivered, cancelled, refundPath, orderIdOf, kindOf, pushRefund = false }) => {
+export const whatsappOrderStatusPlugin = (schema, { statusPath, delivered, cancelled, refundPath, orderIdOf, kindOf, pushRefund = false, usageRef }) => {
     const eventFor = (status) =>
         delivered.includes(status) ? 'Delivered' : cancelled.includes(status) ? 'Cancelled' : null;
 
@@ -39,6 +39,12 @@ export const whatsappOrderStatusPlugin = (schema, { statusPath, delivered, cance
         const key = `${doc._id}:${event}`;
         if (recent.has(key)) return;
         recent.set(key, setTimeout(() => recent.delete(key), 600000).unref());
+        // A cancelled order gives its free membership use back (no-op when it used none).
+        if (event === 'Cancelled' && usageRef) {
+            import('../membership/membership.service.js')
+                .then(({ revertUsage }) => revertUsage(usageRef(doc), String(doc._id)))
+                .catch((error) => logger.error(`[Membership] revert failed: ${error.message}`));
+        }
         // A referred customer's first delivered order pays the friend who invited them.
         if (event === 'Delivered' && doc?.userId) {
             import('../../modules/food/user/services/userReferral.service.js')

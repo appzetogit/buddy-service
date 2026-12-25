@@ -784,6 +784,7 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
       deliveryOption: req.body?.deliveryOption,
       sellerCount: orderSellerIds.length || 1,
       interSellerKm: multiRoute?.interSellerKm || 0,
+      userId: req.user?.userId || null,
       items: items.map((item) => ({
         productId: item.productId,
         price: item.price,
@@ -801,7 +802,8 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
         Number(pricing.deliveryFee || 0) +
         Number(pricing.platformFee || 0) +
         Number(pricing.tax || 0) +
-        Number(pricing.packagingFee || packagingFee || 0) +
+        Number(pricing.packagingFee || packagingFee || 0) -
+        Number(pricing.packagingWaived || 0) +
         Number(pricing.handlingFee || 0) -
         discount,
     );
@@ -1430,6 +1432,16 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
     }
 
     const sellerOrders = sellerOrdersResults;
+
+    // Membership: this order uses one free benefit (cancelling gives it back).
+    if (order.pricing?.membership?.membershipId && order.userId) {
+      const { recordUsage } = await import('../../../core/membership/membership.service.js');
+      await recordUsage({
+        userId: order.userId, membershipId: order.pricing.membership.membershipId, service: 'quick',
+        refType: 'quick_order', refId: String(order._id), refLabel: `Order #${order.orderId}`,
+        waived: order.pricing.membership.waived,
+      }).catch((err) => logger.warn(`Membership usage not recorded for ${order.orderId}: ${err?.message || err}`));
+    }
 
     try {
       await foodTransactionService.createInitialTransaction(order);

@@ -15,6 +15,7 @@ import adminAccessRoutes from '../core/admin/adminAccess.routes.js';
 import { adminAccessGuard } from '../core/admin/adminAccess.middleware.js';
 import { gigAdminRouter, gigRiderRouter } from '../modules/common/gigs/gig.routes.js';
 import { partnerPolicyAdminRouter, partnerPolicyPublicRouter } from '../modules/common/partnerPolicy/partnerPolicy.routes.js';
+import { adminRouter as membershipAdminRouter, userRouter as membershipUserRouter } from '../core/membership/membership.routes.js';
 import { codAdminRouter, codPublicRouter } from '../modules/common/cod/cod.routes.js';
 import accountDeletionAdminRoutes from '../core/accountDeletion/accountDeletion.admin.routes.js';
 import itemReviewsAdminRoutes from '../core/ratings/orderItemReview.admin.routes.js';
@@ -122,6 +123,9 @@ router.use('/v1/common/home-config', homeConfigPublicRouter);
 router.use('/v1/common/landing-page', landingPagePublicRouter);
 router.use('/v1/common/admin/landing-page', authMiddleware, requireRoles('ADMIN'), adminAccessGuard, landingPageAdminRouter);
 router.use('/v1/common/payment-options', codPublicRouter);
+// Membership plans: customers (Food, Marketplace, Taxi share one account) and admin.
+router.use('/v1/membership/admin', authMiddleware, requireRoles('ADMIN'), adminAccessGuard, membershipAdminRouter);
+router.use('/v1/membership', authMiddleware, requireRoles('USER'), membershipUserRouter);
 router.use('/v1/common/admin/cod-settings', authMiddleware, requireRoles('ADMIN'), adminAccessGuard, codAdminRouter);
 // Deleted accounts (user / seller / restaurant / driver) for the admin.
 router.use('/v1/common/admin/account-deletions', authMiddleware, requireRoles('ADMIN'), adminAccessGuard, accountDeletionAdminRoutes);

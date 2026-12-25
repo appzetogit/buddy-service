@@ -92,6 +92,7 @@ const Notifications = lazy(() => import("@food/pages/user/Notifications"))
 
 // Wallet
 const Wallet = lazy(() => import("@food/pages/user/Wallet"))
+const MembershipPage = lazy(() => import("@shared/membership/MembershipPage"))
 
 // Complaints
 const SubmitComplaint = lazy(() => import("@food/pages/user/complaints/SubmitComplaint"))
@@ -356,6 +357,8 @@ export default function UserRouter() {
               </ProtectedRoute>
             }
           />
+
+          <Route path="membership" element={<ProtectedRoute requiredRole="user" loginPath="/user/auth/login"><MembershipPage /></ProtectedRoute>} />
 
           {/* Wallet - Protected (user auth) */}
           <Route

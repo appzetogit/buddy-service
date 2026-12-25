@@ -22,6 +22,7 @@ const CategoryProducts = lazy(() => import("./user/pages/CategoryProductsPage"))
 const ProductDetail = lazy(() => import("./user/pages/ProductDetailPage"))
 const Checkout = lazy(() => import("./user/pages/CheckoutPage"))
 const Wallet = lazy(() => import("../Food/pages/user/Wallet"))
+const MembershipPage = lazy(() => import("@shared/membership/MembershipPage"))
 const Addresses = lazy(() => import("./user/pages/AddressesPage"))
 const Search = lazy(() => import("./user/pages/SearchPage"))
 const Wishlist = lazy(() => import("./user/pages/WishlistPage"))
@@ -56,6 +57,7 @@ function QuickCommerceInnerRoutes() {
           <Route path="profile" element={<Navigate to="/food/user/profile?from=quick" replace />} />
           <Route path="profile/edit" element={<Navigate to="/food/user/profile/edit?from=quick" replace />} />
           <Route path="wallet" element={<ProtectedRoute requiredRole="user" loginPath="/user/auth/login"><Wallet /></ProtectedRoute>} />
+          <Route path="membership" element={<ProtectedRoute requiredRole="user" loginPath="/user/auth/login"><MembershipPage /></ProtectedRoute>} />
           <Route path="addresses" element={<ProtectedRoute requiredRole="user" loginPath="/user/auth/login"><Addresses /></ProtectedRoute>} />
           <Route path="wishlist" element={<ProtectedRoute requiredRole="user" loginPath="/user/auth/login"><Wishlist /></ProtectedRoute>} />
           <Route path="transactions" element={<ProtectedRoute requiredRole="user" loginPath="/user/auth/login"><Transactions /></ProtectedRoute>} />

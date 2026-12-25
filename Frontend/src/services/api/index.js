@@ -942,6 +942,15 @@ export const adminAPI = {
   getGigBookings: (params = {}) => apiClient.get("/gigs/admin/bookings", { params, contextModule: "admin" }),
   getGigEarnings: (params = {}) => apiClient.get("/gigs/admin/earnings", { params, contextModule: "admin" }),
   getCodSettings: () => apiClient.get("/common/admin/cod-settings", { contextModule: "admin" }),
+  // Premium membership (plans, buyers, payments, usage)
+  getMembershipMeta: () => apiClient.get("/membership/admin/meta", { contextModule: "admin" }),
+  getMembershipStats: () => apiClient.get("/membership/admin/stats", { contextModule: "admin" }),
+  getMembershipPlans: () => apiClient.get("/membership/admin/plans", { contextModule: "admin" }),
+  createMembershipPlan: (body) => apiClient.post("/membership/admin/plans", body, { contextModule: "admin" }),
+  updateMembershipPlan: (id, body) => apiClient.put(`/membership/admin/plans/${id}`, body, { contextModule: "admin" }),
+  deleteMembershipPlan: (id) => apiClient.delete(`/membership/admin/plans/${id}`, { contextModule: "admin" }),
+  getMembershipMembers: (params = {}) => apiClient.get("/membership/admin/members", { params, contextModule: "admin" }),
+  getMembershipMember: (id) => apiClient.get(`/membership/admin/members/${id}`, { contextModule: "admin" }),
   /** Deleted accounts (customer / seller / restaurant / driver), for the admin. */
   /** Every dish / product rating customers gave (restaurant and seller scores are built from these). */
   getItemReviews: (params = {}) => apiClient.get("/common/admin/item-reviews", { params, contextModule: "admin" }),

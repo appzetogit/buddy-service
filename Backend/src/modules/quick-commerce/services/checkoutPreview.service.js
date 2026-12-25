@@ -318,6 +318,7 @@ export async function buildQuickCheckoutPreview({
     deliveryOption,
     sellerCount,
     interSellerKm,
+    userId: idQuery?.userId || null,
     items: items.map((item) => ({
       productId: item.productId,
       price: item.price,
@@ -332,7 +333,7 @@ export async function buildQuickCheckoutPreview({
   const packaging = Number(pricing?.packagingFee || packagingFee || 0);
   const total = Math.max(
     0,
-    subtotal + deliveryFee + platformFee + tax + packaging + handlingFee - discount,
+    subtotal + deliveryFee + platformFee + tax + packaging - Number(pricing?.packagingWaived || 0) + handlingFee - discount,
   );
 
   return {

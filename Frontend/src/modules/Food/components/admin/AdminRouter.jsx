@@ -81,6 +81,7 @@ const GigBookings = lazy(() => import("@food/pages/admin/gigs/GigBookings"));
 const GigScheduled = lazy(() => import("@food/pages/admin/gigs/GigScheduled"));
 const PartnerPolicy = lazy(() => import("@food/pages/admin/PartnerPolicy"));
 const CodSettings = lazy(() => import("@food/pages/admin/CodSettings"));
+const Memberships = lazy(() => import("@food/pages/admin/Memberships"));
 const RiderCashLimit = lazy(() => import("@food/pages/admin/RiderCashLimit"));
 const CashDeposits = lazy(() => import("@food/pages/admin/CashDeposits"));
 const DeletedAccounts = lazy(() => import("@food/pages/admin/DeletedAccounts"));
@@ -276,6 +277,7 @@ export default function AdminRouter() {
             <Route path="gigs/scheduled" element={<GigScheduled />} />
             <Route path="partner-policy" element={<PartnerPolicy />} />
             <Route path="cod-settings" element={<CodSettings />} />
+            <Route path="memberships" element={<Memberships />} />
             <Route path="rider-cash-limit" element={<RiderCashLimit />} />
             <Route path="cash-deposits" element={<CashDeposits />} />
             <Route path="deleted-accounts" element={<DeletedAccounts />} />

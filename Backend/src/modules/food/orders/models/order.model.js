@@ -62,6 +62,8 @@ const pricingSchema = new mongoose.Schema(
         couponCategory: { type: String, enum: ['normal', 'free_delivery'] },
         offerId: { type: mongoose.Schema.Types.ObjectId, ref: 'FoodOffer' },
         platformSubsidy: { type: Number, default: 0, min: 0 },
+        /** Membership benefit applied to this bill (plan, waived charges). Platform bears these. */
+        membership: { type: mongoose.Schema.Types.Mixed },
         deliveryDiscount: { type: Number, default: 0, min: 0 },
         total: { type: Number, required: true, min: 0 },
         currency: { type: String, default: 'INR' },
@@ -701,6 +703,7 @@ orderSchema.plugin(whatsappOrderStatusPlugin, {
     cancelled: ['cancelled_by_user', 'rejected_by_restaurant', 'cancelled_by_restaurant', 'cancelled_by_admin'],
     refundPath: 'payment.refund.status',
     orderIdOf: (o) => o.order_id || o.orderId,
+    usageRef: () => 'food_order',
 });
 
 // Zone-restricted employees only ever see orders of their zones (no effect on any other request).

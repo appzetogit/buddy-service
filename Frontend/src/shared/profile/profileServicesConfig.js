@@ -1,5 +1,6 @@
 import {
   User,
+  Crown,
   Wallet,
   Tag,
   MapPin,
@@ -51,6 +52,7 @@ export const PROFILE_SERVICES = [
         title: "Wallets & Finances",
         items: [
           { type: "link", icon: Wallet, label: "Wallet", sub: "Balance & transactions", path: "/food/user/wallet", badgeKey: "foodWallet" },
+          { type: "link", icon: Crown, label: "Sooper Buddy Premium", sub: "Free delivery & fees, plans, usage", path: "/food/user/membership" },
         ],
       },
       {

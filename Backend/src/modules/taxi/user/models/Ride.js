@@ -476,6 +476,8 @@ const rideSchema = new mongoose.Schema(
     },
     // Removed from the admin trip lists by an admin. The ride itself is kept,
     // so earnings, wallet history and reports still add up.
+    /** Membership benefit on this ride (waived booking fee, credited to the wallet on completion). */
+    membership: { type: mongoose.Schema.Types.Mixed, default: null },
     /** Set once when the "late ride" alert has been sent (core/lateOrderAlerts.service.js). */
     lateAlertedAt: { type: Date, default: null },
     adminDeletedAt: {
@@ -827,6 +829,7 @@ rideSchema.plugin(whatsappOrderStatusPlugin, {
   cancelled: ['cancelled'],
   orderIdOf: (r) => String(r._id).slice(-6).toUpperCase(),
   kindOf: (r) => (r.serviceType === 'parcel' ? 'parcel' : 'ride'),
+  usageRef: (r) => (r.serviceType === 'parcel' ? 'taxi_parcel' : 'taxi_ride'),
 });
 
 rideSchema.plugin(zoneScopePlugin, { filter: byGeo('taxi', 'pickupLocation') });

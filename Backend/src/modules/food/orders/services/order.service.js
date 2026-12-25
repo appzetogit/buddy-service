@@ -352,6 +352,7 @@ export async function createOrder(userId, dto, options = {}) {
     discount: Number(recalculated.pricing?.discount ?? 0),
     deliveryDiscount: Number(recalculated.pricing?.deliveryDiscount ?? 0),
     platformSubsidy: Number(recalculated.pricing?.platformSubsidy ?? 0),
+    membership: recalculated.pricing?.membership?.total > 0 ? recalculated.pricing.membership : undefined,
     couponCategory: recalculated.pricing?.couponCategory || undefined,
     tip: Number(recalculated.pricing?.tip ?? 0),
     freeDeliveryThreshold: recalculated.pricing?.freeDeliveryThreshold,
@@ -906,6 +907,16 @@ export async function createOrder(userId, dto, options = {}) {
     pricing: normalizedPricing,
     payment,
   });
+
+  // Membership: count this order as one free use (cancelling the order gives it back).
+  if (normalizedPricing.membership?.membershipId) {
+    const { recordUsage } = await import('../../../../core/membership/membership.service.js');
+    await recordUsage({
+      userId, membershipId: normalizedPricing.membership.membershipId, service: 'food',
+      refType: 'food_order', refId: String(order._id), refLabel: `Order #${order.order_id || order._id}`,
+      waived: normalizedPricing.membership.waived,
+    }).catch((err) => logger.warn(`Membership usage not recorded for ${order._id}: ${err?.message || err}`));
+  }
 
   if (verifiedPrepaid && !codSplit) {
     try {

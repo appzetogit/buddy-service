@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from '@taxi/shared/router';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  User, Wallet, Bell, Shield, LogOut, ChevronRight, HelpCircle, FileText,
+  User, Crown, Wallet, Bell, Shield, LogOut, ChevronRight, HelpCircle, FileText,
   MapPin, Star, Package, Wrench, Gift, Trash2, Check,
   Settings, CreditCard, Heart, Map, MessageSquare, History, Phone, Sun, Moon
 } from 'lucide-react';
@@ -42,6 +42,7 @@ const menuSections = [
     title: 'Financial & Rewards',
     items: [
       { icon: Wallet, title: 'My Wallet', sub: 'Balance & transactions', path: '/taxi/user/wallet', bg: 'bg-green-50', color: 'text-green-600' },
+      { icon: Crown, title: 'Sooper Buddy Premium', sub: 'Free fees, plans & usage', path: '/taxi/user/membership', bg: 'bg-amber-50', color: 'text-amber-600' },
     ]
   },
   {

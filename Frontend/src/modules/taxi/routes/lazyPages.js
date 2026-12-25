@@ -13,6 +13,7 @@ export const SenderReceiverDetails = lazy(() => import('../modules/user/pages/pa
 export const Activity = lazy(() => import('../modules/user/pages/Activity'));
 export const Profile = lazy(() => import('../modules/user/pages/Profile'));
 export const Wallet = lazy(() => import('../modules/user/pages/Wallet'));
+export const MembershipPage = lazy(() => import('../../../shared/membership/MembershipPage'));
 export const ComingSoon = lazy(() => import('../modules/shared/pages/ComingSoon'));
 export const LegalPage = lazy(() => import('../modules/shared/pages/LegalPage'));
 export const SupportPage = lazy(() => import('../modules/shared/pages/SupportPage'));

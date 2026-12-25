@@ -8,6 +8,7 @@ import {
   AirportCabConfirm,
   CabHome,
   ComingSoon,
+  MembershipPage,
   DeleteAccount,
   IntercityConfirm,
   IntercityDetails,
@@ -90,6 +91,7 @@ export default function TaxiUserRoutes() {
       {/* <Route path="/user/tours" element={<ComingSoon />} /> */}
 
       <Route path="/user/wallet" element={<Wallet />} />
+      <Route path="/user/membership" element={<MembershipPage />} />
 
       <Route path="/user/profile/settings" element={<ProfileSettings />} />
       <Route path="/user/profile/payments" element={<PaymentSettings />} />

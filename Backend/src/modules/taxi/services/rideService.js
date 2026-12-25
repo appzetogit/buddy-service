@@ -27,6 +27,7 @@ import { resolveBiddingPolicy } from './biddingPolicyService.js';
 import { resolveRideRoute } from './routeService.js';
 import { computeOutstationFare } from './outstationFareService.js';
 import { driverRideFilter, driverTakesRide } from '../shared/driverRideFilters.js';
+import { applyRideMembership, creditRideMembership } from './rideMembership.js';
 import { hasCod, serializeCod, rideAmountDue } from './codAdvance.js';
 
 export const hasDriverAccepted = (ride) =>
@@ -1338,6 +1339,7 @@ export const createRideRecord = async ({
 
     if (!reservation) user.currentRideId = ride._id;
     await user.save();
+    await applyRideMembership(ride);
     await syncDeliveryWithRide(ride);
 
     return ride;
@@ -1418,6 +1420,7 @@ export const createRideRecord = async ({
       });
 
       await session.commitTransaction();
+      await applyRideMembership(rideDoc);
       await syncDeliveryWithRide(rideDoc);
       return rideDoc;
     } catch (error) {
@@ -1562,6 +1565,7 @@ export const serializeRideRealtime = (ride) => ({
   commissionAmount: ride.commissionAmount,
   driverEarnings: ride.driverEarnings,
   promo: ride.promo?.code ? ride.promo : null,
+  membership: ride.membership || null,
   pricingSnapshot: ride.pricingSnapshot
     ? {
         setPriceId: ride.pricingSnapshot.setPriceId || null,
@@ -2192,6 +2196,7 @@ export const updateRideLifecycle = async ({ rideId, driverId, nextStatus, paymen
     ]);
 
     walletUpdate = await settleCompletedRideWallet({ rideId: ride._id });
+    await creditRideMembership(ride);
     // COD that ended cheaper than its advance: the difference goes back to the wallet (the sweep retries a failure).
     if (hasCod(ride)) {
       import('./dispatchService.js')

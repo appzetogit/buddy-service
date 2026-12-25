@@ -117,6 +117,9 @@ const pricingSchema = new mongoose.Schema(
         packagingGst: { type: Number, default: 0, min: 0 },
         handlingGst: { type: Number, default: 0, min: 0 },
         packagingFee: { type: Number, default: 0, min: 0 },
+        /** Packaging the customer did not pay because of a membership (seller still gets packagingFee). */
+        packagingWaived: { type: Number, default: 0, min: 0 },
+        membership: { type: mongoose.Schema.Types.Mixed },
         deliveryFee: { type: Number, default: 0, min: 0 },
         totalDeliveryFee: { type: Number, default: 0, min: 0 },
         userDeliveryFee: { type: Number, default: 0, min: 0 },
@@ -799,6 +802,7 @@ orderSchema.plugin(whatsappOrderStatusPlugin, {
     cancelled: ['cancelled_by_user', 'cancelled_by_restaurant', 'cancelled_by_admin', 'cancelled_by_system'],
     refundPath: 'payment.refund.status',
     orderIdOf: (o) => o.orderId,
+    usageRef: () => 'quick_order',
     pushRefund: true,
 });
 

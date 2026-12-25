@@ -36,6 +36,7 @@ import {
 } from './order.helpers.js';
 import { FoodDeliveryBoySettings } from '../../admin/models/deliveryBoySettings.model.js';
 import { validateRestaurantChainForItems } from './restaurant-chain-radius.service.js';
+import { previewWaiver } from '../../../../core/membership/membership.service.js';
 import {
   assertMaxRestaurants,
   assertMultiOrderAllowed,
@@ -375,7 +376,7 @@ export async function calculateOrderPricing(userId, dto) {
 
   const defaultPackagingFee =
     feeSettings.packagingFee != null ? Number(feeSettings.packagingFee) : 0;
-  const platformFee = feeSettings.platformFee != null ? Number(feeSettings.platformFee) : 0;
+  let platformFee = feeSettings.platformFee != null ? Number(feeSettings.platformFee) : 0;
 
   const restaurantGroups = buildRestaurantGroups(items, restaurants, defaultPackagingFee);
   const foodSubtotal = restaurantGroups.reduce((sum, g) => sum + (Number(g.subtotal) || 0), 0);
@@ -692,16 +693,33 @@ export async function calculateOrderPricing(userId, dto) {
     }
   }
 
+  // Membership: the plan's ticked charges become free; the platform bears them (same books as a free-delivery coupon).
+  let membership = null;
+  let packagingWaived = 0;
+  {
+    const m = await previewWaiver(userId, 'food', { delivery: Math.max(0, deliveryFee - deliveryDiscount), platformFee, packaging: packagingFee });
+    if (m) {
+      if (m.waived.delivery) {
+        deliveryDiscount += m.waived.delivery;
+        platformSubsidy += m.waived.delivery;
+      }
+      if (m.waived.platformFee) platformFee = Math.max(0, platformFee - m.waived.platformFee);
+      // Restaurant still gets its packaging (settlement reads packagingFee); only the customer's bill drops.
+      packagingWaived = m.waived.packaging || 0;
+      membership = { membershipId: m.membershipId, planName: m.planName, tier: m.tier, waived: m.waived, total: m.total, limitReached: m.limitReached, remaining: m.remaining };
+    }
+  }
+
   const customerDeliveryFee = Math.max(0, deliveryFee - deliveryDiscount);
   // GST on delivery / platform / packaging is added on top, like the GST on food (all shown to the customer as GST).
   const feeTax = computeFeeGst(
-    { delivery: customerDeliveryFee, platform: platformFee, packaging: packagingFee },
+    { delivery: customerDeliveryFee, platform: platformFee, packaging: packagingFee - packagingWaived },
     { delivery: feeSettings.deliveryGstRate, platform: feeSettings.platformFeeGstRate, packaging: feeSettings.packagingGstRate },
   );
   const totalTax = tax + feeTax.feeGst;
   const total = Math.max(
     0,
-    foodSubtotal + packagingFee + customerDeliveryFee + platformFee + totalTax - discount + tip,
+    foodSubtotal + (packagingFee - packagingWaived) + customerDeliveryFee + platformFee + totalTax - discount + tip,
   );
 
   return {
@@ -726,6 +744,8 @@ export async function calculateOrderPricing(userId, dto) {
       platformFee,
       discount,
       platformSubsidy,
+      packagingWaived,
+      membership,
       couponCategory,
       tip,
       fulfillment: isPickup ? 'pickup' : 'delivery',

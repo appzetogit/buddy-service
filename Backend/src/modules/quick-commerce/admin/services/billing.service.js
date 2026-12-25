@@ -10,6 +10,7 @@ import {
   modeFeeModifier,
   buildSpeedQuotes,
 } from '../../../../utils/deliverySlabPricing.js';
+import { previewWaiver } from '../../../../core/membership/membership.service.js';
 import {
   getQuickDeliverySettings,
   resolveActiveQuickPeakHourSurcharge,
@@ -256,15 +257,16 @@ export async function calculateQuickPricing({
   deliveryOption = '',
   sellerCount = 1,
   interSellerKm = 0,
+  userId = null, // optional: lets an active membership make ticked charges free
 } = {}) {
   const feeSettings = await getActiveFeeSettings();
   const deliverySettings = await getQuickDeliverySettings();
   const safeSubtotal = Number(subtotal || 0);
   const safeDiscount = Math.max(0, Number(discount || 0));
   const safePackagingFee = Number(packagingFee || 0);
-  const platformFee = Number(feeSettings.platformFee || 0);
+  let platformFee = Number(feeSettings.platformFee || 0);
 
-  const handlingFee = await calculateHandlingFeeFromProducts(products);
+  let handlingFee = await calculateHandlingFeeFromProducts(products);
 
   const freeByCoupon = String(couponType || '').trim().toLowerCase() === 'free_delivery';
   // Admin's Delivery Pricing slabs (off by default) replace the distance-range fee; rider pay is unchanged.
@@ -398,9 +400,31 @@ export async function calculateQuickPricing({
     subtotal: taxableSubtotal,
   });
 
+  // Membership: ticked charges become free for this customer. Rider pay is separate (computed above),
+  // so the platform bears the waived amount. Sellers keep their packaging (pricing.packagingFee is unchanged).
+  let membership = null;
+  let packagingWaived = 0;
+  if (userId) {
+    const surcharge = Math.min(deliveryFee, customerSurcharge);
+    const m = await previewWaiver(userId, 'quick', {
+      delivery: deliveryFee - surcharge,
+      multiStore: surcharge,
+      platformFee,
+      handlingFee,
+      packaging: safePackagingFee,
+    });
+    if (m) {
+      deliveryFee = Math.max(0, deliveryFee - (m.waived.delivery || 0) - (m.waived.multiStore || 0));
+      if (m.waived.platformFee) platformFee = Math.max(0, platformFee - m.waived.platformFee);
+      if (m.waived.handlingFee) handlingFee = Math.max(0, handlingFee - m.waived.handlingFee);
+      packagingWaived = m.waived.packaging || 0;
+      membership = { membershipId: m.membershipId, planName: m.planName, tier: m.tier, waived: m.waived, total: m.total, limitReached: m.limitReached, remaining: m.remaining };
+    }
+  }
+
   // GST on delivery / platform / packaging / handling charges: added on top and counted inside `gst`.
   const feeTax = computeFeeGst(
-    { delivery: deliveryFee, platform: platformFee, packaging: safePackagingFee, handling: handlingFee },
+    { delivery: deliveryFee, platform: platformFee, packaging: safePackagingFee - packagingWaived, handling: handlingFee },
     {
       delivery: feeSettings.deliveryGstRate,
       platform: feeSettings.platformFeeGstRate,
@@ -413,7 +437,7 @@ export async function calculateQuickPricing({
 
   const total = Math.max(
     0,
-    safeSubtotal + deliveryFee + platformFee + totalGst + safePackagingFee + handlingFee - safeDiscount,
+    safeSubtotal + deliveryFee + platformFee + totalGst + (safePackagingFee - packagingWaived) + handlingFee - safeDiscount,
   );
 
   return {
@@ -428,6 +452,8 @@ export async function calculateQuickPricing({
       handlingGst: feeTax.handlingGst,
       tax: 0,
       packagingFee: safePackagingFee,
+      packagingWaived,
+      membership,
       deliveryFee,
       platformFee,
       handlingFee,

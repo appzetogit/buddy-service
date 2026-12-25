@@ -96,6 +96,12 @@ export const processQuickOrderRefund = async (
   order,
   { refundTo = 'gateway', cancelledBy = 'user', reason = '' } = {},
 ) => {
+  // A cancelled order gives its free membership use back (safe to repeat; no-op without one).
+  if (order?._id) {
+    import('../../../core/membership/membership.service.js')
+      .then(({ revertUsage }) => revertUsage('quick_order', String(order._id)))
+      .catch(() => {});
+  }
   const existingRefund = order?.payment?.refund;
   if (existingRefund?.status === 'processed' || order?.payment?.status === 'refunded') {
     return {
