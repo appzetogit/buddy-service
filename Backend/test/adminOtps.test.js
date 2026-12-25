@@ -36,3 +36,11 @@ test('nothing to show', () => {
   assert.deepEqual(buildAdminOtps({}), []);
   assert.deepEqual(buildAdminOtps(null), []);
 });
+
+test('old delivered order without a saved drop code gets a note, not an empty gap', () => {
+  const list = buildAdminOtps({ orderStatus: 'delivered', deliveryOtp: '' });
+  assert.equal(list.length, 1);
+  assert.equal(list[0].code, '');
+  assert.match(list[0].note, /not saved/);
+  assert.deepEqual(buildAdminOtps({ orderStatus: 'preparing', deliveryOtp: '' }), []);
+});

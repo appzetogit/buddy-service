@@ -7,21 +7,25 @@ const ROLE = {
 }
 
 export default function OtpSummary({ otps, className = "" }) {
-  const list = Array.isArray(otps) ? otps.filter((o) => o?.code) : []
+  const list = Array.isArray(otps) ? otps.filter((o) => o?.code || o?.note) : []
   if (!list.length) return null
   return (
     <div className={className}>
-      <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">OTPs of this order</p>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">OTPs of this order</p>
+      <div className="space-y-2">
         {list.map((o, i) => (
-          <div key={o.key || i} className={`rounded-lg border px-3 py-2 ${ROLE[o.role] || ROLE.customer}`}>
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider">{o.label}</p>
-              <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${o.verified ? "bg-emerald-600 text-white" : "bg-white/80 text-slate-500"}`}>
+          <div key={o.key || i} className={`rounded-xl border px-4 py-3 ${ROLE[o.role] || ROLE.customer}`}>
+            <p className="text-[11px] font-bold uppercase leading-tight tracking-wide">{o.label}</p>
+            <div className="mt-1.5 flex items-center justify-between gap-3">
+              {o.code ? (
+                <p className="text-2xl font-black tracking-[0.25em] text-slate-950">{o.code}</p>
+              ) : (
+                <p className="text-xs font-semibold text-slate-600">{o.note}</p>
+              )}
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-black uppercase whitespace-nowrap ${o.verified ? "bg-emerald-600 text-white" : "bg-white/80 text-slate-500"}`}>
                 {o.verified ? "Verified" : "Not used yet"}
               </span>
             </div>
-            <p className="mt-0.5 text-xl font-black tracking-[0.25em] text-slate-950">{o.code}</p>
           </div>
         ))}
       </div>

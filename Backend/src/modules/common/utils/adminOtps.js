@@ -33,9 +33,12 @@ export function buildAdminOtps(order, { shopRole = 'restaurant', singleShopName 
   } else {
     // Quick Commerce clears the live code once delivered; the archive copy keeps it visible afterwards.
     const code = clean(order.deliveryOtp) || clean(order.deliveryOtpArchive);
+    const delivered = /deliver/i.test(String(order.orderStatus || ''));
     if (code) {
-      const delivered = /deliver/i.test(String(order.orderStatus || ''));
       out.push({ key: 'drop', role: 'customer', label: 'Customer drop OTP', code, verified: Boolean(order.deliveryVerification?.dropOtp?.verified) || delivered });
+    } else if (delivered) {
+      // delivered before the code was archived: say so instead of showing nothing
+      out.push({ key: 'drop', role: 'customer', label: 'Customer drop OTP', code: '', note: 'Used at delivery (code was not saved for this older order)', verified: true });
     }
   }
   return out;
