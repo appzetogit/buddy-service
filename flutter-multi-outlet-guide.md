@@ -60,7 +60,9 @@ Name (required). Address defaults to the main restaurant's address. After submit
 
 ## 8. Outlets created by admin (no app change)
 
-Admin can also create outlets: (a) while adding a new restaurant, choose "Outlet of an existing restaurant"; (b) from any restaurant's Actions menu: "Add new outlet" or "Attach existing restaurant" (and "Detach from main" to undo). An admin-created outlet is approved immediately and uses the main restaurant's phone as login. The app needs nothing extra: such outlets simply appear in `GET /food/restaurant/outlets`. Admin sets each outlet's commission separately.
+Admin adds an outlet from the restaurant's Actions menu ("Add new outlet"). Admin enters only the outlet's **name, profile image, menu images and opening/closing hours**. Everything else (owner, login phone, address/location, zone, documents, bank, cuisines, preparation time, veg type) is copied from the main restaurant. The outlet is approved at once and appears in `GET /food/restaurant/outlets` for the owner. Admin sets each outlet's commission separately.
+
+The owner-side `POST /food/restaurant/outlets` also accepts the same optional fields (`profileImage`, `menuImages`, `outletTimings`); the app may send them, or send only `restaurantName` and let the owner edit images/hours after switching to the outlet.
 
 ## Notes
 

@@ -497,6 +497,8 @@ export const adminAPI = {
   /** Multi-outlet: attach existing restaurants to a main restaurant / detach one. */
   groupOutlets: (mainId, outletIds) =>
     apiClient.post(`/food/admin/restaurants/${String(mainId)}/outlets`, { outletIds }, { contextModule: "admin" }),
+  addOutletForRestaurant: (mainId, body) =>
+    apiClient.post(`/food/admin/restaurants/${String(mainId)}/outlets/new`, body, { contextModule: "admin" }),
   ungroupOutlet: (id) =>
     apiClient.delete(`/food/admin/restaurants/${String(id)}/outlet-link`, { contextModule: "admin" }),
   /** List restaurants for admin. Requires admin auth. */

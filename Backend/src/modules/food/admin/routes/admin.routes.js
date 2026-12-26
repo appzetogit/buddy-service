@@ -1,5 +1,5 @@
 import { topRiderHandlers } from '../controllers/topRider.controller.js';
-import { groupOutletsAdminController, ungroupOutletAdminController } from '../../restaurant/controllers/outlets.controller.js';
+import { addOutletAdminController, groupOutletsAdminController, ungroupOutletAdminController } from '../../restaurant/controllers/outlets.controller.js';
 import { dispatchWaitHandlers } from '../controllers/dispatchWait.controller.js';
 import { foodDisplayOrder } from '../controllers/displayOrder.controller.js';
 import express from 'express';
@@ -127,6 +127,7 @@ router.get('/restaurants/:id/verification', restaurantDocs.get);
 router.put('/restaurants/:id/verification/:key', invRestaurant, restaurantDocs.save);
 router.post('/restaurants/:id/full-approve', invRestaurant, restaurantDocs.fullApprove);
 router.post('/restaurants/:id/hold', invRestaurant, restaurantDocs.hold);
+router.post('/restaurants/:id/outlets/new', invRestaurant, addOutletAdminController);
 router.post('/restaurants/:id/outlets', invRestaurant, groupOutletsAdminController);
 router.delete('/restaurants/:id/outlet-link', invRestaurant, ungroupOutletAdminController);
 router.delete('/restaurants/:id', invRestaurant, adminController.deleteRestaurant);

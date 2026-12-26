@@ -1643,7 +1643,7 @@ export default function RestaurantsList() {
                                     <Settings className="w-4 h-4 text-blue-400" />
                                     <span>Edit Details</span>
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => navigate(`/admin/food/restaurants/add?outletOf=${restaurant.originalData?.parentRestaurantId || restaurant._id}`)} className="cursor-pointer flex items-center gap-2 text-indigo-600 hover:bg-indigo-50">
+                                  <DropdownMenuItem onClick={() => navigate(`/admin/food/restaurants/add-outlet/${restaurant.originalData?.parentRestaurantId || restaurant._id}`)} className="cursor-pointer flex items-center gap-2 text-indigo-600 hover:bg-indigo-50">
                                     <Plus className="w-4 h-4 text-indigo-400" />
                                     <span>Add new outlet</span>
                                   </DropdownMenuItem>
@@ -1785,7 +1785,7 @@ export default function RestaurantsList() {
                                     <Settings className="w-4 h-4 text-blue-400" />
                                     <span>Edit Details</span>
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => navigate(`/admin/food/restaurants/add?outletOf=${restaurant.originalData?.parentRestaurantId || restaurant._id}`)} className="cursor-pointer flex items-center gap-2 text-indigo-600 hover:bg-indigo-50">
+                                  <DropdownMenuItem onClick={() => navigate(`/admin/food/restaurants/add-outlet/${restaurant.originalData?.parentRestaurantId || restaurant._id}`)} className="cursor-pointer flex items-center gap-2 text-indigo-600 hover:bg-indigo-50">
                                     <Plus className="w-4 h-4 text-indigo-400" />
                                     <span>Add new outlet</span>
                                   </DropdownMenuItem>

@@ -29,6 +29,9 @@ export const allOutletsAvailabilityController = wrap(async (req, res) =>
 export const copyMenuController = wrap(async (req, res) =>
   sendResponse(res, 200, 'Menu copied', await outlets.copyMenu(me(req), req.body?.fromRestaurantId, req.body?.toRestaurantId)));
 
+export const addOutletAdminController = wrap(async (req, res) =>
+  sendResponse(res, 201, 'Outlet created', await outlets.addOutlet(req.params.id, req.body, { byAdmin: true })));
+
 export const groupOutletsAdminController = wrap(async (req, res) =>
   sendResponse(res, 200, 'Outlets grouped', await outlets.groupOutlets(req.params.id, req.body?.outletIds || [])));
 

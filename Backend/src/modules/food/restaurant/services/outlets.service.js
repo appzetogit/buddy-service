@@ -3,6 +3,7 @@ import { FoodRestaurant } from '../models/restaurant.model.js';
 import { ValidationError, ForbiddenError, NotFoundError } from '../../../../core/auth/errors.js';
 import { updateRestaurantAcceptingOrders } from './restaurant.service.js';
 import { FoodItem } from '../../admin/models/food.model.js';
+import { upsertOutletTimingsForRestaurant } from './outletTimings.service.js';
 
 const oid = (v) => new mongoose.Types.ObjectId(String(v));
 
@@ -69,7 +70,7 @@ const COPY_FROM_MAIN = [
 ];
 
 /** Creates an extra outlet under the owner's main restaurant. It goes to admin approval like any new restaurant. */
-export async function addOutlet(activeId, body = {}) {
+export async function addOutlet(activeId, body = {}, { byAdmin = false } = {}) {
   const rootId = await getGroupRootId(activeId);
   const main = await FoodRestaurant.findById(rootId).lean();
   if (!main) throw new NotFoundError('Restaurant not found');
@@ -91,12 +92,20 @@ export async function addOutlet(activeId, body = {}) {
     city: body.city ?? main.city,
     state: body.state ?? main.state,
     pincode: body.pincode ?? main.pincode,
-    status: 'pending',
-    isAcceptingOrders: false,
-    onboardingStatus: 'SUBMITTED',
-    pendingUpdateReason: 'New Outlet',
+    ...(body.profileImage ? { profileImage: String(body.profileImage?.url || body.profileImage) } : {}),
+    ...(Array.isArray(body.menuImages) && body.menuImages.length
+      ? { menuImages: body.menuImages.map((m) => String(m?.url || m)).filter(Boolean) }
+      : {}),
+    // Admin-made outlets go live at once; an owner's own outlet waits for admin approval.
+    ...(byAdmin
+      ? { status: 'approved', approvedAt: new Date(), isAcceptingOrders: true, onboardingStatus: 'APPROVED' }
+      : { status: 'pending', isAcceptingOrders: false, onboardingStatus: 'SUBMITTED', pendingUpdateReason: 'New Outlet' }),
   });
   const doc = await FoodRestaurant.create(data);
+  // Own opening/closing hours for this outlet (everything else follows the main restaurant).
+  if (body.outletTimings && typeof body.outletTimings === 'object') {
+    await upsertOutletTimingsForRestaurant(doc._id, body.outletTimings);
+  }
   return { id: String(doc._id), name: doc.restaurantName, status: doc.status };
 }
 

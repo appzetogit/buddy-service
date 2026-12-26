@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
-import { Picker } from "./GroupOutletsModal"
 import { Building2, Upload, X, Image as ImageIcon, CheckCircle2, Loader2 } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@food/components/ui/dialog"
 import { Input } from "@food/components/ui/input"
@@ -822,14 +821,6 @@ export default function AddRestaurant() {
   // Render functions for each step
   const renderStep1 = () => (
     <div className="space-y-6">
-      <section className="bg-white p-4 sm:p-6 rounded-md">
-        <h2 className="text-lg font-semibold text-black mb-1">Outlet of an existing restaurant? (optional)</h2>
-        <p className="text-xs text-gray-500 mb-3">Choose it if this is another outlet of an owner who already has a restaurant here. The owner then logs in once (with the main restaurant's phone) and sees all outlets in one panel. Skip this for a brand-new owner.</p>
-        <Picker label="Main restaurant" picked={outletOf} onPick={chooseMain} />
-        {outletOf[0] && (
-          <button type="button" onClick={() => chooseMain([])} className="text-xs font-bold text-red-600">Not an outlet — clear</button>
-        )}
-      </section>
       <section className="bg-white p-4 sm:p-6 rounded-md">
         <h2 className="text-lg font-semibold text-black mb-4">Restaurant information</h2>
         <div className="space-y-4">
