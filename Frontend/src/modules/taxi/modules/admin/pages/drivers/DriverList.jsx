@@ -40,6 +40,7 @@ const DriverList = ({ mode = 'approved' }) => {
   const [page, setPage] = useState(1);
   const [paginator, setPaginator] = useState(null);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [togglingStatusId, setTogglingStatusId] = useState(null);
 
   const fetchDrivers = async ({ nextPage = page, nextLimit = itemsPerPage, nextSearch = searchTerm } = {}) => {
     setIsLoading(true);
@@ -71,6 +72,7 @@ const DriverList = ({ mode = 'approved' }) => {
           onlineSelfieImage: d.online_selfie_image || '',
           onlineSelfieCapturedAt: d.online_selfie_captured_at || null,
           registeredAt: d.createdAt || null,
+          isActive: d.isActive !== false,
           status: mode === 'active' ? 'Online' : (d.approve ? 'Approved' : (d.status || 'Approved')),
         }));
         setDrivers(approved);
@@ -101,6 +103,31 @@ const DriverList = ({ mode = 'approved' }) => {
   useEffect(() => {
     fetchDrivers({ nextPage: page, nextLimit: itemsPerPage, nextSearch: searchTerm });
   }, [page]);
+
+  const handleToggleActive = async (driver) => {
+    const id = String(driver?.id || '');
+    if (!id || togglingStatusId) return;
+    const nextActive = driver.isActive === false;
+    try {
+      setTogglingStatusId(id);
+      const res = await adminService.toggleDriverActiveStatus(id, nextActive);
+      if (res?.success) {
+        setDrivers((prev) =>
+          prev.map((d) =>
+            String(d.id) === id
+              ? { ...d, isActive: nextActive, ...(nextActive ? {} : { isOnline: false }) }
+              : d,
+          ),
+        );
+      } else {
+        alert(res?.message || 'Failed to update driver status');
+      }
+    } catch (err) {
+      alert(err?.message || 'Failed to update driver status');
+    } finally {
+      setTogglingStatusId(null);
+    }
+  };
 
   const closeMenu = () => {
     setActiveMenu(null);
@@ -363,9 +390,33 @@ const DriverList = ({ mode = 'approved' }) => {
                       </button>
                     </td>
                     <td className="px-3 py-1.5 text-center">
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-800 border border-green-200 capitalize">
-                        {driver.status}
-                      </span>
+                      <div className="inline-flex flex-col items-center gap-1">
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-800 border border-green-200 capitalize">
+                          {driver.status}
+                        </span>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={driver.isActive !== false}
+                            disabled={togglingStatusId === String(driver.id)}
+                            onClick={() => handleToggleActive(driver)}
+                            className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50 ${
+                              driver.isActive !== false ? 'bg-emerald-600' : 'bg-rose-500'
+                            }`}
+                            title={driver.isActive !== false ? 'Click to deactivate driver' : 'Click to activate driver'}
+                          >
+                            <span
+                              className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform ${
+                                driver.isActive !== false ? 'translate-x-3.5' : 'translate-x-0.5'
+                              }`}
+                            />
+                          </button>
+                          <span className={`text-[10px] font-semibold ${driver.isActive !== false ? 'text-emerald-700' : 'text-rose-600'}`}>
+                            {driver.isActive !== false ? 'Active' : 'Inactive'}
+                          </span>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-3 py-1.5">
                       {/* Rating lives here now (the separate Drivers Ratings menu entry is hidden); click opens the reviews. */}

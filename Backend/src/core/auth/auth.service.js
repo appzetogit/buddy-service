@@ -662,6 +662,16 @@ export const verifyDeliveryOtpAndLogin = async (phone, otp, fcmToken, platform) 
     return { needsRegistration: true, phone };
   }
 
+  if (deliveryPartner.isActive === false) {
+    throw new AuthError("Your account has been deactivated by admin. Please contact support.");
+  }
+  if (deliveryPartner.identityId) {
+    const ident = await BuddyIdentity.findById(deliveryPartner.identityId).select("isActive").lean();
+    if (ident && ident.isActive === false) {
+      throw new AuthError("Your account has been deactivated by admin. Please contact support.");
+    }
+  }
+
   // Update FCM token if provided - CRITICAL: do this BEFORE returning pendingApproval
   // so we can notify them when approved.
   if (fcmToken) {
@@ -1213,8 +1223,12 @@ export const refreshAccessToken = async (token) => {
     if (payload.identityId) {
       const idDoc = await BuddyIdentity.findById(payload.identityId).select("isActive").lean();
       if (!idDoc || idDoc.isActive === false) {
-        throw new AuthError("Driver account is deactivated");
+        throw new AuthError("Your account has been deactivated by admin. Please contact support.");
       }
+    }
+    const partnerDoc = await FoodDeliveryPartner.findById(payload.userId).select("isActive").lean();
+    if (partnerDoc && partnerDoc.isActive === false) {
+      throw new AuthError("Your account has been deactivated by admin. Please contact support.");
     }
   }
 

@@ -3,6 +3,8 @@ import { healDriverClaims } from './driverClaims.js';
 import { sendError } from '../../utils/response.js';
 import { FoodUser } from '../users/user.model.js';
 import { FoodRestaurant } from '../../modules/food/restaurant/models/restaurant.model.js';
+import { FoodDeliveryPartner } from '../../modules/food/delivery/models/deliveryPartner.model.js';
+import { BuddyIdentity } from '../identity/buddyIdentity.model.js';
 import { isRestaurantBanned } from '../../modules/food/restaurant/utils/restaurantBan.util.js';
 
 export const requireAdmin = (req, res, next) => {
@@ -83,6 +85,11 @@ const activeCacheSet = (k, ok) => {
     activeCache.set(k, { ok, exp: Date.now() + ACTIVE_TTL_MS });
 };
 
+export const invalidateDriverActiveCache = (id) => {
+    if (!id) return;
+    activeCache.delete(`D:${String(id)}`);
+};
+
 export const authMiddleware = (req, res, next) => {
     const authHeader = req.headers.authorization || '';
     const token = authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
@@ -122,9 +129,23 @@ export const authMiddleware = (req, res, next) => {
             }).catch(() => sendError(res, 503, 'Service temporarily unavailable. Please retry.')); // not 401: a DB hiccup must not log the person out
             return;
         }
-        if (decoded.role === 'DRIVER') {
-            healDriverClaims(decoded).then((claims) => {
+        if (decoded.role === 'DRIVER' || decoded.role === 'DELIVERY_PARTNER') {
+            healDriverClaims(decoded).then(async (claims) => {
                 req.user.userId = claims.userId;
+                const cacheKey = `D:${claims.userId}`;
+                const cachedDriver = activeCacheGet(cacheKey);
+                if (cachedDriver?.ok) return next();
+
+                const partner = await FoodDeliveryPartner.findById(claims.userId).select('isActive identityId').lean();
+                const identId = partner?.identityId || decoded.identityId;
+                const identity = identId
+                    ? await BuddyIdentity.findById(identId).select('isActive').lean()
+                    : null;
+
+                if (partner?.isActive === false || identity?.isActive === false) {
+                    return sendError(res, 401, 'Your account has been deactivated by admin. Please contact support.');
+                }
+                activeCacheSet(cacheKey, true);
                 next();
             }).catch(() => sendError(res, 503, 'Service temporarily unavailable. Please retry.'));
             return;

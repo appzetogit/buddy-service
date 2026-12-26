@@ -1573,6 +1573,20 @@ export async function getContactMessages(req, res, next) {
     }
 }
 
+export async function toggleDeliveryPartnerStatus(req, res, next) {
+    try {
+        const { setDriverActiveStatus } = await import('../../../../core/identity/driverStatus.service.js');
+        const data = await setDriverActiveStatus(req.params.id, Boolean(req.body?.isActive));
+        res.status(200).json({
+            success: true,
+            message: `Driver ${data.isActive ? 'activated' : 'deactivated'} successfully`,
+            data,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
 export async function getDeliveryJoinRequestDetail(req, res, next) {
     try {
         const { getJoinRequestDetail } = await import('../../../../core/identity/driverOnboardingAdmin.service.js');

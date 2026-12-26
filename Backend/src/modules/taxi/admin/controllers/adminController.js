@@ -268,6 +268,11 @@ export const updateDriverPassword = asyncHandler(async (req, res) =>
     await adminService.updateDriverPassword(req.params.id, req.body.password),
   ),
 );
+export const toggleDriverStatus = asyncHandler(async (req, res) => {
+  const { setDriverActiveStatus } = await import('../../../../core/identity/driverStatus.service.js');
+  const data = await setDriverActiveStatus(req.params.id, Boolean(req.body?.isActive));
+  ok(res, data);
+});
 export const deleteDriver = asyncHandler(async (req, res) => {
   await adminService.deleteDriver(req.params.id);
   ok(res, { deleted: true });

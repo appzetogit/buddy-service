@@ -10,6 +10,7 @@ import { verifyAccessToken } from '../../../core/auth/token.util.js';
 import { ApiError } from '../../../utils/ApiError.js';
 import { Admin } from '../admin/models/Admin.js';
 import { Driver } from '../driver/models/Driver.js';
+import { BuddyIdentity } from '../../../core/identity/buddyIdentity.model.js';
 import { resolvePartnerFromAccountId } from '../shared/partner.js';
 import { User } from '../user/models/User.js';
 import { normalizeAdminPermissions, normalizeAdminType } from '../admin/services/adminAccessService.js';
@@ -77,6 +78,16 @@ export const authenticate = (allowedRoles = []) => async (req, _res, next) => {
     if (taxiRole === 'driver') {
       const partner = await resolvePartnerFromAccountId(accountId);
       if (!partner) throw new ApiError(403, 'Delivery partner profile not found');
+      if (partner.isActive === false) {
+        throw new ApiError(401, 'Your account has been deactivated by admin. Please contact support.');
+      }
+      const identId = partner.identityId || payload.identityId;
+      if (identId) {
+        const identity = await BuddyIdentity.findById(identId).select('isActive').lean();
+        if (identity && identity.isActive === false) {
+          throw new ApiError(401, 'Your account has been deactivated by admin. Please contact support.');
+        }
+      }
       if (partner.status && partner.status !== 'approved') {
         throw new ApiError(403, 'Your delivery account is not approved yet');
       }

@@ -4689,7 +4689,7 @@ export async function getDeliveryPartners(query) {
     // Which services each rider has, and whether each is approved / pending / rejected.
     const { getEffectiveServiceStatus, ONBOARDING_SERVICES } = await import('../../../../core/identity/driverOnboardingAdmin.service.js');
     const identities = await BuddyIdentity.find({ _id: { $in: list.map((p) => p.identityId).filter(Boolean) } })
-        .select('onboardingServices serviceStatuses').lean();
+        .select('onboardingServices serviceStatuses isActive').lean();
     const identityById = new Map(identities.map((i) => [String(i._id), i]));
     const servicesOf = (doc) => {
         const identity = identityById.get(String(doc.identityId));
@@ -4710,6 +4710,7 @@ export async function getDeliveryPartners(query) {
         zone: doc.city || doc.state || doc.address || '',
         vehicleType: doc.vehicleType || '',
         status: doc.status,
+        isActive: doc.isActive !== false && identityById.get(String(doc.identityId))?.isActive !== false,
         docStatus: docs.byId.get(String(doc._id))?.status,
         missingDocs: docs.byId.get(String(doc._id))?.missing,
         availabilityStatus: doc.availabilityStatus || 'offline',
@@ -5843,6 +5844,10 @@ export async function updateDeliveryPartner(id, payload = {}) {
         { $set: allowed },
         { new: true, runValidators: true },
     ).lean();
+    if (allowed.isActive !== undefined) {
+        const { setDriverActiveStatus } = await import('../../../../core/identity/driverStatus.service.js');
+        await setDriverActiveStatus(id, allowed.isActive).catch(() => {});
+    }
     return partner;
 }
 

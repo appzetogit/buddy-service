@@ -1912,6 +1912,7 @@ const serializeDriverListItem = (driver) => ({
   rating: Number(driver.rating || 0),
   rating_count: Number(driver.ratingCount || 0),
   deletionRequest: driver.deletionRequest || { status: 'none', reason: '', requestedAt: null },
+  isActive: driver.isActive !== false && driver.active !== false,
   isOnline: Boolean(driver.isOnline),
   isOnRide: Boolean(driver.isOnRide),
   online_selfie_image: driver.onlineSelfie?.imageUrl || '',
@@ -3240,7 +3241,7 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
       : [],
     identityIds.length
       ? BuddyIdentity.find({ _id: { $in: identityIds } })
-        .select('_id onboardingServices serviceStatuses.taxi')
+        .select('_id isActive onboardingServices serviceStatuses.taxi')
         .lean()
       : [],
   ]);
@@ -3263,6 +3264,9 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
       : (driver.status || (driver.approve ? 'approved' : 'pending'));
     return {
       ...driver,
+      isActive: ident
+        ? ident.isActive !== false && driver.active !== false && driver.isActive !== false
+        : driver.active !== false && driver.isActive !== false,
       approve: effectiveApproved,
       status: effectiveStatus,
       service_location_id: driver.service_location_id

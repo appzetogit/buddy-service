@@ -58,6 +58,7 @@ export default function DeliverymanList() {
   const [employmentDetails, setEmploymentDetails] = useState(null)
   const [employmentLoading, setEmploymentLoading] = useState(false)
   const [deletingDeliveryId, setDeletingDeliveryId] = useState(null)
+  const [togglingStatusId, setTogglingStatusId] = useState(null)
   const [statusFilter, setStatusFilter] = useState("all")
   const [zoneFilter, setZoneFilter] = useState("all")
   const [serviceFilter, setServiceFilter] = useState("all")
@@ -373,6 +374,36 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
     pocketBalance: "Pocket Balance",
     availabilityStatus: "Availability Status",
     actions: "Actions",
+  }
+
+  const handleToggleActive = async (dm) => {
+    const id = String(dm?._id || "")
+    if (!id || togglingStatusId) return
+    const nextActive = dm.isActive === false
+    try {
+      setTogglingStatusId(id)
+      await adminAPI.toggleDeliveryPartnerStatus(id, nextActive)
+      setDeliverymen((prev) =>
+        prev.map((item) =>
+          String(item._id) === id
+            ? {
+                ...item,
+                isActive: nextActive,
+                ...(nextActive ? {} : { availabilityStatus: "offline", status: "Offline" }),
+              }
+            : item,
+        ),
+      )
+      toast.success(
+        nextActive
+          ? `${dm.name || "Driver"} activated`
+          : `${dm.name || "Driver"} deactivated & logged out`,
+      )
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to update driver status")
+    } finally {
+      setTogglingStatusId(null)
+    }
   }
 
   const handleDelete = async (deliveryman) => {
@@ -698,10 +729,36 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
                         )}
                         {visibleColumns.availabilityStatus && (
                           <td className="px-6 py-4">
-                            <div className="flex flex-col">
+                            <div className="flex flex-col gap-1.5">
                               <span className="text-xs">
                                 Active Status: <span className={`${dm.status === 'Online' ? 'text-blue-600' : 'text-slate-600'} underline`}>{dm.status}</span>
                               </span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={dm.isActive !== false}
+                                  disabled={togglingStatusId === String(dm._id)}
+                                  onClick={() => handleToggleActive(dm)}
+                                  className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50 ${
+                                    dm.isActive !== false ? "bg-emerald-600" : "bg-rose-500"
+                                  }`}
+                                  title={dm.isActive !== false ? "Click to deactivate driver" : "Click to activate driver"}
+                                >
+                                  <span
+                                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                                      dm.isActive !== false ? "translate-x-4.5" : "translate-x-1"
+                                    }`}
+                                  />
+                                </button>
+                                <span
+                                  className={`text-[11px] font-semibold ${
+                                    dm.isActive !== false ? "text-emerald-700" : "text-rose-600"
+                                  }`}
+                                >
+                                  {dm.isActive !== false ? "Active" : "Inactive"}
+                                </span>
+                              </div>
                             </div>
                           </td>
                         )}

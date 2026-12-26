@@ -288,6 +288,7 @@ router.patch('/delivery/support-tickets/:id', adminController.updateSupportTicke
 router.get('/delivery/partners', adminController.getDeliveryPartners);
 router.get('/delivery/:id', adminController.getDeliveryPartnerById);
 router.patch('/delivery/:id', adminController.updateDeliveryPartner);
+router.patch('/delivery/:id/status', adminController.toggleDeliveryPartnerStatus);
 router.delete('/delivery/:id', adminController.deleteDeliveryPartner);
 router.patch('/delivery/:id/approve', adminController.approveDeliveryPartner);
 router.patch('/delivery/:id/reject', adminController.rejectDeliveryPartner);

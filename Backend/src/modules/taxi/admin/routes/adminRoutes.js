@@ -112,6 +112,7 @@ import {
   updateAirport,
   updateAdminAccount,
   updateDriver,
+  toggleDriverStatus,
   updateDriverNeededDocument,
   updateDriverPassword,
   updateOnboardingScreen,
@@ -180,6 +181,7 @@ adminRouter.delete('/admin/drivers/deleted/:id', authenticate(['admin']), perman
 adminRouter.get('/admin/drivers/:id/profile', getDriverProfile);
 adminRouter.get('/admin/drivers/:id', getDriver);
 adminRouter.patch('/admin/drivers/:id', updateDriver);
+adminRouter.patch('/admin/drivers/:id/status', toggleDriverStatus);
 adminRouter.patch('/admin/drivers/update-password/:id', updateDriverPassword);
 adminRouter.delete('/admin/drivers/:id', deleteDriver);
 

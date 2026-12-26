@@ -46,6 +46,7 @@ export const adminService = {
   bulkImportDrivers: (payload) => api.post('/admin/drivers/bulk-import', payload),
   getDriver: (id) => api.get(`/admin/drivers/${id}`),
   updateDriverStatus: (id, data) => api.patch(`/admin/drivers/${id}`, data),
+  toggleDriverActiveStatus: (id, isActive) => api.patch(`/admin/drivers/${id}/status`, { isActive }),
   /**
    * Approve a driver's full onboarding application (Food + Quick Commerce + Taxi, whichever
    * they selected) through the unified driver-onboarding approval system, instead of flipping
