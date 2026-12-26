@@ -2351,7 +2351,14 @@ export async function listOrdersRestaurant(restaurantId, query) {
     defaultLimit: 10,
     maxLimit: 50,
   });
-  const restaurantObjectId = new mongoose.Types.ObjectId(restaurantId);
+  // restaurantId may be a list: an owner viewing all outlets in one panel.
+  const outletIds = (Array.isArray(restaurantId) ? restaurantId : [restaurantId]).map((id) => new mongoose.Types.ObjectId(String(id)));
+  const restaurantObjectId = outletIds.length === 1 ? outletIds[0] : { $in: outletIds };
+  const scopeFor = (doc) => {
+    if (outletIds.length === 1) return String(outletIds[0]);
+    const own = new Set([String(doc.restaurantId?._id || doc.restaurantId || ''), ...(doc.pickups || []).map((p) => String(p.restaurantId || ''))]);
+    return String(outletIds.find((id) => own.has(String(id))) || outletIds[0]);
+  };
   // Driver-first flow: restaurant only sees orders after a rider has accepted.
   // Use $and so restaurant ownership and payment filters do not overwrite each other.
   const andClauses = [
@@ -2410,7 +2417,7 @@ export async function listOrdersRestaurant(restaurantId, query) {
       .lean(),
     FoodOrder.countDocuments(filter),
   ]);
-  const scopedDocs = docs.map((doc) => buildRestaurantScopedOrder(doc, restaurantId));
+  const scopedDocs = docs.map((doc) => buildRestaurantScopedOrder(doc, scopeFor(doc)));
 
   // Scheduled orders stay at orderStatus 'scheduled' (no rider assigned yet) until the
   // 30-minute pre-activation job in processScheduledOrderAlerts() flips them to 'created' -
@@ -2426,7 +2433,7 @@ export async function listOrdersRestaurant(restaurantId, query) {
     .sort({ scheduledAt: 1 })
     .lean();
   const upcomingScheduledOrders = upcomingDocs
-    .map((doc) => buildRestaurantScopedOrder(doc, restaurantId))
+    .map((doc) => buildRestaurantScopedOrder(doc, scopeFor(doc)))
     .map((d) => toRestaurantOrderResponse(d));
 
   return {

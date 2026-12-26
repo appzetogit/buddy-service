@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import OutletTag from "@food/components/restaurant/OutletTag"
 import { motion } from "framer-motion"
 import CodPaymentNote from "@food/components/restaurant/CodPaymentNote";
 import {
@@ -246,6 +247,7 @@ export default function NewOrderAcceptCard({
           <p className="text-base font-black text-gray-900 tracking-tight truncate">
             {order?.orderId || order?.order_id || "#Order"}
           </p>
+          <OutletTag keys={[order?._id, order?.orderMongoId, order?.mongoId, order?.orderId]} name={order?.restaurantName && localStorage.getItem("restaurant_outlet_count") > 1 ? order.restaurantName : ""} />
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

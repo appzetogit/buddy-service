@@ -230,7 +230,12 @@ export async function updateDispatchSettingsController(req, res, next) {
 
 export async function listOrdersRestaurantController(req, res, next) {
     try {
-        const restaurantId = req.user?.userId;
+        let restaurantId = req.user?.userId;
+        // ?outlet=all -> orders of every outlet of this owner in one list.
+        if (req.query.outlet === 'all') {
+            const { getOutletIds } = await import('../../restaurant/services/outlets.service.js');
+            restaurantId = await getOutletIds(restaurantId);
+        }
         const result = await orderService.listOrdersRestaurant(restaurantId, req.query);
         return sendResponse(res, 200, 'Orders retrieved', result);
     } catch (err) {

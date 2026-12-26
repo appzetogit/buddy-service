@@ -167,7 +167,14 @@ export const initSocket = async (server) => {
 
         // Auto-join role rooms (lets us emit without a custom join).
         if (userId && role) {
-            if (role === 'RESTAURANT') socket.join(roomNames.restaurant(userId));
+            if (role === 'RESTAURANT') {
+                socket.join(roomNames.restaurant(userId));
+                // Owner with several outlets hears every outlet's orders in one panel.
+                void import('../modules/food/restaurant/services/outlets.service.js')
+                    .then((m) => m.getOutletIds(userId))
+                    .then((ids) => ids.forEach((id) => socket.join(roomNames.restaurant(id))))
+                    .catch(() => {});
+            }
             if (role === 'SELLER') socket.join(roomNames.seller(userId));
             if (role === 'USER') socket.join(roomNames.user(userId));
             if (role === 'ADMIN') socket.join(roomNames.adminBroadcast());
@@ -189,9 +196,16 @@ export const initSocket = async (server) => {
         socket.on('join-restaurant', (restaurantId) => {
             if (socket.user?.role !== 'RESTAURANT') return;
             // Security: only join your own restaurant room.
-            if (String(socket.user?.userId) !== String(restaurantId)) return;
-            socket.join(roomNames.restaurant(restaurantId));
-            socket.emit('restaurant-room-joined', { room: roomNames.restaurant(restaurantId), restaurantId: String(restaurantId) });
+            const join = () => {
+                socket.join(roomNames.restaurant(restaurantId));
+                socket.emit('restaurant-room-joined', { room: roomNames.restaurant(restaurantId), restaurantId: String(restaurantId) });
+            };
+            if (String(socket.user?.userId) === String(restaurantId)) return join();
+            // Other outlets of the same owner are allowed too.
+            void import('../modules/food/restaurant/services/outlets.service.js')
+                .then((m) => m.getOutletIds(socket.user.userId))
+                .then((ids) => { if (ids.includes(String(restaurantId))) join(); })
+                .catch(() => {});
         });
 
         // Explicit join (used by existing delivery client hook).

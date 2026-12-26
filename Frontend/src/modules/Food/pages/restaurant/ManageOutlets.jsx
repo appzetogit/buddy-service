@@ -1,7 +1,10 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion, AnimatePresence } from "framer-motion"
-import { Info } from "lucide-react"
+import { Info, Plus } from "lucide-react"
+import { toast } from "sonner"
+import { restaurantAPI } from "@food/api"
+import { setAuthData } from "@food/utils/auth"
 import RestaurantSubPageShell from "@food/components/restaurant/panel/RestaurantSubPageShell"
 import { PanelSurface } from "@food/components/restaurant/panel/panelUi"
 import { RESTAURANT_BASE } from "@food/utils/restaurantNavConfig"
@@ -9,6 +12,33 @@ import { RESTAURANT_BASE } from "@food/utils/restaurantNavConfig"
 export default function ManageOutlets() {
   const navigate = useNavigate()
   const [showToast, setShowToast] = useState(false)
+  const [outlets, setOutlets] = useState([])
+  const [name, setName] = useState("")
+  const [copyFrom, setCopyFrom] = useState("")
+  const [copyTo, setCopyTo] = useState("")
+  const [busy, setBusy] = useState(false)
+
+  const load = () => restaurantAPI.getOutlets().then((res) => {
+    const list = res?.data?.data?.outlets || []
+    setOutlets(list)
+    localStorage.setItem("restaurant_outlet_count", String(list.length || 1))
+  }).catch(() => {})
+  useEffect(() => { load() }, [])
+
+  const run = async (fn, okMsg) => {
+    setBusy(true)
+    try { await fn(); if (okMsg) toast.success(okMsg); await load() }
+    catch (e) { toast.error(e?.response?.data?.message || "Something went wrong") }
+    finally { setBusy(false) }
+  }
+  const switchTo = (o) => run(async () => {
+    const res = await restaurantAPI.switchOutlet(o.id)
+    const d = res?.data?.data || {}
+    localStorage.setItem("restaurant_view_all_outlets", "0")
+    setAuthData("restaurant", d.accessToken, d.user, d.refreshToken)
+    window.dispatchEvent(new Event("restaurantAuthChanged"))
+    window.location.reload()
+  })
 
   const options = [
     { label: "Hours & status", route: `${RESTAURANT_BASE}/outlet-timings` },
@@ -36,9 +66,51 @@ export default function ManageOutlets() {
       subtitle="Update outlet profile and compliance"
       backTo={`${RESTAURANT_BASE}/explore`}
     >
+      <PanelSurface className="mb-4 overflow-hidden p-0">
+        <div className="flex items-center justify-between border-b border-[var(--rt-border)] bg-[var(--rt-surface-muted)] px-4 py-3">
+          <p className="text-sm font-bold text-gray-900">Your outlets ({outlets.length})</p>
+          {outlets.length > 1 && (
+            <div className="flex gap-2">
+              <button disabled={busy} onClick={() => run(() => restaurantAPI.setAllOutletsAvailability(false), "All outlets closed")} className="rounded-lg border border-red-200 px-2 py-1 text-xs font-bold text-red-600">Close all</button>
+              <button disabled={busy} onClick={() => run(() => restaurantAPI.setAllOutletsAvailability(true), "Outlets opened")} className="rounded-lg border border-green-200 px-2 py-1 text-xs font-bold text-green-700">Open all</button>
+            </div>
+          )}
+        </div>
+        <div className="divide-y divide-[var(--rt-border)]">
+          {outlets.map((o) => (
+            <div key={o.id} className="flex items-center gap-3 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-gray-900">{o.name} {o.isActive && <span className="ml-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] text-indigo-700">Working in this</span>}</p>
+                <p className="truncate text-[11px] text-gray-500">{o.status !== "approved" ? "Waiting for admin approval" : o.address || "—"}</p>
+              </div>
+              {!o.isActive && <button disabled={busy} onClick={() => switchTo(o)} className="rounded-lg border border-gray-300 px-2 py-1 text-xs font-bold text-gray-800">Open</button>}
+              <button
+                disabled={busy || o.status !== "approved"}
+                onClick={() => run(() => restaurantAPI.setOutletAvailability(o.id, !o.isAcceptingOrders))}
+                className={`rounded-full px-3 py-1 text-xs font-bold disabled:opacity-40 ${o.isAcceptingOrders ? "bg-green-600 text-white" : "bg-gray-200 text-gray-700"}`}
+              >
+                {o.isAcceptingOrders ? "ON" : "OFF"}
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-2 border-t border-[var(--rt-border)] px-4 py-3">
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New outlet name (same owner, bank and documents)" className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+          <button disabled={busy || !name.trim()} onClick={() => run(async () => { await restaurantAPI.addOutlet({ restaurantName: name.trim() }); setName("") }, "Outlet sent for admin approval")} className="inline-flex items-center gap-1 rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-40"><Plus className="h-3.5 w-3.5" />Add outlet</button>
+        </div>
+        {outlets.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-[var(--rt-border)] px-4 py-3 text-xs">
+            <span className="font-bold text-gray-700">Copy menu</span>
+            <select value={copyFrom} onChange={(e) => setCopyFrom(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5"><option value="">from…</option>{outlets.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
+            <select value={copyTo} onChange={(e) => setCopyTo(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5"><option value="">to…</option>{outlets.filter((o) => o.id !== copyFrom).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
+            <button disabled={busy || !copyFrom || !copyTo} onClick={() => run(async () => { const r = await restaurantAPI.copyOutletMenu(copyFrom, copyTo); toast.success(`${r?.data?.data?.copied || 0} dishes copied`) })} className="rounded-lg bg-gray-900 px-3 py-1.5 font-bold text-white disabled:opacity-40">Copy</button>
+          </div>
+        )}
+      </PanelSurface>
+
       <PanelSurface className="overflow-hidden p-0">
         <div className="border-b border-[var(--rt-border)] bg-[var(--rt-surface-muted)] px-4 py-3">
-          <p className="text-sm font-bold text-gray-900">Select an option</p>
+          <p className="text-sm font-bold text-gray-900">Settings of the outlet you are working in</p>
         </div>
         <div className="divide-y divide-[var(--rt-border)]">
           {options.map((option) => (

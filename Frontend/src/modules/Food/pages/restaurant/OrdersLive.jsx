@@ -1,4 +1,5 @@
 import PrepTimeExtend from "@food/components/restaurant/PrepTimeExtend";
+import OutletTag from "@food/components/restaurant/OutletTag"
 import PickupVerify from "@food/components/restaurant/PickupVerify";
 import { KotButton, KotWidthSelect } from "@food/components/restaurant/Kot";
 import { useState, useEffect, useRef, createContext, useContext } from "react";
@@ -290,7 +291,7 @@ function CompletedOrders({ onSelectOrder, refreshToken = 0 }) {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="text-[13px] font-bold text-slate-900 leading-none">
-                          Order #{order.orderId}
+                          Order #{order.orderId} <OutletTag keys={[order.mongoId, order.orderId]} className="ml-1 align-middle" />
                         </p>
                         <p className="text-[10px] text-gray-500 mt-1 font-medium capitalize">
                           {order.customerName}
@@ -513,7 +514,7 @@ function CancelledOrders({ onSelectOrder, refreshToken = 0 }) {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="text-[13px] font-bold text-slate-900 leading-none">
-                          Order #{order.orderId}
+                          Order #{order.orderId} <OutletTag keys={[order.mongoId, order.orderId]} className="ml-1 align-middle" />
                         </p>
                         <p className="text-[10px] text-gray-500 mt-1 font-medium capitalize">
                           {order.customerName}
@@ -2954,7 +2955,7 @@ function OrderCard({
           {/* Top Row: ID & Status Badge */}
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
             <h3 className="text-[15px] sm:text-base font-black truncate" style={{ color: brandColor }}>
-              #{orderId}
+              #{orderId} <OutletTag keys={[mongoId, orderId]} className="ml-1 align-middle" />
             </h3>
 
             <div className="flex items-center gap-1.5 flex-shrink-0">

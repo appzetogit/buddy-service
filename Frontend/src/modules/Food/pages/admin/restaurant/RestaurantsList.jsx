@@ -23,6 +23,7 @@ import { fetchOutletTimingsCached, clearOutletTimingsCache } from "@food/utils/o
 import { clearRestaurantListCache } from "@food/utils/restaurantListCache"
 import PartnerAgreement from "@food/components/admin/PartnerAgreement"
 import VerificationChecklist from "@shared/components/VerificationChecklist"
+import { OutletBadge, GroupOutletsModal } from "./GroupOutletsModal"
 import { DocStatusFilter, DocStatusTag, useVerificationChanged } from "@shared/components/DocStatus"
 
 const debugLog = (...args) => {}
@@ -303,6 +304,8 @@ export default function RestaurantsList() {
   }, [])
 
   const [docsFilter, setDocsFilter] = useState("")
+  const [brandFilter, setBrandFilter] = useState(null) // { id, name }: show one owner's outlets only
+  const [groupOpen, setGroupOpen] = useState(false)
   const [docCounts, setDocCounts] = useState({})
   useVerificationChanged(() => setRefreshKey((k) => k + 1))
 
@@ -313,6 +316,7 @@ export default function RestaurantsList() {
     if (filters.all === "Inactive") params.isActive = "false"
     if (filters.zoneId) params.zoneId = filters.zoneId
     if (docsFilter) params.docs = docsFilter
+    if (brandFilter) params.brandId = brandFilter.id
     return params
   }
 
@@ -364,7 +368,7 @@ export default function RestaurantsList() {
 
     fetchRestaurants()
     return () => { cancelled = true }
-  }, [page, debouncedSearch, filters.all, filters.zoneId, docsFilter, zones.length, navigate, refreshKey])
+  }, [page, debouncedSearch, filters.all, filters.zoneId, docsFilter, brandFilter, zones.length, navigate, refreshKey])
 
   const [searchParams] = useSearchParams()
   const restaurantIdFromUrl = searchParams.get("restaurantId")
@@ -1388,6 +1392,15 @@ export default function RestaurantsList() {
                 <span className="hidden min-[400px]:inline">Refresh</span>
               </button>
 
+              <button
+                onClick={() => setGroupOpen(true)}
+                className="shrink-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5"
+                title="Attach several restaurants of one owner as outlets of one main restaurant"
+              >
+                <Building2 className="w-4 h-4" />
+                <span className="hidden min-[400px]:inline">Group outlets</span>
+              </button>
+
               {/* Add Restaurant Button */}
               <button
                 onClick={() => navigate("/admin/food/restaurants/add")}
@@ -1403,6 +1416,13 @@ export default function RestaurantsList() {
 
           {/* List Area */}
           <div className="w-full">
+            {brandFilter && (
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
+                Outlets of {brandFilter.name}
+                <button onClick={() => { setBrandFilter(null); setPage(1) }} aria-label="Clear brand filter"><X className="h-3.5 w-3.5" /></button>
+              </div>
+            )}
+            <GroupOutletsModal open={groupOpen} onClose={() => setGroupOpen(false)} onDone={() => { invalidateApprovedRestaurantsCache(); setRefreshKey((k) => k + 1) }} />
             <DocStatusFilter className="mb-3" value={docsFilter} counts={docCounts} onChange={(v) => { setDocsFilter(v); setPage(1) }} />
             {loading ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -1548,6 +1568,7 @@ export default function RestaurantsList() {
                                     {restaurant.name}
                                     <DocStatusTag status={restaurant.originalData?.docStatus} missing={restaurant.originalData?.missingDocs} />
                                   </span>
+                                  <OutletBadge r={restaurant.originalData} onBrand={setBrandFilter} />
                                   <span className="text-xs text-slate-400 font-mono mt-0.5">
                                     ID #{formatRestaurantId(restaurant.originalData?.publicCode || restaurant.originalData?.restaurantId || restaurant.originalData?._id || restaurant._id || restaurant.id)}
                                   </span>
@@ -1707,6 +1728,7 @@ export default function RestaurantsList() {
                                     {restaurant.name}
                                     <DocStatusTag status={restaurant.originalData?.docStatus} missing={restaurant.originalData?.missingDocs} />
                                   </button>
+                                  <OutletBadge r={restaurant.originalData} onBrand={setBrandFilter} />
                                   <span className="text-[10px] text-slate-400 font-mono">
                                     #{formatRestaurantId(restaurant.originalData?.publicCode || restaurant.originalData?.restaurantId || restaurant.originalData?._id || restaurant._id || restaurant.id)}
                                   </span>

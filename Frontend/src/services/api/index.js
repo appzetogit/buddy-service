@@ -2,6 +2,7 @@
  * API layer - auth connected to new backend; rest stubbed for UI compatibility.
  */
 
+import { recordOrderOutlets } from "@food/utils/outlets";
 import apiClient from "./axios.js";
 import { runBulkJob } from "../../shared/utils/bulkJob.js";
 import { API_ENDPOINTS } from "./config.js";
@@ -493,6 +494,11 @@ export const adminAPI = {
     apiClient.delete(`/food/admin/notifications/broadcast/${String(id)}`, {
       contextModule: "admin",
     }),
+  /** Multi-outlet: attach existing restaurants to a main restaurant / detach one. */
+  groupOutlets: (mainId, outletIds) =>
+    apiClient.post(`/food/admin/restaurants/${String(mainId)}/outlets`, { outletIds }, { contextModule: "admin" }),
+  ungroupOutlet: (id) =>
+    apiClient.delete(`/food/admin/restaurants/${String(id)}/outlet-link`, { contextModule: "admin" }),
   /** List restaurants for admin. Requires admin auth. */
   getRestaurants: (params = {}, config = {}) =>
     apiClient.get("/food/admin/restaurants", {
@@ -1533,12 +1539,30 @@ export const restaurantAPI = {
       params,
       contextModule: "restaurant",
     }),
-  /** Orders (restaurant dashboard) */
+  /** Orders (restaurant dashboard). Owners with several outlets see all outlets' orders unless they picked one. */
   getOrders: (params = {}) =>
     apiClient.get("/food/restaurant/orders", {
-      params: { limit: 50, page: 1, ...params },
+      params: {
+        limit: 50,
+        page: 1,
+        ...(localStorage.getItem("restaurant_view_all_outlets") === "1" ? { outlet: "all" } : {}),
+        ...params,
+      },
       contextModule: "restaurant",
+    }).then((res) => {
+      recordOrderOutlets(res);
+      return res;
     }),
+  /** Multi-outlet (one owner phone, many outlets) */
+  getOutlets: () => apiClient.get("/food/restaurant/outlets", { contextModule: "restaurant" }),
+  addOutlet: (body) => apiClient.post("/food/restaurant/outlets", body, { contextModule: "restaurant" }),
+  switchOutlet: (id) => apiClient.post(`/food/restaurant/outlets/switch/${id}`, {}, { contextModule: "restaurant" }),
+  setOutletAvailability: (id, isAcceptingOrders) =>
+    apiClient.patch(`/food/restaurant/outlets/${id}/availability`, { isAcceptingOrders }, { contextModule: "restaurant" }),
+  setAllOutletsAvailability: (isAcceptingOrders) =>
+    apiClient.patch("/food/restaurant/outlets/availability", { isAcceptingOrders }, { contextModule: "restaurant" }),
+  copyOutletMenu: (fromRestaurantId, toRestaurantId) =>
+    apiClient.post("/food/restaurant/outlets/copy-menu", { fromRestaurantId, toRestaurantId }, { contextModule: "restaurant" }),
   completePickup: (orderId, code) =>
     apiClient.post(
       `/food/restaurant/orders/${String(orderId)}/pickup-complete`,

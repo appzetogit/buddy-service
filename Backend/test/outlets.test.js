@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import mongoose from 'mongoose';
+import { FoodRestaurant } from '../src/modules/food/restaurant/models/restaurant.model.js';
+
+// Run only the phone/name normalisation hook (the other validate hooks need a database).
+const runDerived = (doc) => new Promise((resolve, reject) => {
+  const hook = FoodRestaurant.schema.s.hooks._pres.get('validate').find((h) => h.fn.name === 'normalizeDerivedFields');
+  hook.fn.call(doc, (err) => (err ? reject(err) : resolve()));
+});
+
+const base = { restaurantName: 'A', ownerName: 'Owner', ownerPhone: '+91 98765 43210', pureVegRestaurant: false };
+
+test('main restaurant keeps the unique phone keys', async () => {
+  const d = new FoodRestaurant(base);
+  await runDerived(d);
+  assert.equal(d.ownerPhoneLast10, '9876543210');
+});
+
+test('outlet does not hold the unique phone keys, so one owner phone can have many outlets', async () => {
+  const d = new FoodRestaurant({ ...base, restaurantName: 'B', parentRestaurantId: new mongoose.Types.ObjectId() });
+  await runDerived(d);
+  assert.equal(d.ownerPhoneLast10, undefined);
+  assert.equal(d.ownerPhoneDigits, undefined);
+  assert.equal(d.ownerPhone, '+91 98765 43210');
+});
+
+// ---- service logic with the database calls stubbed ----
+import { getOutletIds, assertSameGroup, addOutlet, groupOutlets } from '../src/modules/food/restaurant/services/outlets.service.js';
+import { outletOrderScope } from '../src/modules/food/restaurant/middleware/outletOrderScope.js';
+import { FoodOrder } from '../src/modules/food/orders/models/order.model.js';
+
+const id = () => new mongoose.Types.ObjectId();
+const chain = (v) => ({ select: () => chain(v), sort: () => chain(v), lean: async () => v, then: (r) => r(v) });
+const main = { _id: id(), restaurantName: 'A', status: 'approved', ownerName: 'O', ownerPhone: '9876543210', accountNumber: '123', ifscCode: 'X1', zoneId: id(), location: { city: 'Delhi' } };
+const outletB = { _id: id(), parentRestaurantId: main._id };
+const stranger = { _id: id() };
+
+function stubDb(t) {
+  const docs = [main, outletB, stranger];
+  t.mock.method(FoodRestaurant, 'findById', (i) => chain(docs.find((d) => String(d._id) === String(i)) || null));
+  t.mock.method(FoodRestaurant, 'find', (q) => {
+    const ids = (q.$or || []).map((c) => String(c._id || c.parentRestaurantId));
+    return chain(docs.filter((d) => ids.includes(String(d._id)) || ids.includes(String(d.parentRestaurantId))));
+  });
+  t.mock.method(FoodRestaurant, 'findOne', () => chain(null));
+}
+
+test('outlet ids = main + its outlets, from any of them', async (t) => {
+  stubDb(t);
+  const fromMain = (await getOutletIds(main._id)).sort();
+  const fromOutlet = (await getOutletIds(outletB._id)).sort();
+  assert.deepEqual(fromMain, [String(main._id), String(outletB._id)].sort());
+  assert.deepEqual(fromOutlet, fromMain);
+});
+
+test('an owner cannot reach another owner\'s outlet', async (t) => {
+  stubDb(t);
+  await assert.rejects(() => assertSameGroup(main._id, stranger._id), /does not belong/);
+  await assert.doesNotReject(() => assertSameGroup(outletB._id, main._id));
+});
+
+test('new outlet copies owner/bank/zone from main, is linked and waits for approval', async (t) => {
+  stubDb(t);
+  let saved;
+  t.mock.method(FoodRestaurant, 'create', async (d) => { saved = d; return { _id: id(), ...d }; });
+  await addOutlet(outletB._id, { restaurantName: ' Branch C ' });
+  assert.equal(saved.parentRestaurantId.toString(), String(main._id));
+  assert.equal(saved.restaurantName, 'Branch C');
+  assert.equal(saved.accountNumber, '123');
+  assert.equal(saved.zoneId, main.zoneId);
+  assert.equal(saved.status, 'pending');
+  assert.equal(saved.isAcceptingOrders, false);
+  await assert.rejects(() => addOutlet(main._id, { restaurantName: '  ' }), /name is required/);
+});
+
+test('grouping refuses a main that is itself an outlet', async (t) => {
+  stubDb(t);
+  await assert.rejects(() => groupOutlets(outletB._id, [String(stranger._id)]), /itself an outlet/);
+});
+
+test('acting on a sibling outlet\'s order runs as that outlet; foreign orders are untouched', async (t) => {
+  stubDb(t);
+  const run = async (orderRestaurant) => {
+    t.mock.method(FoodOrder, 'findOne', () => chain({ restaurantId: orderRestaurant, pickups: [] }));
+    const req = { params: { orderId: 'ORD1' }, user: { userId: String(main._id), role: 'RESTAURANT' } };
+    await outletOrderScope(req, {}, () => {});
+    return req.user.userId;
+  };
+  assert.equal(await run(outletB._id), String(outletB._id));
+  assert.equal(await run(stranger._id), String(main._id));
+});

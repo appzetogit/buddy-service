@@ -7,6 +7,7 @@ import { getCachedSettings, loadBusinessSettings } from "@food/utils/businessSet
 import useNotificationInbox from "@food/hooks/useNotificationInbox"
 import { useRestaurantNotifications } from "@food/hooks/useRestaurantNotifications"
 import { Utensils } from "lucide-react"
+import OutletSwitcher from "@food/components/restaurant/OutletSwitcher"
 import { ENABLE_DINING } from "@/shared/featureFlags"
 
 const debugLog = (...args) => {}
@@ -449,6 +450,7 @@ export default function RestaurantNavbar({
 
       {/* Right Side - Interactive Elements */}
       <div className="flex items-center">
+        <OutletSwitcher />
         {/* Offline/Online Status Tag */}
         {showOfflineOnlineTag && (
           <button

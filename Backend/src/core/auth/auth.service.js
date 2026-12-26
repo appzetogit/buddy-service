@@ -482,12 +482,17 @@ export const verifyRestaurantOtpAndLogin = async (phone, otp, fcmToken, platform
     ...(last10 ? [{ [field]: { $regex: new RegExp(last10 + "$") } }] : []),
   ];
 
-  const restaurant = await FoodRestaurant.findOne({
+  const matches = await FoodRestaurant.find({
     $or: [
       ...phoneOrFields("ownerPhone"),
       ...phoneOrFields("primaryContactNumber"),
     ],
-  });
+  }).limit(20);
+  // Owners with several outlets log in once: the main restaurant (or the main of a matched outlet).
+  let restaurant = matches.find((r) => !r.parentRestaurantId) || null;
+  if (!restaurant && matches[0]?.parentRestaurantId) {
+    restaurant = await FoodRestaurant.findById(matches[0].parentRestaurantId);
+  }
 
   const issueRestaurantTokens = async (restaurantDoc) => {
     const payload = {
@@ -544,6 +549,11 @@ export const verifyRestaurantOtpAndLogin = async (phone, otp, fcmToken, platform
     if (isModified) {
       await activeRestaurant.save();
     }
+    // New-order alerts for every outlet of this owner reach this device.
+    await FoodRestaurant.updateMany(
+      { parentRestaurantId: activeRestaurant._id },
+      { $addToSet: platform === "mobile" ? { fcmTokenMobile: fcmToken } : { fcmTokens: fcmToken } },
+    );
   }
 
   const onboardingStatus = resolveOnboardingStatus(activeRestaurant);
@@ -593,6 +603,24 @@ export const verifyRestaurantOtpAndLogin = async (phone, otp, fcmToken, platform
     onboardingStatus,
     currentStep: activeRestaurant.currentStep || 1,
     isNewOnboarding: onboardingStatus === "IN_PROGRESS",
+  };
+};
+
+/** Fresh session for another outlet of the same owner (caller has already checked they belong together). */
+export const issueRestaurantSession = async (restaurantDoc) => {
+  if (isRestaurantBanned(restaurantDoc)) {
+    throw new AuthError('This outlet has been banned. Please contact support.');
+  }
+  const payload = { userId: restaurantDoc._id.toString(), role: ROLES.RESTAURANT };
+  const accessToken = signAccessToken(payload);
+  const refreshToken = signRefreshToken(payload);
+  const expiresAt = new Date(Date.now() + ms(config.jwtRefreshExpiresIn || "30d"));
+  await FoodRefreshToken.create({ userId: restaurantDoc._id, token: refreshToken, expiresAt });
+  return {
+    token: accessToken,
+    accessToken,
+    refreshToken,
+    user: sanitizeRestaurantForAuthResponse(restaurantDoc?.toObject?.() || restaurantDoc),
   };
 };
 

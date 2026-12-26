@@ -180,6 +180,15 @@ const restaurantSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    /**
+     * Multi-outlet: an extra outlet points at the owner's main restaurant. The owner logs in once
+     * (main restaurant's phone) and switches between outlets. Branches do not hold the unique phone.
+     */
+    parentRestaurantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "FoodRestaurant",
+      index: true,
+    },
     panImage: {
       type: String,
     },
@@ -336,8 +345,9 @@ restaurantSchema.pre("validate", function normalizeDerivedFields(next) {
       ? String(this.ownerPhone)
       : "";
   const digits = phoneRaw.replace(/\D/g, "").slice(-15); // guard against country prefixes
-  this.ownerPhoneDigits = digits || undefined;
-  this.ownerPhoneLast10 = digits ? digits.slice(-10) : undefined;
+  // Outlets of an owner share the main restaurant's phone, so only the main one keeps the unique keys.
+  this.ownerPhoneDigits = digits && !this.parentRestaurantId ? digits : undefined;
+  this.ownerPhoneLast10 = digits && !this.parentRestaurantId ? digits.slice(-10) : undefined;
 
   // Keep `location` in sync when flat address fields exist (backward-compatible migration).
   // Prefer explicit location.* fields if provided.

@@ -1,4 +1,13 @@
 import express from 'express';
+import { outletOrderScope } from '../middleware/outletOrderScope.js';
+import {
+    listOutletsController,
+    addOutletController,
+    switchOutletController,
+    outletAvailabilityController,
+    allOutletsAvailabilityController,
+    copyMenuController,
+} from '../controllers/outlets.controller.js';
 import { upload } from '../../../../middleware/upload.js';
 import { bulkUpload } from '../../../../middleware/bulkUpload.js';
 import { bulkJobStatus } from '../../../common/bulkJob/bulkJob.js';
@@ -250,16 +259,23 @@ router.post('/addons/bulk-upload', authMiddleware, requireRestaurant, invMenu, b
 router.patch('/addons/:id', authMiddleware, requireRestaurant, invMenu, updateAddonController);
 router.delete('/addons/:id', authMiddleware, requireRestaurant, invMenu, deleteAddonController);
 
+router.get('/outlets', authMiddleware, requireRestaurant, listOutletsController);
+router.post('/outlets', authMiddleware, requireRestaurant, addOutletController);
+router.post('/outlets/switch/:id', authMiddleware, requireRestaurant, switchOutletController);
+router.patch('/outlets/availability', authMiddleware, requireRestaurant, allOutletsAvailabilityController);
+router.patch('/outlets/:id/availability', authMiddleware, requireRestaurant, outletAvailabilityController);
+router.post('/outlets/copy-menu', authMiddleware, requireRestaurant, copyMenuController);
+
 router.get('/orders', authMiddleware, requireRestaurant, orderController.listOrdersRestaurantController);
 router.get('/orders/rejection-reasons', authMiddleware, requireRestaurant, getOrderRejectionReasonsPublic);
-router.get('/orders/:orderId', authMiddleware, requireRestaurant, orderController.getOrderByIdRestaurantController);
-router.get('/orders/:orderId/invoice', authMiddleware, requireRestaurant, orderController.getOrderInvoiceRestaurantController);
-router.post('/orders/:orderId/kot', authMiddleware, requireRestaurant, orderController.printOrderKotRestaurantController);
-router.patch('/orders/:orderId/status', authMiddleware, requireRestaurant, orderController.updateOrderStatusRestaurantController);
-router.post('/orders/:orderId/prep-time', authMiddleware, requireRestaurant, orderController.extendPrepTimeRestaurantController);
-router.post('/orders/:orderId/pickup-complete', authMiddleware, requireRestaurant, orderController.completePickupRestaurantController);
-router.post('/orders/:orderId/resend-notification', authMiddleware, requireRestaurant, orderController.resendDeliveryNotificationRestaurantController);
-router.post('/orders/:orderId/delay', authMiddleware, requireRestaurant, orderController.reportOrderDelayController);
+router.get('/orders/:orderId', authMiddleware, requireRestaurant, outletOrderScope, orderController.getOrderByIdRestaurantController);
+router.get('/orders/:orderId/invoice', authMiddleware, requireRestaurant, outletOrderScope, orderController.getOrderInvoiceRestaurantController);
+router.post('/orders/:orderId/kot', authMiddleware, requireRestaurant, outletOrderScope, orderController.printOrderKotRestaurantController);
+router.patch('/orders/:orderId/status', authMiddleware, requireRestaurant, outletOrderScope, orderController.updateOrderStatusRestaurantController);
+router.post('/orders/:orderId/prep-time', authMiddleware, requireRestaurant, outletOrderScope, orderController.extendPrepTimeRestaurantController);
+router.post('/orders/:orderId/pickup-complete', authMiddleware, requireRestaurant, outletOrderScope, orderController.completePickupRestaurantController);
+router.post('/orders/:orderId/resend-notification', authMiddleware, requireRestaurant, outletOrderScope, orderController.resendDeliveryNotificationRestaurantController);
+router.post('/orders/:orderId/delay', authMiddleware, requireRestaurant, outletOrderScope, orderController.reportOrderDelayController);
 
 router.get('/complaints', authMiddleware, requireRestaurant, getRestaurantComplaintsController);
 router.post('/support/tickets', authMiddleware, requireRestaurant, createRestaurantSupportTicketController);

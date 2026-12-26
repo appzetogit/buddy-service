@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react"
+import OutletTag from "@food/components/restaurant/OutletTag"
 import { motion, AnimatePresence } from "framer-motion"
 import { useNavigate } from "react-router-dom"
 import {
@@ -648,6 +649,7 @@ export default function AllOrdersPage() {
             {/* Order ID */}
             <div className="flex items-center gap-2 mb-2">
               <span className="text-base font-bold text-gray-900">ID: {order.id}</span>
+              <OutletTag keys={[order.mongoId, order.id]} />
               <button
                 onClick={(e) => handleCopyOrderId(order.id, e)}
                 className="p-1 hover:bg-gray-100 rounded transition-colors"

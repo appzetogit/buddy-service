@@ -372,6 +372,11 @@ export async function getRestaurants(query) {
     if (query.zoneId && mongoose.Types.ObjectId.isValid(query.zoneId)) {
         filter.zoneId = new mongoose.Types.ObjectId(query.zoneId);
     }
+    // One owner's outlets: pass the main restaurant id as brandId.
+    if (query.brandId && mongoose.Types.ObjectId.isValid(query.brandId)) {
+        const root = new mongoose.Types.ObjectId(query.brandId);
+        filter.$and = [...(Array.isArray(filter.$and) ? filter.$and : []), { $or: [{ _id: root }, { parentRestaurantId: root }] }];
+    }
 
     // Approved list only: document status tags, counts and the ?docs= filter.
     let docs = null;
@@ -399,6 +404,20 @@ export async function getRestaurants(query) {
     for (const r of restaurants) {
         const result = docs?.byId.get(String(r._id));
         if (result) Object.assign(r, { docStatus: result.status, missingDocs: result.missing });
+    }
+    // Multi-outlet: tell the list which rows are a brand's main restaurant / outlets.
+    const brandRoots = [...new Set(restaurants.map((r) => String(r.parentRestaurantId || r._id)))];
+    if (brandRoots.length) {
+        const kids = await FoodRestaurant.aggregate([
+            { $match: { parentRestaurantId: { $in: brandRoots.map((i) => new mongoose.Types.ObjectId(i)) } } },
+            { $group: { _id: '$parentRestaurantId', n: { $sum: 1 } } },
+        ]);
+        const kidCount = new Map(kids.map((k) => [String(k._id), k.n]));
+        const parentNames = new Map((await FoodRestaurant.find({ _id: { $in: restaurants.filter((r) => r.parentRestaurantId).map((r) => r.parentRestaurantId) } }).select('restaurantName').lean()).map((p) => [String(p._id), p.restaurantName]));
+        for (const r of restaurants) {
+            r.outletCount = kidCount.get(String(r._id)) || 0;
+            if (r.parentRestaurantId) r.mainRestaurantName = parentNames.get(String(r.parentRestaurantId)) || '';
+        }
     }
     return { restaurants, total, page, limit, activeCount, inactiveCount, docCounts: docs?.counts };
 }
