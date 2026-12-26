@@ -136,16 +136,46 @@ const editDistance = (a, b) => {
 };
 
 const spellKey = (value) => String(value ?? '').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+const spellWords = (value) => String(value ?? '').toLowerCase().trim().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
 
-/** True when two category names look like one word spelled two ways ("Chines" / "Chinese"). */
+const isSingleTypoOrSwap = (a, b) => {
+    if (a === b) return true;
+    const dist = editDistance(a, b);
+    if (dist === 1) return true;
+    // Allow a single adjacent character transposition (e.g. "indain" <-> "indian")
+    if (dist === 2 && a.length === b.length) {
+        for (let i = 0; i < a.length - 1; i += 1) {
+            if (a[i] !== b[i]) {
+                return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+            }
+        }
+    }
+    return false;
+};
+
+/** True when two category names look like one word spelled two ways ("Chinesse" / "Chinese", "South Indain" / "South Indian"). */
 export const looksSame = (a, b) => {
     const x = spellKey(a);
     const y = spellKey(b);
+    if (!x || !y) return false;
     // Numbers are meaningful ("Combo 1" / "Combo 2").
     if (x.replace(/\D/g, '') !== y.replace(/\D/g, '')) return false;
-    const length = Math.min(x.length, y.length);
-    const allowed = length < 4 ? 0 : length < 6 ? 1 : 2;
-    return editDistance(x, y) <= allowed;
+    if (x === y) return true;
+    const minLen = Math.min(x.length, y.length);
+    if (minLen < 7) return false;
+    const wa = spellWords(a);
+    const wb = spellWords(b);
+    if (wa.length !== wb.length) return false;
+    let changedWords = 0;
+    for (let i = 0; i < wa.length; i += 1) {
+        if (wa[i] !== wb[i]) {
+            changedWords += 1;
+            if (changedWords > 1 || Math.min(wa[i].length, wb[i].length) < 5 || !isSingleTypoOrSwap(wa[i], wb[i])) {
+                return false;
+            }
+        }
+    }
+    return isSingleTypoOrSwap(x, y);
 };
 
 /**
