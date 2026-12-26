@@ -50,3 +50,6 @@ Each outlet has its own business categories (customers filter shops by them).
 
 ## 7. Admin (web only, nothing for the app)
 Admin list shows "N outlets" on the main seller and "Outlet of X" on an outlet; Actions → "+ Outlet" adds an outlet (name, picture, hours; live at once).
+
+## 8. Onboarding screen (Business profile step): "Other outlets (optional)"
+Under the business categories, the owner can tap **Add outlet** as many times as needed. Each outlet block has: outlet name, shop picture, opens / closes time, and its own business categories (same category cards as above, from `GET /business-categories` -> `available`). Keep the list in the app while onboarding; after the final submit call `PUT /outlets/planned` once (multipart, see the table above). If the call fails the owner can add the outlets later from Manage outlets.
