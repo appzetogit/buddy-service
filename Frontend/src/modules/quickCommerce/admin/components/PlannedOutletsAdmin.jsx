@@ -33,7 +33,7 @@ export default function PlannedOutletsAdmin({ cards, value, onChange, defaultCat
       {value.map((o, i) => (
         <div key={i} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
           <div className="flex items-center gap-2">
-            <input className={inp} placeholder={`Outlet ${i + 2} name`} value={o.shopName} onChange={(e) => patch(i, { shopName: e.target.value })} />
+            <input className={inp} placeholder={`Outlet ${i + 2} name`} value={o.shopName} onChange={(e) => patch(i, { shopName: e.target.value.replace(/[^A-Za-z0-9 &.,'()-]/g, '').replace(/^[^A-Za-z0-9]+/, '').slice(0, 80) })} />
             <button type="button" onClick={() => onChange(value.filter((_, k) => k !== i))} className="rounded-lg border border-red-200 p-2 text-red-600" aria-label="Remove outlet"><Trash2 className="h-4 w-4" /></button>
           </div>
           <div className="grid gap-3 md:grid-cols-[120px_1fr]">

@@ -1,6 +1,10 @@
 import mongoose from 'mongoose';
 import { Seller } from '../seller/models/seller.model.js';
 
+const PERSON_RE = /^[A-Za-z][A-Za-z .'-]{1,59}$/;
+const SHOP_RE = /^[A-Za-z0-9][A-Za-z0-9 &.,'()\-]{1,79}$/;
+const MOBILE_RE = /^[6-9]\d{9}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 const txt = (v) => (v == null ? '' : String(v).trim());
 const last10 = (v) => String(v || '').replace(/\D/g, '').slice(-10);
 const URL_FIELDS = new Set(['upiQrImage', 'shopImage', 'fssaiImage', 'medicalLicenseImage', 'shopLicenseImage']);
@@ -19,19 +23,21 @@ export const buildAdminSellerSet = (body = {}) => {
   const set = {};
   if (body.name !== undefined) {
     if (!txt(body.name)) throw new Error('Owner name cannot be empty');
+    if (!PERSON_RE.test(txt(body.name))) throw new Error('Seller name can have only letters, spaces and . - ' + "'" + ' (2-60 characters)');
     set.name = txt(body.name);
   }
   if (body.shopName !== undefined) {
     if (!txt(body.shopName)) throw new Error('Shop name cannot be empty');
+    if (!SHOP_RE.test(txt(body.shopName)) || !/[A-Za-z]/.test(txt(body.shopName))) throw new Error('Shop name must have letters (2-80 characters, no special symbols except & . - ' + "'" + ' ,)');
     set.shopName = txt(body.shopName);
   }
   if (body.email !== undefined) {
     const email = txt(body.email).toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email');
+    if (!EMAIL_RE.test(email)) throw new Error('Enter a valid email (like name@example.com)');
     set.email = email;
   }
   if (body.phone !== undefined) {
-    if (last10(body.phone).length !== 10) throw new Error('Enter a valid 10 digit phone number');
+    if (!MOBILE_RE.test(last10(body.phone)) || String(body.phone).replace(/\D/g, '').length > 12) throw new Error('Enter a valid 10 digit mobile number (starts with 6-9)');
     set.phone = txt(body.phone);
   }
   for (const [section, keys] of Object.entries(SECTIONS)) {
@@ -61,9 +67,22 @@ export const buildAdminSellerSet = (body = {}) => {
       set[`${section}.${key}`] = val;
     }
   }
-  if (set['shopInfo.alternatePhone'] && last10(set['shopInfo.alternatePhone']).length !== 10) {
-    throw new Error('Alternate phone must be 10 digits');
+  if (set['shopInfo.alternatePhone'] && !MOBILE_RE.test(last10(set['shopInfo.alternatePhone']))) {
+    throw new Error('Alternate phone must be a valid 10 digit mobile number (starts with 6-9)');
   }
+  if (set['shopInfo.supportEmail'] && !EMAIL_RE.test(set['shopInfo.supportEmail'])) throw new Error('Enter a valid support email');
+  const bad = [
+    [set['documents.panNumber'] && !/^[A-Z]{5}\d{4}[A-Z]$/.test(set['documents.panNumber'].toUpperCase()), 'PAN number is not valid'],
+    [set['documents.gstNumber'] && !/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(set['documents.gstNumber'].toUpperCase()), 'GST number is not valid'],
+    [set['documents.fssaiNumber'] && !/^\d{14}$/.test(set['documents.fssaiNumber']), 'FSSAI number must be 14 digits'],
+    [set['bankInfo.ifscCode'] && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(set['bankInfo.ifscCode'].toUpperCase()), 'IFSC code is not valid'],
+    [set['bankInfo.accountNumber'] && !/^\d{9,18}$/.test(set['bankInfo.accountNumber']), 'Account number must be 9-18 digits'],
+    [set['bankInfo.accountHolderName'] && !PERSON_RE.test(set['bankInfo.accountHolderName']), 'Account holder name can have only letters and spaces'],
+    [set['bankInfo.bankName'] && !/^[A-Za-z][A-Za-z .&'-]{1,59}$/.test(set['bankInfo.bankName']), 'Bank name can have only letters and spaces'],
+    [set['bankInfo.upiId'] && !/^[A-Za-z0-9._-]{2,}@[A-Za-z][A-Za-z0-9.-]{1,}$/.test(set['bankInfo.upiId']), 'UPI ID is not valid (e.g. name@okhdfcbank)'],
+    [set['shopInfo.openingHours'] && !/^\d{1,2}:\d{2}\s*[AP]M\s*-\s*\d{1,2}:\d{2}\s*[AP]M$/i.test(set['shopInfo.openingHours']), 'Opening hours must look like 9:00 AM - 9:00 PM'],
+  ].find(([cond]) => cond);
+  if (bad) throw new Error(bad[1]);
   const address = body.address !== undefined ? txt(body.address) : undefined;
   const lat = body.lat !== undefined && body.lat !== '' ? Number(body.lat) : undefined;
   const lng = body.lng !== undefined && body.lng !== '' ? Number(body.lng) : undefined;

@@ -36,3 +36,19 @@ test('admin add seller creates an approved seller with a placeholder email', asy
   assert.equal(saved.shopInfo.zoneId.toString(), full.shopInfo.zoneId);
   assert.deepEqual(saved.location.coordinates, [75.8, 22.7]);
 });
+
+test('admin add seller rejects bad name, mobile, email and document formats', async (t) => {
+  t.mock.method(Seller, 'exists', async () => null);
+  const bad = [
+    { name: 'Rahul 123' }, { name: 'R' }, { shopName: '###' }, { phone: '1234567890' }, { phone: '98765' },
+    { email: 'not-an-email' }, { email: 'a@b' }, { shopInfo: { zoneId: full.shopInfo.zoneId, alternatePhone: '12345' } },
+    { shopInfo: { zoneId: full.shopInfo.zoneId, supportEmail: 'x' } },
+    { documents: { panNumber: 'ABC' } }, { documents: { gstNumber: '22AAAAA0000A1Z' } }, { documents: { fssaiNumber: '123' } },
+    { bankInfo: { ifscCode: 'XXXX' } }, { bankInfo: { accountNumber: '12' } }, { bankInfo: { accountHolderName: 'A1' } }, { bankInfo: { upiId: 'nope' } },
+  ];
+  for (const b of bad) {
+    const r = res();
+    await createAdminSeller({ body: { ...full, ...b } }, r);
+    assert.equal(r.code, 400, JSON.stringify(b));
+  }
+});

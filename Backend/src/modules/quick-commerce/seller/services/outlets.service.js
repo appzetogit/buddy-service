@@ -97,6 +97,7 @@ export async function addOutlet(activeId, body = {}, { byAdmin = false } = {}) {
   if (main.approvalStatus !== 'approved' && main.approved !== true) throw new ValidationError('Your main store must be approved before adding outlets');
   const name = String(body.shopName || '').trim();
   if (!name) throw new ValidationError('Outlet name is required');
+  if (!/^[A-Za-z0-9][A-Za-z0-9 &.,'()\-]{1,79}$/.test(name) || !/[A-Za-z]/.test(name)) throw new ValidationError('Outlet name must have letters (2-80 characters, no special symbols)');
   await assertFreeName(rootId, name);
 
   const shopInfo = dropId(plain(main.shopInfo) || {});

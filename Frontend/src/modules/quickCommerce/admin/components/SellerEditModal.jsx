@@ -32,6 +32,15 @@ const ALL = [
     'shopLicenseExpiry', 'shopLicenseImage', 'medicalLicenseNumber', 'medicalLicenseExpiry', 'medicalLicenseImage'].map((k) => ['documents', k]),
   ...['bankName', 'accountHolderName', 'accountNumber', 'ifscCode', 'accountType', 'upiId', 'upiQrImage'].map((k) => ['bankInfo', k]),
 ];
+// Typing filters: what cannot be valid is not accepted at all.
+const personFmt = (x) => x.replace(/[^A-Za-z .'-]/g, '').replace(/^[^A-Za-z]+/, '').slice(0, 60);
+const bankFmt = (x) => x.replace(/[^A-Za-z .&'-]/g, '').replace(/^[^A-Za-z]+/, '').slice(0, 60);
+const shopFmt = (x) => x.replace(/[^A-Za-z0-9 &.,'()-]/g, '').replace(/^[^A-Za-z0-9]+/, '').slice(0, 80);
+const emailFmt = (x) => x.replace(/\s/g, '').toLowerCase().slice(0, 100);
+const phoneFmt = (x) => x.replace(/\D/g, '').slice(0, 10);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+const MOBILE_RE = /^[6-9]\d{9}$/;
+const UPI_RE = /^[A-Za-z0-9._-]{2,}@[A-Za-z][A-Za-z0-9.-]{1,}$/;
 const idOf = (s, k) => `${s || ''}.${k}`;
 
 // "10:00 AM - 8:30 PM" <-> two <input type="time"> values
@@ -104,12 +113,31 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
   };
 
   const save = async () => {
+    // In edit mode only fields the admin changed are checked, so old records with odd data can still be saved.
+    const same = (sec, k) => !creating && String(v(sec, k)) === String(initial(seller, sec, k));
     const bad = [
-      [v('documents', 'gstRegistered') && v('documents', 'gstNumber') && !GST_RE.test(v('documents', 'gstNumber')), 'GST number is not valid'],
-      [v('documents', 'panNumber') && !PAN_RE.test(v('documents', 'panNumber')), 'PAN number is not valid'],
-      [v('bankInfo', 'ifscCode') && !IFSC_RE.test(v('bankInfo', 'ifscCode')), 'IFSC code is not valid'],
-      [v('bankInfo', 'accountNumber') && !/^\d{9,18}$/.test(v('bankInfo', 'accountNumber')), 'Account number must be 9-18 digits'],
-      [v('documents', 'fssaiNumber') && !/^\d{14}$/.test(v('documents', 'fssaiNumber')), 'FSSAI number must be 14 digits'],
+      [creating && !v(null, 'name').trim(), 'Enter the seller name'],
+      [!same(null, 'name') && v(null, 'name') && v(null, 'name').trim().length < 2, 'Seller name is too short'],
+      [creating && !v(null, 'shopName').trim(), 'Enter the shop name'],
+      [!same(null, 'shopName') && v(null, 'shopName') && (v(null, 'shopName').trim().length < 2 || !/[A-Za-z]/.test(v(null, 'shopName'))), 'Shop name must have letters (at least 2 characters)'],
+      [!same(null, 'email') && v(null, 'email') && !EMAIL_RE.test(v(null, 'email')), 'Enter a valid email (like name@example.com)'],
+      [creating && !v(null, 'phone'), 'Enter the primary phone number'],
+      [!same(null, 'phone') && v(null, 'phone') && !MOBILE_RE.test(v(null, 'phone')), 'Primary phone must be a 10 digit mobile number starting with 6-9'],
+      [!same('shopInfo', 'alternatePhone') && v('shopInfo', 'alternatePhone') && !MOBILE_RE.test(v('shopInfo', 'alternatePhone')), 'Alternate phone must be a 10 digit mobile number starting with 6-9'],
+      [!same('shopInfo', 'alternatePhone') && v('shopInfo', 'alternatePhone') && v('shopInfo', 'alternatePhone') === v(null, 'phone'), 'Alternate phone cannot be the same as the primary phone'],
+      [!same('shopInfo', 'supportEmail') && v('shopInfo', 'supportEmail') && !EMAIL_RE.test(v('shopInfo', 'supportEmail')), 'Enter a valid support email'],
+      [creating && !v('shopInfo', 'zoneId'), 'Select the service zone (Store Details step)'],
+      [creating && !(Number(v(null, 'lat')) && Number(v(null, 'lng'))), 'Pin the store location on the map (Store Details step)'],
+      [!same('bankInfo', 'accountHolderName') && v('bankInfo', 'accountHolderName') && v('bankInfo', 'accountHolderName').trim().length < 2, 'Enter the account holder name properly'],
+      [!same('bankInfo', 'upiId') && v('bankInfo', 'upiId') && !UPI_RE.test(v('bankInfo', 'upiId')), 'UPI ID is not valid (like name@okhdfcbank)'],
+      [!same('documents', 'fssaiExpiry') && v('documents', 'fssaiExpiry') && v('documents', 'fssaiNumber') === '', 'Enter the FSSAI number with its expiry date'],
+      [!same('documents', 'shopLicenseExpiry') && v('documents', 'shopLicenseExpiry') && !v('documents', 'shopLicenseNumber').trim(), 'Enter the Shop license number with its expiry date'],
+      [!same('documents', 'medicalLicenseExpiry') && v('documents', 'medicalLicenseExpiry') && !v('documents', 'medicalLicenseNumber').trim(), 'Enter the Medical license number with its expiry date'],
+      [!same('documents', 'gstRegistered') && v('documents', 'gstRegistered') && v('documents', 'gstNumber') && !GST_RE.test(v('documents', 'gstNumber')), 'GST number is not valid'],
+      [!same('documents', 'panNumber') && v('documents', 'panNumber') && !PAN_RE.test(v('documents', 'panNumber')), 'PAN number is not valid'],
+      [!same('bankInfo', 'ifscCode') && v('bankInfo', 'ifscCode') && !IFSC_RE.test(v('bankInfo', 'ifscCode')), 'IFSC code is not valid'],
+      [!same('bankInfo', 'accountNumber') && v('bankInfo', 'accountNumber') && !/^\d{9,18}$/.test(v('bankInfo', 'accountNumber')), 'Account number must be 9-18 digits'],
+      [!same('documents', 'fssaiNumber') && v('documents', 'fssaiNumber') && !/^\d{14}$/.test(v('documents', 'fssaiNumber')), 'FSSAI number must be 14 digits'],
     ].find(([cond]) => cond);
     if (bad) return toast.error(bad[1]);
 
@@ -210,12 +238,12 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
       )}
     </div>,
     <div key="s2" className="grid gap-4 md:grid-cols-2">
-      {text(null, 'name', 'Seller name')}
-      {text(null, 'shopName', 'Shop name')}
-      {text(null, 'email', 'Email')}
-      {text(null, 'phone', 'Primary phone (OTP login number)', { ph: '10-digit mobile number' })}
-      {text('shopInfo', 'alternatePhone', 'Alternate phone', { ph: '10-digit mobile number' })}
-      {text('shopInfo', 'supportEmail', 'Support email')}
+      {text(null, 'name', 'Seller name *', { ph: 'Owner full name (letters only)', fmt: personFmt })}
+      {text(null, 'shopName', 'Shop name *', { ph: 'e.g. Fresh Mart', fmt: shopFmt })}
+      {text(null, 'email', 'Email', { ph: 'name@example.com', type: 'email', fmt: emailFmt })}
+      {text(null, 'phone', 'Primary phone (OTP login number) *', { ph: '10-digit mobile number', fmt: phoneFmt })}
+      {text('shopInfo', 'alternatePhone', 'Alternate phone', { ph: '10-digit mobile number', fmt: phoneFmt })}
+      {text('shopInfo', 'supportEmail', 'Support email', { ph: 'support@example.com', type: 'email', fmt: emailFmt })}
       <div className="space-y-3 md:col-span-2">
         <div>
           <p className="text-sm font-bold text-slate-900">Store location</p>
@@ -255,7 +283,7 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
       </label>
       {v('documents', 'gstRegistered') && <>
         {text('documents', 'gstNumber', 'GST number', { ph: 'e.g. 22ABCDE1234F1Z5', fmt: (x) => up(x).replace(/[^A-Z0-9]/g, '').slice(0, 15) })}
-        {text('documents', 'gstLegalName', 'GST legal name')}
+        {text('documents', 'gstLegalName', 'GST legal name', { fmt: shopFmt })}
       </>}
       {text('documents', 'fssaiNumber', 'FSSAI number', { ph: '14 digits', fmt: (x) => x.replace(/\D/g, '').slice(0, 14) })}
       {text('documents', 'fssaiExpiry', 'FSSAI expiry date', { type: 'date' })}
@@ -268,8 +296,8 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
       {file('documents', 'medicalLicenseImage', 'Medical license image', true)}
     </div>,
     <div key="s4" className="grid gap-4 md:grid-cols-2">
-      {text('bankInfo', 'bankName', 'Bank name')}
-      {text('bankInfo', 'accountHolderName', 'Account holder name')}
+      {text('bankInfo', 'bankName', 'Bank name', { fmt: bankFmt })}
+      {text('bankInfo', 'accountHolderName', 'Account holder name', { ph: 'As on the bank account (letters only)', fmt: personFmt })}
       {text('bankInfo', 'accountNumber', 'Account number', { ph: '9-18 digits', fmt: (x) => x.replace(/\D/g, '').slice(0, 18) })}
       {text('bankInfo', 'ifscCode', 'IFSC code', { ph: 'e.g. ABCD0EF1234', fmt: (x) => up(x).replace(/[^A-Z0-9]/g, '').slice(0, 11) })}
       <Field label="Account type">
