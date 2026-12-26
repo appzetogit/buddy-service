@@ -248,8 +248,10 @@ export default function AddRestaurant() {
     if (!id) return
     adminAPI.getRestaurantById(id).then((res) => {
       const r = res?.data?.data?.restaurant || res?.data?.data || res?.data
-      if (r?._id) chooseMain([r])
-    }).catch(() => {})
+      const rid = r?._id || r?.id
+      if (rid) chooseMain([{ ...r, _id: rid, restaurantName: r.restaurantName || r.name }])
+      else toast.error("Could not load the main restaurant")
+    }).catch(() => toast.error("Could not load the main restaurant"))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const [phoneAvailability, setPhoneAvailability] = useState("idle")

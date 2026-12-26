@@ -23,7 +23,7 @@ import { fetchOutletTimingsCached, clearOutletTimingsCache } from "@food/utils/o
 import { clearRestaurantListCache } from "@food/utils/restaurantListCache"
 import PartnerAgreement from "@food/components/admin/PartnerAgreement"
 import VerificationChecklist from "@shared/components/VerificationChecklist"
-import { OutletBadge, AttachOutletModal } from "./GroupOutletsModal"
+import { OutletBadge } from "./GroupOutletsModal"
 import { DocStatusFilter, DocStatusTag, useVerificationChanged } from "@shared/components/DocStatus"
 
 const debugLog = (...args) => {}
@@ -305,7 +305,6 @@ export default function RestaurantsList() {
 
   const [docsFilter, setDocsFilter] = useState("")
   const [brandFilter, setBrandFilter] = useState(null) // { id, name }: show one owner's outlets only
-  const [attachTo, setAttachTo] = useState(null) // { id, name }: main restaurant to attach outlets to
   const [docCounts, setDocCounts] = useState({})
   useVerificationChanged(() => setRefreshKey((k) => k + 1))
 
@@ -1424,7 +1423,6 @@ export default function RestaurantsList() {
                 <button onClick={() => { setBrandFilter(null); setPage(1) }} aria-label="Clear brand filter"><X className="h-3.5 w-3.5" /></button>
               </div>
             )}
-            <AttachOutletModal main={attachTo} onClose={() => setAttachTo(null)} onDone={() => { invalidateApprovedRestaurantsCache(); setRefreshKey((k) => k + 1) }} />
             <DocStatusFilter className="mb-3" value={docsFilter} counts={docCounts} onChange={(v) => { setDocsFilter(v); setPage(1) }} />
             {loading ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -1649,10 +1647,6 @@ export default function RestaurantsList() {
                                     <Plus className="w-4 h-4 text-indigo-400" />
                                     <span>Add new outlet</span>
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => setAttachTo({ id: restaurant.originalData?.parentRestaurantId || restaurant._id, name: restaurant.originalData?.mainRestaurantName || restaurant.name })} className="cursor-pointer flex items-center gap-2 text-indigo-600 hover:bg-indigo-50">
-                                    <Building2 className="w-4 h-4 text-indigo-400" />
-                                    <span>Attach existing restaurant</span>
-                                  </DropdownMenuItem>
                                   {restaurant.originalData?.parentRestaurantId && (
                                     <DropdownMenuItem onClick={() => detachOutlet(restaurant)} className="cursor-pointer flex items-center gap-2 text-rose-600 hover:bg-rose-50">
                                       <XCircle className="w-4 h-4 text-rose-400" />
@@ -1794,10 +1788,6 @@ export default function RestaurantsList() {
                                   <DropdownMenuItem onClick={() => navigate(`/admin/food/restaurants/add?outletOf=${restaurant.originalData?.parentRestaurantId || restaurant._id}`)} className="cursor-pointer flex items-center gap-2 text-indigo-600 hover:bg-indigo-50">
                                     <Plus className="w-4 h-4 text-indigo-400" />
                                     <span>Add new outlet</span>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => setAttachTo({ id: restaurant.originalData?.parentRestaurantId || restaurant._id, name: restaurant.originalData?.mainRestaurantName || restaurant.name })} className="cursor-pointer flex items-center gap-2 text-indigo-600 hover:bg-indigo-50">
-                                    <Building2 className="w-4 h-4 text-indigo-400" />
-                                    <span>Attach existing restaurant</span>
                                   </DropdownMenuItem>
                                   {restaurant.originalData?.parentRestaurantId && (
                                     <DropdownMenuItem onClick={() => detachOutlet(restaurant)} className="cursor-pointer flex items-center gap-2 text-rose-600 hover:bg-rose-50">
