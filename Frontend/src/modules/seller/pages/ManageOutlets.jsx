@@ -29,11 +29,19 @@ export default function ManageOutlets() {
   const approved = outlets.filter((o) => o.status === "approved");
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-4">
-      <div className="flex items-center justify-between">
-        <h1 className="flex items-center gap-2 text-xl font-black text-slate-900"><Store className="h-5 w-5" /> Outlets</h1>
+    <div className="mx-auto max-w-3xl space-y-4 p-4 pb-12">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-black text-slate-900"><Store className="h-6 w-6 text-green-600" /> Outlets</h1>
+          <p className="text-sm text-slate-500">{outlets.length} outlet{outlets.length === 1 ? "" : "s"} under your login. Orders of all outlets come in one list.</p>
+        </div>
         <button onClick={() => navigate("/seller/outlets/add")} className="flex items-center gap-1 rounded-xl bg-green-600 px-3 py-2 text-xs font-black text-white"><Plus className="h-4 w-4" /> Add outlet</button>
       </div>
+      {outlets.length === 1 && (
+        <div className="rounded-2xl border border-dashed border-green-300 bg-green-50/60 p-4 text-sm text-green-800">
+          Have more shops at the same place? Tap <b>Add outlet</b> to add one or many. Each gets its own name, picture, hours, business categories, products and stock.
+        </div>
+      )}
       {approved.length > 1 && (
         <div className="flex gap-2">
           <button disabled={busy} onClick={() => run(() => sellerApi.setAllOutletsAvailability(false), "All outlets closed")} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold">Close all</button>
@@ -42,9 +50,9 @@ export default function ManageOutlets() {
       )}
 
       {outlets.map((o) => (
-        <div key={o.id} className="rounded-2xl border border-slate-200 bg-white p-3">
+        <div key={o.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-start gap-3">
-            {o.shopImage ? <img src={o.shopImage} alt="" className="h-12 w-12 rounded-xl object-cover" /> : <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100"><Store className="h-5 w-5 text-slate-400" /></div>}
+            {o.shopImage ? <img src={o.shopImage} alt="" className="h-14 w-14 rounded-xl object-cover" /> : <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-100"><Store className="h-5 w-5 text-slate-400" /></div>}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="truncate text-sm font-black text-slate-900">{o.name}</span>
@@ -69,7 +77,7 @@ export default function ManageOutlets() {
       ))}
 
       {approved.length > 1 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="text-sm font-black text-slate-900">Copy products to another outlet</div>
           <p className="mb-2 text-[11px] text-slate-500">Products are copied with stock 0 (set stock for the new outlet after). Products with the same name are skipped.</p>
           <div className="grid grid-cols-2 gap-2">
