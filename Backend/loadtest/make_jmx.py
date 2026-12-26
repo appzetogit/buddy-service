@@ -1,8 +1,6 @@
 """Builds buddy-readonly-load.jmx (read-only customer journeys: Quick Commerce + Food). No writes, no OTP, no orders."""
 from xml.sax.saxutils import escape
 
-import utils.transport
-import utils.session
 Q = "lat=29.2104&amp;lng=78.9619"
 
 
