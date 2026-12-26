@@ -24,7 +24,7 @@ export function OutletBadge({ r, onBrand }) {
   return null
 }
 
-function Picker({ label, picked, onPick, multi }) {
+export function Picker({ label, picked, onPick, multi }) {
   const [q, setQ] = useState("")
   const [list, setList] = useState([])
   useEffect(() => {
@@ -60,34 +60,33 @@ function Picker({ label, picked, onPick, multi }) {
   )
 }
 
-export function GroupOutletsModal({ open, onClose, onDone }) {
-  const [main, setMain] = useState([])
+/** Attach existing restaurants as outlets of one fixed main restaurant. */
+export function AttachOutletModal({ main, onClose, onDone }) {
   const [outlets, setOutlets] = useState([])
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState("")
-  if (!open) return null
+  if (!main) return null
   const save = async () => {
     setBusy(true); setMsg("")
     try {
-      await adminAPI.groupOutlets(main[0]._id, outlets.map((o) => o._id))
-      setMain([]); setOutlets([]); onDone(); onClose()
-    } catch (e) { setMsg(e?.response?.data?.message || "Could not group") }
+      await adminAPI.groupOutlets(main.id, outlets.map((o) => o._id))
+      setOutlets([]); onDone(); onClose()
+    } catch (e) { setMsg(e?.response?.data?.message || "Could not attach") }
     finally { setBusy(false) }
   }
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 p-4">
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-lg font-bold text-slate-900">Group outlets of one owner</h3>
+          <h3 className="text-lg font-bold text-slate-900">Attach existing restaurants to {main.name}</h3>
           <button onClick={onClose}><X className="h-5 w-5 text-slate-500" /></button>
         </div>
-        <p className="mb-4 text-xs text-slate-500">The owner logs in once with the main restaurant's phone and sees all outlets in one panel. Menus, orders and commission of each outlet stay separate; only the login is shared. The outlets' own phone logins will open the main restaurant's panel.</p>
-        <Picker label="1. Main restaurant (its phone is the login)" picked={main} onPick={setMain} />
-        <Picker label="2. Outlets to attach" picked={outlets} onPick={setOutlets} multi />
+        <p className="mb-4 text-xs text-slate-500">The selected restaurants become outlets of <b>{main.name}</b>. The owner logs in with {main.name}'s phone and sees all of them in one panel. Menu, orders, timings and commission of each outlet stay separate. An outlet's old phone login will open {main.name}'s panel. You can detach an outlet later from its Actions menu.</p>
+        <Picker label="Restaurants to attach" picked={outlets} onPick={setOutlets} multi />
         {msg && <p className="mb-2 text-sm text-red-600">{msg}</p>}
         <div className="flex justify-end gap-2">
           <button onClick={onClose} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium">Cancel</button>
-          <button disabled={busy || !main.length || !outlets.length} onClick={save} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">Group</button>
+          <button disabled={busy || !outlets.length} onClick={save} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">Attach</button>
         </div>
       </div>
     </div>

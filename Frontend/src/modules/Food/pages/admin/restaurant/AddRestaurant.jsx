@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import { Picker } from "./GroupOutletsModal"
 import { Building2, Upload, X, Image as ImageIcon, CheckCircle2, Loader2 } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@food/components/ui/dialog"
 import { Input } from "@food/components/ui/input"
@@ -222,6 +223,35 @@ export default function AddRestaurant() {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false)
   const [formErrors, setFormErrors] = useState({})
   const [isHydrated, setIsHydrated] = useState(false)
+  const [searchParams] = useSearchParams()
+  // Outlet of an existing restaurant (optional): shares that owner's login phone, so phone/email checks are skipped.
+  const [outletOf, setOutletOf] = useState([])
+  const chooseMain = (list) => {
+    const r = list[list.length - 1]
+    setOutletOf(r ? [r] : [])
+    if (!r) {
+      setPhoneAvailability("idle"); setEmailAvailability("idle")
+      return
+    }
+    setStep1((prev) => ({
+      ...prev,
+      ownerName: r.ownerName || prev.ownerName,
+      ownerPhone: String(r.ownerPhone || "").replace(/\D/g, "").slice(-10) || prev.ownerPhone,
+      ownerEmail: r.ownerEmail || prev.ownerEmail || "outlet@owner.local",
+      primaryContactNumber: prev.primaryContactNumber || String(r.ownerPhone || "").replace(/\D/g, "").slice(-10),
+      zoneId: prev.zoneId || String(r.zoneId?._id || r.zoneId || ""),
+    }))
+    setPhoneAvailability("available"); setEmailAvailability("available")
+  }
+  useEffect(() => {
+    const id = searchParams.get("outletOf")
+    if (!id) return
+    adminAPI.getRestaurantById(id).then((res) => {
+      const r = res?.data?.data?.restaurant || res?.data?.data || res?.data
+      if (r?._id) chooseMain([r])
+    }).catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [phoneAvailability, setPhoneAvailability] = useState("idle")
   const [emailAvailability, setEmailAvailability] = useState("idle")
   const [locationInZone, setLocationInZone] = useState(false)
@@ -660,6 +690,7 @@ export default function AddRestaurant() {
       // Prepare payload
       const payload = {
         // Step 1
+        ...(outletOf[0] ? { parentRestaurantId: outletOf[0]._id } : {}),
         restaurantName: step1.restaurantName,
         dietaryType: step1.dietaryType,
         pureVegRestaurant: step1.dietaryType === "veg",
@@ -789,6 +820,14 @@ export default function AddRestaurant() {
   // Render functions for each step
   const renderStep1 = () => (
     <div className="space-y-6">
+      <section className="bg-white p-4 sm:p-6 rounded-md">
+        <h2 className="text-lg font-semibold text-black mb-1">Outlet of an existing restaurant? (optional)</h2>
+        <p className="text-xs text-gray-500 mb-3">Choose it if this is another outlet of an owner who already has a restaurant here. The owner then logs in once (with the main restaurant's phone) and sees all outlets in one panel. Skip this for a brand-new owner.</p>
+        <Picker label="Main restaurant" picked={outletOf} onPick={chooseMain} />
+        {outletOf[0] && (
+          <button type="button" onClick={() => chooseMain([])} className="text-xs font-bold text-red-600">Not an outlet — clear</button>
+        )}
+      </section>
       <section className="bg-white p-4 sm:p-6 rounded-md">
         <h2 className="text-lg font-semibold text-black mb-4">Restaurant information</h2>
         <div className="space-y-4">

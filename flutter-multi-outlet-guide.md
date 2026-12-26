@@ -58,6 +58,10 @@ Suggested UI: the orders screen has a filter "All outlets / A / B / C / D". "All
 
 Name (required). Address defaults to the main restaurant's address. After submit show "Sent for admin approval". Pending outlets appear in the list with `status: "pending"`, cannot be turned on, and start receiving orders after admin approves (admin also sets that outlet's commission).
 
+## 8. Outlets created by admin (no app change)
+
+Admin can also create outlets: (a) while adding a new restaurant, choose "Outlet of an existing restaurant"; (b) from any restaurant's Actions menu: "Add new outlet" or "Attach existing restaurant" (and "Detach from main" to undo). An admin-created outlet is approved immediately and uses the main restaurant's phone as login. The app needs nothing extra: such outlets simply appear in `GET /food/restaurant/outlets`. Admin sets each outlet's commission separately.
+
 ## Notes
 
 - One bank account for the brand: the outlet copies the main restaurant's bank details when created. Wallets, earnings and withdrawals stay per outlet (switch outlet to see/withdraw).

@@ -193,7 +193,8 @@ export const createRestaurant = async (input = {}, { source = CREATION_SOURCE.AD
       }
     }
     await assertEmailAvailable(doc.ownerEmail, { excludeId });
-  } else {
+  } else if (!doc.parentRestaurantId) {
+    // (an outlet shares its main restaurant's phone, so these checks are skipped for it)
     await assertPhoneAvailable(phone, { excludeId });
     await assertEmailAvailable(doc.ownerEmail, { excludeId });
   }

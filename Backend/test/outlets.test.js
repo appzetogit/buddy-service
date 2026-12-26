@@ -90,3 +90,15 @@ test('acting on a sibling outlet\'s order runs as that outlet; foreign orders ar
   assert.equal(await run(outletB._id), String(outletB._id));
   assert.equal(await run(stranger._id), String(main._id));
 });
+
+import { createRestaurant } from '../src/modules/food/restaurant/services/restaurantCreation.service.js';
+
+test('admin-created restaurant: same phone is refused, but allowed as an outlet of that owner', async (t) => {
+  t.mock.method(FoodRestaurant, 'findOne', () => chain({ _id: main._id }));
+  let saved;
+  t.mock.method(FoodRestaurant, 'create', async (d) => { saved = d; return d; });
+  const input = { restaurantName: 'X', ownerName: 'O', ownerPhone: '9876543210' };
+  await assert.rejects(() => createRestaurant({ ...input }), /already|registered/i);
+  await createRestaurant({ ...input, parentRestaurantId: main._id });
+  assert.equal(String(saved.parentRestaurantId), String(main._id));
+});

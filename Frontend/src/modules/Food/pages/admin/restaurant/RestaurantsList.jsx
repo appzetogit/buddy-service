@@ -23,7 +23,7 @@ import { fetchOutletTimingsCached, clearOutletTimingsCache } from "@food/utils/o
 import { clearRestaurantListCache } from "@food/utils/restaurantListCache"
 import PartnerAgreement from "@food/components/admin/PartnerAgreement"
 import VerificationChecklist from "@shared/components/VerificationChecklist"
-import { OutletBadge, GroupOutletsModal } from "./GroupOutletsModal"
+import { OutletBadge, AttachOutletModal } from "./GroupOutletsModal"
 import { DocStatusFilter, DocStatusTag, useVerificationChanged } from "@shared/components/DocStatus"
 
 const debugLog = (...args) => {}
@@ -305,9 +305,20 @@ export default function RestaurantsList() {
 
   const [docsFilter, setDocsFilter] = useState("")
   const [brandFilter, setBrandFilter] = useState(null) // { id, name }: show one owner's outlets only
-  const [groupOpen, setGroupOpen] = useState(false)
+  const [attachTo, setAttachTo] = useState(null) // { id, name }: main restaurant to attach outlets to
   const [docCounts, setDocCounts] = useState({})
   useVerificationChanged(() => setRefreshKey((k) => k + 1))
+
+  const detachOutlet = async (restaurant) => {
+    if (!window.confirm(`Detach "${restaurant.name}" from its main restaurant? Its owner will log in to it separately again (its phone must be unique).`)) return
+    try {
+      await adminAPI.ungroupOutlet(restaurant._id)
+      invalidateApprovedRestaurantsCache()
+      setRefreshKey((k) => k + 1)
+    } catch (e) {
+      alert(e?.response?.data?.message || "Could not detach")
+    }
+  }
 
   const buildListParams = () => {
     const params = { page, limit: PAGE_SIZE }
@@ -1392,15 +1403,6 @@ export default function RestaurantsList() {
                 <span className="hidden min-[400px]:inline">Refresh</span>
               </button>
 
-              <button
-                onClick={() => setGroupOpen(true)}
-                className="shrink-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5"
-                title="Attach several restaurants of one owner as outlets of one main restaurant"
-              >
-                <Building2 className="w-4 h-4" />
-                <span className="hidden min-[400px]:inline">Group outlets</span>
-              </button>
-
               {/* Add Restaurant Button */}
               <button
                 onClick={() => navigate("/admin/food/restaurants/add")}
@@ -1422,7 +1424,7 @@ export default function RestaurantsList() {
                 <button onClick={() => { setBrandFilter(null); setPage(1) }} aria-label="Clear brand filter"><X className="h-3.5 w-3.5" /></button>
               </div>
             )}
-            <GroupOutletsModal open={groupOpen} onClose={() => setGroupOpen(false)} onDone={() => { invalidateApprovedRestaurantsCache(); setRefreshKey((k) => k + 1) }} />
+            <AttachOutletModal main={attachTo} onClose={() => setAttachTo(null)} onDone={() => { invalidateApprovedRestaurantsCache(); setRefreshKey((k) => k + 1) }} />
             <DocStatusFilter className="mb-3" value={docsFilter} counts={docCounts} onChange={(v) => { setDocsFilter(v); setPage(1) }} />
             {loading ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -1643,6 +1645,20 @@ export default function RestaurantsList() {
                                     <Settings className="w-4 h-4 text-blue-400" />
                                     <span>Edit Details</span>
                                   </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => navigate(`/admin/food/restaurants/add?outletOf=${restaurant.originalData?.parentRestaurantId || restaurant._id}`)} className="cursor-pointer flex items-center gap-2 text-indigo-600 hover:bg-indigo-50">
+                                    <Plus className="w-4 h-4 text-indigo-400" />
+                                    <span>Add new outlet</span>
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => setAttachTo({ id: restaurant.originalData?.parentRestaurantId || restaurant._id, name: restaurant.originalData?.mainRestaurantName || restaurant.name })} className="cursor-pointer flex items-center gap-2 text-indigo-600 hover:bg-indigo-50">
+                                    <Building2 className="w-4 h-4 text-indigo-400" />
+                                    <span>Attach existing restaurant</span>
+                                  </DropdownMenuItem>
+                                  {restaurant.originalData?.parentRestaurantId && (
+                                    <DropdownMenuItem onClick={() => detachOutlet(restaurant)} className="cursor-pointer flex items-center gap-2 text-rose-600 hover:bg-rose-50">
+                                      <XCircle className="w-4 h-4 text-rose-400" />
+                                      <span>Detach from main</span>
+                                    </DropdownMenuItem>
+                                  )}
                                   {menuPdfUrl && (
                                     <DropdownMenuItem 
                                       onClick={() => handleDownloadMenuPdf(restaurant)}
@@ -1775,6 +1791,20 @@ export default function RestaurantsList() {
                                     <Settings className="w-4 h-4 text-blue-400" />
                                     <span>Edit Details</span>
                                   </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => navigate(`/admin/food/restaurants/add?outletOf=${restaurant.originalData?.parentRestaurantId || restaurant._id}`)} className="cursor-pointer flex items-center gap-2 text-indigo-600 hover:bg-indigo-50">
+                                    <Plus className="w-4 h-4 text-indigo-400" />
+                                    <span>Add new outlet</span>
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => setAttachTo({ id: restaurant.originalData?.parentRestaurantId || restaurant._id, name: restaurant.originalData?.mainRestaurantName || restaurant.name })} className="cursor-pointer flex items-center gap-2 text-indigo-600 hover:bg-indigo-50">
+                                    <Building2 className="w-4 h-4 text-indigo-400" />
+                                    <span>Attach existing restaurant</span>
+                                  </DropdownMenuItem>
+                                  {restaurant.originalData?.parentRestaurantId && (
+                                    <DropdownMenuItem onClick={() => detachOutlet(restaurant)} className="cursor-pointer flex items-center gap-2 text-rose-600 hover:bg-rose-50">
+                                      <XCircle className="w-4 h-4 text-rose-400" />
+                                      <span>Detach from main</span>
+                                    </DropdownMenuItem>
+                                  )}
                                   {menuPdfUrl && (
                                     <DropdownMenuItem onClick={() => handleDownloadMenuPdf(restaurant)} className="cursor-pointer flex items-center gap-2">
                                       <FileText className="w-4 h-4 text-slate-400" />

@@ -3966,6 +3966,21 @@ export async function createRestaurantByAdmin(body) {
         };
     }
 
+    // Outlet of an existing restaurant: shares that owner's login phone (the main restaurant's), so the
+    // unique phone/email rules do not apply to it. Picking an outlet attaches to that outlet's main restaurant.
+    const parentIdRaw = toStr(body.parentRestaurantId);
+    if (parentIdRaw) {
+        if (!mongoose.Types.ObjectId.isValid(parentIdRaw)) throw new ValidationError('Invalid main restaurant');
+        let main = await FoodRestaurant.findById(parentIdRaw).select('ownerPhone ownerName parentRestaurantId').lean();
+        if (main?.parentRestaurantId) main = await FoodRestaurant.findById(main.parentRestaurantId).select('ownerPhone ownerName').lean();
+        if (!main) throw new ValidationError('Main restaurant not found');
+        doc.parentRestaurantId = main._id;
+        doc.ownerPhone = main.ownerPhone;
+        doc.primaryContactNumber = doc.primaryContactNumber || main.ownerPhone;
+        doc.ownerName = doc.ownerName || main.ownerName;
+        doc.ownerEmail = undefined;
+    }
+
     if (!doc.restaurantName || !doc.ownerName) {
         throw new ValidationError('Restaurant name and owner name are required');
     }
