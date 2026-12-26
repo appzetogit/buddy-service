@@ -1,0 +1,64 @@
+# Restaurant app: multi-outlet (one owner phone, many outlets)
+
+An owner with several outlets (A, B, C, D) logs in **once** with the **main restaurant's phone** and sees all outlets in one app.
+Each outlet is a normal restaurant on the backend (own name, menu, timings, on/off, ratings, commission). Only the login and the order list are shared.
+
+**Customer app, rider app, taxi app: no change.** Each outlet shows as its own restaurant card.
+
+Base URL: `/api/v1`. All calls below use the restaurant token (`Authorization: Bearer <accessToken>`). Responses look like `{ success, message, data }`.
+
+## 1. Login: no change
+
+`POST /auth/restaurant/verify-otp` is unchanged. If the phone belongs to an outlet, the backend logs the owner into the **main** restaurant. The token's `userId` is the **active outlet id**.
+Login also saves the device FCM token on **every** outlet of the owner, so new-order pushes for all outlets reach this phone.
+
+## 2. Outlets
+
+| Call | Purpose |
+|---|---|
+| `GET /food/restaurant/outlets` | List: `data.outlets[] = { id, name, status, isAcceptingOrders, isMain, isActive, address, profileImage }`. `isActive` = the outlet the token currently works in. |
+| `POST /food/restaurant/outlets/switch/:id` | Switch the working outlet. Returns **new** `{ accessToken, refreshToken, user }`. |
+| `POST /food/restaurant/outlets` | Add outlet. Body `{ restaurantName, addressLine1?, area?, city?, state?, pincode?, location? }`. Owner data, documents, bank and zone are copied from the main restaurant. Status is `pending` until admin approves. |
+| `PATCH /food/restaurant/outlets/:id/availability` | Outlet on/off. Body `{ isAcceptingOrders: bool }`. |
+| `PATCH /food/restaurant/outlets/availability` | All outlets on/off. Body `{ isAcceptingOrders: bool }`. `data.results[] = { id, ok, message? }` (an outlet that cannot go online is reported, not failed). |
+| `POST /food/restaurant/outlets/copy-menu` | Body `{ fromRestaurantId, toRestaurantId }`. Copies dishes (same-name dishes are skipped). `data = { copied, skipped }`. |
+
+Errors: `403` if an id is not one of the owner's outlets; `400` with a message for validation (empty name, duplicate outlet name, main restaurant not approved yet).
+
+## 3. Switching outlet in the app
+
+1. Call `switch/:id`.
+2. Replace the stored `accessToken` and `refreshToken` with the new ones. Keep the old user session only if the call fails.
+3. Clear any cached profile / menu / timings and reload the screens. Every existing API (menu, foods, timings, finance, profile, availability, dashboard) works on the **active outlet**, exactly as before.
+4. Reconnect the socket (the new token has the new outlet id).
+
+Token refresh keeps the active outlet. Show the active outlet name in the app bar and a switcher (bottom sheet) listing `GET /outlets`.
+
+## 4. Orders (combined view)
+
+`GET /food/restaurant/orders?outlet=all&page=1&limit=50` returns orders of **all** outlets in one list. Without `outlet=all` it returns only the active outlet (old behaviour).
+Every order already has `restaurantId` and `restaurantName`: show the outlet name as a tag on the order card, the new-order popup, order details and the printed KOT.
+
+Order actions need **no change**: `GET /orders/:orderId`, `PATCH /orders/:orderId/status`, `POST /orders/:orderId/prep-time`, `/pickup-complete`, `/resend-notification`, `/delay`, `/kot`, `/invoice`. Call them with the current token even if the order belongs to a sibling outlet; the backend runs the action as that outlet. An order that is not one of the owner's outlets is rejected as before.
+
+Suggested UI: the orders screen has a filter "All outlets / A / B / C / D". "All" calls `outlet=all`. A single outlet can use the same list and filter on `restaurantId` on the client.
+
+## 5. Realtime and push
+
+- Socket: on connect the backend auto-joins the rooms of **all** outlets of the owner. Events keep the same names and payloads; each event carries the outlet's `restaurantId`/`restaurantName`.
+- `join-restaurant` accepts any of the owner's outlet ids.
+- FCM: pushes for any outlet arrive on the same device. Put the outlet name in the notification title/body on the app side (it is in the payload as for single outlets).
+
+## 6. Per-outlet on/off and timings
+
+- On/off: Manage outlets screen with a switch per outlet (`PATCH /outlets/:id/availability`) and "Close all" / "Open all".
+- Opening/closing hours (`/outlet-timings`) are per outlet: switch to the outlet first, then edit, as today.
+
+## 7. Add outlet screen
+
+Name (required). Address defaults to the main restaurant's address. After submit show "Sent for admin approval". Pending outlets appear in the list with `status: "pending"`, cannot be turned on, and start receiving orders after admin approves (admin also sets that outlet's commission).
+
+## Notes
+
+- One bank account for the brand: the outlet copies the main restaurant's bank details when created. Wallets, earnings and withdrawals stay per outlet (switch outlet to see/withdraw).
+- Not done on the backend yet: one combined earnings/withdrawal screen for all outlets, and rider batch-pickup across outlets at the same address.
