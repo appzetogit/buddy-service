@@ -703,11 +703,11 @@ export default function OnboardingWizard() {
                       error={showErr("kyc.aadhaar.documentUrl")}
                     />
                     <DocumentUpload
-                      label="Aadhaar back photo"
-                      hint="Optional but recommended"
+                      label="Aadhaar back photo *"
+                      hint="Clear photo of the back side"
                       value={state.kyc.aadhaar.backDocumentUrl}
                       onChange={(url, file) => handleUploadChange("kyc.aadhaar.backDocumentUrl", url, file)}
-                      optional
+                      error={showErr("kyc.aadhaar.backDocumentUrl")}
                     />
                   </SectionCard>
 

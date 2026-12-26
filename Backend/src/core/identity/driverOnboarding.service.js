@@ -425,7 +425,7 @@ export const updateBasics = async (identity, body) => {
 export const updateKyc = async (identity, body) => {
   const { aadhaar, pan, drivingLicense } = body || {};
   identity.kyc = identity.kyc || {};
-  // Aadhaar number and front photo are mandatory; PAN and Driving Licence remain optional.
+  // Aadhaar number, front photo, and back photo are mandatory; PAN and Driving Licence remain optional.
   const aadhaarNumber = assertString(aadhaar?.number, 'Aadhaar number', {
     max: 12,
     pattern: RE_AADHAAR,
@@ -435,13 +435,14 @@ export const updateKyc = async (identity, body) => {
     aadhaar?.documentUrl || identity.kyc.aadhaar?.documentUrl,
     'Aadhaar front photo',
   );
+  const aadhaarBackUrl = assertHttpUrl(
+    aadhaar?.backDocumentUrl || identity.kyc.aadhaar?.backDocumentUrl,
+    'Aadhaar back photo',
+  );
   identity.kyc.aadhaar = {
     number: aadhaarNumber,
     documentUrl: aadhaarFrontUrl,
-    backDocumentUrl: assertOptionalHttpUrl(
-      aadhaar?.backDocumentUrl || identity.kyc.aadhaar?.backDocumentUrl,
-      'Aadhaar back photo',
-    ),
+    backDocumentUrl: aadhaarBackUrl,
     uploadedAt: new Date(),
   };
   if (pan) {
@@ -596,11 +597,15 @@ const assertOnboardingDataComplete = (identityDoc, services = []) => {
   }
   const aadhaarNumber = String(identityDoc.kyc?.aadhaar?.number || '').trim();
   const aadhaarPhoto = String(identityDoc.kyc?.aadhaar?.documentUrl || '').trim();
+  const aadhaarBackPhoto = String(identityDoc.kyc?.aadhaar?.backDocumentUrl || '').trim();
   if (!RE_AADHAAR.test(aadhaarNumber)) {
     throw new ValidationError('12-digit Aadhaar number is required before submitting');
   }
   if (!RE_HTTP_URL.test(aadhaarPhoto)) {
-    throw new ValidationError('Aadhaar photo is required before submitting');
+    throw new ValidationError('Aadhaar front photo is required before submitting');
+  }
+  if (!RE_HTTP_URL.test(aadhaarBackPhoto)) {
+    throw new ValidationError('Aadhaar back photo is required before submitting');
   }
   if (!hasPayoutDetails(identityDoc.bank)) {
     throw new ValidationError('Add bank account or UPI payout details');

@@ -85,7 +85,10 @@ export const buildValidators = () => ({
       required("Aadhaar front photo"),
       matches(RE_URL, "Please upload your Aadhaar front photo"),
     ),
-    "kyc.aadhaar.backDocumentUrl": optionalMatches(RE_URL, "Please upload a valid Aadhaar back photo"),
+    "kyc.aadhaar.backDocumentUrl": compose(
+      required("Aadhaar back photo"),
+      matches(RE_URL, "Please upload your Aadhaar back photo"),
+    ),
     "kyc.pan.number": compose(
       optionalMatches(RE_PAN, "PAN must look like ABCDE1234F"),
       maxLen("PAN number", FIELD_LIMITS.pan),
