@@ -85,6 +85,7 @@ export default function ManageOutlets() {
                   {o.status === "rejected" ? `Rejected by admin${o.rejectionReason ? `: ${o.rejectionReason}` : ""}` : o.status !== "approved" ? "Waiting for admin approval" : o.address || "—"}
                 </p>
               </div>
+              {o.status !== "approved" && !o.isMain && <button disabled={busy} onClick={() => navigate(`${RESTAURANT_BASE}/edit-outlet/${o.id}`)} className="rounded-lg bg-indigo-600 px-2 py-1 text-xs font-bold text-white">{o.status === "rejected" ? "Fix & resubmit" : "Edit"}</button>}
               {o.status !== "approved" && !o.isMain && <button disabled={busy} onClick={() => { if (window.confirm(`Remove "${o.name}"?`)) run(() => restaurantAPI.removeOutlet(o.id), "Outlet removed") }} className="rounded-lg border border-red-200 px-2 py-1 text-xs font-bold text-red-600">Remove</button>}
               {!o.isActive && o.status === "approved" && <button disabled={busy} onClick={() => switchTo(o)} className="rounded-lg border border-gray-300 px-2 py-1 text-xs font-bold text-gray-800">Open</button>}
               <button

@@ -87,6 +87,14 @@ When admin approves the restaurant, these outlets are created automatically (app
 - **Add outlet screen** (replace the name-only box): outlet name*, profile image*, menu images*, weekly opening hours*. Upload images with the usual media upload, then `POST /outlets` with `{ restaurantName, profileImage, menuImages, outletTimings }`. Everything else is copied from the main restaurant. Submit button text: "Submit for approval".
 - Admin sees such outlets in the joining-requests list tagged "Outlet of <main restaurant>".
 
+## 11. Fix a rejected outlet (do NOT show the full onboarding)
+
+When admin rejects an outlet the owner must fix only what they entered (name, pictures, hours), never the restaurant onboarding.
+
+- `GET /food/restaurant/outlets/:id` returns `{ id, restaurantName, profileImage, menuImages, outletTimings, status, rejectionReason }` to prefill the form.
+- `PUT /food/restaurant/outlets/:id` with `{ restaurantName, profileImage?, menuImages?, outletTimings? }` (image fields are URLs; upload new files first, keep old URLs). Works for `rejected` or `pending` outlets only; the outlet goes back to `pending` and the rejection reason is cleared.
+- In Manage outlets show **"Fix & resubmit"** on a rejected outlet (opens the same form as Add outlet, with the admin's reason in a red box on top) and "Edit" on a pending one, plus "Remove".
+
 ## Notes
 
 - One bank account for the brand: the outlet copies the main restaurant's bank details when created. Wallets, earnings and withdrawals stay per outlet (switch outlet to see/withdraw).

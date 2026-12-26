@@ -131,6 +131,7 @@ export default function RestaurantRouter() {
             <Route path="download-report" element={<DownloadReport />} />
             <Route path="manage-outlets" element={<ManageOutlets />} />
             <Route path="add-outlet" element={<AddOutlet />} />
+            <Route path="edit-outlet/:id" element={<AddOutlet />} />
             <Route path="update-bank-details" element={<UpdateBankDetails />} />
             <Route path="reservations" element={ENABLE_DINING ? <DiningReservations /> : <Navigate to=".." replace />} />
             <Route path="dining-reservations" element={<Navigate to={ENABLE_DINING ? "../reservations" : ".."} replace />} />

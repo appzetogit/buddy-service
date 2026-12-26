@@ -35,6 +35,12 @@ export const plannedOutletsController = wrap(async (req, res) =>
 export const removeOutletController = wrap(async (req, res) =>
   sendResponse(res, 200, 'Outlet removed', await outlets.removeOutlet(me(req), req.params.id)));
 
+export const getOutletForEditController = wrap(async (req, res) =>
+  sendResponse(res, 200, 'Outlet', await outlets.getOutletForEdit(me(req), req.params.id)));
+
+export const resubmitOutletController = wrap(async (req, res) =>
+  sendResponse(res, 200, 'Outlet sent for approval again', await outlets.resubmitOutlet(me(req), req.params.id, req.body)));
+
 export const copyMenuController = wrap(async (req, res) =>
   sendResponse(res, 200, 'Menu copied', await outlets.copyMenu(me(req), req.body?.fromRestaurantId, req.body?.toRestaurantId)));
 

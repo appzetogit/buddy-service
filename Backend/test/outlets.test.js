@@ -147,3 +147,22 @@ test('owner can remove a pending/rejected outlet, never the main or a running on
   await assert.rejects(() => removeOutlet(main._id, running._id), /pending or rejected/);
   await assert.rejects(() => removeOutlet(main._id, main._id), /main restaurant/);
 });
+
+import { resubmitOutlet } from '../src/modules/food/restaurant/services/outlets.service.js';
+
+test('rejected outlet: owner changes only name/pictures/hours and it goes back to pending', async (t) => {
+  let saved = false;
+  const rejected = { _id: id(), parentRestaurantId: main._id, status: 'rejected', rejectionReason: 'ok', restaurantName: 'jh', save: async () => { saved = true; } };
+  const approved = { _id: id(), parentRestaurantId: main._id, status: 'approved', save: async () => {} };
+  const docs = [main, rejected, approved];
+  t.mock.method(FoodRestaurant, 'findById', (i) => { const d = docs.find((x) => String(x._id) === String(i)) || null; return Object.assign(chain(d), d ? { then: (r) => r(d) } : {}); });
+  t.mock.method(FoodRestaurant, 'find', () => chain(docs));
+  t.mock.method(FoodRestaurant, 'findOne', () => chain(null));
+  await resubmitOutlet(main._id, rejected._id, { restaurantName: ' Jh Two ', profileImage: 'p.jpg' });
+  assert.equal(rejected.status, 'pending');
+  assert.equal(rejected.restaurantName, 'Jh Two');
+  assert.equal(rejected.profileImage, 'p.jpg');
+  assert.equal(rejected.rejectionReason, undefined);
+  assert.ok(saved);
+  await assert.rejects(() => resubmitOutlet(main._id, approved._id, { restaurantName: 'X' }), /already approved/);
+});

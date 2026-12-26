@@ -185,3 +185,47 @@ export async function removeOutlet(activeId, outletId) {
   await FoodRestaurant.deleteOne({ _id: oid(outletId) });
   return { ok: true };
 }
+
+const OUTLET_EDIT_FIELDS = 'restaurantName profileImage menuImages status rejectionReason adminRemarks parentRestaurantId';
+
+/** What an owner may change on a rejected / pending outlet: its name, pictures and hours (nothing else). */
+export async function getOutletForEdit(activeId, outletId) {
+  await assertSameGroup(activeId, outletId);
+  const d = await FoodRestaurant.findById(outletId).select(OUTLET_EDIT_FIELDS).lean();
+  if (!d?.parentRestaurantId) throw new ValidationError('Only an outlet can be edited here');
+  const timings = (await getOutletTimingsForRestaurant(outletId).catch(() => null))?.outletTimings;
+  return {
+    id: String(d._id),
+    restaurantName: d.restaurantName,
+    profileImage: d.profileImage || '',
+    menuImages: d.menuImages || [],
+    status: d.status,
+    rejectionReason: d.status === 'rejected' ? (d.rejectionReason || d.adminRemarks || '') : '',
+    outletTimings: timings,
+  };
+}
+
+/** Owner fixes a rejected outlet and sends it again for approval. */
+export async function resubmitOutlet(activeId, outletId, body = {}) {
+  await assertSameGroup(activeId, outletId);
+  const doc = await FoodRestaurant.findById(outletId);
+  if (!doc?.parentRestaurantId) throw new ValidationError('Only an outlet can be edited here');
+  if (!['rejected', 'pending'].includes(doc.status)) throw new ValidationError('This outlet is already approved; edit it from its own panel');
+  const name = String(body.restaurantName || '').trim();
+  if (!name) throw new ValidationError('Outlet name is required');
+  const clash = await FoodRestaurant.findOne({ _id: { $ne: doc._id }, restaurantNameNormalized: name.toLowerCase().replace(/\s+/g, ' '), $or: [{ _id: doc.parentRestaurantId }, { parentRestaurantId: doc.parentRestaurantId }] }).select('_id').lean();
+  if (clash) throw new ValidationError('You already have an outlet with this name');
+  doc.restaurantName = name;
+  if (body.profileImage) doc.profileImage = String(body.profileImage?.url || body.profileImage);
+  if (Array.isArray(body.menuImages) && body.menuImages.length) doc.menuImages = body.menuImages.map((m) => String(m?.url || m)).filter(Boolean);
+  doc.status = 'pending';
+  doc.onboardingStatus = 'SUBMITTED';
+  doc.pendingUpdateReason = 'New Outlet';
+  doc.rejectionReason = undefined;
+  doc.adminRemarks = undefined;
+  doc.rejectedAt = undefined;
+  doc.rejectionStep = undefined;
+  await doc.save();
+  if (body.outletTimings && typeof body.outletTimings === 'object') await upsertOutletTimingsForRestaurant(doc._id, body.outletTimings);
+  return { id: String(doc._id), status: doc.status };
+}

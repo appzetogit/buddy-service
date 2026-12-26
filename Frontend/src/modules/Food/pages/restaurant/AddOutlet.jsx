@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { useNavigate, useParams } from "react-router-dom"
 import { Check, ImagePlus, Loader2, X } from "lucide-react"
 import { toast } from "sonner"
 import { restaurantAPI, uploadAPI } from "@food/api"
@@ -31,12 +31,28 @@ const Card = ({ title, hint, children }) => (
 /** Owner adds another outlet: name, pictures and hours; the rest is copied from the main restaurant. Goes to admin approval. */
 export default function AddOutlet() {
   const navigate = useNavigate()
+  const { id: editId } = useParams() // set when fixing a rejected / pending outlet
+  const [rejection, setRejection] = useState("")
   const [name, setName] = useState("")
   const [profile, setProfile] = useState(null)
   const [menuImages, setMenuImages] = useState([])
   const [timings, setTimings] = useState(getDefaultDays())
   const [busy, setBusy] = useState(false)
   const preview = (f) => (f instanceof File ? URL.createObjectURL(f) : f)
+
+  useEffect(() => {
+    if (!editId) return
+    restaurantAPI.getOutletForEdit(editId).then((res) => {
+      const d = res?.data?.data || {}
+      setName(d.restaurantName || "")
+      setProfile(d.profileImage || null)
+      setMenuImages(d.menuImages || [])
+      if (d.outletTimings) setTimings(d.outletTimings)
+      setRejection(d.rejectionReason || "")
+    }).catch(() => toast.error("Could not load the outlet"))
+  }, [editId])
+
+  const uploadIfNew = (f, folder) => (f instanceof File ? upload(f, folder) : f)
 
   const submit = async () => {
     if (!name.trim()) return toast.error("Outlet name is required")
@@ -51,12 +67,14 @@ export default function AddOutlet() {
     }
     setBusy(true)
     try {
-      await restaurantAPI.addOutlet({
+      const body = {
         restaurantName: name.trim(),
-        profileImage: await upload(profile, "appzeto/restaurant/profile"),
-        menuImages: await Promise.all(menuImages.map((f) => upload(f, "appzeto/restaurant/menu"))),
+        profileImage: await uploadIfNew(profile, "appzeto/restaurant/profile"),
+        menuImages: await Promise.all(menuImages.map((f) => uploadIfNew(f, "appzeto/restaurant/menu"))),
         outletTimings: timings,
-      })
+      }
+      if (editId) await restaurantAPI.resubmitOutlet(editId, body)
+      else await restaurantAPI.addOutlet(body)
       toast.success("Outlet sent for admin approval")
       navigate(`${RESTAURANT_BASE}/manage-outlets`)
     } catch (e) {
@@ -67,8 +85,15 @@ export default function AddOutlet() {
   }
 
   return (
-    <RestaurantSubPageShell title="Add outlet" subtitle="Another outlet of your restaurant" backTo={`${RESTAURANT_BASE}/manage-outlets`}>
+    <RestaurantSubPageShell title={editId ? "Fix outlet" : "Add outlet"} subtitle="Another outlet of your restaurant" backTo={`${RESTAURANT_BASE}/manage-outlets`}>
       <div className="mx-auto max-w-3xl space-y-4 pb-24">
+        {rejection && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
+            <p className="text-sm font-bold text-red-700">Admin rejected this outlet</p>
+            <p className="mt-0.5 text-sm text-red-600">{rejection}</p>
+            <p className="mt-1 text-[11px] text-red-500">Change the name, pictures or hours below and submit again.</p>
+          </div>
+        )}
         <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
           <p className="mb-2 text-xs font-bold text-indigo-800">Same as your restaurant (nothing to fill)</p>
           <div className="flex flex-wrap gap-1.5">
