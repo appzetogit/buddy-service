@@ -35,6 +35,7 @@ export const addAddress = async (userId, dto) => {
         name: dto.name || '',
         street: dto.street,
         additionalDetails: dto.additionalDetails || '',
+        photoUrl: dto.photoUrl || '',
         city: dto.city,
         state: dto.state,
         zipCode: dto.zipCode || '',
@@ -75,6 +76,7 @@ export const updateAddress = async (userId, addressId, dto) => {
     if (dto.name !== undefined) address.name = dto.name || '';
     if (dto.street !== undefined) address.street = dto.street;
     if (dto.additionalDetails !== undefined) address.additionalDetails = dto.additionalDetails || '';
+    if (dto.photoUrl !== undefined) address.photoUrl = dto.photoUrl || '';
     if (dto.city !== undefined) address.city = dto.city;
     if (dto.state !== undefined) address.state = dto.state;
     if (dto.zipCode !== undefined) address.zipCode = dto.zipCode || '';

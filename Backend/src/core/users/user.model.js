@@ -28,6 +28,12 @@ const userAddressSchema = new mongoose.Schema(
             default: '',
             trim: true
         },
+        /** Photo of the gate/building, uploaded via POST /v1/uploads/image; the rider sees it. */
+        photoUrl: {
+            type: String,
+            default: '',
+            trim: true
+        },
         city: {
             type: String,
             required: true,

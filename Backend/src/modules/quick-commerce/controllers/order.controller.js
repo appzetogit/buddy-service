@@ -102,6 +102,7 @@ import {
 } from '../utils/adminCouponUsage.helpers.js';
 
 import { publicProductVisibilityFilter } from '../utils/productVisibility.helpers.js';
+import { ownPhotoUrl } from '../../../services/localUpload.service.js';
 
 const approvedProductFilter = publicProductVisibilityFilter;
 
@@ -335,6 +336,7 @@ const normalizeDeliveryAddress = (address) => {
     state: state || city || 'India',
     zipCode,
     phone,
+    photoUrl: ownPhotoUrl(address.photoUrl),
     ...(formattedAddress ? { formattedAddress } : {}),
     ...(Number.isFinite(lat) && Number.isFinite(lng)
       ? {

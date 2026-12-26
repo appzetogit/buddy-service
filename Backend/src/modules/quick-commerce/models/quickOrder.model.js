@@ -97,6 +97,8 @@ const deliveryAddressSchema = new mongoose.Schema(
         state: { type: String, required: true, trim: true },
         zipCode: { type: String, default: '', trim: true },
         phone: { type: String, default: '', trim: true },
+        /** Copied from the saved address so the rider sees the gate/building photo. */
+        photoUrl: { type: String, default: '', trim: true },
         location: {
             type: geoPointSchema,
             default: undefined

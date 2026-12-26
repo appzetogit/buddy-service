@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ValidationError } from '../../../../core/auth/errors.js';
+import { extractImagePublicIdFromUrl } from '../../../../services/localUpload.service.js';
 
 const labelSchema = z.enum(['Home', 'Office', 'Other', 'Current Location']).default('Home');
 
@@ -16,6 +17,14 @@ const createAddressSchema = z.object({
     city: z.string().min(1, 'City is required').max(100).transform((s) => s.trim()),
     state: z.string().min(1, 'State is required').max(100).transform((s) => s.trim()),
     zipCode: z.string().max(20).optional().or(z.literal('')).transform((s) => String(s || '').trim()),
+    // Only our own uploads (POST /v1/uploads/image), never outside links.
+    photoUrl: z
+        .string()
+        .max(500)
+        .optional()
+        .or(z.literal(''))
+        .transform((s) => String(s || '').trim())
+        .refine((s) => !s || extractImagePublicIdFromUrl(s), 'Invalid address photo'),
     contactName: z.string().max(60).optional().or(z.literal('')).transform((s) => String(s || '').trim()),
     phone: z.string().max(20).optional().or(z.literal('')).transform((s) => String(s || '').trim()),
     latitude: z.number().finite().min(-90).max(90),

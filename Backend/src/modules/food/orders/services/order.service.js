@@ -125,6 +125,7 @@ import {
 import { assertRiderHasFreeSlot } from './rider-capacity.service.js';
 import { ensureRestaurantCoordinates } from './restaurant-geo.service.js';
 import { extractLatLng } from '../../../../core/location/location.schema.js';
+import { ownPhotoUrl } from '../../../../services/localUpload.service.js';
 
 async function clearUserCartAfterOrder(userId) {
   if (!userId) return;
@@ -301,6 +302,7 @@ export async function createOrder(userId, dto, options = {}) {
     state: dto.address?.state || "",
     zipCode: dto.address?.zipCode || "",
     phone: dto.address?.phone || "",
+    photoUrl: ownPhotoUrl(dto.address?.photoUrl),
     location: dto.address?.location?.coordinates
       ? { type: "Point", coordinates: dto.address.location.coordinates }
       : undefined,

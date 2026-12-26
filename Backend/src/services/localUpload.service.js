@@ -54,6 +54,12 @@ export const extractImagePublicIdFromUrl = (imageUrl) => {
     return afterBase.replace(/\.[a-z0-9]+$/i, '');
 };
 
+/** The URL when it is one of our own uploads, else ''. Outside links are dropped. */
+export const ownPhotoUrl = (url) => {
+    const s = String(url || '').trim();
+    return s && extractImagePublicIdFromUrl(s) ? s : '';
+};
+
 export const compressImage = async (buffer, options = {}) => {
     if (!buffer || !Buffer.isBuffer(buffer) || buffer.length === 0) {
         const error = new Error('A valid image buffer is required for compression');
