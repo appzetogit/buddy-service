@@ -165,9 +165,24 @@ export async function copyCatalog(activeId, fromId, toId) {
 
 /** Owner lists more outlets while onboarding (names only); they are created on first approval. */
 export async function savePlannedOutlets(sellerId, names = []) {
-  const clean = [...new Set((Array.isArray(names) ? names : []).map((n) => String(n?.shopName ?? n ?? '').trim()).filter(Boolean))].slice(0, 20);
-  await Seller.updateOne({ _id: oid(sellerId), approvalStatus: { $ne: 'approved' }, parentSellerId: null }, clean.length ? { $set: { plannedOutlets: clean.map((shopName) => ({ shopName })) } } : { $unset: { plannedOutlets: 1 } });
-  return { plannedOutlets: clean };
+  // Each entry: name (required) + optional hours, picture url, business category ids. A plain string is just a name.
+  const seen = new Set();
+  const clean = [];
+  for (const n of Array.isArray(names) ? names : []) {
+    const o = typeof n === 'string' ? { shopName: n } : (n || {});
+    const shopName = String(o.shopName || '').trim();
+    if (!shopName || seen.has(norm(shopName))) continue;
+    seen.add(norm(shopName));
+    clean.push({
+      shopName,
+      openingHours: String(o.openingHours || '').trim() || undefined,
+      shopImage: String(o.shopImage || '').trim() || undefined,
+      businessCategoryIds: Array.isArray(o.businessCategoryIds) ? o.businessCategoryIds.map(String) : undefined,
+    });
+  }
+  const planned = clean.slice(0, 20);
+  await Seller.updateOne({ _id: oid(sellerId), approvalStatus: { $ne: 'approved' }, parentSellerId: null }, planned.length ? { $set: { plannedOutlets: planned } } : { $unset: { plannedOutlets: 1 } });
+  return { plannedOutlets: planned.map((p) => p.shopName) };
 }
 
 /** Called when a seller is first approved: turns its planned outlets into real, approved outlets. */
@@ -176,7 +191,7 @@ export async function createPlannedOutlets(sellerId) {
   if (!doc?.plannedOutlets?.length || doc.parentSellerId || doc.approvalStatus !== 'approved') return [];
   const made = [];
   for (const p of doc.plannedOutlets) {
-    try { made.push(await addOutlet(sellerId, { shopName: p.shopName }, { byAdmin: true })); }
+    try { made.push(await addOutlet(sellerId, { shopName: p.shopName, openingHours: p.openingHours, shopImage: p.shopImage, businessCategoryIds: p.businessCategoryIds }, { byAdmin: true })); }
     catch { /* a name clash or similar: skip it, the admin can add it by hand */ }
   }
   await Seller.updateOne({ _id: oid(sellerId) }, { $unset: { plannedOutlets: 1 } });

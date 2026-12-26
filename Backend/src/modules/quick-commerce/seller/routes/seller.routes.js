@@ -214,7 +214,7 @@ router.post("/outlets", ...sellerOnly, outletUpload, outletsCtl.addOutletControl
 router.post("/outlets/switch/:id", ...sellerOnly, outletsCtl.switchOutletController);
 router.patch("/outlets/availability", ...sellerOnly, outletsCtl.allOutletsAvailabilityController);
 router.patch("/outlets/:id/availability", ...sellerOnly, outletsCtl.outletAvailabilityController);
-router.put("/outlets/planned", ...sellerOnly, outletsCtl.plannedOutletsController);
+router.put("/outlets/planned", ...sellerOnly, upload.any(), outletsCtl.plannedOutletsController);
 router.post("/outlets/copy-catalog", ...sellerOnly, outletsCtl.copyCatalogController);
 router.get("/outlets/:id", ...sellerOnly, outletsCtl.getOutletForEditController);
 router.put("/outlets/:id", ...sellerOnly, outletUpload, outletsCtl.resubmitOutletController);

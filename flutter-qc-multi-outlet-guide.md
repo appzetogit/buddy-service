@@ -22,7 +22,7 @@ All APIs: base `/api/v1/seller`, header `Authorization: Bearer <seller token>`. 
 | `PUT /outlets/:id` (multipart) | Fix a rejected outlet (same fields as add). It goes back to `pending`. Only name, picture, hours and categories can change here. |
 | `DELETE /outlets/:id` | Remove an outlet that is pending or rejected (never an approved one). |
 | `POST /outlets/copy-catalog` `{ fromSellerId, toSellerId }` | Copies products to another outlet with **stock 0**; same-name products skipped. Returns `{ copied, skipped }`. |
-| `PUT /outlets/planned` `{ outlets: ["name 1", "name 2"] }` | While onboarding (before approval): names of other outlets. They are created (approved) when admin first approves the main store. Call it after the onboarding submit. |
+| `PUT /outlets/planned` (multipart) | While onboarding (after the submit, before approval): other outlets of the owner. Fields: `outlets` = JSON string list `[{ "shopName", "openingHours", "businessCategoryIds": [] }]`; shop pictures as files `image_0`, `image_1`... (index in that list). Each outlet gets its own name, picture, hours and business categories in the onboarding screen. They are created (approved) when admin first approves the main store. |
 
 ## 2. Orders (important)
 - `GET /orders?outlet=all` returns the orders of **every** outlet, newest first, each row has `outletId` and `outletName`. **Always use `outlet=all` when the owner has 2+ outlets, also for the new-order popup / ring.** If the app only asks for the active outlet, a new order of another outlet disappears after switching.

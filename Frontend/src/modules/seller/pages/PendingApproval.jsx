@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { CheckCircle2, Clock3, Loader2, RefreshCw, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { sellerApi } from "../services/sellerApi";
+import { clearPlanned, plannedFormData, readPlanned } from "../utils/plannedOutlets";
 import { formatOpeningHoursAMPM } from "@shared/utils/timeFormat";
 import { SELLER_LIVE_UPDATE_EVENT } from "../components/SellerLiveUpdates";
 
@@ -111,10 +112,9 @@ const buildSubmittedSections = (profile) => {
 export default function SellerPendingApproval() {
   // Outlets the owner listed in onboarding are saved now that the seller exists; created when admin approves.
   useEffect(() => {
-    let names = [];
-    try { names = JSON.parse(localStorage.getItem("seller_planned_outlets") || "[]"); } catch { names = []; }
-    if (!names.length) return;
-    sellerApi.savePlannedOutlets(names).then(() => localStorage.removeItem("seller_planned_outlets")).catch(() => {});
+    const { fd, count } = plannedFormData(readPlanned());
+    if (!count) return;
+    sellerApi.savePlannedOutlets(fd).then(() => clearPlanned()).catch(() => {});
   }, []);
   const navigate = useNavigate();
   const { user, refreshUser } = useAuth();

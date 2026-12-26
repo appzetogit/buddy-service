@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import { sellerApi } from "../services/sellerApi";
 import PartnerPolicyGate from "@/shared/components/PartnerPolicyGate";
 import BusinessCategoriesCard from "../components/BusinessCategoriesCard";
+import PlannedOutletsEditor from "../components/PlannedOutletsEditor";
 import { formatTimeAMPM } from "../../../shared/utils/timeFormat";
 import {
   clearSellerOnboardingDraft,
@@ -1310,17 +1311,7 @@ export default function SellerOnboarding() {
                 onChange={setBusinessCategoryIds}
               />
 
-              <div className="rounded-xl border border-slate-200 p-3">
-                <p className="text-sm font-bold text-slate-700">Other outlets (optional)</p>
-                <p className="mb-2 text-xs text-slate-500">Same owner and location? Write each outlet name on its own line. They are created when admin approves this store.</p>
-                <textarea
-                  rows={3}
-                  defaultValue={(() => { try { return JSON.parse(localStorage.getItem("seller_planned_outlets") || "[]").join("\n"); } catch { return ""; } })()}
-                  onChange={(e) => localStorage.setItem("seller_planned_outlets", JSON.stringify(e.target.value.split("\n").map((x) => x.trim()).filter(Boolean)))}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-                  placeholder={"Outlet 2 name\nOutlet 3 name"}
-                />
-              </div>
+              <PlannedOutletsEditor />
 
               <p className="text-xs font-medium text-slate-500">
                 Please fill out all the details carefully before proceeding.

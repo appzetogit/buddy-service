@@ -41,8 +41,18 @@ export const outletAvailabilityController = wrap(async (req, res) =>
 export const allOutletsAvailabilityController = wrap(async (req, res) =>
   sendResponse(res, 200, 'Outlets updated', { results: await outlets.setAllOutletsAvailability(me(req), req.body?.isAcceptingOrders) }));
 
-export const plannedOutletsController = wrap(async (req, res) =>
-  sendResponse(res, 200, 'Outlets saved', await outlets.savePlannedOutlets(me(req), req.body?.outlets)));
+/** Planned outlets while onboarding. `outlets` = list (or JSON string) of { shopName, openingHours, businessCategoryIds }; pictures come as files `image_0`, `image_1`... (index in the list). */
+export const plannedOutletsController = wrap(async (req, res) => {
+  let list = req.body?.outlets;
+  if (typeof list === 'string') { try { list = JSON.parse(list); } catch { list = []; } }
+  list = Array.isArray(list) ? list : [];
+  const files = Array.isArray(req.files) ? req.files : [];
+  for (const f of files) {
+    const m = /^image_(\d+)$/.exec(f.fieldname || '');
+    if (m && f.buffer && list[Number(m[1])] && typeof list[Number(m[1])] === 'object') list[Number(m[1])].shopImage = await uploadImageBuffer(f.buffer, 'seller/shop-image');
+  }
+  return sendResponse(res, 200, 'Outlets saved', await outlets.savePlannedOutlets(me(req), list));
+});
 
 export const removeOutletController = wrap(async (req, res) =>
   sendResponse(res, 200, 'Outlet removed', await outlets.removeOutlet(me(req), req.params.id)));

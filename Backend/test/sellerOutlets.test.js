@@ -129,3 +129,13 @@ test('acting on a sibling outlet order runs as that outlet', async (t) => {
   await outletOrderScope(req2, {}, () => {});
   assert.equal(req2.user.userId, String(stranger._id));
 });
+
+test('planned outlets keep name, hours, picture and categories; duplicates and blanks dropped', async (t) => {
+  let set;
+  t.mock.method(Seller, 'updateOne', async (_f, u) => { set = u; return {}; });
+  const { savePlannedOutlets } = await import('../src/modules/quick-commerce/seller/services/outlets.service.js');
+  const r = await savePlannedOutlets(id(), [{ shopName: ' A ', openingHours: '9 AM - 5 PM', shopImage: 'x.png', businessCategoryIds: ['c1'] }, 'a', '', { shopName: 'B' }]);
+  assert.deepEqual(r.plannedOutlets, ['A', 'B']);
+  assert.equal(set.$set.plannedOutlets[0].openingHours, '9 AM - 5 PM');
+  assert.deepEqual(set.$set.plannedOutlets[0].businessCategoryIds, ['c1']);
+});
