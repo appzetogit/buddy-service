@@ -401,15 +401,13 @@ const DriverList = ({ mode = 'approved' }) => {
                             aria-checked={driver.isActive !== false}
                             disabled={togglingStatusId === String(driver.id)}
                             onClick={() => handleToggleActive(driver)}
-                            className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50 ${
-                              driver.isActive !== false ? 'bg-emerald-600' : 'bg-rose-500'
-                            }`}
+                            className="relative inline-flex h-4 w-7 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50"
+                            style={{ backgroundColor: driver.isActive !== false ? '#059669' : '#ef4444' }}
                             title={driver.isActive !== false ? 'Click to deactivate driver' : 'Click to activate driver'}
                           >
                             <span
-                              className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform ${
-                                driver.isActive !== false ? 'translate-x-3.5' : 'translate-x-0.5'
-                              }`}
+                              className="inline-block h-3 w-3 rounded-full bg-white shadow transition-transform"
+                              style={{ transform: driver.isActive !== false ? 'translateX(14px)' : 'translateX(2px)' }}
                             />
                           </button>
                           <span className={`text-[10px] font-semibold ${driver.isActive !== false ? 'text-emerald-700' : 'text-rose-600'}`}>
@@ -504,6 +502,17 @@ const DriverList = ({ mode = 'approved' }) => {
               className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 rounded-lg transition-colors text-sm font-medium"
             >
               <Wallet size={15} className="text-emerald-600" /> Manage Wallet
+            </button>
+            <button
+              onClick={() => {
+                const target = drivers.find((d) => String(d.id) === String(activeMenu));
+                closeMenu();
+                if (target) handleToggleActive(target);
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 text-slate-700 rounded-lg transition-colors text-sm font-medium"
+            >
+              <Lock size={15} className={drivers.find((d) => String(d.id) === String(activeMenu))?.isActive !== false ? 'text-rose-600' : 'text-emerald-600'} />
+              {drivers.find((d) => String(d.id) === String(activeMenu))?.isActive !== false ? 'Deactivate Driver' : 'Activate Driver'}
             </button>
             <button
               onClick={() => {

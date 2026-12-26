@@ -740,15 +740,13 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
                                   aria-checked={dm.isActive !== false}
                                   disabled={togglingStatusId === String(dm._id)}
                                   onClick={() => handleToggleActive(dm)}
-                                  className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50 ${
-                                    dm.isActive !== false ? "bg-emerald-600" : "bg-rose-500"
-                                  }`}
+                                  className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50"
+                                  style={{ backgroundColor: dm.isActive !== false ? "#059669" : "#ef4444" }}
                                   title={dm.isActive !== false ? "Click to deactivate driver" : "Click to activate driver"}
                                 >
                                   <span
-                                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                                      dm.isActive !== false ? "translate-x-4.5" : "translate-x-1"
-                                    }`}
+                                    className="inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform"
+                                    style={{ transform: dm.isActive !== false ? "translateX(18px)" : "translateX(3px)" }}
                                   />
                                 </button>
                                 <span
@@ -805,6 +803,16 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
                                   >
                                     <FileText className="w-4 h-4 text-slate-500" />
                                     <span>Employment & Payout</span>
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={() => handleToggleActive(dm)}
+                                    disabled={togglingStatusId === String(dm._id)}
+                                    className={`cursor-pointer flex items-center gap-2 ${
+                                      dm.isActive !== false ? "text-rose-600 hover:text-rose-700" : "text-emerald-600 hover:text-emerald-700"
+                                    }`}
+                                  >
+                                    <Check className="w-4 h-4" />
+                                    <span>{dm.isActive !== false ? "Deactivate Driver" : "Activate Driver"}</span>
                                   </DropdownMenuItem>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuItem
