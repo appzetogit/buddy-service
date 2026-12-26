@@ -425,24 +425,25 @@ export const updateBasics = async (identity, body) => {
 export const updateKyc = async (identity, body) => {
   const { aadhaar, pan, drivingLicense } = body || {};
   identity.kyc = identity.kyc || {};
-  // Every document is optional; whatever is filled in must still be well formed.
-  if (aadhaar) {
-    identity.kyc.aadhaar = {
-      number: assertOptionalString(aadhaar.number, 'Aadhaar number', {
-        pattern: RE_AADHAAR,
-        patternMessage: 'Aadhaar must be a 12-digit number',
-      }),
-      documentUrl: assertOptionalHttpUrl(
-        aadhaar.documentUrl || identity.kyc.aadhaar?.documentUrl,
-        'Aadhaar front photo',
-      ),
-      backDocumentUrl: assertOptionalHttpUrl(
-        aadhaar.backDocumentUrl || identity.kyc.aadhaar?.backDocumentUrl,
-        'Aadhaar back photo',
-      ),
-      uploadedAt: new Date(),
-    };
-  }
+  // Aadhaar number and front photo are mandatory; PAN and Driving Licence remain optional.
+  const aadhaarNumber = assertString(aadhaar?.number, 'Aadhaar number', {
+    max: 12,
+    pattern: RE_AADHAAR,
+    patternMessage: 'Aadhaar must be a 12-digit number',
+  });
+  const aadhaarFrontUrl = assertHttpUrl(
+    aadhaar?.documentUrl || identity.kyc.aadhaar?.documentUrl,
+    'Aadhaar front photo',
+  );
+  identity.kyc.aadhaar = {
+    number: aadhaarNumber,
+    documentUrl: aadhaarFrontUrl,
+    backDocumentUrl: assertOptionalHttpUrl(
+      aadhaar?.backDocumentUrl || identity.kyc.aadhaar?.backDocumentUrl,
+      'Aadhaar back photo',
+    ),
+    uploadedAt: new Date(),
+  };
   if (pan) {
     const panNumber = assertOptionalString(pan.number, 'PAN number', {
       max: 10,
@@ -592,6 +593,14 @@ const hasPayoutDetails = (bank = {}) => {
 const assertOnboardingDataComplete = (identityDoc, services = []) => {
   if (!identityDoc.name) {
     throw new ValidationError('Complete your profile details before submitting');
+  }
+  const aadhaarNumber = String(identityDoc.kyc?.aadhaar?.number || '').trim();
+  const aadhaarPhoto = String(identityDoc.kyc?.aadhaar?.documentUrl || '').trim();
+  if (!RE_AADHAAR.test(aadhaarNumber)) {
+    throw new ValidationError('12-digit Aadhaar number is required before submitting');
+  }
+  if (!RE_HTTP_URL.test(aadhaarPhoto)) {
+    throw new ValidationError('Aadhaar photo is required before submitting');
   }
   if (!hasPayoutDetails(identityDoc.bank)) {
     throw new ValidationError('Add bank account or UPI payout details');

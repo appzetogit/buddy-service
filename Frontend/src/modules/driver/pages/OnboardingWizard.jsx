@@ -685,9 +685,9 @@ export default function OnboardingWizard() {
 
               {current.key === "kyc" && (
                 <>
-                  <SectionCard title="Aadhaar" optional>
+                  <SectionCard title="Aadhaar">
                     <Field
-                      label="Aadhaar Number"
+                      label="Aadhaar Number *"
                       value={formatAadhaar(state.kyc.aadhaar.number)}
                       onChange={(v) => setField("kyc.aadhaar.number", v.replace(/\D/g, "").slice(0, 12))}
                       onBlur={() => markTouched("kyc.aadhaar.number")}
@@ -696,12 +696,11 @@ export default function OnboardingWizard() {
                       inputMode="numeric"
                     />
                     <DocumentUpload
-                      label="Aadhaar front photo"
+                      label="Aadhaar front photo *"
                       hint="Clear photo of the front side"
                       value={state.kyc.aadhaar.documentUrl}
                       onChange={(url, file) => handleUploadChange("kyc.aadhaar.documentUrl", url, file)}
                       error={showErr("kyc.aadhaar.documentUrl")}
-                      optional
                     />
                     <DocumentUpload
                       label="Aadhaar back photo"

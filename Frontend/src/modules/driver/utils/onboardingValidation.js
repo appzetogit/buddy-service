@@ -77,8 +77,14 @@ export const buildValidators = () => ({
     },
   },
   kyc: {
-    "kyc.aadhaar.number": optionalMatches(RE_AADHAAR, "Aadhaar must be a 12-digit number"),
-    "kyc.aadhaar.documentUrl": optionalMatches(RE_URL, "Please upload your Aadhaar front photo"),
+    "kyc.aadhaar.number": compose(
+      required("Aadhaar number"),
+      matches(RE_AADHAAR, "Aadhaar must be a 12-digit number"),
+    ),
+    "kyc.aadhaar.documentUrl": compose(
+      required("Aadhaar front photo"),
+      matches(RE_URL, "Please upload your Aadhaar front photo"),
+    ),
     "kyc.aadhaar.backDocumentUrl": optionalMatches(RE_URL, "Please upload a valid Aadhaar back photo"),
     "kyc.pan.number": compose(
       optionalMatches(RE_PAN, "PAN must look like ABCDE1234F"),
