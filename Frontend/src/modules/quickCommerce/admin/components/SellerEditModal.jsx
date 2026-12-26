@@ -55,6 +55,16 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
   const [form, setForm] = useState(() => Object.fromEntries(ALL.map(([s, k]) => [idOf(s, k), initial(seller, s, k)])));
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
+  const creating = !(seller._id || seller.id); // blank seller = "Add seller"
+  const [cards, setCards] = useState([]);
+  const [catIds, setCatIds] = useState([]);
+  useEffect(() => {
+    if (!creating) return;
+    adminApi.getHomeTiles().then((r) => {
+      const rows = r?.data?.results || r?.data?.result || [];
+      setCards((Array.isArray(rows) ? rows : []).filter((c) => c.status === 'active'));
+    }).catch(() => {});
+  }, [creating]);
   const [zones, setZones] = useState([]);
   useEffect(() => {
     adminApi.getZones({ limit: 1000 }).then((r) => {
@@ -108,17 +118,22 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
       body.lat = String(v(null, 'lat'));
       body.lng = String(v(null, 'lng'));
     }
-    if (!Object.keys(body.bankInfo).length && !Object.keys(body.documents).length && !Object.keys(body.shopInfo).length
+    if (!creating && !Object.keys(body.bankInfo).length && !Object.keys(body.documents).length && !Object.keys(body.shopInfo).length
       && Object.keys(body).length === 3) {
       return toast.info('Nothing changed');
     }
     setBusy(true);
     try {
-      await adminApi.updateSellerProfile(seller._id || seller.id, body);
-      toast.success('Seller updated');
+      if (creating) {
+        const r = await adminApi.createSeller({ ...body, businessCategoryIds: catIds });
+        toast.success(r?.data?.message || 'Seller added');
+      } else {
+        await adminApi.updateSellerProfile(seller._id || seller.id, body);
+        toast.success('Seller updated');
+      }
       onSaved();
     } catch (e) {
-      toast.error(e?.response?.data?.message || 'Could not update seller');
+      toast.error(e?.response?.data?.message || (creating ? 'Could not add seller' : 'Could not update seller'));
     } finally {
       setBusy(false);
     }
@@ -168,7 +183,27 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
           </select>
         </Field>
       </div>
-      <BusinessCategoriesEditor sellerId={seller._id || seller.id} selectedIds={seller.businessCategoryIds || []} onSaved={() => {}} />
+      {creating ? (
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <p className="text-sm font-bold text-slate-900">Business categories</p>
+          <p className="mb-3 text-xs text-slate-500">The cards made in Fast Fav &amp; More. Customers filter shops by these.</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {cards.map((c) => {
+              const cid = String(c._id);
+              const on = catIds.includes(cid);
+              return (
+                <button key={cid} type="button" onClick={() => setCatIds((p) => (on ? p.filter((x) => x !== cid) : [...p, cid]))} className={`flex items-center gap-2 rounded-lg border p-2 text-left text-sm font-medium ${on ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 hover:bg-slate-50'}`}>
+                  {c.imageUrl ? <img src={c.imageUrl} alt="" className="h-8 w-8 rounded-md object-cover" /> : <span className="h-8 w-8 rounded-md bg-slate-100" />}
+                  <span className="min-w-0 flex-1">{c.label}</span>
+                  {on && <span className="text-emerald-600">✓</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <BusinessCategoriesEditor sellerId={seller._id || seller.id} selectedIds={seller.businessCategoryIds || []} onSaved={() => {}} />
+      )}
     </div>,
     <div key="s2" className="grid gap-4 md:grid-cols-2">
       {text(null, 'name', 'Seller name')}
@@ -250,8 +285,8 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
         <div className="border-b border-slate-100 px-6 py-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-lg font-bold text-slate-900">Edit seller · {seller.shopName}</h3>
-              <p className="text-xs text-slate-500">Saved directly, no re-approval needed.</p>
+              <h3 className="text-lg font-bold text-slate-900">{creating ? 'Add seller' : `Edit seller · ${seller.shopName}`}</h3>
+              <p className="text-xs text-slate-500">{creating ? 'Added by admin: approved at once. Missing documents keep the shop hidden from customers until Full Approve.' : 'Saved directly, no re-approval needed.'}</p>
             </div>
             <button type="button" onClick={onClose} className="text-xl leading-none text-slate-400 hover:text-slate-700" aria-label="Close">×</button>
           </div>
@@ -273,7 +308,7 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
               <button type="button" onClick={() => setStep(step + 1)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700">Next</button>
             )}
             <button type="button" disabled={busy} onClick={save} className="rounded-xl bg-green-600 px-5 py-2 text-sm font-bold text-white disabled:opacity-50">
-              {busy ? 'Saving…' : 'Save changes'}
+              {busy ? 'Saving…' : creating ? 'Add seller' : 'Save changes'}
             </button>
           </div>
         </div>

@@ -52,6 +52,7 @@ const ActiveSellers = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [editingSeller, setEditingSeller] = useState(null);
   const [brandId, setBrandId] = useState('');
+  const [adding, setAdding] = useState(false);
 
   const loadActiveSellers = async () => {
     setIsLoading(true);
@@ -128,14 +129,23 @@ const ActiveSellers = () => {
             Approved quick-commerce sellers who can access the seller dashboard.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={loadActiveSellers}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-medium text-white"
-        >
-          <HiOutlineArrowPath className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-          Refresh List
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-bold text-white"
+          >
+            + Add seller
+          </button>
+          <button
+            type="button"
+            onClick={loadActiveSellers}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-medium text-white"
+          >
+            <HiOutlineArrowPath className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh List
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -357,6 +367,7 @@ const ActiveSellers = () => {
           </table>
         </div>
       </Card>
+      {adding && <SellerEditModal seller={{}} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); loadActiveSellers(); }} />}
       {editingSeller && (
         <SellerEditModal seller={editingSeller} onClose={() => setEditingSeller(null)} onSaved={() => { setEditingSeller(null); loadActiveSellers(); }} />
       )}

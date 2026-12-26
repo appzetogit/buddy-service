@@ -131,3 +131,65 @@ export const updateAdminSellerProfile = async (req, res) => {
   delete out.password;
   return res.json({ success: true, message: 'Seller updated', result: out });
 };
+
+/**
+ * Admin adds a seller directly (the Food "Add restaurant" equivalent): same fields as the seller's own onboarding,
+ * approved at once. Documents still missing => held (hidden from customers) until Full Approve, like a normal first approval.
+ */
+export const createAdminSeller = async (req, res) => {
+  let set;
+  try {
+    set = buildAdminSellerSet(req.body || {});
+  } catch (e) {
+    return res.status(400).json({ success: false, message: e.message });
+  }
+  const need = [
+    [set.name, 'Seller name is required'],
+    [set.shopName, 'Shop name is required'],
+    [set.phone, 'Primary phone is required'],
+    [set['shopInfo.zoneId'], 'Select the service zone'],
+    [set['location.coordinates'], 'Pick the store location on the map'],
+  ].find(([val]) => !val);
+  if (need) return res.status(400).json({ success: false, message: need[1] });
+
+  const phone10 = last10(set.phone);
+  const alt = last10(set['shopInfo.alternatePhone']);
+  if (alt && alt === phone10) return res.status(400).json({ success: false, message: 'Alternate number cannot be the same as the login number' });
+  const live = { isDeleted: { $ne: true }, accountStatus: { $ne: 'deleted' } };
+  const taken = [phone10, alt].filter(Boolean);
+  if (await Seller.exists({ ...live, $or: [{ phoneLast10: { $in: taken } }, { alternatePhoneLast10: { $in: taken } }] })) {
+    return res.status(409).json({ success: false, message: 'This phone number is already registered with another seller' });
+  }
+  if (set.email && (await Seller.exists({ ...live, email: set.email }))) {
+    return res.status(409).json({ success: false, message: 'This email is already used by another seller' });
+  }
+  const categoryIds = Array.isArray(req.body?.businessCategoryIds) ? req.body.businessCategoryIds : null;
+
+  const seller = new Seller({
+    // same placeholder the seller app uses when no email is given (email has a unique index)
+    email: set.email || `seller${phone10}@seller.local`,
+    isVerified: true,
+    isActive: true,
+    isAcceptingOrders: true,
+    approved: true,
+    approvalStatus: 'approved',
+    onboardingSubmitted: true,
+    wasEverApproved: true,
+    approvedAt: new Date(),
+  });
+  for (const [path, value] of Object.entries(set)) seller.set(path, value);
+  await seller.save();
+
+  if (categoryIds) {
+    try {
+      const { setSellerBusinessCategories } = await import('../services/businessCategory.service.js');
+      await setSellerBusinessCategories(seller._id, categoryIds);
+    } catch (e) {
+      await Seller.deleteOne({ _id: seller._id });
+      return res.status(400).json({ success: false, message: e.message });
+    }
+  }
+  const { holdIfIncomplete } = await import('../../../core/verification/verification.service.js');
+  const docsHold = await holdIfIncomplete('seller', seller._id).catch(() => false);
+  return res.status(201).json({ success: true, message: docsHold ? 'Seller added; documents pending, hidden from customers until Full Approve' : 'Seller added', result: { id: String(seller._id), docsHold } });
+};
