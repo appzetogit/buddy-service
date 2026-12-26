@@ -124,7 +124,7 @@ export default function AddOutlet() {
             <label className="flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-slate-500 hover:border-indigo-400">
               <ImagePlus className="h-6 w-6" />
               <span className="text-[11px] font-medium">Add pictures</span>
-              <input type="file" multiple accept="image/*" className="hidden" onChange={(e) => { setMenuImages((p) => [...p, ...Array.from(e.target.files || [])]); e.target.value = "" }} />
+              <input type="file" multiple accept="image/*" className="hidden" onChange={(e) => { const files = Array.from(e.target.files || []); setMenuImages((p) => [...p, ...files]); e.target.value = "" }} />
             </label>
           </div>
         </Card>
