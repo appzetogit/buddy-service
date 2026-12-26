@@ -1555,6 +1555,9 @@ export const restaurantAPI = {
       recordOrderOutlets(res);
       return res;
     }),
+  /** Outlets the owner lists while onboarding (names); created when admin approves. */
+  savePlannedOutlets: (outlets) =>
+    apiClient.put("/food/restaurant/outlets/planned", { outlets }, { contextModule: "restaurant" }),
   /** Multi-outlet (one owner phone, many outlets) */
   getOutlets: () => apiClient.get("/food/restaurant/outlets", { contextModule: "restaurant" }),
   addOutlet: (body) => apiClient.post("/food/restaurant/outlets", body, { contextModule: "restaurant" }),

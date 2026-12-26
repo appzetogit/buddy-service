@@ -115,3 +115,19 @@ test('admin-made outlet: own name/pictures, approved at once, owner data from ma
   assert.equal(saved.ownerName, 'O');
   assert.equal(saved.accountNumber, '123');
 });
+
+import { createPlannedOutlets } from '../src/modules/food/restaurant/services/outlets.service.js';
+
+test('planned outlets listed at onboarding become approved outlets once, copying the main restaurant', async (t) => {
+  const planned = { ...main, plannedOutlets: [{ restaurantName: 'B' }, { restaurantName: 'C' }], profileImage: 'main.jpg', menuImages: ['m.jpg'] };
+  t.mock.method(FoodRestaurant, 'findById', () => chain(planned));
+  t.mock.method(FoodRestaurant, 'findOne', () => chain(null));
+  const made = [];
+  t.mock.method(FoodRestaurant, 'create', async (d) => { made.push(d); return { _id: id(), ...d }; });
+  let cleared = false;
+  t.mock.method(FoodRestaurant, 'updateOne', async (_q, u) => { if (u.$unset?.plannedOutlets) cleared = true; });
+  await createPlannedOutlets(main._id);
+  assert.deepEqual(made.map((d) => d.restaurantName), ['B', 'C']);
+  assert.ok(made.every((d) => d.status === 'approved' && d.profileImage === 'main.jpg' && String(d.parentRestaurantId) === String(main._id)));
+  assert.equal(cleared, true);
+});

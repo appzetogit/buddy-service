@@ -7,6 +7,7 @@ import {
     outletAvailabilityController,
     allOutletsAvailabilityController,
     copyMenuController,
+    plannedOutletsController,
 } from '../controllers/outlets.controller.js';
 import { upload } from '../../../../middleware/upload.js';
 import { bulkUpload } from '../../../../middleware/bulkUpload.js';
@@ -264,6 +265,7 @@ router.post('/outlets', authMiddleware, requireRestaurant, addOutletController);
 router.post('/outlets/switch/:id', authMiddleware, requireRestaurant, switchOutletController);
 router.patch('/outlets/availability', authMiddleware, requireRestaurant, allOutletsAvailabilityController);
 router.patch('/outlets/:id/availability', authMiddleware, requireRestaurant, outletAvailabilityController);
+router.put('/outlets/planned', authMiddleware, requireRestaurant, plannedOutletsController);
 router.post('/outlets/copy-menu', authMiddleware, requireRestaurant, copyMenuController);
 
 router.get('/orders', authMiddleware, requireRestaurant, orderController.listOrdersRestaurantController);

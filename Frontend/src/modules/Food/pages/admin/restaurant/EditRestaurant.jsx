@@ -11,6 +11,7 @@ import { invalidateApprovedRestaurantsCache } from "@food/utils/adminRestaurantC
 import { Label } from "@food/components/ui/label"
 import { getGoogleMapsApiKey } from "@food/utils/googleMapsApiKey"
 import { ArrowLeft, Loader2 } from "lucide-react"
+import OutletsPanel from "./OutletsPanel"
 
 const debugError = (..._args) => {}
 
@@ -468,6 +469,7 @@ export default function EditRestaurant() {
             </div>
           </div>
         </div>
+        <OutletsPanel restaurant={restaurant} />
 
         {loading ? (
           <div className="bg-white rounded-xl border border-slate-200 p-10 flex items-center justify-center gap-2 text-slate-600">

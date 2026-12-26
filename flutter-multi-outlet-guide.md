@@ -64,6 +64,14 @@ Admin adds an outlet from the restaurant's Actions menu ("Add new outlet"). Admi
 
 The owner-side `POST /food/restaurant/outlets` also accepts the same optional fields (`profileImage`, `menuImages`, `outletTimings`); the app may send them, or send only `restaurantName` and let the owner edit images/hours after switching to the outlet.
 
+## 9. Owner onboarding: "Other outlets" (optional)
+
+At the last onboarding step (documents/bank) the owner may list more outlets by **name**. Save them before or after `/onboarding/submit`, while the restaurant is not yet approved:
+
+`PUT /food/restaurant/outlets/planned` with `{ "outlets": ["Outlet B", "Outlet C"] }` (names only, up to 20; send `[]` to clear). It is ignored once the restaurant is approved.
+
+When admin approves the restaurant, these outlets are created automatically (approved), copying owner, address, zone, documents, bank, cuisines, pictures and opening hours from the main restaurant. After approval the owner can edit each outlet's pictures/hours (switch to the outlet) and add more with `POST /food/restaurant/outlets`.
+
 ## Notes
 
 - One bank account for the brand: the outlet copies the main restaurant's bank details when created. Wallets, earnings and withdrawals stay per outlet (switch outlet to see/withdraw).

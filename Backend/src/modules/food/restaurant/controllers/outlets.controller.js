@@ -26,6 +26,9 @@ export const outletAvailabilityController = wrap(async (req, res) =>
 export const allOutletsAvailabilityController = wrap(async (req, res) =>
   sendResponse(res, 200, 'Outlets updated', { results: await outlets.setAllOutletsAvailability(me(req), req.body?.isAcceptingOrders) }));
 
+export const plannedOutletsController = wrap(async (req, res) =>
+  sendResponse(res, 200, 'Outlets saved', await outlets.savePlannedOutlets(me(req), req.body?.outlets)));
+
 export const copyMenuController = wrap(async (req, res) =>
   sendResponse(res, 200, 'Menu copied', await outlets.copyMenu(me(req), req.body?.fromRestaurantId, req.body?.toRestaurantId)));
 

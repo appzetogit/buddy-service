@@ -9,8 +9,8 @@ export function OutletBadge({ r, onBrand }) {
   if (!r) return null
   if (r.outletCount > 0) {
     return (
-      <button type="button" onClick={() => onBrand({ id: r._id, name: r.restaurantName || r.name })} className="mt-0.5 w-fit rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-700 hover:bg-indigo-200">
-        Main · {r.outletCount + 1} outlets
+      <button type="button" title={(r.outletNames || []).join(", ")} onClick={() => onBrand({ id: r._id, name: r.restaurantName || r.name })} className="mt-0.5 w-fit rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-700 hover:bg-indigo-200">
+        {r.outletCount} outlet{r.outletCount > 1 ? "s" : ""}: {(r.outletNames || []).slice(0, 2).join(", ")}{r.outletCount > 2 ? ` +${r.outletCount - 2}` : ""}
       </button>
     )
   }

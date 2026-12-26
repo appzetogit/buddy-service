@@ -410,12 +410,14 @@ export async function getRestaurants(query) {
     if (brandRoots.length) {
         const kids = await FoodRestaurant.aggregate([
             { $match: { parentRestaurantId: { $in: brandRoots.map((i) => new mongoose.Types.ObjectId(i)) } } },
-            { $group: { _id: '$parentRestaurantId', n: { $sum: 1 } } },
+            { $group: { _id: '$parentRestaurantId', n: { $sum: 1 }, names: { $push: '$restaurantName' } } },
         ]);
         const kidCount = new Map(kids.map((k) => [String(k._id), k.n]));
+        const kidNames = new Map(kids.map((k) => [String(k._id), k.names]));
         const parentNames = new Map((await FoodRestaurant.find({ _id: { $in: restaurants.filter((r) => r.parentRestaurantId).map((r) => r.parentRestaurantId) } }).select('restaurantName').lean()).map((p) => [String(p._id), p.restaurantName]));
         for (const r of restaurants) {
             r.outletCount = kidCount.get(String(r._id)) || 0;
+            r.outletNames = kidNames.get(String(r._id)) || [];
             if (r.parentRestaurantId) r.mainRestaurantName = parentNames.get(String(r.parentRestaurantId)) || '';
         }
     }
@@ -4063,6 +4065,15 @@ export async function approveRestaurant(id) {
         },
         { new: true, runValidators: false }
     ).lean();
+
+    if (updated && isFirstApproval && updated.plannedOutlets?.length) {
+        try {
+            const { createPlannedOutlets } = await import('../../restaurant/services/outlets.service.js');
+            await createPlannedOutlets(updated._id);
+        } catch (e) {
+            console.error('Failed to create planned outlets:', e);
+        }
+    }
 
     if (updated) {
         try {

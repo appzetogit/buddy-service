@@ -749,6 +749,8 @@ export default function RestaurantOnboarding() {
     outletTimings: getDefaultDays(),
   })
 
+  // Other outlets of the same owner (names only): created when the restaurant is approved.
+  const [plannedOutlets, setPlannedOutlets] = useState([])
   const [step3, setStep3] = useState({
     panNumber: "",
     nameOnPan: "",
@@ -1796,6 +1798,11 @@ export default function RestaurantOnboarding() {
         }
         await restaurantAPI.submitOnboarding(formData)
         try {
+          if (plannedOutlets.some((n) => n.trim())) await restaurantAPI.savePlannedOutlets(plannedOutlets.filter((n) => n.trim()))
+        } catch (err) {
+          debugWarn("Failed to save planned outlets:", err)
+        }
+        try {
           await restaurantAPI.saveOutletTimings(step2.outletTimings)
         } catch (err) {
           debugWarn("Failed to save outlet timings:", err)
@@ -2743,6 +2750,22 @@ export default function RestaurantOnboarding() {
           className={onboardingInputClass}
           placeholder="Account holder name"
         />
+      </OnboardingSection>
+
+      <OnboardingSection title="Other outlets (Optional)">
+        <p className="text-[11px] text-gray-500 mb-2">Have more outlets with the same owner, bank and documents? Add their names. You log in once with this phone and manage all outlets in one panel; they are created when this restaurant is approved.</p>
+        {plannedOutlets.map((name, i) => (
+          <div key={i} className="mb-2 flex gap-2">
+            <Input
+              value={name}
+              onChange={(e) => setPlannedOutlets((p) => p.map((n, x) => (x === i ? e.target.value : n)))}
+              className={onboardingInputClass}
+              placeholder="Outlet name"
+            />
+            <button type="button" onClick={() => setPlannedOutlets((p) => p.filter((_, x) => x !== i))} className="px-3 text-xs font-bold text-red-600">Remove</button>
+          </div>
+        ))}
+        <button type="button" onClick={() => setPlannedOutlets((p) => [...p, ""])} className="text-xs font-bold text-black underline">+ Add an outlet</button>
       </OnboardingSection>
     </div>
   )

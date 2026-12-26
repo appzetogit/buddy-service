@@ -189,6 +189,11 @@ const restaurantSchema = new mongoose.Schema(
       ref: "FoodRestaurant",
       index: true,
     },
+    /** Outlets the owner listed while onboarding; created (copying this restaurant) when it is first approved. */
+    plannedOutlets: {
+      type: [{ _id: false, restaurantName: { type: String, trim: true, required: true } }],
+      default: undefined,
+    },
     panImage: {
       type: String,
     },

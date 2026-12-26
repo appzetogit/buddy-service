@@ -3,7 +3,7 @@ import { FoodRestaurant } from '../models/restaurant.model.js';
 import { ValidationError, ForbiddenError, NotFoundError } from '../../../../core/auth/errors.js';
 import { updateRestaurantAcceptingOrders } from './restaurant.service.js';
 import { FoodItem } from '../../admin/models/food.model.js';
-import { upsertOutletTimingsForRestaurant } from './outletTimings.service.js';
+import { upsertOutletTimingsForRestaurant, getOutletTimingsForRestaurant } from './outletTimings.service.js';
 
 const oid = (v) => new mongoose.Types.ObjectId(String(v));
 
@@ -66,7 +66,7 @@ const COPY_FROM_MAIN = [
   'ownerName', 'ownerPhone', 'primaryContactNumber', 'pureVegRestaurant', 'dietaryType', 'zoneId', 'businessModel',
   'panNumber', 'nameOnPan', 'panImage', 'gstRegistered', 'gstNumber', 'gstLegalName', 'gstAddress', 'gstImage',
   'fssaiNumber', 'fssaiExpiry', 'fssaiImage', 'accountNumber', 'ifscCode', 'accountHolderName', 'accountType', 'upiId', 'upiQrImage',
-  'cuisines', 'estimatedDeliveryTime', 'prepTime', 'packagingFee',
+  'cuisines', 'estimatedDeliveryTime', 'prepTime', 'packagingFee', 'docsHold',
 ];
 
 /** Creates an extra outlet under the owner's main restaurant. It goes to admin approval like any new restaurant. */
@@ -92,10 +92,11 @@ export async function addOutlet(activeId, body = {}, { byAdmin = false } = {}) {
     city: body.city ?? main.city,
     state: body.state ?? main.state,
     pincode: body.pincode ?? main.pincode,
-    ...(body.profileImage ? { profileImage: String(body.profileImage?.url || body.profileImage) } : {}),
-    ...(Array.isArray(body.menuImages) && body.menuImages.length
-      ? { menuImages: body.menuImages.map((m) => String(m?.url || m)).filter(Boolean) }
-      : {}),
+    // Own pictures if given, otherwise the main restaurant's.
+    profileImage: body.profileImage ? String(body.profileImage?.url || body.profileImage) : main.profileImage,
+    menuImages: Array.isArray(body.menuImages) && body.menuImages.length
+      ? body.menuImages.map((m) => String(m?.url || m)).filter(Boolean)
+      : main.menuImages,
     // Admin-made outlets go live at once; an owner's own outlet waits for admin approval.
     ...(byAdmin
       ? { status: 'approved', approvedAt: new Date(), isAcceptingOrders: true, onboardingStatus: 'APPROVED' }
@@ -103,9 +104,11 @@ export async function addOutlet(activeId, body = {}, { byAdmin = false } = {}) {
   });
   const doc = await FoodRestaurant.create(data);
   // Own opening/closing hours for this outlet (everything else follows the main restaurant).
-  if (body.outletTimings && typeof body.outletTimings === 'object') {
-    await upsertOutletTimingsForRestaurant(doc._id, body.outletTimings);
-  }
+  // No own hours given: start with the main restaurant's hours.
+  const timings = body.outletTimings && typeof body.outletTimings === 'object'
+    ? body.outletTimings
+    : (await getOutletTimingsForRestaurant(rootId).catch(() => null))?.outletTimings;
+  if (timings) await upsertOutletTimingsForRestaurant(doc._id, timings).catch(() => {});
   return { id: String(doc._id), name: doc.restaurantName, status: doc.status };
 }
 
@@ -148,4 +151,24 @@ export async function copyMenu(activeId, fromId, toId) {
   });
   if (rows.length) await FoodItem.insertMany(rows);
   return { copied: rows.length, skipped: src.length - rows.length };
+}
+
+/** Owner lists more outlets while onboarding (names only); they are created on first approval. */
+export async function savePlannedOutlets(restaurantId, names = []) {
+  const clean = [...new Set((Array.isArray(names) ? names : []).map((n) => String(n?.restaurantName ?? n ?? '').trim()).filter(Boolean))].slice(0, 20);
+  await FoodRestaurant.updateOne({ _id: oid(restaurantId), status: { $ne: 'approved' } }, clean.length ? { $set: { plannedOutlets: clean.map((restaurantName) => ({ restaurantName })) } } : { $unset: { plannedOutlets: 1 } });
+  return { plannedOutlets: clean };
+}
+
+/** Called when a restaurant is first approved: turns its planned outlets into real, approved outlets. */
+export async function createPlannedOutlets(restaurantId) {
+  const doc = await FoodRestaurant.findById(restaurantId).select('plannedOutlets parentRestaurantId status').lean();
+  if (!doc?.plannedOutlets?.length || doc.parentRestaurantId || doc.status !== 'approved') return [];
+  const made = [];
+  for (const p of doc.plannedOutlets) {
+    try { made.push(await addOutlet(restaurantId, { restaurantName: p.restaurantName }, { byAdmin: true })); }
+    catch { /* a name clash or similar: skip this one, the admin can add it by hand */ }
+  }
+  await FoodRestaurant.updateOne({ _id: oid(restaurantId) }, { $unset: { plannedOutlets: 1 } });
+  return made;
 }
