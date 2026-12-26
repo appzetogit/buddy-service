@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { uploadAPI } from '@food/api';
 import { adminApi } from '../services/adminApi';
 import BusinessCategoriesEditor from './BusinessCategoriesEditor';
+import PlannedOutletsAdmin from './PlannedOutletsAdmin';
 import OnboardingLocationSection from '@food/components/restaurant/OnboardingLocationSection';
 
 // Same four steps and fields as the seller's own onboarding form.
@@ -51,6 +52,14 @@ const hoursParts = (s) => {
   return [to24(a), to24(b)];
 };
 
+const inp = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100';
+const Field = ({ label, children, wide }) => (
+  <div className={`flex flex-col gap-1.5 ${wide ? 'md:col-span-2' : ''}`}>
+    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</label>
+    {children}
+  </div>
+);
+
 const SellerEditModal = ({ seller, onClose, onSaved }) => {
   const [form, setForm] = useState(() => Object.fromEntries(ALL.map(([s, k]) => [idOf(s, k), initial(seller, s, k)])));
   const [step, setStep] = useState(0);
@@ -58,6 +67,7 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
   const creating = !(seller._id || seller.id); // blank seller = "Add seller"
   const [cards, setCards] = useState([]);
   const [catIds, setCatIds] = useState([]);
+  const [outlets, setOutlets] = useState([]);
   useEffect(() => {
     if (!creating) return;
     adminApi.getHomeTiles().then((r) => {
@@ -125,7 +135,7 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
     setBusy(true);
     try {
       if (creating) {
-        const r = await adminApi.createSeller({ ...body, businessCategoryIds: catIds });
+        const r = await adminApi.createSeller({ ...body, businessCategoryIds: catIds, outlets: outlets.filter((o) => o.shopName.trim()) });
         toast.success(r?.data?.message || 'Seller added');
       } else {
         await adminApi.updateSellerProfile(seller._id || seller.id, body);
@@ -139,13 +149,6 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
     }
   };
 
-  const inp = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100';
-  const Field = ({ label, children, wide }) => (
-    <div className={`flex flex-col gap-1.5 ${wide ? 'md:col-span-2' : ''}`}>
-      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</label>
-      {children}
-    </div>
-  );
   const text = (s, k, label, opts = {}) => (
     <Field label={label} wide={opts.wide} key={idOf(s, k)}>
       <input className={inp} type={opts.type || 'text'} placeholder={opts.ph || label} value={v(s, k)}
@@ -183,7 +186,7 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
           </select>
         </Field>
       </div>
-      {creating ? (
+      {creating ? (<>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-sm font-bold text-slate-900">Business categories</p>
           <p className="mb-3 text-xs text-slate-500">The cards made in Fast Fav &amp; More. Customers filter shops by these.</p>
@@ -201,7 +204,8 @@ const SellerEditModal = ({ seller, onClose, onSaved }) => {
             })}
           </div>
         </div>
-      ) : (
+        <PlannedOutletsAdmin cards={cards} value={outlets} onChange={setOutlets} defaultCats={catIds} />
+      </>) : (
         <BusinessCategoriesEditor sellerId={seller._id || seller.id} selectedIds={seller.businessCategoryIds || []} onSaved={() => {}} />
       )}
     </div>,

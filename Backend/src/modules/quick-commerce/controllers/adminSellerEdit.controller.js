@@ -191,5 +191,14 @@ export const createAdminSeller = async (req, res) => {
   }
   const { holdIfIncomplete } = await import('../../../core/verification/verification.service.js');
   const docsHold = await holdIfIncomplete('seller', seller._id).catch(() => false);
-  return res.status(201).json({ success: true, message: docsHold ? 'Seller added; documents pending, hidden from customers until Full Approve' : 'Seller added', result: { id: String(seller._id), docsHold } });
+  // Other outlets listed in the same form: same owner/location/bank, live at once (the main seller is approved).
+  const outletErrors = [];
+  const { addOutlet } = await import('../seller/services/outlets.service.js');
+  for (const o of Array.isArray(req.body?.outlets) ? req.body.outlets.slice(0, 20) : []) {
+    try {
+      await addOutlet(seller._id, { shopName: o.shopName, openingHours: o.openingHours, shopImage: o.shopImage, businessCategoryIds: Array.isArray(o.businessCategoryIds) ? o.businessCategoryIds : undefined }, { byAdmin: true });
+    } catch (e) { outletErrors.push(`${o?.shopName || 'outlet'}: ${e.message}`); }
+  }
+  const base = docsHold ? 'Seller added; documents pending, hidden from customers until Full Approve' : 'Seller added';
+  return res.status(201).json({ success: true, message: outletErrors.length ? `${base}. Some outlets were not added (${outletErrors.join('; ')})` : base, result: { id: String(seller._id), docsHold, outletErrors } });
 };
