@@ -99,3 +99,7 @@ When admin rejects an outlet the owner must fix only what they entered (name, pi
 
 - One bank account for the brand: the outlet copies the main restaurant's bank details when created. Wallets, earnings and withdrawals stay per outlet (switch outlet to see/withdraw).
 - Not done on the backend yet: one combined earnings/withdrawal screen for all outlets, and rider batch-pickup across outlets at the same address.
+
+## 12. New-order alerts must cover every outlet
+
+Whichever outlet is switched on, the app must fetch the "new / waiting for accept" orders with `GET /food/restaurant/orders?outlet=all` (when the owner has 2+ outlets). If it only asks for the active outlet, a new order of another outlet disappears from "New orders" after switching. Accept / reject still works for any outlet's order (backend resolves the outlet from the order). Show the outlet name on each card. Nothing is ever auto-accepted by the server.

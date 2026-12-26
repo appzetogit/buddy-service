@@ -57,6 +57,7 @@ import { buildOrderReceipt } from "@food/utils/orderReceiptPdf";
 import { codPaymentLines, imageUrlToDataUrl } from "@food/utils/printOrderInvoice";
 import { getCachedSettings } from "@common/utils/businessSettings";
 import ResendNotificationButton from "@food/components/restaurant/ResendNotificationButton";
+import { isMultiOutlet } from "@food/utils/outlets";
 import NewOrderAcceptCard from "@food/components/restaurant/NewOrderAcceptCard";
 const debugLog = (...args) => {};
 const debugWarn = (...args) => {};
@@ -1824,7 +1825,8 @@ export default function OrdersLive({ initialFilter = "new" }) {
   useEffect(() => {
     const checkOrdersToEnqueue = async () => {
       try {
-        const response = await restaurantAPI.getOrders();
+        // New-order cards must come from every outlet, whichever outlet is switched on.
+        const response = await restaurantAPI.getOrders(isMultiOutlet() ? { outlet: "all" } : {});
         if (response.data?.success && response.data.data?.orders) {
           const now = Date.now();
 
