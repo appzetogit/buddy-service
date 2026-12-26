@@ -7,6 +7,13 @@ Each outlet is a normal restaurant on the backend (own name, menu, timings, on/o
 
 Base URL: `/api/v1`. All calls below use the restaurant token (`Authorization: Bearer <accessToken>`). Responses look like `{ success, message, data }`.
 
+## 0. Where it appears in the app (match the web panel)
+
+- **Manage outlets** menu item in the "Outlet" section of the menu/drawer (always visible, also for an owner with one outlet, because that is where "Add outlet" lives).
+- **Outlet switcher** at the top of the drawer / app bar. Show it only when `GET /outlets` returns 2 or more outlets. Entries: "All outlets" + each outlet (dot: green = accepting, grey = off, amber = pending approval) + "Manage outlets".
+- **Outlet tag** on every order card / new-order popup / order details, shown only for owners with 2+ outlets (use `restaurantName` of the order).
+- Manage outlets screen: list with ON/OFF per outlet, "Open" (= switch), "Close all / Open all", "Add outlet", "Copy menu from → to".
+
 ## 1. Login: no change
 
 `POST /auth/restaurant/verify-otp` is unchanged. If the phone belongs to an outlet, the backend logs the owner into the **main** restaurant. The token's `userId` is the **active outlet id**.

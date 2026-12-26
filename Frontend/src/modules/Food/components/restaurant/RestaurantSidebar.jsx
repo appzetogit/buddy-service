@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import { useNavigate, useLocation } from "react-router-dom"
 import { LogOut, Store, X } from "lucide-react"
+import OutletSwitcher from "@food/components/restaurant/OutletSwitcher"
 import { SIDEBAR_SECTIONS, findActiveNavItem } from "@food/utils/restaurantNavConfig"
 import { useRestaurantSession } from "@food/context/RestaurantSessionContext"
 import useRestaurantLogout from "@food/hooks/useRestaurantLogout"
@@ -101,6 +102,9 @@ export default function RestaurantSidebar({ isOpen = false, onClose }) {
             <X className="h-5 w-5 text-gray-600" />
           </button>
         </div>
+
+        {/* Owners with several outlets: switch outlet / "All outlets" (hidden for one outlet) */}
+        <div className="px-4 pt-3 empty:hidden"><OutletSwitcher inSidebar /></div>
 
         <nav className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 pb-4 pt-3 sm:space-y-5">
           {SIDEBAR_SECTIONS.map((section) => (

@@ -103,6 +103,7 @@ const SIDEBAR_SECTIONS_ALL = [
       { id: "outlet-info", label: "Outlet info", icon: Info, route: `${RESTAURANT_BASE}/outlet-info` },
       { id: "hours-status", label: "Hours & status", icon: Clock, route: `${RESTAURANT_BASE}/outlet-timings` },
       { id: "zone", label: "Zone setup", icon: MapPin, route: `${RESTAURANT_BASE}/zone-setup` },
+      { id: "manage-outlets", label: "Manage outlets", icon: Store, route: `${RESTAURANT_BASE}/manage-outlets` },
     ],
   },
   {
