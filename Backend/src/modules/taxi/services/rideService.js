@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { ownPhotoUrl } from '../../../services/localUpload.service.js';
 import { expandRiderVehicleKeys } from '../shared/vehicleClasses.js';
 import { ApiError } from '../../../utils/ApiError.js';
 import { getOrLoadCachedValue } from '../shared/cache.js';
@@ -205,6 +206,7 @@ const normalizeParcelPickupStops = (stops = []) => {
       .map((u) => String(u || '').trim())
       .filter(Boolean)
       .slice(0, 3),
+    addressPhoto: ownPhotoUrl(stop?.addressPhoto),
     otp: /^\d{4}$/.test(String(stop?.otp || '')) ? String(stop.otp) : generateRideOtp(),
     otpVerifiedAt: stop?.otpVerifiedAt || null,
     arrivedAt: stop?.arrivedAt || null,
@@ -219,7 +221,7 @@ const normalizeParcelPickupStops = (stops = []) => {
   }));
 };
 
-const normalizeParcelPayload = (parcel = {}) => ({
+export const normalizeParcelPayload = (parcel = {}) => ({
   category: String(parcel.category || '').trim(),
   weight: String(parcel.weight || '').trim(),
   description: String(parcel.description || '').trim(),
@@ -233,6 +235,8 @@ const normalizeParcelPayload = (parcel = {}) => ({
   senderMobile: String(parcel.senderMobile || '').trim(),
   receiverName: String(parcel.receiverName || '').trim(),
   receiverMobile: String(parcel.receiverMobile || '').trim(),
+  pickupAddressPhoto: ownPhotoUrl(parcel.pickupAddressPhoto),
+  dropAddressPhoto: ownPhotoUrl(parcel.dropAddressPhoto),
   photos: normalizeParcelPhotos(parcel.photos),
   voiceNote: normalizeParcelVoiceNote(parcel.voiceNote),
   cashPayer: String(parcel.cashPayer || '').trim().toLowerCase() === 'receiver' ? 'receiver' : 'sender',

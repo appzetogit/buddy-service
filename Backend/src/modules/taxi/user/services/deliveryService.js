@@ -212,6 +212,7 @@ const normalizeParcelPickupStopsInput = (rawStops, fallbackPickupCoords, fallbac
       contactMobile: String(stop?.contactMobile || stop?.senderMobile || '').trim(),
       instructions: String(stop?.instructions || '').trim().slice(0, 500),
       photos: stopPhotos(stop?.photos),
+      addressPhoto: String(stop?.addressPhoto || '').trim(),
     };
   });
 };

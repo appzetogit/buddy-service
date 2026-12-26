@@ -183,6 +183,7 @@ export const buildRideJob = async (ride, { riderPosition = null, partnerId = nul
                   contactMobile: s.contactMobile || '',
                   instructions: s.instructions || '',
                   photos: Array.isArray(s.photos) ? s.photos : [],
+                  addressPhoto: s.addressPhoto || '',
                   otpVerified: Boolean(s.otpVerifiedAt),
                   otpVerifiedAt: s.otpVerifiedAt || null,
                   arrivedAt: s.arrivedAt || null,

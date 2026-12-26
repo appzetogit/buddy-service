@@ -185,6 +185,10 @@ const rideSchema = new mongoose.Schema(
         default: '',
         trim: true,
       },
+      /// Gate / building photos saved with the customer's addresses (our own
+      /// uploads), so the driver can find the pickup and the drop.
+      pickupAddressPhoto: { type: String, default: '', trim: true },
+      dropAddressPhoto: { type: String, default: '', trim: true },
       /// Photos of the parcel taken by the sender when booking. The app caps
       /// this at two; they are upload URLs rather than inline data so that ride
       /// documents stay small.
@@ -238,6 +242,8 @@ const rideSchema = new mongoose.Schema(
             instructions: { type: String, default: '', trim: true },
             // Customer's photos of what is picked up at this stop.
             photos: { type: [String], default: [] },
+            // Gate / building photo of this stop's saved address.
+            addressPhoto: { type: String, default: '', trim: true },
             otp: { type: String, default: '', trim: true },
             otpVerifiedAt: { type: Date, default: null },
             arrivedAt: { type: Date, default: null },
