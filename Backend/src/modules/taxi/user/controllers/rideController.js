@@ -12,6 +12,7 @@ import {
   createRideRecord,
   ensureRideParticipantAccess,
   getAllowedRidePaymentMethodsForPricing,
+  resolveZoneForPickup,
   getActiveRideForIdentity,
   getRideDetails,
   getRideRoom,
@@ -1862,8 +1863,12 @@ export const listAvailableDrivers = async (req, res) => {
   });
 
   const closestDriver = enrichedDrivers[0] || null;
+  // Same rule the booking will use (createRideRecord looks the pickup zone
+  // up first), so the app offers exactly the payment methods that will stick.
+  const pickupZone = await resolveZoneForPickup([longitude, latitude]);
   const { allowedPaymentMethods } = await getAllowedRidePaymentMethodsForPricing({
-    serviceLocationId: normalizedServiceLocationId,
+    zoneId: pickupZone.zoneId ? new mongoose.Types.ObjectId(pickupZone.zoneId) : null,
+    serviceLocationId: normalizedServiceLocationId || pickupZone.serviceLocationId,
     transportType: transport_type || 'taxi',
     vehicleTypeId,
   });
