@@ -2847,12 +2847,19 @@ export async function getPendingRestaurants() {
         .populate('zoneId', 'name zoneName')
         .sort({ createdAt: -1 })
         .lean();
+    // An outlet's request says which restaurant it belongs to.
+    const parentIds = [...new Set(restaurants.map((r) => r.parentRestaurantId).filter(Boolean).map(String))];
+    const parentNames = new Map(
+        (parentIds.length ? await FoodRestaurant.find({ _id: { $in: parentIds } }).select('restaurantName').lean() : [])
+            .map((p) => [String(p._id), p.restaurantName]),
+    );
     return restaurants
         .filter((r) => !isRestaurantBanned(r))
         .map((r, i) => ({
         ...r,
         sl: i + 1,
         zone: r.zoneId?.zoneName || r.zoneId?.name || null,
+        mainRestaurantName: r.parentRestaurantId ? (parentNames.get(String(r.parentRestaurantId)) || '') : undefined,
     }));
 }
 

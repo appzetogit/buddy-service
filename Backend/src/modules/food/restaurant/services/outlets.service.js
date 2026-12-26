@@ -7,7 +7,7 @@ import { upsertOutletTimingsForRestaurant, getOutletTimingsForRestaurant } from 
 
 const oid = (v) => new mongoose.Types.ObjectId(String(v));
 
-const LIST_FIELDS = 'restaurantName status isAcceptingOrders isActive parentRestaurantId profileImage area city addressLine1 location.addressLine1 location.area location.city';
+const LIST_FIELDS = 'rejectionReason adminRemarks restaurantName status isAcceptingOrders isActive parentRestaurantId profileImage area city addressLine1 location.addressLine1 location.area location.city';
 
 /** Main restaurant id of the group this restaurant belongs to. */
 export async function getGroupRootId(restaurantId) {
@@ -37,6 +37,7 @@ export async function listOutlets(activeId) {
     id: String(d._id),
     name: d.restaurantName,
     status: d.status,
+    rejectionReason: d.status === 'rejected' ? (d.rejectionReason || d.adminRemarks || '') : '',
     isAcceptingOrders: d.isAcceptingOrders !== false,
     isMain: !d.parentRestaurantId,
     isActive: String(d._id) === String(activeId),
@@ -67,6 +68,8 @@ const COPY_FROM_MAIN = [
   'panNumber', 'nameOnPan', 'panImage', 'gstRegistered', 'gstNumber', 'gstLegalName', 'gstAddress', 'gstImage',
   'fssaiNumber', 'fssaiExpiry', 'fssaiImage', 'accountNumber', 'ifscCode', 'accountHolderName', 'accountType', 'upiId', 'upiQrImage',
   'cuisines', 'estimatedDeliveryTime', 'prepTime', 'packagingFee', 'docsHold',
+  // Same devices: the owner also gets this outlet's approval / rejection / order alerts.
+  'fcmTokens', 'fcmTokenMobile',
 ];
 
 /** Creates an extra outlet under the owner's main restaurant. It goes to admin approval like any new restaurant. */
@@ -171,4 +174,14 @@ export async function createPlannedOutlets(restaurantId) {
   }
   await FoodRestaurant.updateOne({ _id: oid(restaurantId) }, { $unset: { plannedOutlets: 1 } });
   return made;
+}
+
+/** Owner removes an outlet that is still waiting for approval or was rejected (never one that has run). */
+export async function removeOutlet(activeId, outletId) {
+  await assertSameGroup(activeId, outletId);
+  const doc = await FoodRestaurant.findById(outletId).select('parentRestaurantId status').lean();
+  if (!doc?.parentRestaurantId) throw new ValidationError('The main restaurant cannot be removed here');
+  if (!['pending', 'rejected'].includes(doc.status)) throw new ValidationError('Only an outlet that is pending or rejected can be removed');
+  await FoodRestaurant.deleteOne({ _id: oid(outletId) });
+  return { ok: true };
 }

@@ -79,6 +79,14 @@ At the last onboarding step (documents/bank) the owner may list more outlets by 
 
 When admin approves the restaurant, these outlets are created automatically (approved), copying owner, address, zone, documents, bank, cuisines, pictures and opening hours from the main restaurant. After approval the owner can edit each outlet's pictures/hours (switch to the outlet) and add more with `POST /food/restaurant/outlets`.
 
+## 10. Outlet approval, rejection, remove (latest behaviour)
+
+- `GET /outlets` items now include `status` (`approved` | `pending` | `rejected`) and `rejectionReason` (when rejected). Show "Waiting for admin approval" / "Rejected: <reason>".
+- `POST /outlets/switch/:id` returns **400 "This outlet is not approved yet"** for pending/rejected outlets. In the app, disable "Open" / the switcher entry for them. (Never log the owner into a rejected outlet: it would show that outlet's onboarding screen.)
+- `DELETE /food/restaurant/outlets/:id` removes an outlet that is **pending or rejected** (not the main one, not an approved one). Show a "Remove" button for those, so a rejected outlet can be re-submitted.
+- **Add outlet screen** (replace the name-only box): outlet name*, profile image*, menu images*, weekly opening hours*. Upload images with the usual media upload, then `POST /outlets` with `{ restaurantName, profileImage, menuImages, outletTimings }`. Everything else is copied from the main restaurant. Submit button text: "Submit for approval".
+- Admin sees such outlets in the joining-requests list tagged "Outlet of <main restaurant>".
+
 ## Notes
 
 - One bank account for the brand: the outlet copies the main restaurant's bank details when created. Wallets, earnings and withdrawals stay per outlet (switch outlet to see/withdraw).

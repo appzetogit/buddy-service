@@ -1,6 +1,7 @@
 import { sendResponse } from '../../../../utils/response.js';
 import { FoodRestaurant } from '../models/restaurant.model.js';
 import { issueRestaurantSession } from '../../../../core/auth/auth.service.js';
+import { ValidationError } from '../../../../core/auth/errors.js';
 import * as outlets from '../services/outlets.service.js';
 
 const wrap = (fn) => async (req, res, next) => {
@@ -17,6 +18,8 @@ export const addOutletController = wrap(async (req, res) =>
 export const switchOutletController = wrap(async (req, res) => {
   await outlets.assertSameGroup(me(req), req.params.id);
   const target = await FoodRestaurant.findById(req.params.id);
+  // A pending / rejected outlet has no panel yet; opening it would drop the owner into onboarding.
+  if (target?.status !== 'approved') throw new ValidationError('This outlet is not approved yet');
   return sendResponse(res, 200, 'Outlet switched', await issueRestaurantSession(target));
 });
 
@@ -28,6 +31,9 @@ export const allOutletsAvailabilityController = wrap(async (req, res) =>
 
 export const plannedOutletsController = wrap(async (req, res) =>
   sendResponse(res, 200, 'Outlets saved', await outlets.savePlannedOutlets(me(req), req.body?.outlets)));
+
+export const removeOutletController = wrap(async (req, res) =>
+  sendResponse(res, 200, 'Outlet removed', await outlets.removeOutlet(me(req), req.params.id)));
 
 export const copyMenuController = wrap(async (req, res) =>
   sendResponse(res, 200, 'Menu copied', await outlets.copyMenu(me(req), req.body?.fromRestaurantId, req.body?.toRestaurantId)));

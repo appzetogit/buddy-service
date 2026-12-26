@@ -1560,6 +1560,7 @@ export const restaurantAPI = {
     apiClient.put("/food/restaurant/outlets/planned", { outlets }, { contextModule: "restaurant" }),
   /** Multi-outlet (one owner phone, many outlets) */
   getOutlets: () => apiClient.get("/food/restaurant/outlets", { contextModule: "restaurant" }),
+  removeOutlet: (id) => apiClient.delete(`/food/restaurant/outlets/${id}`, { contextModule: "restaurant" }),
   addOutlet: (body) => apiClient.post("/food/restaurant/outlets", body, { contextModule: "restaurant" }),
   switchOutlet: (id) => apiClient.post(`/food/restaurant/outlets/switch/${id}`, {}, { contextModule: "restaurant" }),
   setOutletAvailability: (id, isAcceptingOrders) =>

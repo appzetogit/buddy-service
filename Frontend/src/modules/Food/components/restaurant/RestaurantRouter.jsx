@@ -49,6 +49,7 @@ const WithdrawalHistoryPage = lazy(() => import("@food/pages/restaurant/Withdraw
 const PhoneNumbersPage = lazy(() => import("@food/pages/restaurant/PhoneNumbersPage"))
 const DownloadReport = lazy(() => import("@food/pages/restaurant/DownloadReport"))
 const ManageOutlets = lazy(() => import("@food/pages/restaurant/ManageOutlets"))
+const AddOutlet = lazy(() => import("@food/pages/restaurant/AddOutlet"))
 const UpdateBankDetails = lazy(() => import("@food/pages/restaurant/UpdateBankDetails"))
 const ZoneSetup = lazy(() => import("@food/pages/restaurant/ZoneSetup"))
 const DiningReservations = lazy(() => import("@food/pages/restaurant/DiningReservations"))
@@ -129,6 +130,7 @@ export default function RestaurantRouter() {
             <Route path="phone" element={<PhoneNumbersPage />} />
             <Route path="download-report" element={<DownloadReport />} />
             <Route path="manage-outlets" element={<ManageOutlets />} />
+            <Route path="add-outlet" element={<AddOutlet />} />
             <Route path="update-bank-details" element={<UpdateBankDetails />} />
             <Route path="reservations" element={ENABLE_DINING ? <DiningReservations /> : <Navigate to=".." replace />} />
             <Route path="dining-reservations" element={<Navigate to={ENABLE_DINING ? "../reservations" : ".."} replace />} />

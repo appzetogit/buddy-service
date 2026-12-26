@@ -81,9 +81,12 @@ export default function ManageOutlets() {
             <div key={o.id} className="flex items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-gray-900">{o.name} {o.isActive && <span className="ml-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] text-indigo-700">Working in this</span>}</p>
-                <p className="truncate text-[11px] text-gray-500">{o.status !== "approved" ? "Waiting for admin approval" : o.address || "—"}</p>
+                <p className={`truncate text-[11px] ${o.status === "rejected" ? "text-red-600" : "text-gray-500"}`}>
+                  {o.status === "rejected" ? `Rejected by admin${o.rejectionReason ? `: ${o.rejectionReason}` : ""}` : o.status !== "approved" ? "Waiting for admin approval" : o.address || "—"}
+                </p>
               </div>
-              {!o.isActive && <button disabled={busy} onClick={() => switchTo(o)} className="rounded-lg border border-gray-300 px-2 py-1 text-xs font-bold text-gray-800">Open</button>}
+              {o.status !== "approved" && !o.isMain && <button disabled={busy} onClick={() => { if (window.confirm(`Remove "${o.name}"?`)) run(() => restaurantAPI.removeOutlet(o.id), "Outlet removed") }} className="rounded-lg border border-red-200 px-2 py-1 text-xs font-bold text-red-600">Remove</button>}
+              {!o.isActive && o.status === "approved" && <button disabled={busy} onClick={() => switchTo(o)} className="rounded-lg border border-gray-300 px-2 py-1 text-xs font-bold text-gray-800">Open</button>}
               <button
                 disabled={busy || o.status !== "approved"}
                 onClick={() => run(() => restaurantAPI.setOutletAvailability(o.id, !o.isAcceptingOrders))}
@@ -94,9 +97,9 @@ export default function ManageOutlets() {
             </div>
           ))}
         </div>
-        <div className="flex gap-2 border-t border-[var(--rt-border)] px-4 py-3">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New outlet name (same owner, bank and documents)" className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm" />
-          <button disabled={busy || !name.trim()} onClick={() => run(async () => { await restaurantAPI.addOutlet({ restaurantName: name.trim() }); setName("") }, "Outlet sent for admin approval")} className="inline-flex items-center gap-1 rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-40"><Plus className="h-3.5 w-3.5" />Add outlet</button>
+        <div className="border-t border-[var(--rt-border)] px-4 py-3">
+          <button onClick={() => navigate(`${RESTAURANT_BASE}/add-outlet`)} className="inline-flex items-center gap-1 rounded-lg bg-gray-900 px-4 py-2 text-xs font-bold text-white"><Plus className="h-3.5 w-3.5" />Add outlet</button>
+          <span className="ml-3 text-[11px] text-gray-500">Name, pictures and hours; the rest is copied from your restaurant.</span>
         </div>
         {outlets.length > 1 && (
           <div className="flex flex-wrap items-center gap-2 border-t border-[var(--rt-border)] px-4 py-3 text-xs">
@@ -110,7 +113,7 @@ export default function ManageOutlets() {
 
       <PanelSurface className="overflow-hidden p-0">
         <div className="border-b border-[var(--rt-border)] bg-[var(--rt-surface-muted)] px-4 py-3">
-          <p className="text-sm font-bold text-gray-900">Settings of the outlet you are working in</p>
+          <p className="text-sm font-bold text-gray-900">Settings of {outlets.find((o) => o.isActive)?.name || "this outlet"}</p>
         </div>
         <div className="divide-y divide-[var(--rt-border)]">
           {options.map((option) => (

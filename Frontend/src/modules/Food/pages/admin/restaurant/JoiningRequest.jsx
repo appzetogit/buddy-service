@@ -618,6 +618,9 @@ export default function JoiningRequest() {
                             onClick={() => handleViewDetails(request)}
                           >
                             {request.restaurantName}
+                            {request.parentRestaurantId && (
+                              <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-700">Outlet of {request.mainRestaurantName || "a restaurant"}</span>
+                            )}
                           </span>
                         </div>
                       </td>
@@ -794,7 +797,7 @@ export default function JoiningRequest() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">Reject Restaurant Request</h3>
-                  <p className="text-sm text-slate-600">{selectedRequest.restaurantName}</p>
+                  <p className="text-sm text-slate-600">{selectedRequest.restaurantName}{selectedRequest.parentRestaurantId ? ` (outlet of ${selectedRequest.mainRestaurantName || "a restaurant"})` : ""}</p>
                 </div>
               </div>
               

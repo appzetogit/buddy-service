@@ -131,3 +131,19 @@ test('planned outlets listed at onboarding become approved outlets once, copying
   assert.ok(made.every((d) => d.status === 'approved' && d.profileImage === 'main.jpg' && String(d.parentRestaurantId) === String(main._id)));
   assert.equal(cleared, true);
 });
+
+import { removeOutlet } from '../src/modules/food/restaurant/services/outlets.service.js';
+
+test('owner can remove a pending/rejected outlet, never the main or a running one', async (t) => {
+  const pending = { _id: id(), parentRestaurantId: main._id, status: 'pending' };
+  const running = { _id: id(), parentRestaurantId: main._id, status: 'approved' };
+  const docs = [main, pending, running];
+  t.mock.method(FoodRestaurant, 'findById', (i) => chain(docs.find((d) => String(d._id) === String(i)) || null));
+  t.mock.method(FoodRestaurant, 'find', () => chain(docs));
+  let deleted = null;
+  t.mock.method(FoodRestaurant, 'deleteOne', async (q) => { deleted = String(q._id); });
+  await removeOutlet(main._id, pending._id);
+  assert.equal(deleted, String(pending._id));
+  await assert.rejects(() => removeOutlet(main._id, running._id), /pending or rejected/);
+  await assert.rejects(() => removeOutlet(main._id, main._id), /main restaurant/);
+});

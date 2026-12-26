@@ -62,10 +62,10 @@ export default function OutletSwitcher({ inSidebar = false }) {
             All outlets <span className="block text-[11px] font-medium text-gray-500">Orders of every outlet together</span>
           </button>
           {outlets.map((o) => (
-            <button key={o.id} type="button" onClick={() => pickOutlet(o)} className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm ${!viewAll && o.isActive ? "bg-indigo-50 font-bold text-indigo-700" : "text-gray-800 hover:bg-gray-50"}`}>
+            <button key={o.id} type="button" disabled={o.status !== "approved"} onClick={() => pickOutlet(o)} className={`disabled:opacity-60 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm ${!viewAll && o.isActive ? "bg-indigo-50 font-bold text-indigo-700" : "text-gray-800 hover:bg-gray-50"}`}>
               <span className={`h-2 w-2 shrink-0 rounded-full ${o.status !== "approved" ? "bg-amber-400" : o.isAcceptingOrders ? "bg-green-500" : "bg-gray-400"}`} />
               <span className="min-w-0 flex-1 truncate">{o.name}</span>
-              {o.status !== "approved" && <span className="text-[10px] text-amber-600">pending</span>}
+              {o.status !== "approved" && <span className="text-[10px] text-amber-600">{o.status === "rejected" ? "rejected" : "pending"}</span>}
             </button>
           ))}
           <button type="button" onClick={() => { setOpen(false); navigate("/food/restaurant/manage-outlets") }} className="mt-1 w-full rounded-xl border-t border-gray-100 px-3 py-2 text-left text-xs font-bold text-gray-600 hover:bg-gray-50">
