@@ -123,9 +123,10 @@ export const sellerApi = {
       }),
     ),
 
+  // An owner with several outlets sees every outlet's orders in one list (each row carries outletName).
   getOrders: (params = {}, options = {}) =>
     call(
-      getWithDedupe("/seller/orders", params, {
+      getWithDedupe("/seller/orders", Number(localStorage.getItem("seller_outlet_count") || 1) > 1 ? { outlet: "all", ...params } : params, {
         contextModule: "seller",
         ttl: 10000,
         ...options,
@@ -173,6 +174,18 @@ export const sellerApi = {
   getQuickZonesPublic: () => call(getWithDedupe("/quick-commerce/zones/public")),
 
   // Business categories: the cards the admin made in Fast Fav & More. The seller picks any number of them.
+  // Several outlets, one login.
+  getOutlets: () => call(axiosInstance.get("/seller/outlets")),
+  addOutlet: (formData) => call(axiosInstance.post("/seller/outlets", formData)),
+  switchOutlet: (id) => call(axiosInstance.post(`/seller/outlets/switch/${String(id)}`)),
+  setOutletAvailability: (id, isAcceptingOrders) => call(axiosInstance.patch(`/seller/outlets/${String(id)}/availability`, { isAcceptingOrders })),
+  setAllOutletsAvailability: (isAcceptingOrders) => call(axiosInstance.patch("/seller/outlets/availability", { isAcceptingOrders })),
+  copyOutletCatalog: (fromSellerId, toSellerId) => call(axiosInstance.post("/seller/outlets/copy-catalog", { fromSellerId, toSellerId })),
+  savePlannedOutlets: (outlets) => call(axiosInstance.put("/seller/outlets/planned", { outlets })),
+  removeOutlet: (id) => call(axiosInstance.delete(`/seller/outlets/${String(id)}`)),
+  getOutletForEdit: (id) => call(axiosInstance.get(`/seller/outlets/${String(id)}`)),
+  resubmitOutlet: (id, formData) => call(axiosInstance.put(`/seller/outlets/${String(id)}`, formData)),
+
   getBusinessCategories: () => call(axiosInstance.get("/seller/business-categories")),
   updateBusinessCategories: (categoryIds = []) =>
     call(axiosInstance.put("/seller/business-categories", { categoryIds })).then((res) => {

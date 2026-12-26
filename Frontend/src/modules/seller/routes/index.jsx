@@ -49,6 +49,8 @@ const Coupons = React.lazy(() => import("../pages/Coupons"));
 const SellerSupportPage = React.lazy(() => import("../pages/SellerSupportPage"));
 const Notifications = React.lazy(() => import("../pages/Notifications"));
 const Ratings = React.lazy(() => import("../pages/Ratings"));
+const ManageOutlets = React.lazy(() => import("../pages/ManageOutlets"));
+const AddOutlet = React.lazy(() => import("../pages/AddOutlet"));
 
 const navItems = [
   { label: "Dashboard", path: "/seller", icon: HiOutlineSquares2X2, end: true },
@@ -88,6 +90,7 @@ const navItems = [
     icon: HiOutlineCreditCard,
   },
   { label: "Ratings", path: "/seller/ratings", icon: HiOutlineStar },
+  { label: "Manage outlets", path: "/seller/outlets", icon: HiOutlineMapPin },
   { label: "Profile", path: "/seller/profile", icon: HiOutlineUser },
   { label: "Notifications", path: "/seller/notifications", icon: HiOutlineInbox },
   { label: "Help Center", path: "/seller/support", icon: HiOutlineQuestionMarkCircle },
@@ -116,6 +119,9 @@ const SellerWorkspace = () => (
       <Route path="billing" element={<SellerBilling />} />
       <Route path="withdrawals" element={<Withdrawals />} />
       <Route path="coupons" element={<Coupons />} />
+      <Route path="outlets" element={<ManageOutlets />} />
+      <Route path="outlets/add" element={<AddOutlet />} />
+      <Route path="outlets/:id/edit" element={<AddOutlet />} />
       <Route path="profile" element={<Profile />} />
       <Route path="notifications" element={<Notifications />} />
       <Route path="ratings" element={<Ratings />} />

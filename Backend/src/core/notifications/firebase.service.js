@@ -238,6 +238,11 @@ export const upsertFirebaseDeviceToken = async ({ ownerType, ownerId, token, pla
     doc[field] = tokens;
 
     await doc.save();
+    // A seller with several outlets: the same device must get every outlet's alerts.
+    if (normalizedOwnerType === 'SELLER') {
+        const root = doc.parentSellerId || doc._id;
+        await Seller.updateMany({ _id: { $ne: doc._id }, $or: [{ _id: root }, { parentSellerId: root }] }, { $addToSet: { [field]: normalizedToken } });
+    }
     console.log(`[FCM-DEBUG] upsert - Token list updated. New count: ${tokens.length}`);
     return { success: true, ownerType: normalizedOwnerType };
 };

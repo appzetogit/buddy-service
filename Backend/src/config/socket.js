@@ -175,7 +175,14 @@ export const initSocket = async (server) => {
                     .then((ids) => ids.forEach((id) => socket.join(roomNames.restaurant(id))))
                     .catch(() => {});
             }
-            if (role === 'SELLER') socket.join(roomNames.seller(userId));
+            if (role === 'SELLER') {
+                socket.join(roomNames.seller(userId));
+                // Owner with several outlets hears every outlet's orders in one panel.
+                void import('../modules/quick-commerce/seller/services/outlets.service.js')
+                    .then((m) => m.getOutletIds(userId))
+                    .then((ids) => ids.forEach((id) => socket.join(roomNames.seller(id))))
+                    .catch(() => {});
+            }
             if (role === 'USER') socket.join(roomNames.user(userId));
             if (role === 'ADMIN') socket.join(roomNames.adminBroadcast());
             socket.join('support_chat_all'); // support-chat hours changes reach every open chat screen

@@ -812,6 +812,7 @@ const findSellerByPhone = async (phone) => {
   const digits = normalizePhone(phone);
   const phoneSuffix = digits.slice(-10);
   const matches = await Seller.find({
+    parentSellerId: null, // an outlet shares the main seller's phone: never log in as one
     $or: [
       { phoneDigits: digits },
       ...(phoneSuffix ? [{ phoneLast10: phoneSuffix }] : []),
@@ -1260,6 +1261,12 @@ const createAuthTokens = async (sellerId) => {
   return { accessToken, refreshToken };
 };
 
+/** Login-style session (tokens + seller) for a given seller: used when an owner switches outlet. */
+export const issueSellerSession = async (seller) => ({
+  ...(await createAuthTokens(seller._id)),
+  seller: serializeSellerAuthSession(seller),
+});
+
 const availableWithdrawalBalance = (transactions) => {
   const totalRevenue = transactions
     .filter((item) => item.type === "Order Payment")
@@ -1416,6 +1423,7 @@ export const verifySellerOtpController = async (req, res) => {
     
     // A seller registers two numbers during onboarding and signs in with either of them.
     const allSellers = await Seller.find({
+      parentSellerId: null, // outlets share the main seller's phone; the owner logs in as the main one
       $or: [
         { phoneDigits: digits },
         ...(phoneSuffix ? [{ phoneLast10: phoneSuffix }] : []),

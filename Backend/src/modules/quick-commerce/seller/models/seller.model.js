@@ -120,6 +120,10 @@ const sellerSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    /** Set on an extra outlet: the main seller (the one who logs in with the phone). Outlets share the owner, bank, documents and location of the main seller. */
+    parentSellerId: { type: mongoose.Schema.Types.ObjectId, ref: "Seller", default: undefined, index: true },
+    /** Outlet names the owner listed while onboarding; they become real outlets when the main seller is first approved. */
+    plannedOutlets: { type: [{ _id: false, shopName: { type: String, trim: true } }], default: undefined },
     role: {
       type: String,
       default: "SELLER",
@@ -277,6 +281,15 @@ sellerSchema.pre("validate", function normalizeSeller(next) {
 
   if (this.email) {
     this.email = String(this.email).trim().toLowerCase();
+  }
+
+  // An outlet shares the main seller's phone and has no email of its own: keep it out of the unique phone/email indexes.
+  if (this.parentSellerId) {
+    this.phoneDigits = undefined;
+    this.phoneLast10 = undefined;
+    this.alternatePhoneDigits = undefined;
+    this.alternatePhoneLast10 = undefined;
+    this.email = undefined;
   }
 
   if (this.bankInfo) {

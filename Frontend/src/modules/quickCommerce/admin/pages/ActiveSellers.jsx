@@ -18,6 +18,7 @@ import Card from '@shared/components/ui/Card';
 import Badge from '@shared/components/ui/Badge';
 import { adminApi } from '../services/adminApi';
 import SellerEditModal from '../components/SellerEditModal';
+import OutletBadge from '../components/OutletBadge';
 import { DocStatusFilter, DocStatusTag, useVerificationChanged } from "@shared/components/DocStatus"
 
 const formatDate = (value) => {
@@ -50,6 +51,7 @@ const ActiveSellers = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [editingSeller, setEditingSeller] = useState(null);
+  const [brandId, setBrandId] = useState('');
 
   const loadActiveSellers = async () => {
     setIsLoading(true);
@@ -79,7 +81,8 @@ const ActiveSellers = () => {
 
   const filteredSellers = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
-    const byDocs = docsFilter ? sellers.filter((seller) => seller.docStatus === docsFilter) : sellers;
+    const byBrand = brandId ? sellers.filter((seller) => String(seller._id || seller.id) === brandId || String(seller.parentSellerId || '') === brandId) : sellers;
+    const byDocs = docsFilter ? byBrand.filter((seller) => seller.docStatus === docsFilter) : byBrand;
     if (!query) return byDocs;
     return byDocs.filter((seller) =>
       [
@@ -94,7 +97,7 @@ const ActiveSellers = () => {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(query)),
     );
-  }, [searchTerm, sellers, docsFilter]);
+  }, [searchTerm, sellers, docsFilter, brandId]);
 
   const stats = useMemo(
     () => ({
@@ -191,6 +194,11 @@ const ActiveSellers = () => {
         </div>
 
         <DocStatusFilter className="px-4 py-3" value={docsFilter} counts={docCounts} onChange={setDocsFilter} />
+        {brandId && (
+          <div className="px-4 pb-2">
+            <button type="button" onClick={() => setBrandId('')} className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700">Showing one brand (main + outlets) ✕</button>
+          </div>
+        )}
 
         <div className="overflow-x-auto">
           <table className="w-full table-fixed text-left border-collapse">
@@ -233,6 +241,7 @@ const ActiveSellers = () => {
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold text-slate-900" title={seller.shopName || 'Store'}>{seller.shopName || 'Store'}</p>
                             {seller.publicCode && <p className="text-[11px] font-bold tracking-wider text-slate-500">#{seller.publicCode}</p>}
+                            <OutletBadge seller={seller} onBrand={setBrandId} />
                             <DocStatusTag status={seller.docStatus} missing={seller.missingDocs} />
                             <p className="truncate text-xs font-medium text-slate-500">{seller.ownerName || 'Seller'}</p>
                             <p className="mt-1 line-clamp-2 break-words text-xs text-slate-400" title={seller.location || ''}>
@@ -308,6 +317,16 @@ const ActiveSellers = () => {
                         >
                           <HiOutlineEye className="h-5 w-5" />
                         </button>
+                        {!seller.isOutlet && (
+                          <button
+                            type="button"
+                            title="Add outlet"
+                            onClick={() => navigate(`/admin/quick-commerce/sellers/add-outlet/${seller._id || seller.id}`)}
+                            className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-2 text-xs font-bold text-slate-700 transition hover:bg-green-50 hover:text-green-700"
+                          >
+                            + Outlet
+                          </button>
+                        )}
                         <button
                           type="button"
                           title="Edit seller"

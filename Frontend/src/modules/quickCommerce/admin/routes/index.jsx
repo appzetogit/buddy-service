@@ -15,6 +15,7 @@ const ProductManagement = React.lazy(() => import("../pages/ProductManagement"))
 const PointOfSale = React.lazy(() => import("../pages/PointOfSale"))
 const MenuManager = React.lazy(() => import("../pages/MenuManager"))
 const BulkUploadProducts = React.lazy(() => import("../pages/BulkUploadProducts"))
+const AddSellerOutlet = React.lazy(() => import("../pages/AddSellerOutlet"))
 const ActiveSellers = React.lazy(() => import("../pages/ActiveSellers"))
 const PendingSellers = React.lazy(() => import("../pages/PendingSellers"))
 const AdminWallet = React.lazy(() => import("../pages/AdminWallet"))
@@ -72,6 +73,7 @@ function QuickCommerceAdminRoutesInner() {
       <Route path="/zone-setup/delivery-boy-view" element={<DeliveryBoyViewMap />} />
 
       <Route path="/sellers/active" element={<ActiveSellers />} />
+      <Route path="/sellers/add-outlet/:mainId" element={<AddSellerOutlet />} />
       <Route path="/sellers/active/:id" element={<SellerDetail />} />
       <Route path="/support-tickets" element={<SupportTickets />} />
       <Route path="/moderation" element={<ReviewModeration />} />

@@ -1,3 +1,4 @@
+import { addOutletAdminController } from "../seller/controllers/outlets.controller.js";
 import { updateAdminSellerProfile } from "../controllers/adminSellerEdit.controller.js";
 import { topRiderHandlers } from "../../food/admin/controllers/topRider.controller.js";
 import { dispatchWaitHandlers } from "../../food/admin/controllers/dispatchWait.controller.js";
@@ -233,6 +234,8 @@ router.patch("/seller-requests/:sellerId/profile", updateAdminSellerProfile);
 router.put("/seller-requests/:sellerId/approve", approveAdminSellerRequest);
 router.put("/seller-requests/:sellerId/reject", rejectAdminSellerRequest);
 router.get("/sellers/:id/pos-analytics", getSellerPosAnalytics);
+// Admin adds an outlet (name, shop picture, hours) to a seller; the rest follows the main seller.
+router.post("/sellers/:id/outlets/new", upload.single("shopImage"), addOutletAdminController);
 const sellerDocs = verificationHandlers("seller");
 router.get("/sellers/:id/verification", sellerDocs.get);
 router.put("/sellers/:id/verification/:key", sellerDocs.save);

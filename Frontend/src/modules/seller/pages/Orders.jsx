@@ -160,6 +160,7 @@ const OrderMobileCard = React.memo(({
             <p className="text-xs font-semibold text-[#1c1c1e] truncate">
               #{order.id}
             </p>
+            {order.outletName && <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">{order.outletName}</span>}
             <Badge
               variant={
                 order.orderType === "mixed"
@@ -326,6 +327,7 @@ const OrderRow = React.memo(({
             onClick={() => handleViewDetails(order)}>
             #{order.id}
           </span>
+          {order.outletName && <span className="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">{order.outletName}</span>}
           <div className="mt-1">
             <Badge
               variant={
@@ -637,6 +639,7 @@ const Orders = () => {
 
       const formattedOrders = (rawOrders || []).map((order) => ({
         id: order.orderId,
+        outletName: order.outletName || "",
         _id: order._id,
         orderId: order.orderId,
         customer: {

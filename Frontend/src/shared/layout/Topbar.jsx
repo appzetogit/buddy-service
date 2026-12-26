@@ -12,6 +12,7 @@ import { sellerApi } from '@/modules/seller/services/sellerApi';
 import { AnimatePresence } from 'framer-motion';
 import NotificationPopup from './NotificationPopup';
 import { toast } from 'sonner';
+import SellerOutletSwitcher from '@/modules/seller/components/SellerOutletSwitcher';
 import { SELLER_LIVE_UPDATE_EVENT } from '@/modules/seller/components/SellerLiveUpdates';
 import {
     getAppLogo,
@@ -307,6 +308,7 @@ const Topbar = ({ onMenuClick }) => {
                 ) : null}
 
                 <div className={cn("flex items-center gap-3 shrink-0", isSeller && "absolute right-3 top-2 md:static md:right-auto md:top-auto")}>
+                    {isSeller && <SellerOutletSwitcher />}
                     <div className="relative" ref={notificationRef}>
                         <button
                             onClick={toggleNotifications}

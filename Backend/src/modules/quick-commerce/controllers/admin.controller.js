@@ -1122,6 +1122,12 @@ const toSellerRequest = (seller, extras = {}) => ({
   profileUpdateRequestedAt: seller.pendingProfileChanges?.requestedAt || null,
   docStatus: extras.docStatus,
   missingDocs: extras.missingDocs,
+  // Multi-outlet: an outlet points to its main seller; a main seller lists its outlets.
+  parentSellerId: seller.parentSellerId ? String(seller.parentSellerId) : null,
+  isOutlet: Boolean(seller.parentSellerId),
+  outletCount: Number(extras.outletCount) || 0,
+  outletNames: extras.outletNames || [],
+  mainSellerName: extras.mainSellerName || '',
 });
 
 export const getAdminStats = async (req, res) => {
@@ -2814,6 +2820,11 @@ export const getAdminSellerRequests = async (req, res) => {
     ];
   }
 
+  // One brand: the main seller and all its outlets.
+  if (mongoose.Types.ObjectId.isValid(req.query?.brandId)) {
+    query.$and = [{ $or: [{ _id: req.query.brandId }, { parentSellerId: req.query.brandId }] }];
+  }
+
   const searchText = String(search || '').trim();
   if (searchText) {
     query.$or = [
@@ -2855,6 +2866,20 @@ export const getAdminSellerRequests = async (req, res) => {
 
   const businessCategoryMap = await loadBusinessCategoryMap(items.flatMap((seller) => seller.businessCategoryIds || []));
 
+  // Multi-outlet: which rows are a brand's main seller / outlets.
+  const kidsByRoot = new Map();
+  const parentName = new Map();
+  const roots = [...new Set(items.map((s) => String(s.parentSellerId || s._id)))];
+  if (roots.length) {
+    const rootIds = roots.map((i) => new mongoose.Types.ObjectId(i));
+    const [kids, parents] = await Promise.all([
+      Seller.find({ parentSellerId: { $in: rootIds } }).select('shopName name parentSellerId').lean(),
+      Seller.find({ _id: { $in: rootIds } }).select('shopName name').lean(),
+    ]);
+    kids.forEach((k) => kidsByRoot.set(String(k.parentSellerId), [...(kidsByRoot.get(String(k.parentSellerId)) || []), k.shopName || k.name || 'Store']));
+    parents.forEach((p) => parentName.set(String(p._id), p.shopName || p.name || 'Store'));
+  }
+
   const { classifyDocs } = await import('../../../core/verification/verification.service.js');
   const docs = await classifyDocs('seller', { _id: { $in: items.map((seller) => seller._id) } });
 
@@ -2866,6 +2891,9 @@ export const getAdminSellerRequests = async (req, res) => {
           docStatus: docs.byId.get(String(seller._id))?.status,
           missingDocs: docs.byId.get(String(seller._id))?.missing,
           productCount: productCountBySeller[String(seller._id)] || 0,
+          outletCount: (kidsByRoot.get(String(seller._id)) || []).length,
+          outletNames: kidsByRoot.get(String(seller._id)) || [],
+          mainSellerName: seller.parentSellerId ? parentName.get(String(seller.parentSellerId)) || '' : '',
           businessCategories: (seller.businessCategoryIds || [])
             .map((id) => businessCategoryMap.get(String(id)))
             .filter(Boolean),
@@ -2925,6 +2953,11 @@ export const approveAdminSellerRequest = async (req, res) => {
   seller.rejectedAt = null;
   seller.approvalNotes = String(req.body?.approvalNotes || '').trim();
   await seller.save();
+  // Outlets the owner listed while onboarding are created now (first approval only).
+  if (!seller.parentSellerId) {
+    const { createPlannedOutlets } = await import('../seller/services/outlets.service.js');
+    await createPlannedOutlets(seller._id).catch(() => {});
+  }
 
   await upsertSellerNotification(seller._id, {
     key: `onboarding:${String(seller._id)}:decision`,

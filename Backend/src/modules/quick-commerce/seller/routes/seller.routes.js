@@ -58,6 +58,8 @@ import {
   getSellerBusinessCategoriesController,
   updateSellerBusinessCategoriesController,
 } from "../controllers/businessCategory.controller.js";
+import * as outletsCtl from "../controllers/outlets.controller.js";
+import { outletOrderScope } from "../middleware/outletOrderScope.js";
 import { verificationHandlers } from "../../../../core/verification/verification.service.js";
 
 const router = express.Router();
@@ -178,18 +180,18 @@ router.put(
   markSellerNotificationReadController,
 );
 
-router.get("/orders", ...sellerOnly, getSellerOrdersController);
-router.get("/orders/:orderId/invoice", ...sellerOnly, getSellerOrderInvoiceController);
-router.post("/orders/:orderId/kot", ...sellerOnly, printSellerOrderKotController);
-router.put("/orders/:orderId/status", ...sellerOnly, updateSellerOrderStatusController);
-router.post("/orders/:orderId/prep-time", ...sellerOnly, extendSellerPrepTimeController);
-router.post("/orders/:orderId/delay", ...sellerOnly, reportSellerOrderDelayController);
-router.post("/orders/:orderId/resend-dispatch", ...sellerOnly, resendSellerOrderDispatchController);
+router.get("/orders", ...sellerOnly, outletsCtl.listOrdersController);
+router.get("/orders/:orderId/invoice", ...sellerOnly, outletOrderScope, getSellerOrderInvoiceController);
+router.post("/orders/:orderId/kot", ...sellerOnly, outletOrderScope, printSellerOrderKotController);
+router.put("/orders/:orderId/status", ...sellerOnly, outletOrderScope, updateSellerOrderStatusController);
+router.post("/orders/:orderId/prep-time", ...sellerOnly, outletOrderScope, extendSellerPrepTimeController);
+router.post("/orders/:orderId/delay", ...sellerOnly, outletOrderScope, reportSellerOrderDelayController);
+router.post("/orders/:orderId/resend-dispatch", ...sellerOnly, outletOrderScope, resendSellerOrderDispatchController);
 
 router.get("/returns", ...sellerOnly, getSellerReturnsController);
-router.put("/returns/:orderId/approve", ...sellerOnly, approveSellerReturnController);
-router.put("/returns/:orderId/reject", ...sellerOnly, rejectSellerReturnController);
-router.post("/returns/:orderId/request-pickup", ...sellerOnly, requestSellerReturnPickupController);
+router.put("/returns/:orderId/approve", ...sellerOnly, outletOrderScope, approveSellerReturnController);
+router.put("/returns/:orderId/reject", ...sellerOnly, outletOrderScope, rejectSellerReturnController);
+router.post("/returns/:orderId/request-pickup", ...sellerOnly, outletOrderScope, requestSellerReturnPickupController);
 
 router.get("/earnings", ...sellerOnly, getSellerEarningsController);
 router.get("/billing", ...sellerOnly, async (req, res, next) => {
@@ -204,6 +206,19 @@ router.get("/billing", ...sellerOnly, async (req, res, next) => {
 router.get("/withdrawal-settings", ...sellerOnly, getSellerWithdrawalSettingsController);
 router.post("/withdrawals", ...sellerOnly, requestSellerWithdrawalController);
 router.get("/stats", ...sellerOnly, getSellerStatsController);
+
+// Several outlets, one login: list / add / switch / on-off / fix a rejected one / copy products.
+const outletUpload = upload.single("shopImage");
+router.get("/outlets", ...sellerOnly, outletsCtl.listOutletsController);
+router.post("/outlets", ...sellerOnly, outletUpload, outletsCtl.addOutletController);
+router.post("/outlets/switch/:id", ...sellerOnly, outletsCtl.switchOutletController);
+router.patch("/outlets/availability", ...sellerOnly, outletsCtl.allOutletsAvailabilityController);
+router.patch("/outlets/:id/availability", ...sellerOnly, outletsCtl.outletAvailabilityController);
+router.put("/outlets/planned", ...sellerOnly, outletsCtl.plannedOutletsController);
+router.post("/outlets/copy-catalog", ...sellerOnly, outletsCtl.copyCatalogController);
+router.get("/outlets/:id", ...sellerOnly, outletsCtl.getOutletForEditController);
+router.put("/outlets/:id", ...sellerOnly, outletUpload, outletsCtl.resubmitOutletController);
+router.delete("/outlets/:id", ...sellerOnly, outletsCtl.removeOutletController);
 
 router.get("/coupons", ...sellerOnly, listSellerCouponsController);
 router.post("/coupons", ...sellerOnly, createSellerCouponController);

@@ -109,6 +109,13 @@ const buildSubmittedSections = (profile) => {
 };
 
 export default function SellerPendingApproval() {
+  // Outlets the owner listed in onboarding are saved now that the seller exists; created when admin approves.
+  useEffect(() => {
+    let names = [];
+    try { names = JSON.parse(localStorage.getItem("seller_planned_outlets") || "[]"); } catch { names = []; }
+    if (!names.length) return;
+    sellerApi.savePlannedOutlets(names).then(() => localStorage.removeItem("seller_planned_outlets")).catch(() => {});
+  }, []);
   const navigate = useNavigate();
   const { user, refreshUser } = useAuth();
   const [profile, setProfile] = useState(user || null);
