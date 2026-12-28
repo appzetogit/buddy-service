@@ -8,7 +8,7 @@ import { ValidationError } from '../../../core/auth/errors.js';
 import { uploadImageBufferDetailed, extractImagePublicIdFromUrl } from '../../../services/localUpload.service.js';
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-export const MAX_BULK_ROWS = 500;
+export const MAX_BULK_ROWS = 5000;
 
 // Restaurants/sellers type these URLs, so never let them reach the server's own network (SSRF).
 const blocked = new net.BlockList();

@@ -6,7 +6,7 @@ const storage = multer.memoryStorage();
 export const bulkUpload = multer({
     storage,
     limits: {
-        fileSize: 5 * 1024 * 1024, // 5MB per file
+        fileSize: 15 * 1024 * 1024, // 15MB per file
         files: 300,
     },
 });
