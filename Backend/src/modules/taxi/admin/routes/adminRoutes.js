@@ -141,6 +141,7 @@ import {
 } from '../controllers/cancellationReasonController.js';
 import { promotionsRouter } from '../promotions/routes/index.js';
 import { listSafetyAlerts, resolveSafetyAlert } from '../../safety/controllers/safetyController.js';
+import { withAdminCache } from '../../../../middleware/cache.js';
 
 export const adminRouter = Router();
 
@@ -152,6 +153,10 @@ adminRouter.get('/admin/status', getAdminStatus);
 adminRouter.get('/admin/general-settings/:category', getGeneralSettingsCategory);
 
 adminRouter.use('/admin', authenticate(['admin']), adminAccessGuard);
+adminRouter.use('/admin', withAdminCache({
+  prefix: 'admin_taxi',
+  getScope: (req) => req.auth?.admin?.id || 'global',
+}));
 
 adminRouter.get('/admin/permissions', getAdminPermissions);
 adminRouter.get('/admin/admin-management/admins', getAdmins);

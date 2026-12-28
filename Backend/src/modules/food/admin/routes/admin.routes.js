@@ -38,6 +38,7 @@ import {
     invalidateAfterDeliveryBoySettingsMutation,
 } from '../../utils/foodCacheInvalidation.js';
 import { verificationHandlers } from '../../../../core/verification/verification.service.js';
+import { withAdminCache } from '../../../../middleware/cache.js';
 
 const router = express.Router();
 
@@ -64,6 +65,7 @@ const requireAdmin = (req, _res, next) => {
 };
 
 router.use(requireAdmin);
+router.use(withAdminCache({ prefix: 'admin_food' }));
 
 // ----- Display order (user app positions) -----
 router.get('/dispatch-wait', dispatchWaitHandlers.get);

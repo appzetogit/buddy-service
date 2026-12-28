@@ -8,6 +8,7 @@
 
 import axios from "axios";
 import { clearModuleAuth } from "../../modules/Food/utils/auth.js";
+import { attachAdminGetCache } from "../../shared/utils/adminGetCache.js";
 
 // Prefer explicit env. If not set, default to /api/v1 so the Vite proxy can forward to backend.
 // This avoids hardcoding ports like 5000 that may conflict with local setups.
@@ -426,5 +427,7 @@ apiClient.get = (url, config = {}) => {
   inflightGets.set(key, request);
   return request;
 };
+
+attachAdminGetCache(apiClient);
 
 export default apiClient;

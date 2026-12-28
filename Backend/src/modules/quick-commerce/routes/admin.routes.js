@@ -125,11 +125,13 @@ import {
 import { bulkUpload } from "../../../middleware/bulkUpload.js";
 import { bulkJobStatus } from "../../common/bulkJob/bulkJob.js";
 import { verificationHandlers } from "../../../core/verification/verification.service.js";
+import { withAdminCache } from "../../../middleware/cache.js";
 
 // Mounted behind `authMiddleware, requireRoles('ADMIN')` at the router.use() call site
 // (routes/index.js) — Buddy only has one admin role (superadmin), so there's no
 // per-permission RBAC gate here, unlike Blaze's `checkPermission(...)` + Employee roles.
 const router = express.Router();
+router.use(withAdminCache({ prefix: 'admin_qc' }));
 
 router.get("/stats", getAdminStats);
 

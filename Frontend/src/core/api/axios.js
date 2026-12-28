@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { isTokenExpired } from '@food/utils/auth';
 import { redirectAdminToLogin } from '@/shared/utils/adminSession';
+import { attachAdminGetCache } from '@/shared/utils/adminGetCache';
 
 const pickCustomerToken = () => {
   const candidates = [
@@ -216,5 +217,7 @@ axiosInstance.interceptors.response.use(
         return Promise.reject(error);
     }
 );
+
+attachAdminGetCache(axiosInstance);
 
 export default axiosInstance;

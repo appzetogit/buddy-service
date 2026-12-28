@@ -188,6 +188,40 @@ export const invalidateCacheOnWrite = (prefixPattern, minGapMs = 3000) => {
     };
 };
 
+const ADMIN_SKIP_RE = /\/(bulk-template|bulk-export|menu-pdf|download-menu-pdf|invoice|bulk-upload|check-phone|check-email|geocode|reverse-geocode|geocode-place|live|ongoing|sos|telemetry|status)(\/|\?|$)/i;
+const ADMIN_MASTER_RE = /\/(zones|categories|vehicle-types|settings|commissions|banners|faqs|faq-categories|preferences|goods-types|airports|service-locations|payment-methods|general-settings|delivery-settings|fee-settings|peak-hour-rules|display-order|permissions|admin-management|offer-banners|offer-sections|home-tiles|experience)(\/|\?|$)/i;
+const ADMIN_STATS_RE = /\/(dashboard|dashboard-stats|stats|analytics|reports|finance|summary|activity-summary)(\/|\?|$)/i;
+
+/**
+ * Drop-in router middleware for Admin panels (Food, Quick Commerce, Taxi):
+ * - Caches JSON GET responses in Redis/memory with single-flight coalescing.
+ * - Auto-invalidates the module's admin cache on any successful POST/PUT/PATCH/DELETE.
+ */
+export const withAdminCache = ({ prefix = 'admin_cache', getScope } = {}) => {
+    const invalidator = invalidateCacheOnWrite(`${prefix}:*`, 300);
+    return (req, res, next) => {
+        if (req.method !== 'GET') {
+            return invalidator(req, res, next);
+        }
+        const pathOnly = String(req.path || req.originalUrl || '');
+        if (
+            ADMIN_SKIP_RE.test(pathOnly) ||
+            req.query?.nocache === '1' ||
+            req.headers['x-no-cache'] === 'true'
+        ) {
+            return next();
+        }
+        const ttl = ADMIN_MASTER_RE.test(pathOnly)
+            ? 120
+            : ADMIN_STATS_RE.test(pathOnly)
+                ? 30
+                : 20;
+        const scope = typeof getScope === 'function' ? String(getScope(req) || 'global') : '';
+        const scopedPrefix = scope ? `${prefix}:${scope}` : prefix;
+        return cacheResponse(ttl, scopedPrefix)(req, res, next);
+    };
+};
+
 /**
  * Clear cache by pattern (e.g. 'restaurants:*')
  * @param {string} pattern - Redis glob pattern for keys to delete.
