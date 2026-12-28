@@ -67,6 +67,12 @@ export default function BulkFileCheck({ file, upload, field, value }) {
         </div>
       )}
 
+      {count("update") > 0 && (
+        <div className="px-3 py-2 bg-blue-50 text-blue-800">
+          <b>Why {count("update")} row(s) will update:</b> These rows match an existing item or an earlier row in this Excel with the same <b>Name + Category</b>, so they will update instead of creating duplicate items (<b>{count("create")}</b> new items will be added).
+        </div>
+      )}
+
       <div className="max-h-96 overflow-auto">
         <table className="w-full min-w-[640px] border-collapse">
           <thead className="sticky top-0 bg-white shadow-sm text-gray-500">
@@ -101,6 +107,9 @@ export default function BulkFileCheck({ file, upload, field, value }) {
                   <td className="px-2 py-2 text-gray-700 break-words max-w-[180px]">{row.price || "—"}</td>
                   <td className="px-2 py-2 max-w-[260px]">
                     <span className={`rounded px-1.5 py-0.5 font-medium ${colour}`}>{label}</span>
+                    {row.note && (
+                      <p className="mt-1 text-[11px] text-blue-700">{row.note}</p>
+                    )}
                     {row.errors?.map((error) => (
                       <p key={error} className="mt-1 text-red-600">{error}</p>
                     ))}

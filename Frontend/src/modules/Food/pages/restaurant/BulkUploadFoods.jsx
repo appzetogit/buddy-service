@@ -158,6 +158,11 @@ export default function BulkUploadFoods() {
                   {bulkResult.created?.length || 0} created, {bulkResult.updated?.length || 0} updated{bulkResult.deleted?.length ? `, ${bulkResult.deleted.length} deleted` : ""} of {bulkResult.totalRows || 0}
                 </span>
               </div>
+              {(bulkResult.updated || []).length > 0 && (
+                <div className="px-3 py-2 bg-blue-50 text-blue-800">
+                  <b>Note:</b> {bulkResult.updated.length} row(s) matched an existing item or a duplicate row in the Excel (same Name + Category) and updated it instead of creating a duplicate.
+                </div>
+              )}
               {(bulkResult.created || []).map((row) => (
                 <div key={row.id} className="px-3 py-2 text-green-700">
                   Row {row.row}: {row.name}
@@ -165,7 +170,7 @@ export default function BulkUploadFoods() {
               ))}
               {(bulkResult.updated || []).map((row) => (
                 <div key={`u-${row.row}`} className="px-3 py-2 text-blue-700">
-                  Row {row.row}: {row.name} (updated)
+                  Row {row.row}: {row.name} ({row.reason || "updated"})
                 </div>
               ))}
               {(bulkResult.deleted || []).map((row) => (

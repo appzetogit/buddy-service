@@ -157,6 +157,7 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
     const failed = [];
     const ok = [];
     const categoryCache = new Map();
+    const seenInFile = new Map();
     const preview = []; // one entry per excel row, shown as the overview table
     const newCategories = [];
 
@@ -272,8 +273,21 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
                 } catch (err) { issues.push(err.message); }
             }
 
+            const fileKey = !itemId && name ? `${targetId}:${norm(name)}:${norm(categoryName)}` : '';
+            const firstSeenRow = fileKey ? seenInFile.get(fileKey) : undefined;
+            if (fileKey && firstSeenRow === undefined) {
+                seenInFile.set(fileKey, row.rowNumber);
+            }
+
             if (issues.length) throw new ValidationError(issues.join(' | '));
-            view.action = existing ? 'update' : 'create';
+            const isInFileDuplicate = Boolean(firstSeenRow);
+            view.action = (existing || isInFileDuplicate) ? 'update' : 'create';
+            if (isInFileDuplicate) {
+                view.duplicateOfRow = firstSeenRow;
+                view.note = `Duplicate of Row ${firstSeenRow} (same Name & Category) — will update instead of creating new`;
+            } else if (existing) {
+                view.note = 'Matches an existing item in this restaurant — will update';
+            }
             if (dryRun) {
                 ok.push({ row: row.rowNumber, name, action: view.action });
                 if (isNewCategory && !newCategories.some((n) => norm(n) === norm(categoryName))) newCategories.push(categoryName);
@@ -316,7 +330,14 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
                 doc = isAdmin
                     ? await updateFood(String(existing._id), body)
                     : await updateRestaurantFood(targetId, String(existing._id), body, { allowPending: true });
-                updated.push({ row: row.rowNumber, id: String(doc._id), name });
+                updated.push({
+                    row: row.rowNumber,
+                    id: String(doc._id),
+                    name,
+                    reason: isInFileDuplicate
+                        ? `Duplicate of Row ${firstSeenRow} (same Name & Category)`
+                        : 'Matched existing item',
+                });
             } else {
                 body.foodType = finalType;
                 doc = isAdmin
