@@ -94,6 +94,8 @@ const mapRestaurantListItem = (r, extras = {}) => {
         r.packagingFee != null && Number.isFinite(Number(r.packagingFee))
             ? Number(r.packagingFee)
             : defaultPackagingFee;
+    const resolvedTimings = restExtras.outletTimings || r.outletTimings;
+    const orderable = getRestaurantOrderableStatus({ ...r, outletTimings: resolvedTimings });
     return {
         ...r,
         restaurantId: r._id,
@@ -113,6 +115,9 @@ const mapRestaurantListItem = (r, extras = {}) => {
         profileImage: r.profileImage ? { url: r.profileImage } : null,
         coverImages: Array.isArray(r.coverImages) ? r.coverImages : [],
         menuImages: Array.isArray(r.menuImages) ? r.menuImages : [],
+        isOpen: orderable.isOrderable,
+        isOrderable: orderable.isOrderable,
+        availabilityReason: orderable.reason,
         ...restExtras,
     };
 };
@@ -1952,11 +1957,16 @@ export const getApprovedRestaurantByIdOrSlug = async (idOrSlug, origin = {}) => 
         doc.packagingFee != null && Number.isFinite(Number(doc.packagingFee))
             ? Number(doc.packagingFee)
             : defaultPackagingFee;
+    const outletTimings = timingsMap.get(rid) || getDefaultOutletTimingsShape();
+    const orderable = getRestaurantOrderableStatus({ ...doc, outletTimings });
     const restaurant = {
         ...doc,
         rating: normalizeRatingValue(doc.rating),
         totalRatings: normalizeTotalRatingsValue(doc.totalRatings),
-        outletTimings: timingsMap.get(rid) || getDefaultOutletTimingsShape(),
+        outletTimings,
+        isOpen: orderable.isOrderable,
+        isOrderable: orderable.isOrderable,
+        availabilityReason: orderable.reason,
         packagingFee: Math.max(0, packagingFee),
         priceForOne: Number(doc.avgPriceForOne) || 0,
     };

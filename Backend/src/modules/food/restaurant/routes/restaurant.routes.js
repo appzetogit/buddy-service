@@ -159,11 +159,11 @@ router.post(
     submitOnboardingController
 );
 
-router.get('/restaurants', cacheResponse(60, 'restaurants', { roundCoords: true }), listApprovedRestaurantsController);
+router.get('/restaurants', cacheResponse(30, 'restaurants', { roundCoords: true }), listApprovedRestaurantsController);
 router.get('/public/foods', cacheResponse(120, 'public_foods', { roundCoords: true }), getPublicFoodsController);
-router.get('/restaurants/:id', cacheResponse(600, 'restaurant_detail'), getApprovedRestaurantController);
+router.get('/restaurants/:id', cacheResponse(30, 'restaurant_detail'), getApprovedRestaurantController);
 router.get('/restaurants/:id/menu', cacheResponse(60, 'restaurant_menu'), getPublicRestaurantMenuController);
-router.get('/restaurants/:id/outlet-timings', cacheResponse(600, 'restaurant_timings'), getOutletTimingsByRestaurantIdController);
+router.get('/restaurants/:id/outlet-timings', cacheResponse(30, 'restaurant_timings'), getOutletTimingsByRestaurantIdController);
 router.get('/restaurants/:id/offers', cacheResponse(120, 'restaurant_offers'), listOffersForRestaurantPageController);
 router.get('/offers', cacheResponse(300, 'offers'), listPublicOffersController);
 router.get('/delivery-speed-options', cacheResponse(300, 'delivery_speed_options'), listDeliverySpeedOptionsController);
