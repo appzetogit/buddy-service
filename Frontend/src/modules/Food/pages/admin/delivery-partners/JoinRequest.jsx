@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react"
 import { Search, Filter, Eye, Check, X, Package, ArrowUpDown, FileText, FileSpreadsheet, Loader2 } from "lucide-react"
 import { adminAPI } from "@food/api"
+import { getZonesCached } from "@food/utils/adminRestaurantCache"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@food/components/ui/dialog"
 import { exportJoinRequestsToExcel, exportJoinRequestsToPDF } from "@food/components/admin/deliveryman/joinRequestExportUtils"
@@ -41,6 +42,11 @@ export default function JoinRequest() {
   })
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [debouncedSearch, setDebouncedSearch] = useState("")
+  const [realZones, setRealZones] = useState([])
+
+  useEffect(() => {
+    getZonesCached().then((z) => setRealZones(Array.isArray(z) ? z : [])).catch(() => {})
+  }, [])
 
   // Debounce search so we don't fetch on every keystroke
   useEffect(() => {
@@ -317,9 +323,20 @@ export default function JoinRequest() {
   }
 
   const activeFiltersCount = Object.values(filters).filter(v => v).length
-  const zones = [...new Set(requests.map(r => r.zone))].filter(Boolean)
+  const zones = useMemo(() => {
+    const names = realZones
+      .map((z) => String(z?.name || z?.zoneName || "").trim())
+      .filter(Boolean)
+    return [...new Set(names)].sort((a, b) => a.localeCompare(b))
+  }, [realZones])
   const jobTypes = [...new Set(requests.map(r => r.jobType))].filter(Boolean)
-  const vehicleTypes = [...new Set(requests.map(r => r.vehicleType))].filter(Boolean)
+  const vehicleTypes = useMemo(() => {
+    const base = ["bike", "scooter", "auto", "car", "cab", "cycle", "e-rickshaw"]
+    const dynamic = requests
+      .map((r) => String(r.vehicleType || "").trim().toLowerCase())
+      .filter(Boolean)
+    return [...new Set([...base, ...dynamic])]
+  }, [requests])
 
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
@@ -788,7 +805,9 @@ export default function JoinRequest() {
               >
                 <option value="">All Vehicle Types</option>
                 {vehicleTypes.map(type => (
-                  <option key={type} value={type}>{type}</option>
+                  <option key={type} value={type} className="capitalize">
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </option>
                 ))}
               </select>
             </div>

@@ -125,6 +125,8 @@ const buildJoinRequestRow = (identity, service, partner, index = 0) => {
   const svcStatus = getEffectiveServiceStatus(identity, service, partner);
   const services = Array.isArray(identity.onboardingServices) ? identity.onboardingServices : [];
   const foodVehicle = identity.foodVehicle || {};
+  const taxiVehicle = identity.taxiVehicle || {};
+  const legacyVehicle = identity.vehicle || {};
 
   return {
     _id: partner?._id || identity._id,
@@ -136,7 +138,7 @@ const buildJoinRequestRow = (identity, service, partner, index = 0) => {
     phone: identity.phone || partner?.phone || '',
     zone: identity.city || partner?.city || '',
     jobType: partner?.jobType || '',
-    vehicleType: foodVehicle.type || partner?.vehicleType || '',
+    vehicleType: foodVehicle.type || taxiVehicle.type || legacyVehicle.type || partner?.vehicleType || '',
     services,
     servicesLabel: formatServicesLabel(services),
     service,
@@ -203,7 +205,13 @@ export async function getJoinRequests(service, query = {}) {
 
     if (query.vehicleType && String(query.vehicleType).trim()) {
       const vt = String(query.vehicleType).trim().toLowerCase();
-      const rowType = (identity.foodVehicle?.type || partner?.vehicleType || '').toLowerCase();
+      const rowType = (
+        identity.foodVehicle?.type ||
+        identity.taxiVehicle?.type ||
+        identity.vehicle?.type ||
+        partner?.vehicleType ||
+        ''
+      ).toLowerCase();
       if (!rowType.includes(vt)) continue;
     }
 
