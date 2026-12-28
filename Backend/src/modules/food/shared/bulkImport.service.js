@@ -181,18 +181,32 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
             const { restaurant, byName, ownByName } = categoryCache.get(targetId);
             view.restaurant = restaurant.restaurantName || '';
 
+            const categoryName = String(row.category || row.categoryname || '').trim();
+
             // Item ID (from "Download existing items") wins over the name, so a row can rename its item.
             const itemId = String(row.itemid || '').trim();
             let existing = null;
             if (itemId) {
                 existing = /^[a-f\d]{24}$/i.test(itemId) ? await FoodItem.findOne({ _id: itemId, restaurantId: targetId }).lean() : null;
                 if (!existing) issues.push(`Item ID "${itemId}" not found in this restaurant`);
-                else if (name && norm(name) !== norm(existing.name)
-                    && await FoodItem.exists({ restaurantId: targetId, _id: { $ne: existing._id }, name: exactName(name) })) {
-                    issues.push(`Another item is already named "${name}"`);
+                else {
+                    const targetCat = categoryName || existing.categoryName || '';
+                    if (name && norm(name) !== norm(existing.name)
+                        && await FoodItem.exists({
+                            restaurantId: targetId,
+                            _id: { $ne: existing._id },
+                            name: exactName(name),
+                            ...(targetCat ? { categoryName: exactName(targetCat) } : {}),
+                        })) {
+                        issues.push(`Another item is already named "${name}" in this category`);
+                    }
                 }
             } else if (name) {
-                existing = await FoodItem.findOne({ restaurantId: targetId, name: exactName(name) }).lean();
+                existing = await FoodItem.findOne({
+                    restaurantId: targetId,
+                    name: exactName(name),
+                    ...(categoryName ? { categoryName: exactName(categoryName) } : {}),
+                }).lean();
             }
 
             // Action = Delete removes one existing item; it needs the Item ID, a name match is never enough.
@@ -212,7 +226,6 @@ export async function bulkCreateFoods({ rows, imagesMap, isAdmin, restaurantId, 
             }
             if (issues.length && issues.some((i) => i.startsWith('Item ID'))) throw new ValidationError(issues.join(' | '));
 
-            const categoryName = row.category || row.categoryname || '';
             let category = categoryName ? byName.get(norm(categoryName)) : null;
             let isNewCategory = false;
             if (categoryName && !category) {
