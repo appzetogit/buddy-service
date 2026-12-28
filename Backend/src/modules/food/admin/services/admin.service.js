@@ -408,13 +408,19 @@ export async function getRestaurants(query) {
     // Multi-outlet: tell the list which rows are a brand's main restaurant / outlets.
     const brandRoots = [...new Set(restaurants.map((r) => String(r.parentRestaurantId || r._id)))];
     if (brandRoots.length) {
-        const kids = await FoodRestaurant.aggregate([
-            { $match: { parentRestaurantId: { $in: brandRoots.map((i) => new mongoose.Types.ObjectId(i)) } } },
-            { $group: { _id: '$parentRestaurantId', n: { $sum: 1 }, names: { $push: '$restaurantName' } } },
+        const parentIdsToFetch = restaurants.filter((r) => r.parentRestaurantId).map((r) => r.parentRestaurantId);
+        const [kids, parentRows] = await Promise.all([
+            FoodRestaurant.aggregate([
+                { $match: { parentRestaurantId: { $in: brandRoots.map((i) => new mongoose.Types.ObjectId(i)) } } },
+                { $group: { _id: '$parentRestaurantId', n: { $sum: 1 }, names: { $push: '$restaurantName' } } },
+            ]),
+            parentIdsToFetch.length
+                ? FoodRestaurant.find({ _id: { $in: parentIdsToFetch } }).select('restaurantName').lean()
+                : Promise.resolve([]),
         ]);
         const kidCount = new Map(kids.map((k) => [String(k._id), k.n]));
         const kidNames = new Map(kids.map((k) => [String(k._id), k.names]));
-        const parentNames = new Map((await FoodRestaurant.find({ _id: { $in: restaurants.filter((r) => r.parentRestaurantId).map((r) => r.parentRestaurantId) } }).select('restaurantName').lean()).map((p) => [String(p._id), p.restaurantName]));
+        const parentNames = new Map(parentRows.map((p) => [String(p._id), p.restaurantName]));
         for (const r of restaurants) {
             r.outletCount = kidCount.get(String(r._id)) || 0;
             r.outletNames = kidNames.get(String(r._id)) || [];
@@ -3623,6 +3629,7 @@ export async function getFoods(query) {
 
     const [list, total] = await Promise.all([
         FoodItem.find(filter)
+            .select('restaurantId categoryId categoryName name description price variants image foodType isAvailable preparationTime availableFrom availableTo availableDays availableMonths approvalStatus createdAt updatedAt')
             .sort({ createdAt: -1, _id: -1 })
             .skip(skip)
             .limit(limit)

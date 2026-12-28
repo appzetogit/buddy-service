@@ -757,6 +757,8 @@ orderSchema.virtual('isMultiRestaurant').get(function isMultiRestaurant() {
 });
 orderSchema.index({ deliveryMode: 1, createdAt: -1 });
 orderSchema.index({ restaurantId: 1, deliveryMode: 1, createdAt: -1 });
+orderSchema.index({ orderType: 1, adminDeletedAt: 1, createdAt: -1 });
+orderSchema.index({ orderType: 1, orderStatus: 1, createdAt: -1 });
 
 const LOCKED_MONEY_PATHS = [
     'pricing.subtotal',

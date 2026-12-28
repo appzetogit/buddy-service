@@ -2386,13 +2386,21 @@ export const getAdminOrders = async (req, res) => {
     )
   )].filter(id => mongoose.Types.ObjectId.isValid(id));
 
-  const [sellers, sellerOrders] = await Promise.all([
-    Seller.find({ _id: { $in: sellerIds } })
-      .select('_id shopName name shopInfo.businessType')
-      .lean(),
-    SellerOrder.find({ orderId: { $in: orders.map((order) => order.orderId).filter(Boolean) } })
-      .select('_id orderId status workflowStatus customer address cancellationReason pricing')
-      .lean(),
+  const orderIdList = orders.map((order) => order.orderId).filter(Boolean);
+  const [sellers, sellerOrders, returnsByOrderId] = await Promise.all([
+    sellerIds.length
+      ? Seller.find({ _id: { $in: sellerIds } })
+          .select('_id shopName name shopInfo.businessType')
+          .lean()
+      : Promise.resolve([]),
+    orderIdList.length
+      ? SellerOrder.find({ orderId: { $in: orderIdList } })
+          .select('_id orderId status workflowStatus customer address cancellationReason pricing')
+          .lean()
+      : Promise.resolve([]),
+    orderIdList.length
+      ? loadReturnsByOrderIds(orderIdList)
+      : Promise.resolve(new Map()),
   ]);
 
   const sellerMap = sellers.reduce((acc, s) => {
@@ -2407,8 +2415,6 @@ export const getAdminOrders = async (req, res) => {
     acc[key].push(sellerOrder);
     return acc;
   }, {});
-
-  const returnsByOrderId = await loadReturnsByOrderIds(orders.map((order) => order.orderId).filter(Boolean));
 
   // Heal legacy return clawbacks (packing wiped / commission zeroed) before reporting.
   try {
