@@ -72,6 +72,7 @@ const mapRestaurantRow = (restaurant, index, zonesList = []) => ({
   zone: zoneLabelFromRestaurant(restaurant, zonesList),
   approvalStatus: normalizeApprovalStatus(restaurant),
   isActive: normalizeApprovalStatus(restaurant) !== "banned" && restaurant.isActive !== false,
+  isAcceptingOrders: restaurant.isAcceptingOrders !== false,
   rating: restaurant.ratings?.average || restaurant.rating || 0,
   logo: getPrimaryRestaurantImage(restaurant, PLACEHOLDER_40),
   originalData: restaurant,
@@ -1614,6 +1615,16 @@ export default function RestaurantsList() {
                                   }`}></span>
                                   Outlet: {restaurant.isActive ? "Active" : "Inactive"}
                                 </span>
+                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium border w-fit ${
+                                  restaurant.isAcceptingOrders
+                                    ? "bg-blue-50 text-blue-700 border-blue-200/60"
+                                    : "bg-rose-50 text-rose-700 border-rose-200/60"
+                                }`}>
+                                  <span className={`w-1.5 h-1.5 rounded-full ${
+                                    restaurant.isAcceptingOrders ? "bg-blue-500" : "bg-rose-500"
+                                  }`}></span>
+                                  {restaurant.isAcceptingOrders ? "Orders: Accepting" : "Orders: Off"}
+                                </span>
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right pr-10">
@@ -2328,6 +2339,17 @@ export default function RestaurantsList() {
                           <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-1">Approval Status</p>
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${approvalStatusBadgeClass(detailsApprovalStatus)}`}>
                             {approvalStatusLabel(detailsApprovalStatus)}
+                          </span>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-slate-50/50 border border-slate-100">
+                          <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-1">Accepting Orders Status</p>
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            isAcceptingOrders !== false
+                              ? "bg-emerald-100 text-emerald-700"
+                              : "bg-rose-100 text-rose-700"
+                          }`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${isAcceptingOrders !== false ? "bg-emerald-500" : "bg-rose-500"}`}></span>
+                            {isAcceptingOrders !== false ? "Online (Accepting Orders)" : "Offline (Not Accepting Orders)"}
                           </span>
                         </div>
                       </div>
