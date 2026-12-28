@@ -4665,6 +4665,7 @@ export async function getDeliveryPartners(query) {
 
     const [list, total] = await Promise.all([
         FoodDeliveryPartner.find(filter)
+            .select('identityId name email phone city state address vehicleType status isActive availabilityStatus lastLocation lastLat lastLng lastLocationAt profilePhoto')
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limitNum)

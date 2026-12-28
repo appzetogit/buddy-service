@@ -2145,6 +2145,7 @@ export const getAdminProducts = async (req, res) => {
 
   const [products, total] = await Promise.all([
     QuickProduct.find(query)
+      .select('-__v -specifications -seo')
       .populate('headerId categoryId subcategoryId', 'name slug businessType type')
       .sort({ createdAt: -1, _id: -1 })
       .skip((currentPage - 1) * perPage)
@@ -2370,6 +2371,7 @@ export const getAdminOrders = async (req, res) => {
   const perPage = Math.max(1, Math.min(parseInt(limit, 10) || 50, 200));
   const [orders, total] = await Promise.all([
     QuickOrder.find(query)
+      .select('-statusHistory -trackingHistory -webhookEvents -__v')
       .populate('userId', 'name phone email')
       .sort({ createdAt: -1 })
       .skip((currentPage - 1) * perPage)
