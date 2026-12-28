@@ -13,10 +13,10 @@ const STATUS = {
  */
 export default function BulkFileCheck({ file, upload, field, value }) {
   const [state, setState] = useState(null);
-  const [errorsOnly, setErrorsOnly] = useState(false);
+  const [filterMode, setFilterMode] = useState("all"); // "all" | "errors" | "duplicates"
 
   useEffect(() => {
-    setErrorsOnly(false);
+    setFilterMode("all");
     if (!file || (field && !value)) {
       setState(null);
       return undefined;
@@ -43,21 +43,44 @@ export default function BulkFileCheck({ file, upload, field, value }) {
 
   const { rows = [], failed = [], newCategories = [], totalRows = 0 } = state.result;
   const count = (action) => rows.filter((row) => row.action === action).length;
-  const shown = errorsOnly ? rows.filter((row) => row.action === "error") : rows;
+  const duplicateRows = rows.filter((row) => Boolean(row.duplicateOfRow));
+  const dbUpdateCount = Math.max(0, count("update") - duplicateRows.length);
+  const shown =
+    filterMode === "errors"
+      ? rows.filter((row) => row.action === "error")
+      : filterMode === "duplicates"
+        ? duplicateRows
+        : rows;
   const isProduct = rows.some((row) => "stock" in row);
 
   return (
     <div className="border border-gray-200 rounded-lg text-xs divide-y divide-gray-100 text-left" role="status">
       <div className="px-3 py-2 bg-gray-50 flex flex-wrap items-center justify-between gap-2">
         <span className="font-semibold text-gray-700">
-          File check: {totalRows} rows — {count("create")} new, {count("update")} will update, {count("delete")} will be deleted, {failed.length} with errors
+          File check: {totalRows} rows — {count("create")} new, {dbUpdateCount} will update, {duplicateRows.length} duplicate in file, {count("delete")} will be deleted, {failed.length} with errors
         </span>
-        {failed.length > 0 && (
-          <label className="flex items-center gap-1 cursor-pointer text-gray-600">
-            <input type="checkbox" checked={errorsOnly} onChange={(e) => setErrorsOnly(e.target.checked)} />
-            Show errors only
-          </label>
-        )}
+        <div className="flex items-center gap-3">
+          {duplicateRows.length > 0 && (
+            <label className="flex items-center gap-1 cursor-pointer text-amber-700 font-medium">
+              <input
+                type="checkbox"
+                checked={filterMode === "duplicates"}
+                onChange={(e) => setFilterMode(e.target.checked ? "duplicates" : "all")}
+              />
+              Show duplicates only ({duplicateRows.length})
+            </label>
+          )}
+          {failed.length > 0 && (
+            <label className="flex items-center gap-1 cursor-pointer text-gray-600">
+              <input
+                type="checkbox"
+                checked={filterMode === "errors"}
+                onChange={(e) => setFilterMode(e.target.checked ? "errors" : "all")}
+              />
+              Show errors only
+            </label>
+          )}
+        </div>
       </div>
 
       {newCategories.length > 0 && (
@@ -67,9 +90,20 @@ export default function BulkFileCheck({ file, upload, field, value }) {
         </div>
       )}
 
-      {count("update") > 0 && (
-        <div className="px-3 py-2 bg-blue-50 text-blue-800">
-          <b>Why {count("update")} row(s) will update:</b> These rows match an existing item or an earlier row in this Excel with the same <b>Name + Category</b>, so they will update instead of creating duplicate items (<b>{count("create")}</b> new items will be added).
+      {(duplicateRows.length > 0 || dbUpdateCount > 0) && (
+        <div className="px-3 py-2 bg-blue-50 text-blue-800 space-y-0.5">
+          {duplicateRows.length > 0 && (
+            <p>
+              <b>{duplicateRows.length} duplicate row(s) in this Excel</b> (same <b>Name + Category</b> as an earlier row:{" "}
+              {duplicateRows.slice(0, 5).map((r) => `Row ${r.row}→${r.duplicateOfRow}`).join(", ")}
+              {duplicateRows.length > 5 ? ", ..." : ""}) — they will update instead of creating extra items.
+            </p>
+          )}
+          {dbUpdateCount > 0 && (
+            <p>
+              <b>{dbUpdateCount} row(s)</b> already exist in this restaurant and will be updated (<b>{count("create")}</b> new items will be added).
+            </p>
+          )}
         </div>
       )}
 
