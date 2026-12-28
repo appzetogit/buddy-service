@@ -71,6 +71,8 @@ export default function CodSettings() {
           {SERVICES.map((s) => {
             const v = form[s.key]
             const ex = example(Number(v.advancePercent) || 0)
+            const isTaxi = s.key === "taxi"
+            const methodLabel = isTaxi ? "Cash" : "COD"
             return (
               <div key={s.key} className={`rounded-2xl border bg-white p-5 shadow-sm ${v.enabled ? "border-emerald-300" : "border-slate-200"}`}>
                 <div className="flex items-center justify-between">
@@ -79,13 +81,17 @@ export default function CodSettings() {
                     type="button"
                     onClick={() => set(s.key, { enabled: !v.enabled })}
                     className={`relative h-6 w-11 rounded-full transition ${v.enabled ? "bg-emerald-500" : "bg-slate-300"}`}
-                    aria-label={`Toggle COD for ${s.label}`}
+                    aria-label={`Toggle ${methodLabel} for ${s.label}`}
                   >
                     <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${v.enabled ? "left-[22px]" : "left-0.5"}`} />
                   </button>
                 </div>
-                <div className="mt-3 text-sm font-semibold text-slate-800">{v.enabled ? "COD is ON" : "COD is OFF"}</div>
-                <div className="text-xs text-slate-500">{v.enabled ? "Customers see Cash on Delivery at checkout." : "Customers do not see the COD option."}</div>
+                <div className="mt-3 text-sm font-semibold text-slate-800">{v.enabled ? `${methodLabel} is ON` : `${methodLabel} is OFF`}</div>
+                <div className="text-xs text-slate-500">
+                  {v.enabled
+                    ? (isTaxi ? "Customers see Cash at ride checkout." : "Customers see Cash on Delivery at checkout.")
+                    : `Customers do not see the ${methodLabel} option.`}
+                </div>
 
                 <label className="mt-4 block text-xs font-bold uppercase tracking-wide text-slate-500">Advance to pay now (%)</label>
                 <div className="mt-1 flex items-center gap-2">
@@ -96,10 +102,10 @@ export default function CodSettings() {
                     disabled={!v.enabled}
                     className="w-28 rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
                   />
-                  <span className="text-sm text-slate-500">% of the bill</span>
+                  <span className="text-sm text-slate-500">% of the {isTaxi ? "fare" : "bill"}</span>
                 </div>
                 <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
-                  On a {inr(500)} bill: pay <b className="text-slate-900">{inr(ex.adv)}</b> now, <b className="text-slate-900">{inr(ex.rem)}</b> in cash on delivery.
+                  On a {inr(500)} {isTaxi ? "ride" : "bill"}: pay <b className="text-slate-900">{inr(ex.adv)}</b> now, <b className="text-slate-900">{inr(ex.rem)}</b> {isTaxi ? "in cash after the ride" : "in cash on delivery"}.
                 </div>
               </div>
             )

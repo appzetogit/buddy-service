@@ -22,7 +22,7 @@ export const splitCodFare = (fare, percent) => {
 
 /** { enabled, advancePercent, split } for the fare; COD is hidden unless the admin switched it on for Taxi. */
 export const useTaxiCodOption = (fare) => {
-  const [config, setConfig] = useState({ enabled: false, advancePercent: 0 });
+  const [config, setConfig] = useState({ enabled: false, advancePercent: 0, loaded: false });
 
   useEffect(() => {
     let active = true;
@@ -30,16 +30,22 @@ export const useTaxiCodOption = (fare) => {
       .get('taxi')
       .then((res) => {
         const cod = res?.data?.data?.cod || res?.data?.cod || res?.cod || null;
-        if (active && cod) setConfig({ enabled: cod.enabled === true, advancePercent: Number(cod.advancePercent) || 0 });
+        if (active && cod) {
+          setConfig({ enabled: cod.enabled === true, advancePercent: Number(cod.advancePercent) || 0, loaded: true });
+        } else if (active) {
+          setConfig((prev) => ({ ...prev, loaded: true }));
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setConfig((prev) => ({ ...prev, loaded: true }));
+      });
     return () => {
       active = false;
     };
   }, []);
 
   const split = splitCodFare(Number(fare) || 0, config.advancePercent);
-  return { enabled: config.enabled && Number(fare) > 0, advancePercent: config.advancePercent, ...split };
+  return { enabled: config.enabled && Number(fare) > 0, loaded: config.loaded, advancePercent: config.advancePercent, ...split };
 };
 
 const loadRazorpayScript = () =>

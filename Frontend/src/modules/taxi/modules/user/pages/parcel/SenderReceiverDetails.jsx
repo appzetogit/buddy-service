@@ -2215,28 +2215,15 @@ const SenderReceiverDetails = () => {
               </div>
             ) : null}
           </div>
-          {parcelCod.enabled ? (
-            <div className="relative mb-3 grid grid-cols-2 gap-2 rounded-[20px] border border-slate-200 bg-white p-1.5 shadow-sm">
-              {[
-                { id: 'Cash', label: 'Cash', sub: 'Pay after delivery' },
-                { id: 'COD', label: 'Cash on Delivery', sub: `Pay Rs ${parcelCod.advanceAmount} now, Rs ${parcelCod.remainingAmount} later` },
-              ].map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setParcelPayment(option.id)}
-                  className={`rounded-[16px] px-3 py-2 text-left transition ${parcelPayment === option.id ? 'bg-slate-900 text-white' : 'text-slate-700'}`}
-                >
-                  <p className="text-[12px] font-black">{option.label}</p>
-                  <p className={`text-[10px] font-semibold ${parcelPayment === option.id ? 'text-slate-300' : 'text-slate-500'}`}>{option.sub}</p>
-                </button>
-              ))}
+          {parcelCod.enabled && parcelCod.advancePercent > 0 ? (
+            <div className="mb-3 rounded-[16px] border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-[11px] font-semibold text-amber-900">
+              Cash Advance: Pay <span className="font-black">Rs {parcelCod.advanceAmount}</span> now ({parcelCod.advancePercent}%), remaining <span className="font-black">Rs {parcelCod.remainingAmount}</span> in cash after delivery.
             </div>
           ) : null}
           <div className="relative mb-3 grid grid-cols-2 gap-2 rounded-[20px] border border-slate-200 bg-white p-1.5 shadow-sm">
             {[
-              { id: 'sender', label: 'Sender Pays', sub: parcelPayment === 'COD' && parcelCod.enabled ? `Remaining Rs ${parcelCod.remainingAmount} at pickup` : 'Pay at pickup' },
-              { id: 'receiver', label: 'Receiver Pays', sub: parcelPayment === 'COD' && parcelCod.enabled ? `Remaining Rs ${parcelCod.remainingAmount} at drop` : 'Pay at drop' },
+              { id: 'sender', label: 'Sender Pays', sub: parcelCod.enabled && parcelCod.advancePercent > 0 ? `Remaining Rs ${parcelCod.remainingAmount} at pickup` : 'Pay at pickup' },
+              { id: 'receiver', label: 'Receiver Pays', sub: parcelCod.enabled && parcelCod.advancePercent > 0 ? `Remaining Rs ${parcelCod.remainingAmount} at drop` : 'Pay at drop' },
             ].map((option) => (
               <button
                 key={option.id}

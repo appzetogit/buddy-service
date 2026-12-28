@@ -403,8 +403,8 @@ export const createRide = async (req, res) => {
     throw new ApiError(400, 'pickup and drop are required');
   }
 
-  // Cash on delivery with an advance has its own booking flow.
-  if (String(paymentMethod || '').trim().toLowerCase() === 'cod') {
+  // Cash rides (and legacy 'cod' payload) follow the admin-configured Taxi Cash / advance flow.
+  if (['cod', 'cash'].includes(String(paymentMethod || '').trim().toLowerCase())) {
     return createCodRide(req, res);
   }
 

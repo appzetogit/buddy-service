@@ -7,8 +7,8 @@ import {
 } from '../services/deliveryService.js';
 
 export const createDelivery = async (req, res) => {
-  // Cash on delivery with an advance has its own booking flow (see rideController).
-  if (String(req.body?.paymentMethod || '').trim().toLowerCase() === 'cod') {
+  // Parcel cash (and legacy 'cod' payload) follow the admin-configured Taxi Cash / advance flow.
+  if (['cod', 'cash'].includes(String(req.body?.paymentMethod || '').trim().toLowerCase())) {
     const { createCodDelivery } = await import('./rideController.js');
     return createCodDelivery(req, res);
   }

@@ -1650,24 +1650,26 @@ const SelectVehicle = () => {
     () => normalizeAllowedPaymentMethods(selectedAvailability?.allowedPaymentMethods),
     [selectedAvailability?.allowedPaymentMethods],
   );
-  // Cash on delivery with an advance: shown only when the admin switched it on for Taxi.
+  // Taxi uses Cash (no separate COD button); admin Taxi Cash/advance % applies directly to Cash.
   const codOption = useTaxiCodOption(Number(selectedVehicle?.price || 0));
   const paymentOptions = useMemo(
-    () => [
-      ...PAYMENT_OPTIONS.filter((option) => allowedPaymentMethods.includes(option.id)),
-      ...(codOption.enabled
-        ? [{
-            id: 'cod',
-            stateValue: 'COD',
-            label: 'Cash on Delivery',
-            sub: `Pay Rs ${codOption.advanceAmount} now (${codOption.advancePercent}%), Rs ${codOption.remainingAmount} after the ride`,
-            Icon: Banknote,
-            bg: 'bg-amber-50',
-            color: 'text-amber-600',
-          }]
-        : []),
-    ],
-    [allowedPaymentMethods, codOption.enabled, codOption.advanceAmount, codOption.advancePercent, codOption.remainingAmount],
+    () =>
+      PAYMENT_OPTIONS
+        .filter((option) => {
+          if (!allowedPaymentMethods.includes(option.id)) return false;
+          if (option.id === 'cash' && codOption.loaded && !codOption.enabled) return false;
+          return true;
+        })
+        .map((option) => {
+          if (option.id === 'cash' && codOption.enabled && codOption.advancePercent > 0) {
+            return {
+              ...option,
+              sub: `Pay Rs ${codOption.advanceAmount} now (${codOption.advancePercent}%), Rs ${codOption.remainingAmount} in cash after the ride`,
+            };
+          }
+          return option;
+        }),
+    [allowedPaymentMethods, codOption.loaded, codOption.enabled, codOption.advanceAmount, codOption.advancePercent, codOption.remainingAmount],
   );
   const onlineDrivers = selectedAvailability.drivers || [];
 
