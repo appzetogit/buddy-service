@@ -883,7 +883,7 @@ export async function createOrder(userId, dto, options = {}) {
 
   // Wallet part of an online order. The gateway already took the rest, so if the wallet cannot
   // cover its part any more (spent in the meantime) the order is dropped and what the user paid
-  // online goes back to their wallet - never kept for an order that does not exist.
+  // online goes back to their wallet (by the caller) - never kept for an order that does not exist.
   if (verifiedPrepaid && walletAmount > 0) {
     try {
       await userWalletService.deductWalletBalance(
@@ -894,13 +894,8 @@ export async function createOrder(userId, dto, options = {}) {
       );
     } catch (err) {
       await FoodOrder.deleteOne({ _id: order._id });
-      await userWalletService.refundWalletBalance(
-        userId,
-        order.payment.onlineAmount,
-        'Refund: order could not be placed (wallet balance changed)',
-        { source: 'order_payment_split_reversal' },
-      );
-      throw new ValidationError('Wallet balance changed while paying. Your online payment was added to your wallet - please place the order again.');
+      // finalizeClaimedCheckout returns the online part to the wallet.
+      throw new ValidationError('Wallet balance changed while paying, please place the order again');
     }
   }
 
@@ -1029,38 +1024,21 @@ export async function verifyPayment(userId, dto) {
     });
 
     if (!claimed) {
-      const fresh = await checkoutService.getCheckoutSessionForUser(dto.checkoutId, userId);
-      if (fresh.foodOrderId) {
+      const fresh = await checkoutService.waitWhileFinalizing(FoodCheckoutSession, session._id);
+      if (fresh?.foodOrderId) {
         const existing = await FoodOrder.findById(fresh.foodOrderId);
         if (existing) {
           return { order: normalizeOrderForClient(existing), payment: existing.payment, checkoutId: String(fresh._id) };
         }
       }
+      if (fresh?.refundedAt) {
+        throw new ValidationError(`${fresh.failureReason}. Your payment was added to your wallet.`);
+      }
       throw new ValidationError('Checkout is being processed. Please wait.');
     }
 
-    const result = await createOrder(userId, claimed.orderPayload, {
-      verifiedPrepaid: {
-        razorpayOrderId: dto.razorpayOrderId,
-        razorpayPaymentId: dto.razorpayPaymentId,
-        razorpaySignature: dto.razorpaySignature,
-        expectedAmount: claimed.amountDue,
-        walletAmount: claimed.walletAmount || 0,
-        cod: claimed.codAdvance || null,
-      },
-    });
-
-    if (!result?.order?._id) {
-      throw new ValidationError('Failed to create order after payment');
-    }
-
-    await checkoutService.markCheckoutCompleted(claimed, result.order._id);
-
-    return {
-      order: result.order,
-      payment: result.order.payment,
-      checkoutId: String(claimed._id),
-    };
+    const order = await finalizeClaimedCheckout(claimed);
+    return { order, payment: order.payment, checkoutId: String(claimed._id) };
   }
 
   // Legacy: order already created, mark paid
@@ -1148,72 +1126,102 @@ export async function cancelCheckout(userId, checkoutId) {
   };
 }
 
+/** Money was captured but there will be no order: put it in the customer's wallet, once, and tell the admin. */
+async function refundCheckoutToWallet(session, reason, rzPaymentId) {
+  const failureReason = String(reason || 'Order could not be created').replace(/\.\s*$/, '').slice(0, 300);
+  try {
+    await userWalletService.refundWalletBalance(
+      String(session.userId),
+      Number(session.amountDue || 0),
+      'Refund: order could not be placed',
+      {
+        source: 'checkout_refund',
+        checkoutId: String(session._id),
+        paymentId: String(rzPaymentId || ''),
+        refundKey: `checkout:${session._id}`,
+      },
+    );
+  } catch (err) {
+    logger.error(`CRITICAL: checkout ${session._id} was paid (${rzPaymentId}) and the wallet refund threw: ${err.message}. Manual refund required.`);
+    throw err;
+  }
+  await FoodCheckoutSession.updateOne(
+    { _id: session._id },
+    { $set: { status: 'failed', failureReason, refundedAt: new Date(), 'razorpay.paymentId': String(rzPaymentId || '') } },
+  );
+  logger.warn(`Checkout ${session._id} paid (${rzPaymentId}) but not ordered: ${failureReason}. Credited Rs ${session.amountDue} to the wallet.`);
+  void notifyOwnersSafely([{ ownerType: 'ADMIN', ownerId: 'GLOBAL' }], {
+    title: 'Food checkout refunded to wallet',
+    body: `Payment ${rzPaymentId} (₹${session.amountDue}) could not become an order: ${failureReason}.`,
+    data: { type: 'checkout_refund', checkoutId: String(session._id), paymentId: String(rzPaymentId || '') },
+  }).catch(() => {});
+  return failureReason;
+}
+
+/** Turn a claimed, paid session into its order, or give the money back. Shared by verify and the webhook. */
+async function finalizeClaimedCheckout(claimed) {
+  const rz = claimed.razorpay || {};
+  let order = null;
+  try {
+    const result = await createOrder(String(claimed.userId), claimed.orderPayload, {
+      verifiedPrepaid: {
+        razorpayOrderId: rz.orderId,
+        razorpayPaymentId: rz.paymentId,
+        razorpaySignature: rz.signature || 'webhook',
+        expectedAmount: claimed.amountDue,
+        walletAmount: claimed.walletAmount || 0,
+        cod: claimed.codAdvance || null,
+      },
+    });
+    order = result?.order;
+    if (!order?._id) throw new ValidationError('Failed to create order after payment');
+  } catch (err) {
+    // A failure after the order row was saved leaves a real order: keep it, do not refund it too.
+    const saved = await FoodOrder.findOne({ 'payment.razorpay.orderId': rz.orderId });
+    if (!saved) {
+      const reason = await refundCheckoutToWallet(claimed, err?.message, rz.paymentId);
+      throw new ValidationError(`${reason}. Your payment was added to your wallet.`);
+    }
+    logger.error(`Order ${saved._id} was created but a later step failed: ${err?.message || err}`);
+    order = normalizeOrderForClient(saved);
+  }
+  await checkoutService.markCheckoutCompleted(claimed, order._id);
+  return order;
+}
+
 /**
- * Webhook helper: if payment captured for a checkout session, create the FoodOrder.
- * Idempotent — safe to call alongside client verifyPayment.
+ * Webhook: a payment was captured. If it belongs to a Food checkout, create the order or refund it.
+ * Returns false when it is not a Food checkout; throws when Razorpay should deliver the event again.
  */
 export async function finalizeCheckoutFromWebhook(rzOrderId, rzPaymentId) {
-  const session = await checkoutService.findCheckoutByRazorpayOrderId(rzOrderId);
-  if (!session) return null;
-  if (session.status === 'completed' && session.foodOrderId) {
-    return FoodOrder.findById(session.foodOrderId);
-  }
-  if (checkoutService.isCheckoutExpired(session) && session.status === 'pending_payment') {
-    session.status = 'expired';
-    await session.save();
+  let session = await checkoutService.findCheckoutByRazorpayOrderId(rzOrderId);
+  if (!session) return false;
 
-    // The customer's money WAS captured — we are just past the 30-minute checkout window.
-    // Silently returning here left them charged with no order and no refund. Refund it and
-    // alert an admin; never keep money for an order that will not exist.
-    try {
-      // Refunds always go to the wallet. The wallet part was never taken for an unplaced order.
-      await userWalletService.refundWalletBalance(
-        String(session.userId),
-        Number(session.amountDue || 0),
-        'Refund: payment arrived after checkout expired',
-        { source: 'expired_checkout_refund', checkoutId: String(session._id), paymentId: String(rzPaymentId) },
-      );
-      logger.warn(
-        `Checkout ${session._id} expired but payment ${rzPaymentId} was captured. Credited Rs ${session.amountDue} to the user's wallet.`,
-      );
-      await notifyOwnersSafely([{ ownerType: 'ADMIN', ownerId: 'GLOBAL' }], {
-        title: 'Expired checkout refunded to wallet',
-        body: `Payment ${rzPaymentId} (₹${session.amountDue}) arrived after checkout ${session._id} expired.`,
-        data: { type: 'expired_checkout_payment', checkoutId: String(session._id), paymentId: String(rzPaymentId) },
-      });
-    } catch (refundErr) {
-      logger.error(
-        `CRITICAL: expired checkout ${session._id} was paid (${rzPaymentId}) and the wallet refund threw: ${refundErr.message}. Manual refund required.`,
-      );
-    }
-    return null;
+  if (session.status === 'finalizing') session = await checkoutService.waitWhileFinalizing(FoodCheckoutSession, session._id);
+  if (session.status === 'completed' || session.refundedAt) return true;
+
+  if (session.status === 'finalizing') {
+    if (!checkoutService.isStuckFinalizing(session)) throw new Error(`Checkout ${session._id} is still being finalized`);
+    const saved = await FoodOrder.findOne({ 'payment.razorpay.orderId': String(rzOrderId) }).select('_id');
+    if (saved) await checkoutService.markCheckoutCompleted(session, saved._id);
+    else await refundCheckoutToWallet(session, 'Order creation was interrupted', rzPaymentId);
+    return true;
   }
 
-  const claimed = await checkoutService.claimCheckoutForOrderCreate(session._id, {
-    razorpayPaymentId: rzPaymentId,
-  });
-  if (!claimed) {
-    const fresh = await FoodCheckoutSession.findById(session._id);
-    if (fresh?.foodOrderId) return FoodOrder.findById(fresh.foodOrderId);
-    return null;
+  const open = session.status === 'paid' || (session.status === 'pending_payment' && !checkoutService.isCheckoutExpired(session));
+  if (!open) {
+    await refundCheckoutToWallet(session, 'Payment arrived after the checkout was closed', rzPaymentId);
+    return true;
   }
 
-  const result = await createOrder(String(claimed.userId), claimed.orderPayload, {
-    verifiedPrepaid: {
-      razorpayOrderId: rzOrderId,
-      razorpayPaymentId: rzPaymentId,
-      razorpaySignature: claimed.razorpay?.signature || 'webhook',
-      expectedAmount: claimed.amountDue,
-      walletAmount: claimed.walletAmount || 0,
-      cod: claimed.codAdvance || null,
-    },
-  });
-
-  if (result?.order?._id) {
-    await checkoutService.markCheckoutCompleted(claimed, result.order._id);
-    return result.order;
+  const claimed = await checkoutService.claimCheckoutForOrderCreate(session._id, { razorpayPaymentId: rzPaymentId });
+  if (!claimed) throw new Error(`Checkout ${session._id} was claimed by another request`);
+  try {
+    await finalizeClaimedCheckout(claimed);
+  } catch (err) {
+    if (err?.name !== 'ValidationError') throw err; // refund did not go through: retry
   }
-  return null;
+  return true;
 }
 
 // ----- Auto-assign -----

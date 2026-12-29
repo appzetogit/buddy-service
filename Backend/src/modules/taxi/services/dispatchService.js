@@ -331,7 +331,8 @@ export const applyUserWalletAdjustment = async ({
     referenceKey: normalizedReferenceKey,
   };
 
-  const updateFilter = { userId };
+  // The key is checked again in the write itself: two calls at once must not both apply.
+  const updateFilter = { userId, 'transactions.referenceKey': { $ne: normalizedReferenceKey } };
   if (normalizedKind === 'debit' && requireSufficientFunds) {
     updateFilter[normalizedField] = { $gte: normalizedAmount };
   }
@@ -346,6 +347,10 @@ export const applyUserWalletAdjustment = async ({
   );
 
   if (!updateResult?.modifiedCount) {
+    const appliedMeanwhile = await UserWallet.exists({ userId, 'transactions.referenceKey': normalizedReferenceKey }).session(session);
+    if (appliedMeanwhile) {
+      return { status: 'existing', amount: normalizedAmount };
+    }
     return { status: requireSufficientFunds ? 'insufficient_funds' : 'not_modified', amount: normalizedAmount };
   }
 

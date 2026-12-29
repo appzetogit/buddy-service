@@ -64,7 +64,9 @@ import {
   markQuickCheckoutCompleted,
   refundFailedQuickCheckout,
   verifyQuickCheckoutPayment,
+  isQuickCheckoutExpired,
 } from '../services/quickCheckout.service.js';
+import { isStuckFinalizing, waitWhileFinalizing } from '../../food/orders/services/order-checkout.service.js';
 import { releaseRidersForCancelledQuickOrder, notifySellersOrderWithdrawn } from '../services/quickOrderFlows.service.js';
 import { deductWalletBalance, getWalletBalance, refundWalletBalance } from '../../food/user/services/userWallet.service.js';
 import {
@@ -1594,7 +1596,13 @@ export async function finalizeQuickCheckout(claimedSession) {
     },
   });
 
-  if (captured.statusCode !== 201 || !captured.body?.success || !captured.body?.result) {
+  const placed = captured.statusCode === 201 && captured.body?.success && captured.body?.result;
+  // A failure after the order row was saved leaves a real order: keep it, do not refund it too.
+  const savedOrder = placed ? null : await QuickOrder.findOne({ 'payment.razorpay.orderId': claimedSession.razorpay?.orderId });
+  if (savedOrder) {
+    logger.error(`Quick order ${savedOrder.orderId} was created but a later step failed: ${captured.body?.message || captured.body?.error}`);
+    captured.body = { result: normalizeOrderSummary(savedOrder) };
+  } else if (!placed) {
     const reason = captured.body?.message || captured.body?.error || 'Order could not be created';
     await refundFailedQuickCheckout(claimedSession, reason);
     throw new ValidationError(
@@ -1602,7 +1610,7 @@ export async function finalizeQuickCheckout(claimedSession) {
     );
   }
 
-  const order = await QuickOrder.findOne({
+  const order = savedOrder || await QuickOrder.findOne({
     $or: [{ orderId: captured.body.result.orderId }, { orderId: captured.body.result.orderNumber }],
   });
   await markQuickCheckoutCompleted(claimedSession, order?._id);
@@ -1652,10 +1660,13 @@ export const verifyQuickCheckout = async (req, res) => {
 
     const claimed = await claimQuickCheckoutForOrderCreate(session._id, { razorpayPaymentId, razorpaySignature });
     if (!claimed) {
-      const fresh = await getQuickCheckoutForOwner(session._id, idQuery);
-      if (fresh.quickOrderId) {
+      const fresh = await waitWhileFinalizing(QuickCheckoutSession, session._id);
+      if (fresh?.quickOrderId) {
         const existing = await QuickOrder.findById(fresh.quickOrderId);
         if (existing) return res.json({ success: true, result: normalizeOrderSummary(existing) });
+      }
+      if (fresh?.refundedAt) {
+        return res.status(400).json({ success: false, message: `${fresh.failureReason}. Your payment is being refunded.` });
       }
       return res.status(409).json({ success: false, message: 'Your order is being created. Please check My Orders in a moment.' });
     }
@@ -1683,30 +1694,42 @@ export const cancelQuickCheckout = async (req, res) => {
   }
 };
 
-/** Webhook path: payment captured but the customer never came back to confirm. Idempotent. */
+/**
+ * Webhook: a payment was captured. If it belongs to a quick checkout, create the order or refund it.
+ * Returns false when it is not a quick checkout; throws when Razorpay should deliver the event again.
+ */
 export async function finalizeQuickCheckoutFromWebhook(rzOrderId, rzPaymentId) {
-  const session = await findQuickCheckoutByRazorpayOrderId(rzOrderId);
-  if (!session) return null;
-  if (session.status === 'completed' && session.quickOrderId) return QuickOrder.findById(session.quickOrderId);
+  let session = await findQuickCheckoutByRazorpayOrderId(rzOrderId);
+  if (!session) return false;
 
-  if (new Date(session.expiresAt).getTime() <= Date.now() && session.status === 'pending_payment') {
+  if (session.status === 'finalizing') session = await waitWhileFinalizing(QuickCheckoutSession, session._id);
+  if (session.status === 'completed' || session.refundedAt) return true;
+
+  const refund = async (reason) => {
     session.razorpay.paymentId = rzPaymentId;
-    await refundFailedQuickCheckout(session, 'Payment arrived after the checkout expired');
-    return null;
+    if (!(await refundFailedQuickCheckout(session, reason))) throw new Error(`Quick checkout ${session._id} refund failed`);
+    return true;
+  };
+
+  if (session.status === 'finalizing') {
+    if (!isStuckFinalizing(session)) throw new Error(`Quick checkout ${session._id} is still being finalized`);
+    const saved = await QuickOrder.findOne({ 'payment.razorpay.orderId': String(rzOrderId) }).select('_id');
+    if (!saved) return refund('Order creation was interrupted');
+    await markQuickCheckoutCompleted(session, saved._id);
+    return true;
   }
+
+  const open = session.status === 'paid' || (session.status === 'pending_payment' && !isQuickCheckoutExpired(session));
+  if (!open) return refund('Payment arrived after the checkout was closed');
 
   const claimed = await claimQuickCheckoutForOrderCreate(session._id, { razorpayPaymentId: rzPaymentId });
-  if (!claimed) {
-    const fresh = await QuickCheckoutSession.findById(session._id);
-    return fresh?.quickOrderId ? QuickOrder.findById(fresh.quickOrderId) : null;
-  }
+  if (!claimed) throw new Error(`Quick checkout ${session._id} was claimed by another request`);
   try {
-    const { order } = await finalizeQuickCheckout(claimed);
-    return order;
+    await finalizeQuickCheckout(claimed);
   } catch (err) {
-    logger.error(`Quick checkout webhook finalize failed for ${claimed._id}: ${err.message}`);
-    return null;
+    if (!claimed.refundedAt) throw err; // refund did not go through: retry
   }
+  return true;
 }
 
 export const verifyPayment = async (req, res) => {

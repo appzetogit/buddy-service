@@ -12,6 +12,20 @@ import { logger } from '../../../../utils/logger.js';
 
 const CHECKOUT_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
+/** The app's verify call and the webhook often arrive together: let the one that claimed the session finish. */
+export async function waitWhileFinalizing(Model, sessionId, { tries = 10, delayMs = 400 } = {}) {
+  let session = await Model.findById(sessionId);
+  for (let i = 0; i < tries && session?.status === 'finalizing'; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    session = await Model.findById(sessionId);
+  }
+  return session;
+}
+
+/** A claim this old was left behind by a crashed process, not by one still working. */
+export const isStuckFinalizing = (session) =>
+  session?.status === 'finalizing' && Date.now() - new Date(session.updatedAt).getTime() > 2 * 60 * 1000;
+
 export function isCheckoutExpired(session) {
   if (!session?.expiresAt) return true;
   return new Date(session.expiresAt).getTime() <= Date.now();
@@ -117,13 +131,14 @@ export async function verifyCheckoutPayment(session, {
   }
 
   if (session.status === 'cancelled' || session.status === 'failed') {
-    throw new ValidationError('Checkout session is no longer valid');
+    throw new ValidationError(session.failureReason && session.refundedAt
+      ? `${session.failureReason}. Your payment was added to your wallet.`
+      : 'This checkout was already closed. Any money paid will be added to your wallet.');
   }
 
   if (isCheckoutExpired(session) && session.status === 'pending_payment') {
-    session.status = 'expired';
-    await session.save();
-    throw new ValidationError('Checkout session expired. Please place the order again.');
+    await FoodCheckoutSession.updateOne({ _id: session._id, status: 'pending_payment' }, { $set: { status: 'expired' } });
+    throw new ValidationError('Checkout session expired. Any money paid will be added to your wallet; please place the order again.');
   }
 
   if (String(session.razorpay?.orderId || '') !== String(razorpayOrderId || '')) {
@@ -162,11 +177,18 @@ export async function verifyCheckoutPayment(session, {
     throw new ValidationError(`Payment not successful (status: ${status || 'unknown'})`);
   }
 
-  session.status = 'paid';
-  session.paidAt = session.paidAt || new Date();
-  session.razorpay.paymentId = razorpayPaymentId;
-  session.razorpay.signature = razorpaySignature;
-  await session.save();
+  // Conditional: the webhook may have claimed the session since it was read; never take it back to 'paid'.
+  await FoodCheckoutSession.updateOne(
+    { _id: session._id, status: { $in: ['pending_payment', 'paid'] } },
+    {
+      $set: {
+        status: 'paid',
+        paidAt: session.paidAt || new Date(),
+        'razorpay.paymentId': razorpayPaymentId,
+        'razorpay.signature': razorpaySignature,
+      },
+    },
+  );
 
   return { alreadyCompleted: false, session, gatewayPayment };
 }
@@ -213,18 +235,13 @@ export async function cancelCheckoutSession(checkoutId, userId) {
   if (['cancelled', 'expired', 'failed'].includes(session.status)) {
     return session;
   }
-  session.status = 'cancelled';
-  await session.save();
-  return session;
+  // Only an unpaid checkout can be cancelled, never one that is being turned into an order.
+  await FoodCheckoutSession.updateOne({ _id: session._id, status: 'pending_payment' }, { $set: { status: 'cancelled' } });
+  return FoodCheckoutSession.findById(session._id);
 }
 
-/**
- * Webhook path: find pending/paid checkout by Razorpay order id.
- */
+/** Webhook path: the checkout of a Razorpay order, in any state (the caller decides order or refund). */
 export async function findCheckoutByRazorpayOrderId(rzOrderId) {
   if (!rzOrderId) return null;
-  return FoodCheckoutSession.findOne({
-    'razorpay.orderId': String(rzOrderId),
-    status: { $in: ['pending_payment', 'paid'] },
-  });
+  return FoodCheckoutSession.findOne({ 'razorpay.orderId': String(rzOrderId) });
 }

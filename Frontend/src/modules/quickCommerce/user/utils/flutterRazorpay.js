@@ -194,7 +194,10 @@ export const handleFlutterRazorpayPayment = (rzpOptions) => {
               animation: true,
             },
           });
+          let failedAttempts = 0;
           rzp.on('payment.failed', (resp) => {
+            failedAttempts += 1;
+            if (failedAttempts <= 3) return; // the customer can still retry in the same window
             reject(new Error(resp?.error?.description || 'Payment failed'));
           });
           rzp.open();

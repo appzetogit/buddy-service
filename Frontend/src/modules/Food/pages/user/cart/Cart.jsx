@@ -2128,9 +2128,9 @@ function Cart() {
         },
         onError: async (error) => {
           if (paymentHandled) return
-          paymentHandled = true
+          // Razorpay lets the customer retry in the same window, so the checkout stays open here;
+          // closing the window (onClose) cancels it.
           debugError("? Razorpay payment error:", error)
-          await cancelAbandonedCheckout("Payment failed or was not completed")
           if (error?.code !== 'PAYMENT_CANCELLED' && error?.message !== 'PAYMENT_CANCELLED') {
             const errorMessage = error?.description || error?.message || "Payment failed. Please try again."
             alert(errorMessage)

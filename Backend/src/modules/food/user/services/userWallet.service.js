@@ -228,7 +228,11 @@ export const refundWalletBalance = async (userId, amountInr, description = 'Orde
 
     await ensureWallet(userId);
     await FoodUserWallet.updateOne(
-        { userId: new mongoose.Types.ObjectId(String(userId)) },
+        {
+            userId: new mongoose.Types.ObjectId(String(userId)),
+            // Same refundKey twice (webhook retry, app + webhook together) credits only once.
+            ...(metadata?.refundKey ? { 'transactions.metadata.refundKey': { $ne: metadata.refundKey } } : {}),
+        },
         {
             $inc: { balance: amount },
             $push: {

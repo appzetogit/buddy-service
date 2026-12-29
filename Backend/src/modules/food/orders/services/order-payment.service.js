@@ -62,6 +62,14 @@ async function syncRazorpayQrPayment(orderDoc) {
   return updatedTx?.payment || payment;
 }
 
+/** Webhook payment_link.paid: true when the link was a Food collect-QR (now synced), false when it is not ours. */
+export async function settleFoodPaymentLink(paymentLinkId) {
+  const tx = await FoodTransaction.findOne({ 'payment.qr.paymentLinkId': String(paymentLinkId) }).lean();
+  if (!tx) return false;
+  await syncRazorpayQrPayment({ _id: tx.orderId, payment: tx.payment });
+  return true;
+}
+
 export async function createCollectQr(
   orderId,
   deliveryPartnerId,

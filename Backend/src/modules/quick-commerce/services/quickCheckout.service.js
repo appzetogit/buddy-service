@@ -85,12 +85,13 @@ export async function verifyQuickCheckoutPayment(session, { razorpayOrderId, raz
   if (session.status === 'completed' && session.quickOrderId) return { alreadyCompleted: true, session };
   if (session.status === 'finalizing') return { alreadyCompleted: Boolean(session.quickOrderId), session };
   if (['cancelled', 'failed'].includes(session.status)) {
-    throw new ValidationError('Checkout session is no longer valid');
+    throw new ValidationError(session.failureReason && session.refundedAt
+      ? `${session.failureReason}. Your payment was added to your wallet.`
+      : 'This checkout was already closed. Any money paid will be added to your wallet.');
   }
   if (isQuickCheckoutExpired(session) && session.status === 'pending_payment') {
-    session.status = 'expired';
-    await session.save();
-    throw new ValidationError('Checkout session expired. Please place the order again.');
+    await QuickCheckoutSession.updateOne({ _id: session._id, status: 'pending_payment' }, { $set: { status: 'expired' } });
+    throw new ValidationError('Checkout session expired. Any money paid will be added to your wallet; please place the order again.');
   }
   if (String(session.razorpay?.orderId || '') !== String(razorpayOrderId || '')) {
     throw new ValidationError('Payment order mismatch');
@@ -118,11 +119,18 @@ export async function verifyQuickCheckoutPayment(session, { razorpayOrderId, raz
     throw new ValidationError(`Payment not successful (status: ${status || 'unknown'})`);
   }
 
-  session.status = 'paid';
-  session.paidAt = session.paidAt || new Date();
-  session.razorpay.paymentId = razorpayPaymentId;
-  session.razorpay.signature = razorpaySignature;
-  await session.save();
+  // Conditional: the webhook may have claimed the session since it was read; never take it back to 'paid'.
+  await QuickCheckoutSession.updateOne(
+    { _id: session._id, status: { $in: ['pending_payment', 'paid'] } },
+    {
+      $set: {
+        status: 'paid',
+        paidAt: session.paidAt || new Date(),
+        'razorpay.paymentId': razorpayPaymentId,
+        'razorpay.signature': razorpaySignature,
+      },
+    },
+  );
   return { alreadyCompleted: false, session, gatewayPayment };
 }
 
@@ -150,18 +158,15 @@ export async function cancelQuickCheckoutSession(checkoutId, idQuery) {
   const session = await getQuickCheckoutForOwner(checkoutId, idQuery);
   if (session.status === 'completed') throw new ValidationError('Cannot cancel a completed checkout');
   if (['cancelled', 'expired', 'failed'].includes(session.status)) return session;
-  session.status = 'cancelled';
-  await session.save();
-  return session;
+  // Only an unpaid checkout can be cancelled, never one that is being turned into an order.
+  await QuickCheckoutSession.updateOne({ _id: session._id, status: 'pending_payment' }, { $set: { status: 'cancelled' } });
+  return QuickCheckoutSession.findById(session._id);
 }
 
+/** The checkout of a Razorpay order, in any state (the caller decides order or refund). */
 export async function findQuickCheckoutByRazorpayOrderId(rzOrderId) {
   if (!rzOrderId) return null;
-  return QuickCheckoutSession.findOne({
-    kind: 'quick',
-    'razorpay.orderId': String(rzOrderId),
-    status: { $in: ['pending_payment', 'paid'] },
-  });
+  return QuickCheckoutSession.findOne({ kind: 'quick', 'razorpay.orderId': String(rzOrderId) });
 }
 
 /**
@@ -178,6 +183,7 @@ export async function refundFailedQuickCheckout(session, reason) {
         source: 'quick_checkout_refund',
         checkoutId: String(session._id),
         paymentId: String(paymentId),
+        refundKey: `checkout:${session._id}`,
       });
       refundedOk = true;
       logger.warn(`[QuickCheckout] ${session._id} could not become an order (${reason}). Credited Rs ${session.amountDue} to the wallet.`);
@@ -193,7 +199,8 @@ export async function refundFailedQuickCheckout(session, reason) {
     logger.error(`CRITICAL: quick checkout ${session._id} paid (${paymentId}) and auto-refund threw: ${err.message}. Manual refund required.`);
   }
   session.status = 'failed';
-  session.failureReason = String(reason || 'Order could not be created').slice(0, 300);
+  session.failureReason = String(reason || 'Order could not be created').replace(/\.\s*$/, '').slice(0, 300);
+  if (refundedOk) session.refundedAt = new Date();
   await session.save();
   void notifyOwnersSafely([{ ownerType: 'ADMIN', ownerId: 'GLOBAL' }], {
     title: refundedOk ? 'Quick checkout auto-refunded' : 'Quick checkout refund FAILED',

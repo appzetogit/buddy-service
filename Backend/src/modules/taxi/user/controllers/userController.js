@@ -1496,6 +1496,9 @@ export const transferUserWalletToDriver = async (req, res) => {
   }
 };
 
+/** Stamped on the Razorpay order so the webhook knows what the payment was for. */
+export const TAXI_WALLET_TOPUP_SOURCE = 'taxi_wallet_topup';
+
 export const createRazorpayWalletTopupOrder = async (req, res) => {
   const amount = normalizeMoneyAmount(req.body?.amount);
   const { keyId, keySecret } = await resolveRazorpayCredentials();
@@ -1516,7 +1519,7 @@ export const createRazorpayWalletTopupOrder = async (req, res) => {
       amount: amountPaise,
       currency: 'INR',
       receipt,
-      notes: { userId },
+      notes: { userId, source: TAXI_WALLET_TOPUP_SOURCE },
     },
     keyId,
     keySecret,
@@ -1534,7 +1537,7 @@ export const createRazorpayWalletTopupOrder = async (req, res) => {
   });
 };
 
-const verifyAndApplyUserRazorpayWalletTopup = async ({
+export const verifyAndApplyUserRazorpayWalletTopup = async ({
   orderId,
   paymentId,
   signature,

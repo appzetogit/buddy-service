@@ -18,6 +18,8 @@ const quickCheckoutSessionSchema = new mongoose.Schema(
       index: true,
     },
     failureReason: { type: String, default: null },
+    /** Set once the captured money was given back. */
+    refundedAt: { type: Date, default: null },
     /** The place-order request body, replayed once payment is verified. */
     requestBody: { type: mongoose.Schema.Types.Mixed, required: true },
     /** Server-calculated total the customer was asked to pay (source of truth for the charge). */

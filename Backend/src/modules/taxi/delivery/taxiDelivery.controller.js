@@ -510,6 +510,14 @@ const finalizePaidPaymentLinkOnRide = async (ride, paymentLinkObj, amountDue) =>
   return updated;
 };
 
+/** Webhook payment_link.paid: true when the link belongs to a ride (now marked paid), false when it is not ours. */
+export const settleRidePaymentLink = async (paymentLink, paymentId) => {
+  const ride = await Ride.findOne({ 'driverPaymentCollection.providerId': String(paymentLink.id) });
+  if (!ride) return false;
+  await finalizePaidPaymentLinkOnRide(ride, { id: paymentLink.id, payment_id: paymentId }, Number(ride.driverPaymentCollection.amount || 0));
+  return true;
+};
+
 /**
  * Option 2 (Company Razorpay): Driver generates a Razorpay Payment Link / QR for a COD/cash
  * ride or parcel so either the Sender (at pickup) or Receiver (at drop) can pay online

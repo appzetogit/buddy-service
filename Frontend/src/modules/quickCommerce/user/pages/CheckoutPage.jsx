@@ -1202,10 +1202,15 @@ const CheckoutPage = () => {
               paymentResult = await handleFlutterRazorpayPayment(rzpOptions);
             } else {
               paymentResult = await new Promise((resolve, reject) => {
+                let failedAttempts = 0;
                 initRazorpayPayment({
                   ...rzpOptions,
                   handler: resolve,
-                  onError: reject,
+                  // A failed attempt can be retried in the same window (3 retries); only give up after the last.
+                  onError: (error) => {
+                    failedAttempts += 1;
+                    if (error instanceof Error || failedAttempts > 3) reject(error);
+                  },
                   onClose: () => reject(new Error("Payment cancelled")),
                 });
               });
@@ -1343,10 +1348,15 @@ const CheckoutPage = () => {
               paymentResult = await handleFlutterRazorpayPayment(rzpOptions);
             } else {
               paymentResult = await new Promise((resolve, reject) => {
+                let failedAttempts = 0;
                 initRazorpayPayment({
                   ...rzpOptions,
                   handler: resolve,
-                  onError: reject,
+                  // A failed attempt can be retried in the same window (3 retries); only give up after the last.
+                  onError: (error) => {
+                    failedAttempts += 1;
+                    if (error instanceof Error || failedAttempts > 3) reject(error);
+                  },
                   onClose: () => reject(new Error("Payment cancelled")),
                 });
               });

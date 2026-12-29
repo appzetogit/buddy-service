@@ -48,6 +48,7 @@ import { CodCheckout } from '../models/CodCheckout.js';
 import { createDeliveryRecord, getDeliveryQuote as quoteDelivery } from '../services/deliveryService.js';
 import { assertCodAllowed } from '../../../common/cod/cod.service.js';
 import { hasCod, rideAmountDue } from '../../services/codAdvance.js';
+import { waitWhileFinalizing } from '../../../food/orders/services/order-checkout.service.js';
 
 const EARTH_RADIUS_METERS = 6371000;
 const AVERAGE_CITY_SPEED_KMPH = 24;
@@ -344,6 +345,19 @@ const debitSplitWallet = async ({ userId, walletAmount, onlineAmount, rideId, pa
   }
 };
 
+/** Did this very payment already settle the ride? Waits a moment for a verify / webhook running in parallel. */
+const isRideSettledBy = async (rideId, paymentId) => {
+  for (let i = 0; i < 4; i += 1) {
+    if (i) await new Promise((resolve) => setTimeout(resolve, 400));
+    const settled = await Ride.exists({
+      _id: rideId,
+      $or: [{ 'driverPaymentCollection.providerPaymentId': paymentId }, { 'feedback.tipPaymentId': paymentId }],
+    });
+    if (settled) return true;
+  }
+  return false;
+};
+
 /** The gateway part is already captured but the wallet part failed: keep nothing, return it to the wallet. */
 const refundOnlinePartToWallet = async ({ userId, amount, rideId, paymentId }) =>
   applyUserWalletAdjustment({
@@ -469,6 +483,7 @@ export const createRide = async (req, res) => {
 // The advance is refunded to the WALLET if the ride is cancelled (dispatchService.refundCodAdvanceToWallet).
 // ---------------------------------------------------------------------------------------------------------------
 const COD_ADVANCE_SOURCE = 'ride_cod_advance';
+const RIDE_COMPLETION_SOURCE = 'ride_completion';
 const COD_CHECKOUT_TTL_MS = 30 * 60 * 1000;
 
 /// Creates the ride for a booking request and starts the driver search. Shared by the normal COD paths.
@@ -534,8 +549,9 @@ const sendBookedRide = (res, ride) =>
     data: { ride, realtime: { room: getRideRoom(ride._id), rideId: String(ride._id) } },
   });
 
-const codCreditBack = (userId, amount, ref, title) =>
-  applyUserWalletAdjustment({ userId, amount, kind: 'credit', title, referenceKey: ref, provider: 'ride_cod_advance_refund' });
+// One key per checkout: however often the app or the webhook retries, the advance goes back only once.
+const codCreditBack = (checkout, amount, title) =>
+  applyUserWalletAdjustment({ userId: String(checkout.userId), amount, kind: 'credit', title, referenceKey: `ride-cod-advance-back:${checkout._id}`, provider: 'ride_cod_advance_refund' });
 
 /// Takes the wallet part, books the ride, and undoes the payment if booking fails. Idempotent per checkout.
 const finalizeCodBooking = async (checkout, paid = {}) => {
@@ -552,7 +568,7 @@ const finalizeCodBooking = async (checkout, paid = {}) => {
     });
     if (debit.status === 'insufficient_funds') {
       if (paid.paymentId && checkout.onlineAmount > 0) {
-        await codCreditBack(userId, checkout.onlineAmount, `ride-cod-advance-online-back:${paid.paymentId}`, 'Ride advance returned (wallet balance changed)');
+        await codCreditBack(checkout, checkout.onlineAmount, 'Ride advance returned (wallet balance changed)');
       }
       await CodCheckout.updateOne({ _id: checkout._id }, { $set: { status: 'expired' } });
       throw new ApiError(409, 'Your wallet balance changed while paying. Any online payment was added to your wallet; please book again.');
@@ -579,7 +595,7 @@ const finalizeCodBooking = async (checkout, paid = {}) => {
     return { kind: 'ride', ride };
   } catch (error) {
     // The ride could not be booked: give the whole advance back to the wallet.
-    await codCreditBack(userId, checkout.advanceAmount, `ride-cod-advance-failed:${checkout._id}`, 'Ride advance returned (booking failed)').catch(() => null);
+    await codCreditBack(checkout, checkout.advanceAmount, 'Ride advance returned (booking failed)').catch(() => null);
     await CodCheckout.updateOne({ _id: checkout._id }, { $set: { status: 'expired' } });
     throw error;
   }
@@ -740,13 +756,14 @@ export const verifyCodAdvance = async (req, res) => {
   // Paid after the booking window closed: keep nothing, put the money in the wallet.
   if (checkout.status === 'expired' || (checkout.status === 'pending' && checkout.expiresAt.getTime() <= Date.now())) {
     await CodCheckout.updateOne({ _id: checkout._id }, { $set: { status: 'expired' } });
-    await codCreditBack(userId, checkout.onlineAmount, `ride-cod-advance-late:${paymentId}`, 'Ride advance returned (booking window expired)');
+    await codCreditBack(checkout, checkout.onlineAmount, 'Ride advance returned (booking window expired)');
     throw new ApiError(409, `The booking window expired. ₹${checkout.onlineAmount} was added to your wallet; please book again.`);
   }
 
   const claimed = await CodCheckout.findOneAndUpdate({ _id: checkout._id, status: 'pending' }, { $set: { status: 'finalizing' } }, { new: true });
   if (!claimed) {
-    const again = await CodCheckout.findById(checkout._id);
+    // The webhook (or a double tap) is booking it right now: wait for that result.
+    const again = await waitWhileFinalizing(CodCheckout, checkout._id);
     if (again?.status === 'completed' && (again.rideId || again.response)) {
       return again.kind === 'delivery' ? sendBookedParcel(res, again.response) : sendBookedRide(res, await getRideDetails(again.rideId));
     }
@@ -999,8 +1016,9 @@ export const createRazorpayRideCompletionOrder = async (req, res) => {
         driverId: String(ride.driverId),
         fareDue: String(paymentAmounts.fareDue),
         tipAmount: String(tipAmount),
+        rating: String(req.body?.rating || ''),
         walletAmount: String(walletAmount),
-        source: 'ride_completion',
+        source: RIDE_COMPLETION_SOURCE,
       },
     },
     keyId,
@@ -1046,6 +1064,10 @@ export const verifyRazorpayRideCompletion = async (req, res) => {
     ride.feedback?.submittedAt &&
     (String(ride.driverPaymentCollection?.providerPaymentId || '') === paymentId || String(ride.feedback?.tipPaymentId || '') === paymentId)
   ) {
+    // The webhook settled it first; it does not carry the rider's comment.
+    if (comment.trim() && !ride.feedback.comment) {
+      await Ride.updateOne({ _id: rideId }, { $set: { 'feedback.comment': comment.trim() } });
+    }
     return res.json({
       success: true,
       data: await getRideDetails(rideId),
@@ -1158,6 +1180,8 @@ export const verifyRazorpayRideCompletion = async (req, res) => {
     await session.abortTransaction();
     if (error.refundOnline) {
       await refundOnlinePartToWallet({ userId: req.auth.sub, amount: error.refundOnline, rideId, paymentId });
+    } else if (await isRideSettledBy(rideId, paymentId)) {
+      return res.json({ success: true, data: await getRideDetails(rideId) });
     }
     throw error;
   } finally {
@@ -1462,6 +1486,8 @@ export const verifyRazorpayRideFare = async (req, res) => {
     await session.abortTransaction();
     if (error.refundOnline) {
       await refundOnlinePartToWallet({ userId: req.auth.sub, amount: error.refundOnline, rideId, paymentId });
+    } else if (await isRideSettledBy(rideId, paymentId)) {
+      return res.json({ success: true, data: await getRideDetails(rideId) });
     }
     throw error;
   } finally {
@@ -1977,4 +2003,59 @@ export const listPopularPlaces = async (req, res) => {
     { $limit: 8 },
   ]);
   res.json({ success: true, data: { results: rows } });
+};
+
+/**
+ * Webhook: a captured payment whose Razorpay order was created above. Runs the same verify the app runs
+ * (all its checks and idempotency apply), for a rider whose app closed after paying.
+ * Returns false when the order is not a ride payment; throws when Razorpay should deliver the event again.
+ */
+export const settleRidePaymentFromWebhook = async (order, paymentId) => {
+  const notes = order?.notes || {};
+  const source = String(notes.source || '');
+  const handler = {
+    [COD_ADVANCE_SOURCE]: verifyCodAdvance,
+    [RIDER_FARE_ONLINE_SOURCE]: verifyRazorpayRideFare,
+    [RIDE_COMPLETION_SOURCE]: verifyRazorpayRideCompletion,
+  }[source];
+  if (!handler) return false;
+
+  const userId = String(notes.userId || '');
+  const rideId = String(notes.rideId || '');
+  const isCod = source === COD_ADVANCE_SOURCE;
+  // Already given back to the wallet: it must not pay for the ride as well.
+  if (!isCod && await UserWallet.exists({ userId, 'transactions.referenceKey': `ride-split-refund:${paymentId}` })) return true;
+
+  const { keySecret } = await resolveRazorpayCredentials();
+  const req = {
+    auth: { sub: userId, role: 'user' },
+    params: { rideId },
+    body: {
+      checkoutId: notes.checkoutId,
+      rating: Number(notes.rating || 0),
+      tipAmount: Number(notes.tipAmount || 0),
+      razorpay_order_id: order.id,
+      razorpay_payment_id: paymentId,
+      razorpay_signature: crypto.createHmac('sha256', keySecret).update(`${order.id}|${paymentId}`).digest('hex'),
+    },
+  };
+  const res = { status: () => res, json: () => res };
+
+  try {
+    await handler(req, res);
+  } catch (error) {
+    // Only a definite "no" is final; gateway / database trouble is retried.
+    if (!(error instanceof ApiError) || ![400, 404, 409].includes(error.statusCode)) throw error;
+    if (isCod) {
+      // A refused booking has already returned the advance itself.
+      const checkout = await CodCheckout.findById(notes.checkoutId).select('status').lean();
+      if (checkout && ['pending', 'finalizing'].includes(checkout.status)) throw error;
+      return true;
+    }
+    if (await isRideSettledBy(rideId, paymentId)) return true;
+    // Paid, but the ride cannot take it (cancelled, already paid in cash...): keep nothing.
+    await refundOnlinePartToWallet({ userId, amount: roundMoney(Number(order.amount || 0) / 100), rideId, paymentId });
+    console.warn(`Ride ${rideId}: payment ${paymentId} returned to the rider's wallet (${error.message})`);
+  }
+  return true;
 };

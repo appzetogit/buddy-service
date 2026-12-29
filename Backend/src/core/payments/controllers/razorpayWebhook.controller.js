@@ -1,8 +1,6 @@
 import crypto from 'crypto';
-import mongoose from 'mongoose';
 import { FoodOrder } from '../../../modules/food/orders/models/order.model.js';
-import * as foodTransactionService from '../../../modules/food/orders/services/foodTransaction.service.js';
-import { finalizeCheckoutFromWebhook } from '../../../modules/food/orders/services/order.service.js';
+import { settleCapturedPayment, settlePaidPaymentLink } from '../services/capturedPayment.service.js';
 import { config } from '../../../config/env.js';
 import { logger } from '../../../utils/logger.js';
 
@@ -54,70 +52,14 @@ export const handleRazorpayWebhook = async (req, res) => {
         // --- 🟢 Handle Payment Captured (Success) ---
         if (event === 'payment.captured') {
             const paymentObj = payload.payment.entity;
-            const rzOrderId = paymentObj.order_id;
-            const rzPaymentId = paymentObj.id;
+            const settledAs = await settleCapturedPayment(paymentObj);
+            logger.info(`Webhook [payment.captured]: ${paymentObj.id} -> ${settledAs}`);
+        }
 
-            // A rider's cash deposit paid but never verified by the app: complete it here.
-            try {
-                const { reconcileCashDepositFromWebhook } = await import('../../../modules/food/delivery/services/deliveryFinance.service.js');
-                await reconcileCashDepositFromWebhook(rzOrderId, rzPaymentId, paymentObj.amount);
-            } catch (depErr) {
-                logger.error(`Webhook cash-deposit reconcile error: ${depErr.message}`);
-            }
-
-            // Atomic update to mark as paid if not already
-            const order = await FoodOrder.findOneAndUpdate(
-                { 
-                    "payment.razorpay.orderId": rzOrderId, 
-                    "payment.status": { $ne: 'paid' } 
-                },
-                { 
-                    $set: { 
-                        "payment.status": 'paid', 
-                        "payment.razorpay.paymentId": rzPaymentId 
-                    } 
-                },
-                { new: true }
-            );
-
-            if (order) {
-                // ✅ UPDATED: Wrapped in try-catch to prevent secondary failures from breaking the webhook response
-                try {
-                    await foodTransactionService.updateTransactionStatus(order._id, 'captured', {
-                        status: 'captured',
-                        razorpayPaymentId: rzPaymentId,
-                        note: 'Payment status synced via Webhook (payment.captured)'
-                    });
-                } catch (ledgerErr) {
-                    logger.error(`Webhook Ledger Error (Order ${order.orderId}): ${ledgerErr.message}`);
-                }
-                logger.info(`Webhook [payment.captured]: Synced Order ${order.orderId} (Status=paid)`);
-            } else {
-                // Quick Commerce pay-then-place: create the QuickOrder from its checkout session.
-                try {
-                    const { finalizeQuickCheckoutFromWebhook } = await import(
-                        '../../../modules/quick-commerce/controllers/order.controller.js'
-                    );
-                    const quickOrder = await finalizeQuickCheckoutFromWebhook(rzOrderId, rzPaymentId);
-                    if (quickOrder) {
-                        logger.info(`Webhook [payment.captured]: Created quick order ${quickOrder.orderId || quickOrder._id} from checkout`);
-                    }
-                } catch (quickErr) {
-                    logger.error(`Webhook quick checkout finalize error: ${quickErr.message}`);
-                }
-
-                // Pay-then-place: create FoodOrder from checkout session
-                try {
-                    const created = await finalizeCheckoutFromWebhook(rzOrderId, rzPaymentId);
-                    if (created) {
-                        logger.info(`Webhook [payment.captured]: Created order ${created._id || created.orderId} from checkout`);
-                    } else {
-                        logger.warn(`Webhook [payment.captured]: No order/checkout for RZ-Order: ${rzOrderId}`);
-                    }
-                } catch (checkoutErr) {
-                    logger.error(`Webhook checkout finalize error: ${checkoutErr.message}`);
-                }
-            }
+        // --- 🟢 A rider's / driver's collect-QR link was paid ---
+        if (event === 'payment_link.paid') {
+            const settledAs = await settlePaidPaymentLink(payload.payment_link.entity, payload.payment?.entity?.id);
+            logger.info(`Webhook [payment_link.paid]: ${payload.payment_link.entity.id} -> ${settledAs}`);
         }
 
         // --- 🔴 Handle Payment Failed ---
@@ -133,37 +75,23 @@ export const handleRazorpayWebhook = async (req, res) => {
             const reason = paymentObj.error_description || paymentObj.error_reason || 'Payment failed';
 
             if (rzOrderId) {
-                // Pay-then-place: close the checkout session so it is not left hanging.
-                try {
-                    const { FoodCheckoutSession } = await import(
-                        '../../../modules/food/orders/models/foodCheckoutSession.model.js'
-                    );
-                    const session = await FoodCheckoutSession.findOneAndUpdate(
-                        // Only a session that never completed — never downgrade a paid/completed one.
-                        { 'razorpay.orderId': rzOrderId, status: 'pending_payment' },
-                        { $set: { status: 'failed', failureReason: String(reason).slice(0, 300) } },
-                        { new: true },
-                    );
-                    if (session) {
-                        logger.info(`Webhook [payment.failed]: Checkout ${session._id} marked failed — ${reason}`);
-                    }
-
-                    const { QuickCheckoutSession } = await import(
-                        '../../../modules/quick-commerce/models/quickCheckoutSession.model.js'
-                    );
-                    await QuickCheckoutSession.findOneAndUpdate(
-                        { 'razorpay.orderId': rzOrderId, status: 'pending_payment' },
-                        { $set: { status: 'failed', failureReason: String(reason).slice(0, 300) } },
-                    );
-                } catch (sessionErr) {
-                    logger.error(`Webhook payment.failed checkout update error: ${sessionErr.message}`);
-                }
+                // Pay-then-place: only note the reason. The customer can retry the same Razorpay order in the
+                // same window, so the session must stay payable; an abandoned one just expires.
+                // (Food and Quick Commerce sessions share one collection.)
+                const { FoodCheckoutSession } = await import(
+                    '../../../modules/food/orders/models/foodCheckoutSession.model.js'
+                );
+                await FoodCheckoutSession.updateOne(
+                    { 'razorpay.orderId': rzOrderId, status: 'pending_payment' },
+                    { $set: { failureReason: String(reason).slice(0, 300) } },
+                );
 
                 // Place-then-pay: an order already exists and its payment did not go through.
                 try {
                     const failedOrder = await FoodOrder.findOneAndUpdate(
                         {
                             'payment.razorpay.orderId': rzOrderId,
+                            'payment.method': 'razorpay',
                             'payment.status': { $nin: ['paid', 'refunded'] },
                         },
                         {
@@ -223,6 +151,7 @@ export const handleRazorpayWebhook = async (req, res) => {
 
         res.status(200).json({ status: 'ok' });
     } catch (err) {
+        // 500 makes Razorpay deliver the event again; every step above is safe to repeat.
         logger.error(`Razorpay Webhook Logic Error: ${err.message}`);
         res.status(500).json({ message: 'Internal Server Error' });
     }
