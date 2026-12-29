@@ -72,15 +72,14 @@ const UserList = () => {
         const mapped = (resData.data?.results || []).map(u => ({
           id: u._id,
           name: u.name || 'Anonymous',
-          gender: GENDER_LABELS[u.gender] || 'N/A',
-          email: u.email || 'N/A',
-          phone: u.mobile || 'N/A',
+          email: u.email || '',
+          phone: u.mobile || '—',
           profileImage: u.profileImage || '',
           city: u.city || '',
           governmentIdProof: u.governmentIdProof || null,
           status: u.active ? 'Active' : 'Suspended',
           walletBalance: Number(u.wallet_balance || 0),
-          joinedAt: u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A',
+          joinedAt: u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—',
         }));
         setUsers(mapped);
         setPaginator(resData.data?.paginator || null);
@@ -296,10 +295,8 @@ const UserList = () => {
             <thead>
               <tr className="bg-slate-50 border-b border-slate-100">
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">User</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Gender</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Mobile</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">City</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Email</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">ID Proof</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Wallet</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-900">Joined</th>
@@ -330,10 +327,11 @@ const UserList = () => {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-slate-700">{user.gender}</td>
-                  <td className="px-4 py-3 text-sm text-slate-700">{user.phone}</td>
-                  <td className="px-4 py-3 text-sm text-slate-700">{user.city || 'N/A'}</td>
-                  <td className="px-4 py-3 text-sm text-slate-700">{user.email}</td>
+                  <td className="px-4 py-3 text-sm text-slate-700">
+                    <div>{user.phone}</div>
+                    {user.email ? <div className="text-xs text-slate-400">{user.email}</div> : null}
+                  </td>
+                  <td className="px-4 py-3 text-sm text-slate-700">{user.city || '—'}</td>
                   <td className="px-4 py-3 text-sm text-slate-700">
                     {user.governmentIdProof?.imageUrl ? (
                       <a
@@ -347,7 +345,7 @@ const UserList = () => {
                         {String(user.governmentIdProof.type || 'ID').replace(/_/g, ' ')}
                       </a>
                     ) : (
-                      <span className="text-xs font-medium text-rose-500">Missing</span>
+                      <span className="text-xs font-medium text-slate-400">Not uploaded</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-sm font-semibold text-slate-900">₹{user.walletBalance.toFixed(2)}</td>
