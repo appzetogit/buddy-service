@@ -270,7 +270,9 @@ export const completeQuickOrderController = riderStep('complete order', 'Order d
 /** Maps the flow services' thrown errors to HTTP status codes. */
 const sendFlowError = (res, error, fallback) => {
   const name = error?.name || error?.constructor?.name || '';
-  const status = /Validation/.test(name) ? 400 : /Forbidden/.test(name) ? 403 : /NotFound/.test(name) ? 404 : 500;
+  // A plain error may carry its own status, e.g. 429 after too many wrong handover codes.
+  const own = error?.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500;
+  const status = /Validation/.test(name) ? 400 : /Forbidden/.test(name) ? 403 : /NotFound/.test(name) ? 404 : own;
   if (status === 500) logger.error(`[QuickDelivery] ${fallback}: ${error?.message}`);
   return sendError(res, status, status === 500 ? fallback : error.message);
 };

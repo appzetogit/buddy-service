@@ -199,11 +199,21 @@ const readTokensFromDoc = (doc, platform) => {
     ]);
 };
 
+/** Owners whose unified login token carries the identity id instead of the profile id (drivers, customers). */
+const IDENTITY_LINKED = new Set(['USER', 'DELIVERY_PARTNER']);
+
+/** The profile that holds the device tokens, by its own id or by the identity it belongs to. */
+const findTokenOwner = async (ownerType, ownerId) => {
+    const model = getOwnerModel(ownerType);
+    if (!model) return null;
+    const doc = await model.findById(ownerId);
+    if (doc || !IDENTITY_LINKED.has(normalizeFcmOwnerType(ownerType))) return doc;
+    return model.findOne({ identityId: ownerId });
+};
+
 export const listOwnerTokens = async ({ ownerType, ownerId, platform }) => {
     if (!ownerType || !ownerId) return [];
-    const model = getOwnerModel(ownerType);
-    if (!model) return [];
-    const doc = await model.findById(ownerId).select('fcmTokens fcmTokenMobile').lean();
+    const doc = await findTokenOwner(ownerType, ownerId);
     return readTokensFromDoc(doc, platform);
 };
 
@@ -224,10 +234,10 @@ export const upsertFirebaseDeviceToken = async ({ ownerType, ownerId, token, pla
         throw new Error(`Unsupported owner type: ${ownerType}`);
     }
 
-    const doc = await model.findById(ownerId);
+    const doc = await findTokenOwner(normalizedOwnerType, ownerId);
     if (!doc) {
-        console.error(`[FCM-DEBUG] upsert - Owner profile not found for id ${ownerId}`);
-        throw new Error('Owner profile not found.');
+        // Signed in, but the profile does not exist yet (driver still registering): not a server error.
+        throw Object.assign(new Error('Finish registration to enable notifications'), { statusCode: 409 });
     }
 
     const field = getTokenFieldForPlatform(normalizedPlatform);
@@ -256,7 +266,7 @@ export const removeFirebaseDeviceToken = async ({ ownerType, ownerId, token, pla
     if (!model) {
         throw new Error(`Unsupported owner type: ${ownerType}`);
     }
-    const doc = await model.findById(ownerId);
+    const doc = await findTokenOwner(ownerType, ownerId);
     if (!doc) {
         return { success: false };
     }

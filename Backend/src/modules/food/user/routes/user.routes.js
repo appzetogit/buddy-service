@@ -1,4 +1,6 @@
 import express from 'express';
+import { sendResponse } from '../../../../utils/response.js';
+import { getCashbackHistory, getRefundHistory } from '../services/userWallet.service.js';
 import { upload } from '../../../../middleware/upload.js';
 import {
     listAddressesController,
@@ -57,12 +59,22 @@ import {
 
 const router = express.Router();
 
+const ledger = (load, message) => async (req, res, next) => {
+    try {
+        return sendResponse(res, 200, message, await load(req.user?.userId, req.query));
+    } catch (error) {
+        return next(error);
+    }
+};
+
 router.get('/profile', getCurrentUserProfileController);
 router.patch('/profile', updateCurrentUserProfileController);
 router.post('/profile/profile-image', upload.single('file'), uploadCurrentUserProfileImageController);
 
 // Wallet (Bearer USER)
 router.get('/wallet', getUserWalletController);
+router.get('/refunds', ledger(getRefundHistory, 'Refund history fetched'));
+router.get('/cashback', ledger(getCashbackHistory, 'Cashback history fetched'));
 router.post('/wallet/topup/order', createWalletTopupOrderController);
 router.post('/wallet/topup/verify', verifyWalletTopupPaymentController);
 

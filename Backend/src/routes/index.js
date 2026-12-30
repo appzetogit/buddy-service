@@ -1,5 +1,6 @@
 import { warmWhatsappConnection } from '../utils/whatsapp.js';
 import express from 'express';
+import { sendResponse } from '../utils/response.js';
 import authRoutes from '../core/auth/auth.routes.js';
 import deliveryRoutes from '../modules/food/delivery/routes/delivery.routes.js';
 import restaurantRoutes from '../modules/food/restaurant/routes/restaurant.routes.js';
@@ -105,6 +106,10 @@ router.use('/v1/partner-policy/admin', partnerPolicyAdminRouter);
 router.use('/v1/partner-policy', partnerPolicyPublicRouter);
 router.use('/v1/gigs/admin', gigAdminRouter);
 router.use('/v1/gigs/rider', gigRiderRouter);
+// The customer app asks this on its home screen. There is no cashback scheme, so it is always off.
+router.get('/v1/food/admin/cashback-settings/public', (_req, res) => sendResponse(res, 200, 'Cashback settings fetched', {
+    cashbackSettings: { isEnabled: false, cashbackType: 'percentage', cashbackValue: 0, minOrderValue: 0, maxCashback: 0, firstOrderOnly: false, perUserLimit: 0 },
+}));
 router.use('/v1/food/admin', authMiddleware, requireRoles('ADMIN'), adminAccessGuard, restaurantAdminRoutes);
 router.use('/v1/quick-commerce/admin', invalidateCacheOnWrite('qc_*'));
 router.use('/v1/seller', invalidateCacheOnWrite('qc_*'));

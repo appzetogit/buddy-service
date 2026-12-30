@@ -28,7 +28,11 @@ const cellText = (cell) => {
 
 export async function parseWorkbookRows(buffer) {
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(buffer);
+    try {
+        await workbook.xlsx.load(buffer);
+    } catch {
+        throw new ValidationError('This excel file could not be read. Download the template again, paste your rows into it and upload that file.');
+    }
     const sheet = workbook.worksheets[0];
     if (!sheet) throw new ValidationError('The excel file has no sheet');
 

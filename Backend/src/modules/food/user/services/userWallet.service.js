@@ -254,3 +254,62 @@ export const refundWalletBalance = async (userId, amountInr, description = 'Orde
 
     return { wallet: await getUserWallet(userId) };
 };
+
+/** One page of the wallet rows that match, newest first, plus the total of all of them. */
+const walletLedger = async (userId, query, match) => {
+    const id = String(userId || '');
+    if (!mongoose.Types.ObjectId.isValid(id)) throw new ValidationError('User not found');
+    const page = Math.max(parseInt(query?.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(query?.limit, 10) || 20, 1), 100);
+    const wallet = await FoodUserWallet.findOne({ userId: new mongoose.Types.ObjectId(id) }).select('transactions').lean();
+    const rows = (wallet?.transactions || []).filter(match).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    return {
+        rows: rows.slice((page - 1) * limit, page * limit),
+        sum: money(rows.reduce((total, t) => total + (Number(t.amount) || 0), 0)),
+        pagination: { page, limit, total: rows.length, totalPages: Math.max(1, Math.ceil(rows.length / limit)) },
+    };
+};
+
+/** Refund history for the app. Every refund goes to the wallet, so its refund rows are the full list. */
+export const getRefundHistory = async (userId, query = {}) => {
+    const { rows, sum, pagination } = await walletLedger(userId, query, (t) => t.type === 'refund');
+    return {
+        totalRefunded: sum,
+        refunds: rows.map((t) => ({
+            id: String(t._id),
+            orderId: String(t.metadata?.orderId || ''),
+            orderDisplayId: String(t.metadata?.orderDisplayId || t.metadata?.orderId || ''),
+            restaurantName: '',
+            amount: Number(t.amount) || 0,
+            status: 'processed',
+            method: 'wallet',
+            refundId: String(t._id),
+            reason: t.description || '',
+            creditedToWallet: true,
+            processedAt: t.createdAt || null,
+            orderStatus: '',
+            createdAt: t.createdAt || null,
+            updatedAt: t.updatedAt || t.createdAt || null,
+        })),
+        pagination,
+    };
+};
+
+/** Cashback history for the app. Buddy has no cashback scheme, so this stays empty until one credits the wallet. */
+export const getCashbackHistory = async (userId, query = {}) => {
+    const { rows, sum, pagination } = await walletLedger(userId, query, (t) => t.metadata?.source === 'cashback');
+    return {
+        totalEarned: sum,
+        items: rows.map((t) => ({
+            id: String(t._id),
+            amount: Number(t.amount) || 0,
+            description: t.description || '',
+            orderId: t.metadata?.orderId ? String(t.metadata.orderId) : null,
+            orderDisplayId: t.metadata?.orderDisplayId || null,
+            status: t.status || 'Completed',
+            date: t.createdAt || null,
+            createdAt: t.createdAt || null,
+        })),
+        pagination,
+    };
+};
