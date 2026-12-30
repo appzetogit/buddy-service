@@ -266,7 +266,7 @@ const IntercityDetails = () => {
       nextState.baseFare = quote.fare;
       nextState.userMaxBidFare = Math.max(Number(nextState.userMaxBidFare) || 0, quote.fare);
       const accepted = window.confirm(
-        `Total fare: Rs ${quote.fare}\nPay now (${quote.percent}% advance): Rs ${quote.advanceAmount}\nRest ${paymentMethod === 'Cash' ? 'in cash' : 'online'} before the ride ends: Rs ${quote.remainingAmount}\n\nContinue?`,
+        `Total fare: Rs ${quote.fare}\nPay now (${quote.percent}% advance): Rs ${quote.advanceAmount}\nRest ${paymentMethod === 'Cash' ? 'in cash' : 'online'} before the ride ends: Rs ${quote.remainingAmount}\n\nIf you are not at the pickup within 30 minutes of the driver arriving, the advance is not refunded.\n\nContinue?`,
       );
       if (!accepted) return;
     } catch (error) {

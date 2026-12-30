@@ -483,3 +483,45 @@ test('outstation booked online: 25% advance books it, the rest is needed to comp
   await finish(row, driverId);
   assert.equal(await credited(driverId), 5256); // 5840 - 10%
 });
+
+test('outstation no-show: only after waiting at the pickup; the advance goes to the driver less commission, once', { skip }, async () => {
+  const ago = (minutes) => new Date(Date.now() - minutes * 60000);
+  const make = (over = {}) => ride({
+    serviceType: 'intercity', paymentMethod: 'online', status: 'accepted', liveStatus: 'arriving', fare: 4000, arrivedAt: ago(40),
+    lastDriverLocation: { type: 'Point', coordinates: [78.001, 30], updatedAt: new Date() },
+    cod: { enabled: true, percent: 25, advanceAmount: 1000, advanceOnlineAmount: 1000, advanceStatus: 'paid', remainingAmount: 3000 }, ...over,
+  });
+  const report = (r) => asDriver(driverApi.customerNoShowController, r.driverId, r.row);
+  for (const [over, message] of [
+    [{ arrivedAt: ago(10) }, /wait 20 more/],
+    [{ scheduledAt: new Date(Date.now() + 5 * 60000) }, /wait 35 more/],
+    [{ lastDriverLocation: { type: 'Point', coordinates: [78.1, 30], updatedAt: new Date() } }, /at the pickup/],
+    [{ lastDriverLocation: { type: 'Point', coordinates: [78, 30], updatedAt: ago(30) } }, /at the pickup/],
+    [{ serviceType: 'ride' }, /only for an outstation/],
+    [{ liveStatus: 'started', status: 'ongoing' }, /only for an outstation/],
+  ]) {
+    const r = await make(over);
+    const out = await report(r);
+    assert.equal(out.status, 409);
+    assert.match(out.body.message, message);
+    assert.equal((await M.Ride.findById(r.row._id)).cod.advanceStatus, 'paid');
+  }
+
+  const r = await make();
+  const results = await Promise.all([report(r), report(r)]);
+  assert.deepEqual(results.map((x) => x.status).sort(), [200, 409]);
+  const done = await M.Ride.findById(r.row._id);
+  assert.deepEqual([done.status, done.cod.advanceStatus, done.cancelReason], ['cancelled', 'forfeited', 'Customer did not come to the pickup']);
+  assert.equal(await credited(r.driverId), 900);
+
+  // The background sweep neither refunds it nor pays it again, even if the "paid" mark was lost.
+  const { sweepCodAdvanceRefunds } = await import('../src/modules/taxi/services/dispatchService.js');
+  await M.Ride.updateOne({ _id: r.row._id }, { $set: { 'cod.compensationPaidAt': null, cancelledAt: ago(5) } });
+  await sweepCodAdvanceRefunds();
+  assert.equal(await credited(r.driverId), 900);
+  await M.WalletTransaction.deleteMany({ driverId: r.driverId }); // as if the credit itself had failed
+  await M.Ride.updateOne({ _id: r.row._id }, { $set: { 'cod.compensationPaidAt': null } });
+  await Promise.all([sweepCodAdvanceRefunds(), sweepCodAdvanceRefunds()]);
+  assert.equal(await credited(r.driverId), 900);
+  assert.equal(await taxiWallet(r.userId), 0);
+});

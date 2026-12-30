@@ -10,6 +10,7 @@ import {
   createRidePaymentLinkController,
   getRideJob,
   giveBackRideController,
+  customerNoShowController,
   listAvailableRides,
   listCurrentRides,
   listScheduledRides,
@@ -43,6 +44,7 @@ taxiDeliveryRouter.post('/rides/:rideId/bid', ...riderOnly, submitBidController)
 taxiDeliveryRouter.patch('/rides/:rideId/give-back', ...riderOnly, giveBackRideController);
 taxiDeliveryRouter.patch('/rides/:rideId/reject', ...riderOnly, rejectRideController);
 taxiDeliveryRouter.patch('/rides/:rideId/reached-pickup', ...riderOnly, reachedPickupController);
+taxiDeliveryRouter.post('/rides/:rideId/no-show', ...riderOnly, customerNoShowController);
 taxiDeliveryRouter.post('/rides/:rideId/start', ...riderOnly, startRideController);
 taxiDeliveryRouter.patch('/rides/:rideId/reached-drop', ...riderOnly, reachedDropController);
 taxiDeliveryRouter.patch('/rides/:rideId/cash-collected', ...riderOnly, cashCollectedController);

@@ -33,6 +33,7 @@ import {
   updateRideLifecycle,
 } from '../services/rideService.js';
 import {
+  cancelRideAsNoShow,
   cancelScheduledRideByDriver,
   getSocketServer,
   markDriverRejectedFromDispatch,
@@ -46,7 +47,7 @@ import { resolveTransportDispatchConfig } from '../services/transportSettingsSer
 import { SOCKET_EVENTS } from '../socket/events.js';
 import { buildRideJob } from './rideJob.js';
 import { notifyOwnerSafely } from '../../../core/notifications/firebase.service.js';
-import { isEarningOnHold, rideAmountDue } from '../services/codAdvance.js';
+import { hasCod, isEarningOnHold, rideAmountDue } from '../services/codAdvance.js';
 import {
   getDriverSelfieCheckStatus,
   assertDriverSelfieNotRequired,
@@ -301,6 +302,23 @@ export const giveBackRideController = async (req, res) => {
   }
 };
 
+/** Outstation: the customer did not come to the pickup. Cancels the ride; the advance, less commission, is the driver's. */
+export const customerNoShowController = async (req, res) => {
+  try {
+    const partnerId = await resolveRider(req);
+    if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.rideId))) throw new ApiError(404, 'Ride not found');
+    const { ride, compensation } = await cancelRideAsNoShow({ rideId: req.params.rideId, driverId: partnerId });
+    return sendResponse(res, 200, `Ride cancelled. Rs ${compensation} is added to your wallet.`, {
+      rideId: String(ride._id),
+      status: ride.status,
+      compensation,
+    });
+  } catch (error) {
+    return fail(res, error, 'Failed to cancel the ride');
+  }
+};
+
 export const getRideJob = async (req, res) => {
   try {
     const partnerId = await resolveRider(req);
@@ -416,7 +434,15 @@ const transition = (nextStatus, message, { requireOtp = false } = {}) => async (
     }
     await broadcastRideProgress(current._id);
     if (nextStatus === RIDE_LIVE_STATUS.ARRIVING && current.liveStatus !== RIDE_LIVE_STATUS.ARRIVING) {
-      notifyCustomerArrived(current, 'the pickup point');
+      if (current.serviceType === 'intercity' && hasCod(current)) {
+        void notifyOwnerSafely({ ownerType: 'USER', ownerId: String(current.userId?._id || current.userId) }, {
+          title: 'Your driver is at the pickup',
+          body: 'Please come within 30 minutes. After that the driver can cancel, and the advance is not refunded.',
+          data: { type: 'ride_pickup_arrived', rideId: String(current._id) },
+        }).catch(() => {});
+      } else {
+        notifyCustomerArrived(current, 'the pickup point');
+      }
     }
     if (nextStatus === RIDE_LIVE_STATUS.COMPLETED) {
       void recordGigEarning({ partnerId, service: 'taxi', orderRef: String(current._id), at: current.scheduledAt || new Date() }); // gig extra, if booked

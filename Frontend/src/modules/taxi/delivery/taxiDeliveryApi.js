@@ -32,6 +32,9 @@ export const taxiDeliveryAPI = {
   confirmOrderId: (rideId, _confirmedOrderId, _location = {}, data = {}) =>
     apiClient.post(`${base(rideId)}/start`, { otp: data.otp }, opts),
 
+  /** Outstation: the customer did not come to the pickup (allowed after the waiting time). */
+  reportNoShow: (rideId) => apiClient.post(`${base(rideId)}/no-show`, {}, opts),
+
   confirmReachedDrop: (rideId) => apiClient.patch(`${base(rideId)}/reached-drop`, {}, opts),
 
   /** A ride has no drop-off code (the code is checked at pickup); kept so shared code can call it. */

@@ -251,7 +251,25 @@ Customer driver milne se pehle cancel kar sakta hai (advance wallet me wapas). D
 - Cash wali me `amountToCollect` lena hai. Online wali me `taxi.paymentPending` aur `taxi.amountDue` dekhiye. **Poora kiraya na maangiye, sirf baaki.**
 - Start (OTP), drop aur complete normal ride jaise hain. Baaki paisa aaye bina online ride complete nahi hoti (409 `PAYMENT_PENDING`).
 
-### 5. User app me baaki payment
+### 5. Customer pickup par na aaye (**naya**)
+
+Driver pickup par pahunchkar **30 minute** intezaar kare aur customer na aaye, to driver ride cancel kar sakta hai. Advance customer ko **wapas nahi** milta, commission kaat kar **driver ko** milta hai.
+
+30 minute driver ke pahunchne se ginte hain. Driver booking time se pehle pahunche to booking time se.
+
+**Driver app**
+
+- `order.taxi.noShowAvailableAt` (time ya `null`). `null` ho to button na dikhaiye. Time aane tak button band rakhiye aur timer dikhaiye.
+- `POST /delivery/rides/:rideId/no-show` (body khaali). Pehle confirm dialog lagaiye. Response me `compensation` = driver ko mila amount.
+- **409** aaye to `message` dikhaiye: abhi intezaar baaki hai, driver pickup se 500 m se door hai, ya location purani hai. Isliye pickup par khade rehte hue bhi location bhejte rahiye.
+
+**User app**
+
+- Booking se pehle saaf likhiye: "Driver ke pahunchne ke 30 minute me nahi aaye to advance wapas nahi milega."
+- Driver pahunchte hi push aata hai (`type: ride_pickup_arrived`). Screen par 30 minute ka timer dikhaiye.
+- Cancel hone par `rideCancelled` event aata hai aur `ride.cod.advanceStatus` `forfeited` hota hai. Ise "Advance not refunded" dikhaiye, "Refunded" nahi.
+
+### 6. User app me baaki payment
 
 Pay button aur `fare-payment` wali API upar jaisi hi hain, amount khud sirf baaki ka aata hai. Screen par dikhaiye: Total, Advance paid, Remaining (`ride.cod.advanceAmount`, `ride.cod.remainingAmount`).
 
@@ -279,4 +297,5 @@ Pay button aur `fare-payment` wali API upar jaisi hi hain, amount khud sirf baak
 15. Quote ka `fare` aur bani hui ride ka `fare` ek ho.
 16. 2 din baad ki booking 4 ghante baad bhi `searching` me rahe.
 17. Driver milne se pehle cancel: poora advance wallet me aaye.
-18. Advance pay karke app kill karein: ride list me ride dikhe, sirf ek.
+18. Driver pickup par 30 minute se pehle "Customer nahi aaya" dabaye: 409. 30 minute baad: ride cancel, advance driver ko (commission kaat kar).
+19. Advance pay karke app kill karein: ride list me ride dikhe, sirf ek.

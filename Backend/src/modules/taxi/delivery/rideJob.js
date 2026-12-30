@@ -1,6 +1,6 @@
 import { RIDE_LIVE_STATUS, RIDE_STATUS } from '../constants/index.js';
 import { estimateRideDriverEarnings } from '../driver/services/walletService.js';
-import { isEarningOnHold, isFareAwaitingPayment, serializeCod, rideAmountDue } from '../services/codAdvance.js';
+import { isEarningOnHold, isFareAwaitingPayment, noShowAvailableAt, serializeCod, rideAmountDue } from '../services/codAdvance.js';
 
 /**
  * A taxi ride, described the way the rider app describes any job.
@@ -165,6 +165,8 @@ export const buildRideJob = async (ride, { riderPosition = null, partnerId = nul
       /** Online trip the customer has not paid yet, and how much; the driver may still take it by QR or cash. */
       paymentPending: isFareAwaitingPayment(raw),
       amountDue: isFareAwaitingPayment(raw) ? amountToCollect : 0,
+      /** Outstation, waiting at the pickup: from this time the driver may report that the customer did not come. */
+      noShowAvailableAt: noShowAvailableAt(raw),
       /** Completed, but the earning is credited only when the customer pays. */
       earningOnHold: isEarningOnHold(raw),
       /** Cash trips: the driver has marked the cash as received. */

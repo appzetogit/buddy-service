@@ -59,3 +59,13 @@ export const serializeCod = (ride) => {
     collectedAt: c.collectedAt || null,
   };
 };
+
+/** How long a driver waits at an outstation pickup (from arrival, or the booked time if later) before a no-show. */
+export const NO_SHOW_WAIT_MS = 30 * 60 * 1000;
+
+/** When the driver may report that the customer did not come; null when this ride has no such option. */
+export const noShowAvailableAt = (ride) => {
+  if (ride?.serviceType !== 'intercity' || ride?.liveStatus !== 'arriving' || !ride?.arrivedAt || codAdvanceHeld(ride) <= 0) return null;
+  const from = Math.max(new Date(ride.arrivedAt).getTime(), ride.scheduledAt ? new Date(ride.scheduledAt).getTime() : 0);
+  return new Date(from + NO_SHOW_WAIT_MS);
+};

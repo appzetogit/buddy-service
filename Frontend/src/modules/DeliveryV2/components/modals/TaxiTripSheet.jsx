@@ -468,6 +468,7 @@ export const TaxiTripSheet = ({
   onReachedDrop,
   onComplete,
   onMinimize,
+  onNoShow,
 }) => {
   const [digits, setDigits] = useState(['', '', '', '']);
   const code = digits.join('');
@@ -533,6 +534,17 @@ export const TaxiTripSheet = ({
   const pickupAddress = order.restaurantAddress || taxi.pickupAddress;
   const dropAddress = order.customerAddress || taxi.dropAddress;
   const heading = `${formatKm(distanceToTarget)} km • ${eta || '--'} min`;
+
+  const reportNoShow = async () => {
+    if (!window.confirm('Customer did not come? The ride will be cancelled and you get the advance, less commission.')) return;
+    try {
+      const res = await taxiDeliveryAPI.reportNoShow(order._id);
+      toast.success(res?.data?.message || 'Ride cancelled');
+      onNoShow?.();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Could not cancel the ride');
+    }
+  };
 
   const startRide = async () => {
     if (code.length < 4) {
@@ -802,6 +814,11 @@ export const TaxiTripSheet = ({
           {starting ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
           {needsParcelPhoto ? 'Add the parcel photo first' : 'Start ride'}
         </button>
+        {taxi.noShowAvailableAt && (
+          <button type="button" onClick={reportNoShow} className="mt-3 w-full py-3 text-xs font-bold text-red-600 underline">
+            Customer did not come (after {new Date(taxi.noShowAvailableAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })})
+          </button>
+        )}
       </Shell>
     );
   }

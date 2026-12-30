@@ -1861,6 +1861,7 @@ export default function DeliveryHomeV2({ tab = 'feed' }) {
                     distanceToTarget={distanceToTarget}
                     eta={eta}
                     onReachedPickup={reachPickup}
+                    onNoShow={resetTrip}
                     onStartRide={async (otp) => {
                       try {
                         await pickUpOrder(null, { otp });

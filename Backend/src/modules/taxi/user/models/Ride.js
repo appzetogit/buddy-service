@@ -443,7 +443,8 @@ const rideSchema = new mongoose.Schema(
       advanceWalletAmount: { type: Number, default: 0 },
       advanceOnlineAmount: { type: Number, default: 0 },
       remainingAmount: { type: Number, default: 0 },
-      advanceStatus: { type: String, enum: ['none', 'paid', 'refunded'], default: 'none' },
+      advanceStatus: { type: String, enum: ['none', 'paid', 'refunded', 'forfeited'], default: 'none' }, // forfeited: customer did not come, it went to the driver
+      compensationPaidAt: { type: Date, default: null }, // forfeited advance credited to the driver
       refundedAmount: { type: Number, default: 0 },
       refundedAt: { type: Date, default: null },
       collectedAmount: { type: Number, default: 0 },

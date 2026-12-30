@@ -47,6 +47,7 @@ export const describeRidePayment = (ride = {}) => {
     const cod = serializeCod(ride);
     const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
     const refunded = cod.advanceStatus === 'refunded';
+    const forfeited = cod.advanceStatus === 'forfeited';
     const completed = ride.status === 'completed';
     const paidInApp = String(ride.driverPaymentCollection?.status || '').toLowerCase() === 'paid';
     const parts = [];
@@ -54,7 +55,9 @@ export const describeRidePayment = (ride = {}) => {
       const how = [cod.advanceWalletAmount > 0 ? `wallet ${inr(cod.advanceWalletAmount)}` : '', cod.advanceOnlineAmount > 0 ? `online ${inr(cod.advanceOnlineAmount)}` : ''].filter(Boolean).join(' + ');
       parts.push(refunded ? `Advance ${inr(cod.advanceAmount)} refunded to wallet` : `Advance ${inr(cod.advanceAmount)} paid (${how || 'prepaid'})`);
     }
-    if (!refunded) {
+    if (forfeited) {
+      parts.push('customer did not come: advance given to the driver, less commission');
+    } else if (!refunded) {
       parts.push(completed ? `${inr(cod.remainingAmount)} ${paidInApp ? 'paid in the app' : 'collected in cash'}` : `${inr(cod.remainingAmount)} to collect after the ride`);
     }
     return {

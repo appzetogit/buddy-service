@@ -16,7 +16,7 @@ import {
 } from '../constants/index.js';
 import { Delivery } from '../user/models/Delivery.js';
 import { getRideRoom, hasDriverAccepted, isReservation, resolveSetPriceForRide, serializeRideRealtime } from './rideService.js';
-import { hasCod, rideCashPortion } from './codAdvance.js';
+import { hasCod, noShowAvailableAt, rideCashPortion } from './codAdvance.js';
 import { SOCKET_EVENTS } from '../socket/events.js';
 import { resolveTransportDispatchConfig } from './transportSettingsService.js';
 import { sendPushNotificationToEntities } from './pushNotificationService.js';
@@ -1109,7 +1109,128 @@ export const settleRideAfterPayment = async (rideId) => {
   }
 };
 
+const NO_SHOW_MAX_DISTANCE_METERS = 500;
+const NO_SHOW_LOCATION_MAX_AGE_MS = 10 * 60 * 1000;
+
+/// The forfeited advance, less the commission on it, goes to the driver. Keyed by the ride, so a retry pays once.
+const payNoShowCompensation = async (ride) => {
+  const { earnings } = await estimateRideDriverEarnings({
+    ...ride,
+    fare: ride.cod.advanceAmount,
+    pricingSnapshot: { ...ride.pricingSnapshot, rider_platform_fee: 0 }, // the trip did not happen
+  });
+  const credit = await applyDriverWalletAdjustmentByReference({
+    driverId: ride.driverId,
+    amount: earnings,
+    rideId: ride._id,
+    description: `Customer did not come: advance for trip #${String(ride._id).slice(-6).toUpperCase()}`,
+    referenceKey: `no-show:${String(ride._id)}`,
+    metadata: { source: 'customer_no_show', advanceAmount: ride.cod.advanceAmount },
+  });
+  await Ride.updateOne({ _id: ride._id }, { $set: { 'cod.compensationPaidAt': new Date() } });
+  return { earnings, credit };
+};
+
+/// Outstation: the driver waited at the pickup and the customer did not come. The ride is cancelled and the advance
+/// is not refunded; it pays the driver for coming. Refused unless the driver is at the pickup and has waited long enough.
+export const cancelRideAsNoShow = async ({ rideId, driverId }) => {
+  const ride = await Ride.findOne({ _id: rideId, driverId }).lean();
+  if (!ride) throw new ApiError(404, 'Assigned ride not found');
+  const availableAt = noShowAvailableAt(ride);
+  if (!availableAt) {
+    throw new ApiError(409, 'This is only for an outstation ride with a paid advance, after you reach the pickup');
+  }
+  const waitMs = availableAt.getTime() - Date.now();
+  if (waitMs > 0) {
+    throw new ApiError(409, `Please wait ${Math.ceil(waitMs / 60000)} more minutes for the customer`);
+  }
+  if (ride.driverPaymentCollection?.paidAt) {
+    throw new ApiError(409, 'The customer has already paid the full fare. Please contact support.');
+  }
+  const at = ride.lastDriverLocation;
+  const distance = distanceBetweenCoordsMeters(at?.coordinates, ride.pickupLocation?.coordinates);
+  const fresh = at?.updatedAt && Date.now() - new Date(at.updatedAt).getTime() <= NO_SHOW_LOCATION_MAX_AGE_MS;
+  if (!fresh || distance === null || distance > NO_SHOW_MAX_DISTANCE_METERS) {
+    throw new ApiError(409, 'You must be at the pickup point with location turned on');
+  }
+
+  // One write decides it: a ride started or paid meanwhile is left alone, and the refund sweep skips 'forfeited'.
+  const cancelled = await Ride.findOneAndUpdate(
+    {
+      _id: rideId,
+      driverId,
+      liveStatus: RIDE_LIVE_STATUS.ARRIVING,
+      status: { $nin: [RIDE_STATUS.CANCELLED, RIDE_STATUS.COMPLETED] },
+      'cod.advanceStatus': 'paid',
+      'driverPaymentCollection.paidAt': null,
+    },
+    {
+      $set: {
+        status: RIDE_STATUS.CANCELLED,
+        liveStatus: RIDE_LIVE_STATUS.CANCELLED,
+        cancelledBy: 'driver',
+        cancelReason: 'Customer did not come to the pickup',
+        cancelledAt: new Date(),
+        'cod.advanceStatus': 'forfeited',
+      },
+    },
+    { returnDocument: 'after' },
+  ).lean();
+  if (!cancelled) throw new ApiError(409, 'This ride has changed. Please refresh.');
+
+  await Promise.all([
+    cancelled.deliveryId
+      ? Delivery.findByIdAndUpdate(cancelled.deliveryId, { status: cancelled.status, liveStatus: cancelled.liveStatus })
+      : null,
+    User.updateOne({ _id: cancelled.userId, currentRideId: cancelled._id }, { currentRideId: null }),
+    Driver.findByIdAndUpdate(driverId, { isOnRide: false }),
+  ]);
+
+  let earnings = 0;
+  try {
+    const paid = await payNoShowCompensation(cancelled);
+    earnings = paid.earnings;
+    if (paid.credit.walletResult?.transaction) {
+      emitToDriver(driverId, 'driver:wallet:updated', {
+        wallet: paid.credit.walletResult.wallet,
+        transaction: paid.credit.walletResult.transaction,
+      });
+    }
+  } catch (error) {
+    console.error('No-show compensation not paid yet for ride', String(rideId), error?.message || error); // the sweep retries
+  }
+
+  const reason = `You were not at the pickup, so the driver could not start the trip. The advance of Rs ${cancelled.cod.advanceAmount} is not refunded.`;
+  tellRiderRideCancelled(cancelled, reason, reason, reason);
+  emitToRoom(getRideRoom(cancelled._id), SOCKET_EVENTS.RIDE_STATUS_UPDATED, {
+    rideId: String(cancelled._id),
+    status: cancelled.status,
+    liveStatus: cancelled.liveStatus,
+    cancelReason: cancelled.cancelReason,
+  });
+  return { ride: cancelled, compensation: earnings };
+};
+
 const sweepHeldEarnings = async () => {
+  // No-shows whose compensation failed. Claimed one at a time: this sweep runs in every process at once.
+  const unpaidNoShow = {
+    status: RIDE_STATUS.CANCELLED,
+    'cod.advanceStatus': 'forfeited',
+    'cod.compensationPaidAt': null,
+    cancelledAt: { $lte: new Date(Date.now() - 2 * 60 * 1000) },
+  };
+  for (let i = 0; i < 50; i += 1) {
+    const ride = await Ride.findOneAndUpdate(unpaidNoShow, { $set: { 'cod.compensationPaidAt': new Date() } }, { returnDocument: 'after' }).lean();
+    if (!ride) break;
+    try {
+      await payNoShowCompensation(ride);
+    } catch (error) {
+      console.error('No-show compensation failed', String(ride._id), error?.message || error);
+      await Ride.updateOne({ _id: ride._id }, { $set: { 'cod.compensationPaidAt': null } });
+      break;
+    }
+  }
+
   const paid = await Ride.find({
     status: RIDE_STATUS.COMPLETED,
     earningHeldAt: { $ne: null },
