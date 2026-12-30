@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   OUTSTATION_AUTO_EXPIRE_HOURS,
   OUTSTATION_AUTO_EXPIRE_MS,
+  driverSearchExpiresAt,
   processRideCancellationRefund,
 } from '../src/modules/taxi/services/dispatchService.js';
 
@@ -45,3 +46,14 @@ test('refund skips already refunded ride', async () => {
   assert.equal(result.status, 'already_refunded');
 });
 
+
+test('how long a booking waits for a driver', () => {
+  const HOUR = 60 * 60 * 1000;
+  const createdAt = new Date('2027-01-01T06:00:00Z');
+  const waits = (pickupInHours) =>
+    (driverSearchExpiresAt({ createdAt, scheduledAt: pickupInHours && new Date(+createdAt + pickupInHours * HOUR) }) - createdAt) / HOUR;
+  assert.equal(waits(null), 3.5); // ride now
+  assert.equal(waits(5 * 24), 118); // 5 days ahead: until 2 hours before pickup
+  assert.equal(waits(4), 3.5); // close pickup keeps the old rule
+  assert.equal(waits(2), 1.5); // never later than 30 minutes before pickup
+});

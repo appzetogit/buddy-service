@@ -36,7 +36,8 @@ export const isEarningOnHold = (ride) => Boolean(ride?.earningHeldAt && !ride?.w
 
 /** Cash that actually changed hands with the driver on a settled ride. */
 export const rideCashPortion = (ride) => {
-  if (hasCod(ride)) return paidInApp(ride) ? 0 : rideAmountDue(ride);
+  // An outstation ride booked online has an advance too, but its rest is not collected in cash.
+  if (hasCod(ride)) return paidInApp(ride) || String(ride?.paymentMethod || '').toLowerCase() === 'online' ? 0 : rideAmountDue(ride);
   return String(ride?.paymentMethod || 'cash').toLowerCase() === 'cash' && !paidInApp(ride) ? round2(ride?.fare || 0) : 0;
 };
 

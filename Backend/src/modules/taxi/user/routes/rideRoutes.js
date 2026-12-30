@@ -25,6 +25,7 @@ import {
   listPopularPlaces,
   payRideCompletionWithWallet,
   payRideFareWithWallet,
+  getOutstationQuote,
   submitRideReview,
   updateRideBidCeiling,
   updateRideStatus,
@@ -37,6 +38,7 @@ import {
 export const rideRouter = Router();
 
 rideRouter.post('/', authenticate(['user']), rideCreationRateLimit, asyncHandler(createRide));
+rideRouter.post('/outstation-quote', authenticate(['user']), availableDriversRateLimit, asyncHandler(getOutstationQuote));
 // COD booking, step 2: verify the advance payment and book the ride.
 rideRouter.post('/cod-advance/verify', authenticate(['user']), asyncHandler(verifyCodAdvance));
 rideRouter.get('/', authenticate(['user', 'driver']), asyncHandler(listMyRides));

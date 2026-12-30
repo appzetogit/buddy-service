@@ -24,6 +24,18 @@ import { ApiError } from '../../../utils/ApiError.js';
 
 export const OUTSTATION_AUTO_EXPIRE_HOURS = 3.5;
 export const OUTSTATION_AUTO_EXPIRE_MS = OUTSTATION_AUTO_EXPIRE_HOURS * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const REANNOUNCE_EVERY_MS = 4 * HOUR_MS;
+
+/// Until when a booking waits for a driver. Ride now: 3.5 hours. Booked ahead: until 2 hours before pickup, so the
+/// customer still has time to arrange something else; a pickup too close for that keeps the 3.5 hours, ending
+/// 30 minutes before pickup at the latest.
+export const driverSearchExpiresAt = ({ createdAt, scheduledAt }) => {
+  const plain = new Date(createdAt).getTime() + OUTSTATION_AUTO_EXPIRE_MS;
+  const pickup = scheduledAt ? new Date(scheduledAt).getTime() : NaN;
+  if (!Number.isFinite(pickup)) return plain;
+  return Math.max(pickup - 2 * HOUR_MS, Math.min(plain, pickup - HOUR_MS / 2));
+};
 
 const activeDispatches = new Map();
 let ioInstance = null;
@@ -1273,7 +1285,7 @@ export const autoCancelExpiredOutstationRide = async (rideOrId) => {
     closeDriverRequestWindow(rideId, dispatchState.driverIds);
   }
 
-  tellRiderRideCancelled(ride, 'Outstation booking expired as no driver accepted within 3-4 hours.', 'No driver accepted your outstation booking, so it was cancelled.', 'No driver took your parcel, so it was cancelled.');
+  tellRiderRideCancelled(ride, 'Booking cancelled as no driver accepted it in time.', 'No driver accepted your outstation booking, so it was cancelled.', 'No driver took your parcel, so it was cancelled.');
 
   emitToRoom(getRideRoom(ride._id), 'rideRequestClosed', {
     rideId: String(ride._id),
@@ -1294,28 +1306,19 @@ export const autoCancelExpiredOutstationRide = async (rideOrId) => {
 
 export const sweepExpiredOutstationRides = async () => {
   try {
-    const cutoff = new Date(Date.now() - OUTSTATION_AUTO_EXPIRE_MS);
-    // A scheduled ride waits for a driver (gig or admin-assigned) until 15 minutes after its pickup time.
+    // A scheduled ride parked for the admin waits until 15 minutes after its pickup time (below).
     const leadPickupCutoff = new Date(Date.now() - 15 * 60 * 1000);
 
-    const expiredRides = await Ride.find({
+    const waiting = await Ride.find({
       status: RIDE_STATUS.SEARCHING,
       driverId: null,
-      $and: [
-        {
-          $or: [
-            { serviceType: { $in: ['outstation', 'intercity'] } },
-            { intercity: { $exists: true, $ne: null } },
-          ],
-        },
-        {
-          $or: [
-            { createdAt: { $lte: cutoff } },
-            { scheduledAt: { $lte: leadPickupCutoff, $ne: null } },
-          ],
-        },
+      'adminAssign.required': { $ne: true },
+      $or: [
+        { serviceType: { $in: ['outstation', 'intercity'] } },
+        { intercity: { $exists: true, $ne: null } },
       ],
-    }).select('_id userId fare paymentMethod collectedVia driverPaymentCollection createdAt scheduledAt');
+    }).select('_id createdAt scheduledAt').lean();
+    const expiredRides = waiting.filter((ride) => driverSearchExpiresAt(ride) <= Date.now());
 
     for (const ride of expiredRides) {
       await autoCancelExpiredOutstationRide(ride);
@@ -1964,7 +1967,7 @@ const dispatchAttempt = async (rideId, attemptIndex = 0) => {
         // FOR OUTSTATION: Do not cancel the ride after initial search waves!
         // Stop active ringing on driver phones, but leave the ride open in SEARCHING status
         // so drivers can accept it anytime from the Scheduled / Outstation rides tab.
-        // It will only auto-cancel after 3.5 - 4 hours if still unaccepted.
+        // It is only auto-cancelled at driverSearchExpiresAt if still unaccepted.
         const timer = setTimeout(() => {
           if (dispatchState.driverIds?.length) {
             closeDriverRequestWindow(rideId, dispatchState.driverIds);
@@ -1987,15 +1990,7 @@ const dispatchAttempt = async (rideId, attemptIndex = 0) => {
           timer,
         });
 
-        // Also schedule the 3.5 hour auto-cancellation timer
-        const autoCancelDelayMs = Math.min(
-          OUTSTATION_AUTO_EXPIRE_MS,
-          ride.scheduledAt ? Math.max(60000, new Date(ride.scheduledAt).getTime() - Date.now() - 30 * 60 * 1000) : OUTSTATION_AUTO_EXPIRE_MS,
-        );
-        setTimeout(() => {
-          autoCancelExpiredOutstationRide(rideId).catch(() => null);
-        }, autoCancelDelayMs);
-
+        // sweepExpiredOutstationRides cancels it when nobody takes it in time.
         return;
       }
 
@@ -2100,7 +2095,18 @@ export const restoreScheduledDispatches = async () => {
 
     // If an outstation ride already finished its initial waves, keep it announced in Scheduled Rides
     if (isOutstationRide && ride.dispatchTracking?.notifiedDriverIds?.length) {
-      announceScheduledRide(ride).catch(() => null);
+      // This loop runs every 30 seconds on every process: remind drivers once per REANNOUNCE_EVERY_MS, not each time.
+      const before = new Date(Date.now() - REANNOUNCE_EVERY_MS);
+      const due = await Ride.findOneAndUpdate(
+        {
+          _id: ride._id,
+          createdAt: { $lte: before },
+          $or: [{ 'dispatchTracking.lastAnnouncedAt': null }, { 'dispatchTracking.lastAnnouncedAt': { $lte: before } }],
+        },
+        { $set: { 'dispatchTracking.lastAnnouncedAt': new Date() } },
+        { returnDocument: 'after' },
+      );
+      if (due) announceScheduledRide(due).catch(() => null);
       continue;
     }
 

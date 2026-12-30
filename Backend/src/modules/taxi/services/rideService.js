@@ -26,7 +26,7 @@ import { getTipSettings } from './appSettingsService.js';
 import { getBidRideSettings } from './transportSettingsService.js';
 import { resolveBiddingPolicy } from './biddingPolicyService.js';
 import { resolveRideRoute } from './routeService.js';
-import { computeOutstationFare } from './outstationFareService.js';
+import { computeOutstationFare, isRoundTripType } from './outstationFareService.js';
 import { driverRideFilter, driverTakesRide } from '../shared/driverRideFilters.js';
 import { applyRideMembership, creditRideMembership } from './rideMembership.js';
 import { hasCod, isFareAwaitingPayment, serializeCod, rideAmountDue } from './codAdvance.js';
@@ -941,7 +941,8 @@ const buildRideCodFields = (cod, fare) => {
   if (!cod) return {};
   const advance = Math.min(Math.max(0, Number(cod.advanceAmount) || 0), Math.max(0, Number(fare) || 0));
   return {
-    paymentMethod: 'cash',
+    // 'online' only for an outstation ride whose rest is paid online as well.
+    paymentMethod: cod.paymentMethod === 'online' ? 'online' : 'cash',
     cod: {
       enabled: true,
       percent: Number(cod.percent) || 0,
@@ -953,6 +954,50 @@ const buildRideCodFields = (cod, fare) => {
       advanceRef: { orderId: cod.razorpayOrderId || '', paymentId: cod.razorpayPaymentId || '' },
     },
   };
+};
+
+export const isOutstationService = (serviceType) => normalizeServiceType(serviceType) === 'intercity';
+
+/**
+ * The fare an outstation booking will get (same tariff, route and formula as createRideRecord), before anything
+ * is booked: the advance is a share of it. `fare` is null when the tariff has no outstation price.
+ */
+export const quoteOutstationRide = async (body = {}) => {
+  const pickupCoords = normalizePoint(body.pickup, 'pickup');
+  const dropCoords = normalizePoint(body.drop, 'drop');
+  const intercity = body.intercity || {};
+  const travelDate = normalizeScheduledAt(body.scheduledAt) || normalizeScheduledAt(intercity.travelDate) || new Date();
+  const returnDate = normalizeScheduledAt(intercity.returnDate || intercity.returnAt);
+  if (isRoundTripType(intercity.tripType)) {
+    // The trip is billed per day, so without a return date the driver would wait for free.
+    if (!returnDate) throw new ApiError(400, 'Choose the return date for a round trip', { code: 'RETURN_DATE_REQUIRED' });
+    const day = (date) => new Date(date.getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    if (day(returnDate) < day(travelDate)) {
+      throw new ApiError(400, 'The return date cannot be before the travel date', { code: 'RETURN_DATE_INVALID' });
+    }
+  }
+
+  const zone = body.zone_id && body.service_location_id ? null : await resolveZoneForPickup(pickupCoords);
+  const [{ pricingRule }, route] = await Promise.all([
+    getAllowedRidePaymentMethodsForPricing({
+      zoneId: body.zone_id || zone?.zoneId || null,
+      serviceLocationId: body.service_location_id || zone?.serviceLocationId || null,
+      transportType: normalizeRideTransportType(body.transport_type),
+      vehicleTypeId: normalizeVehicleTypeIds(body.vehicleTypeIds, body.vehicleTypeId)[0] || null,
+    }),
+    resolveRideRoute({ pickupCoords, dropCoords }),
+  ]);
+  const distanceMeters = route?.distanceMeters || Number(body.estimatedDistanceMeters)
+    || Math.round(haversineFallbackMeters(pickupCoords, dropCoords) * 1.3);
+  const pricing = computeOutstationFare({
+    setPrice: pricingRule,
+    distanceMeters,
+    durationMinutes: route?.durationMinutes || Number(body.estimatedDurationMinutes) || Math.round((distanceMeters / 1000) * 2.4),
+    tripType: intercity.tripType,
+    travelDate,
+    returnDate,
+  });
+  return { fare: pricing ? Math.round(pricing.total + Math.max(0, Number(body.platformFee) || 0)) : null, pricing };
 };
 
 export const createRideRecord = async ({
@@ -1121,7 +1166,7 @@ export const createRideRecord = async ({
         distanceMeters: routedDistanceMeters,
         durationMinutes: routedDurationMinutes,
         tripType: intercity?.tripType,
-        travelDate: intercity?.travelDate || normalizedScheduledAt || null,
+        travelDate: normalizedScheduledAt || intercity?.travelDate || null,
         returnDate: intercity?.returnDate || intercity?.returnAt || null,
       })
     : null;

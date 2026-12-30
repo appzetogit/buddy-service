@@ -37,14 +37,15 @@ const istDayNumber = (value) => {
 
 /// Days a round trip is billed for: inclusive calendar days, at least 1.
 export const outstationTripDays = (travelDate, returnDate) => {
-  const start = istDayNumber(travelDate || Date.now());
-  const end = istDayNumber(returnDate);
-  if (start === null || end === null) return 1;
+  // The travel date may be display text ("Ride Now"): then the trip starts today.
+  const start = (travelDate ? istDayNumber(travelDate) : null) ?? istDayNumber(Date.now());
+  const end = returnDate ? istDayNumber(returnDate) : null;
+  if (end === null) return 1;
   return Math.max(1, end - start + 1);
 };
 
 export const isRoundTripType = (tripType) =>
-  ['round_trip', 'round', 'roundtrip', 'two_way'].includes(String(tripType || '').trim().toLowerCase());
+  ['round_trip', 'round', 'roundtrip', 'two_way'].includes(String(tripType || '').trim().toLowerCase().replace(/[\s-]+/g, '_'));
 
 /// Whether this tariff can price outstation trips at all.
 export const tariffSupportsOutstation = (setPrice) =>

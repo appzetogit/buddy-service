@@ -142,9 +142,10 @@ const IntercityVehicle = () => {
   );
   const [scheduledAt, setScheduledAt] = useState(
     initialRideMode === 'schedule' && location.state?.scheduledAt
-      ? String(location.state.scheduledAt).slice(0, 16)
+      ? formatDateTimeInputValue(new Date(location.state.scheduledAt))
       : getTomorrowLocalDateTime()
   );
+  const [returnDate, setReturnDate] = useState('');
   const [passengers, setPassengers] = useState(1);
   const [selectedVehicleId, setSelectedVehicleId] = useState('');
   const [scheduleError, setScheduleError] = useState('');
@@ -237,6 +238,8 @@ const IntercityVehicle = () => {
     inputRef.current?.click();
   };
 
+  const tripStartDate = rideMode === 'schedule' ? String(scheduledAt).slice(0, 10) : minTravelDate;
+
   const handleContinue = () => {
     if (!selectedVehicle) return;
 
@@ -273,6 +276,11 @@ const IntercityVehicle = () => {
       }
     }
 
+    if (tripType === 'Round Trip' && (!returnDate || returnDate < tripStartDate)) {
+      setScheduleError('Choose the return date. It cannot be before the travel date.');
+      return;
+    }
+
     setScheduleError('');
 
     navigate(`${routePrefix}/intercity/details`, {
@@ -280,6 +288,7 @@ const IntercityVehicle = () => {
         fromCity,
         toCity,
         tripType,
+        returnDate: tripType === 'Round Trip' ? returnDate : '',
         rideMode,
         date: getDisplayDate(rideMode, travelDate),
         travelDate,
@@ -392,6 +401,26 @@ const IntercityVehicle = () => {
               Schedule
             </button>
           </div>
+
+          {tripType === 'Round Trip' ? (
+            <div className="mt-4">
+              <label htmlFor="outstation-return-date" className="mb-2 block text-sm font-medium text-slate-700">Return date</label>
+              <input
+                id="outstation-return-date"
+                type="date"
+                min={tripStartDate}
+                value={returnDate}
+                onChange={(event) => {
+                  setReturnDate(event.target.value);
+                  setScheduleError('');
+                }}
+                className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none focus:border-blue-500"
+              />
+              {rideMode !== 'schedule' && scheduleError ? (
+                <p className="mt-2 text-sm font-medium text-rose-500">{scheduleError}</p>
+              ) : null}
+            </div>
+          ) : null}
 
           {rideMode === 'schedule' ? (
             <div className="mt-4">

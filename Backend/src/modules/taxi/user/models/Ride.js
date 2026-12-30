@@ -42,6 +42,10 @@ const rideSchema = new mongoose.Schema(
         type: Date,
         default: null,
       },
+      lastAnnouncedAt: {
+        type: Date,
+        default: null,
+      },
     },
     vehicleIconType: {
       type: String,

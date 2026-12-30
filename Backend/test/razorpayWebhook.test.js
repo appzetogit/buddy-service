@@ -85,7 +85,13 @@ before(async () => {
     const [, kind, id] = path.match(/(orders|payments)\/([^/?]+)$/) || [];
     return (kind === 'orders' ? rzOrders : rzPayments).get(id);
   };
-  globalThis.fetch = async (url) => {
+  globalThis.fetch = async (url, options = {}) => {
+    if (options.method === 'POST' && String(url).endsWith('/v1/orders')) {
+      const body = JSON.parse(options.body);
+      const order = { id: ids().orderId, amount: body.amount, currency: 'INR', notes: body.notes };
+      rzOrders.set(order.id, order);
+      return { ok: true, status: 200, json: async () => order };
+    }
     const hit = lookup(String(url));
     return { ok: Boolean(hit), status: hit ? 200 : 400, json: async () => hit || { error: { description: 'id does not exist' } } };
   };
@@ -420,4 +426,60 @@ test('it completes once paid: online, on the QR, from the wallet, or in cash', {
   await asDriver(driverApi.cashCollectedController, cash.driverId, cash.row);
   await finish(cash.row, cash.driverId);
   assert.equal(await credited(cash.driverId), -10);
+});
+
+test('outstation booked online: 25% advance books it, the rest is needed to complete, driver earns once', { skip }, async () => {
+  const { Vehicle } = await import('../src/modules/taxi/admin/models/Vehicle.js');
+  const { SetPrice } = await import('../src/modules/taxi/admin/models/SetPrice.js');
+  const { User } = await import('../src/modules/taxi/user/models/User.js');
+  const vehicleId = oid();
+  await Vehicle.collection.insertOne({ _id: vehicleId, name: 'Cab', active: true, status: 1 });
+  await SetPrice.collection.insertOne({
+    vehicle_type: vehicleId, transport_type: 'both', active: 1, status: 'active', payment_type: ['cash', 'online'], enable_outstation_ride: true,
+    outstation_base_price: 240, outstation_price_per_distance: 10, outstation_min_km_per_day: 250, outstation_driver_allowance_per_day: 300,
+    admin_commission_type_from_driver: 1, admin_commission_from_driver: 10,
+  });
+  const userId = oid();
+  await User.collection.insertOne({ _id: userId, name: 'U', phone: '9000000009', isActive: true, addresses: [] });
+  const call = async (handler, body) => {
+    const out = {};
+    const res = { status(code) { out.status = code; return res; }, json(b) { out.body = b; return res; } };
+    await handler({ auth: { sub: String(userId), role: 'user' }, params: {}, body }, res);
+    return out.body.data;
+  };
+  const soon = (days) => new Date(Date.now() + days * 86400000).toISOString();
+  const booking = {
+    pickup: [75.85, 22.71], drop: [76.4, 22.9], fare: 1, paymentMethod: 'online', serviceType: 'intercity', transport_type: 'intercity',
+    vehicleTypeId: String(vehicleId), scheduledAt: soon(5), intercity: { tripType: 'Round Trip', returnDate: soon(6) },
+  };
+  await assert.rejects(call(riderApi.createRide, { ...booking, intercity: { tripType: 'Round Trip' } }), /return date/);
+
+  const quote = await call(riderApi.getOutstationQuote, booking);
+  assert.equal(quote.fare, 240 + 500 * 10 + 600); // 2 days x 250 km, not the client's Rs 1
+  const { updateCashLimits } = await import('../src/modules/food/delivery/services/riderCash.service.js');
+  const { updateCodSettings } = await import('../src/modules/common/cod/cod.service.js');
+  await updateCodSettings({ taxi: { enabled: true, advancePercent: 10 } });
+  assert.equal((await call(riderApi.getOutstationQuote, booking)).cashAllowed, true);
+  await updateCashLimits({ deliveryCashLimit: 1000, deliveryWithdrawalLimit: 100 });
+  assert.equal((await call(riderApi.getOutstationQuote, booking)).cashAllowed, false);
+  await assert.rejects(call(riderApi.createRide, { ...booking, paymentMethod: 'cash' }), /choose online payment/);
+  const pending = await call(riderApi.createRide, booking);
+  assert.deepEqual([pending.requiresPayment, pending.percent, pending.advanceAmount, pending.fare], [true, 25, 1460, 5840]);
+  assert.equal(await M.Ride.countDocuments({ userId }), 0);
+
+  const p = { orderId: pending.razorpay.orderId, paymentId: ids().paymentId, amount: 1460 };
+  rzPayments.set(p.paymentId, { id: p.paymentId, order_id: p.orderId, status: 'captured', amount: 146000 });
+  assert.equal(await captured(p), 200);
+  assert.equal(await captured(p), 200);
+  const [row, ...more] = await M.Ride.find({ userId });
+  assert.equal(more.length, 0);
+  assert.deepEqual([row.fare, row.paymentMethod, row.cod.advanceAmount, row.cod.advanceStatus], [5840, 'online', 1460, 'paid']);
+
+  const driverId = oid();
+  await M.Driver.collection.insertOne({ _id: driverId, name: 'D', phone: '9000000002', wallet: { balance: 0 } });
+  await M.Ride.updateOne({ _id: row._id }, { $set: { driverId, status: 'ongoing', liveStatus: 'arrived' } });
+  await assert.rejects(finish(row, driverId), /₹4380/);
+  await payFare({ userId, row, amount: 4380 });
+  await finish(row, driverId);
+  assert.equal(await credited(driverId), 5256); // 5840 - 10%
 });

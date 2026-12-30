@@ -10,6 +10,8 @@ import { RIDE_LIVE_STATUS, RIDE_STATUS } from '../../constants/index.js';
 import {
   acceptRideBidAssignment,
   createRideRecord,
+  isOutstationService,
+  quoteOutstationRide,
   ensureRideParticipantAccess,
   getAllowedRidePaymentMethodsForPricing,
   resolveZoneForPickup,
@@ -46,8 +48,9 @@ import { assertNotLocked, recordFailure, clearFailures } from '../../../../utils
 import { UserWallet } from '../models/UserWallet.js';
 import { User } from '../models/User.js';
 import { CodCheckout } from '../models/CodCheckout.js';
+import { getCashLimits } from '../../../food/delivery/services/riderCash.service.js';
 import { createDeliveryRecord, getDeliveryQuote as quoteDelivery } from '../services/deliveryService.js';
-import { assertCodAllowed } from '../../../common/cod/cod.service.js';
+import { assertCodAllowed, getPaymentOptions } from '../../../common/cod/cod.service.js';
 import { hasCod, rideAmountDue } from '../../services/codAdvance.js';
 import { waitWhileFinalizing } from '../../../food/orders/services/order-checkout.service.js';
 
@@ -421,7 +424,8 @@ export const createRide = async (req, res) => {
   }
 
   // Cash rides (and legacy 'cod' payload) follow the admin-configured Taxi Cash / advance flow.
-  if (['cod', 'cash'].includes(String(paymentMethod || '').trim().toLowerCase())) {
+  // Outstation always pays an advance first, cash and online alike.
+  if (['cod', 'cash'].includes(String(paymentMethod || '').trim().toLowerCase()) || isOutstationService(serviceType)) {
     return createCodRide(req, res);
   }
 
@@ -488,6 +492,9 @@ export const createRide = async (req, res) => {
 const COD_ADVANCE_SOURCE = 'ride_cod_advance';
 const RIDE_COMPLETION_SOURCE = 'ride_completion';
 const COD_CHECKOUT_TTL_MS = 30 * 60 * 1000;
+
+/// How the rest is paid: 'online' / 'wallet' in the app, anything else in cash.
+const paysRestInApp = (body) => !['', 'cod', 'cash'].includes(String(body?.paymentMethod || '').trim().toLowerCase());
 
 /// Creates the ride for a booking request and starts the driver search. Shared by the normal COD paths.
 const placeRide = async (userId, body, cod) => {
@@ -585,6 +592,7 @@ const finalizeCodBooking = async (checkout, paid = {}) => {
       advanceOnlineAmount: checkout.onlineAmount,
       razorpayOrderId: paid.orderId || '',
       razorpayPaymentId: paid.paymentId || '',
+      paymentMethod: checkout.kind === 'ride' && paysRestInApp(checkout.payload) ? 'online' : 'cash',
     };
     if (checkout.kind === 'delivery') {
       const delivery = await placeDelivery(userId, checkout.payload, cod);
@@ -614,7 +622,29 @@ const createCodRide = async (req, res) => {
   if (!(body.vehicleTypeId || (Array.isArray(body.vehicleTypeIds) && body.vehicleTypeIds[0]))) {
     throw new ApiError(400, 'vehicleTypeId is required');
   }
-  return startCodBooking(req, res, { kind: 'ride', quotedFare: roundMoney(body.fare) });
+  const outstation = isOutstationService(body.serviceType);
+  const quote = outstation ? await quoteOutstationRide(body) : null;
+  return startCodBooking(req, res, { kind: 'ride', quotedFare: quote?.fare ?? roundMoney(body.fare), outstation });
+};
+
+/// Drivers cannot accept a ride whose cash is above their cash limit, so such a booking would never find one.
+const cashFitsDriverLimit = async (cashDue) => {
+  const { deliveryCashLimit: limit } = await getCashLimits();
+  return !(limit > 0) || cashDue <= limit;
+};
+
+/// Outstation fare, breakdown and advance for the booking screen. Takes the same body as the booking; books nothing.
+export const getOutstationQuote = async (req, res) => {
+  const quote = await quoteOutstationRide(req.body || {});
+  // No outstation price on this tariff: the booking keeps the package fare the app shows.
+  const fare = quote.fare ?? roundMoney(req.body?.fare);
+  if (!(fare > 0)) {
+    throw new ApiError(404, 'Outstation is not available for this vehicle here');
+  }
+  const options = await getPaymentOptions('taxi', fare, { outstation: true });
+  const { split } = options.online;
+  const cashAllowed = options.cod.enabled && await cashFitsDriverLimit(split.remainingAmount);
+  res.json({ success: true, data: { fare, pricing: quote.pricing, ...split, cashAllowed } });
 };
 
 /// Parcel: COD books the same way; the advance is worked out from the server's own parcel price.
@@ -624,7 +654,7 @@ export const createCodDelivery = async (req, res) => {
   return startCodBooking(req, res, { kind: 'delivery', quotedFare: roundMoney(quote?.total) });
 };
 
-const startCodBooking = async (req, res, { kind, quotedFare }) => {
+const startCodBooking = async (req, res, { kind, quotedFare, outstation = false }) => {
   const userId = req.auth.sub;
   const body = req.body || {};
   if (!(quotedFare > 0)) {
@@ -636,11 +666,14 @@ const startCodBooking = async (req, res, { kind, quotedFare }) => {
   }
   let allowed;
   try {
-    allowed = await assertCodAllowed('taxi', { total: quotedFare, user });
+    allowed = await assertCodAllowed('taxi', { total: quotedFare, user, outstation, online: outstation && paysRestInApp(body) });
   } catch (error) {
     throw new ApiError(400, error.message);
   }
   const { split } = allowed;
+  if (outstation && !paysRestInApp(body) && !(await cashFitsDriverLimit(split.remainingAmount))) {
+    throw new ApiError(400, 'Cash is not available for this fare. Please choose online payment.', { code: 'CASH_LIMIT' });
+  }
 
   // No advance asked: nothing to pay first.
   if (split.advanceAmount <= 0) {
@@ -653,7 +686,8 @@ const startCodBooking = async (req, res, { kind, quotedFare }) => {
   // never leave the gateway less than Rs 1).
   const useWallet = body.useWallet;
   const optedOut = useWallet === false || useWallet === 'false' || useWallet === 0 || useWallet === '0';
-  const asked = useWallet === true || useWallet === 'true' || useWallet === 1 || useWallet === '1';
+  const asked = useWallet === true || useWallet === 'true' || useWallet === 1 || useWallet === '1'
+    || String(body.paymentMethod || '').trim().toLowerCase() === 'wallet';
   let walletAmount = 0;
   // The COD advance is paid online unless the customer explicitly asks for the wallet (useWallet: true).
   if (asked && !optedOut) {

@@ -18,11 +18,11 @@ codAdminRouter.put('/', wrap(async (req) => ({ settings: await updateCodSettings
 
 /**
  * Mounted at /v1/common/payment-options (public). `GET ?service=food|quickCommerce|taxi&total=250`
- * tells an app which payment options to show and, with `total`, the exact COD advance / remaining split.
+ * (taxi: add `outstation=true` for an outstation ride) tells an app which payment options to show and, with `total`, the exact COD advance / remaining split.
  */
 export const codPublicRouter = express.Router();
 codPublicRouter.get('/', wrap(async (req) => {
   const service = String(req.query.service || '');
   if (!COD_SERVICES.includes(service)) throw new ValidationError('service must be food, quickCommerce or taxi');
-  return getPaymentOptions(service, req.query.total);
+  return getPaymentOptions(service, req.query.total, { outstation: service === 'taxi' && req.query.outstation === 'true' });
 }));

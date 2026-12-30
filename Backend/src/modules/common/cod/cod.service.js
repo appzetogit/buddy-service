@@ -23,6 +23,14 @@ import { ValidationError } from '../../../core/auth/errors.js';
 export const COD_SERVICES = ['food', 'quickCommerce', 'taxi'];
 export const COD_SERVICE_LABEL = { food: 'Food', quickCommerce: 'Marketplace', taxi: 'Taxi' };
 
+/**
+ * Outstation (taxi intercity) rides pay at least this share when booking, cash and online alike.
+ * shortcut: fixed here; make it an admin setting when it has to differ per zone or vehicle.
+ */
+export const OUTSTATION_ADVANCE_PERCENT = 25;
+const advancePercentOf = (cfg, outstation) =>
+  outstation ? Math.max(cfg.advancePercent, OUTSTATION_ADVANCE_PERCENT) : cfg.advancePercent;
+
 const DEFAULT_SERVICE = { enabled: false, advancePercent: 20 };
 const CACHE_MS = 30 * 1000;
 let cache = null;
@@ -94,17 +102,19 @@ export function computeCodSplit(total, advancePercent) {
 }
 
 /** What the apps need before checkout: which payment options exist and, if COD is on, the exact split for `total`. */
-export async function getPaymentOptions(service, total = null) {
-  const cfg = await getServiceCod(service);
+export async function getPaymentOptions(service, total = null, { outstation = false } = {}) {
+  const settings = await getServiceCod(service);
+  const cfg = { ...settings, advancePercent: advancePercentOf(settings, outstation) };
   const out = {
     service,
-    online: { enabled: true },
+    online: { enabled: true, ...(outstation ? { advancePercent: cfg.advancePercent } : {}) },
     wallet: { enabled: true },
     cod: { enabled: cfg.enabled, advancePercent: cfg.advancePercent },
   };
   if (cfg.enabled && Number.isFinite(Number(total)) && Number(total) > 0) {
     out.cod.split = computeCodSplit(total, cfg.advancePercent);
   }
+  if (outstation && Number(total) > 0) out.online.split = computeCodSplit(total, cfg.advancePercent);
   return out;
 }
 
@@ -115,8 +125,11 @@ export async function getPaymentOptions(service, total = null) {
 export const isUserCodAllowed = (user) => !(user && user.isCodAllowed === false);
 
 /** Throws a clear message when COD cannot be used. Returns the service config and split when it can. */
-export async function assertCodAllowed(service, { total, user = null } = {}) {
-  const cfg = await getServiceCod(service);
+export async function assertCodAllowed(service, { total, user = null, outstation = false, online = false } = {}) {
+  const settings = await getServiceCod(service);
+  const cfg = { ...settings, advancePercent: advancePercentOf(settings, outstation) };
+  // The rest is paid online too: no cash is involved, so the COD switches do not apply.
+  if (online) return { ...cfg, split: computeCodSplit(total, cfg.advancePercent) };
   if (!cfg.enabled) throw new ValidationError('Cash on Delivery is not available right now. Please pay online or with wallet.');
   if (user && !isUserCodAllowed(user)) throw new ValidationError('Cash on Delivery is not available for this account.');
   return { ...cfg, split: computeCodSplit(total, cfg.advancePercent) };

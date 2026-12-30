@@ -76,6 +76,7 @@ const IntercityDetails = () => {
   const [isFetchingDrivers, setIsFetchingDrivers] = useState(false);
   const [driverFetchError, setDriverFetchError] = useState('');
   const [isProceeding, setIsProceeding] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('Online');
   const serviceLocationId = useMemo(
     () => state.serviceLocationId || state.selectedPackages?.[0]?.serviceLocationId || '',
     [state.serviceLocationId, state.selectedPackages]
@@ -218,7 +219,7 @@ const IntercityDetails = () => {
       vehicleTypeId: vehicle.vehicleTypeId || '',
       vehicleIconType: vehicle.iconType || vehicle.name || 'car',
       vehicleIconUrl: vehicle.vehicleIconUrl || vehicle.icon || '',
-      paymentMethod: 'Cash',
+      paymentMethod,
       serviceType: 'intercity',
       transport_type: 'intercity',
       bookingMode: vehicle.supportsBidding ? 'bidding' : (state.bookingMode || 'normal'),
@@ -232,6 +233,7 @@ const IntercityDetails = () => {
         toCity,
         tripType: state.tripType || 'One Way',
         travelDate: state.date || 'Ride Now',
+        returnDate: state.returnDate || '',
         passengers: state.passengers || 1,
         distance: Number(state.distance || 0),
         vehicleName: vehicle.name || vehicle.id || 'Intercity Cab',
@@ -240,6 +242,39 @@ const IntercityDetails = () => {
       },
       driverAvailability: availabilitySnapshot,
     };
+
+    // The fare for the exact route, and the advance to pay now: shown before anything is booked.
+    try {
+      setIsProceeding(true);
+      setDriverFetchError('');
+      const quote = unwrapApiPayload(await api.post('/rides/outstation-quote', {
+        pickup: nextPickupCoords,
+        drop: nextDropCoords,
+        fare: Number(state.fare || 0),
+        vehicleTypeId: vehicle.vehicleTypeId || '',
+        service_location_id: serviceLocationId,
+        transport_type: 'intercity',
+        scheduledAt: state.scheduledAt || null,
+        intercity: nextState.intercity,
+      }));
+      if (paymentMethod === 'Cash' && !quote.cashAllowed) {
+        setPaymentMethod('Online');
+        setDriverFetchError(`Cash is not available for this fare (Rs ${quote.fare}). Online is selected now, please continue again.`);
+        return;
+      }
+      nextState.fare = quote.fare;
+      nextState.baseFare = quote.fare;
+      nextState.userMaxBidFare = Math.max(Number(nextState.userMaxBidFare) || 0, quote.fare);
+      const accepted = window.confirm(
+        `Total fare: Rs ${quote.fare}\nPay now (${quote.percent}% advance): Rs ${quote.advanceAmount}\nRest ${paymentMethod === 'Cash' ? 'in cash' : 'online'} before the ride ends: Rs ${quote.remainingAmount}\n\nContinue?`,
+      );
+      if (!accepted) return;
+    } catch (error) {
+      setDriverFetchError(error?.message || 'Could not get the fare for this trip.');
+      return;
+    } finally {
+      setIsProceeding(false);
+    }
 
     if (state.rideMode === 'schedule' && state.scheduledAt) {
       navigate(`${routePrefix}/intercity/confirm`, {
@@ -923,6 +958,22 @@ const IntercityDetails = () => {
             {driverFetchError}
           </div>
         ) : null}
+        <div className="mb-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Pay the rest by">
+          {['Online', 'Cash'].map((method) => (
+            <button
+              key={method}
+              type="button"
+              role="radio"
+              aria-checked={paymentMethod === method}
+              onClick={() => setPaymentMethod(method)}
+              className={`h-11 rounded-2xl border text-[13px] font-black ${
+                paymentMethod === method ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-500'
+              }`}
+            >
+              {method}
+            </button>
+          ))}
+        </div>
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={handleContinue}
