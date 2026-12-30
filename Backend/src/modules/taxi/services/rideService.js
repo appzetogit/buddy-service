@@ -29,7 +29,7 @@ import { resolveRideRoute } from './routeService.js';
 import { computeOutstationFare } from './outstationFareService.js';
 import { driverRideFilter, driverTakesRide } from '../shared/driverRideFilters.js';
 import { applyRideMembership, creditRideMembership } from './rideMembership.js';
-import { hasCod, serializeCod, rideAmountDue } from './codAdvance.js';
+import { hasCod, isFareAwaitingPayment, serializeCod, rideAmountDue } from './codAdvance.js';
 
 export const hasDriverAccepted = (ride) =>
   Boolean(ride?.driverId) || [RIDE_STATUS.ACCEPTED, RIDE_STATUS.ONGOING].includes(ride?.status);
@@ -2182,6 +2182,13 @@ export const updateRideLifecycle = async ({ rideId, driverId, nextStatus, paymen
     ride.paymentMethod = 'cash';
   } else if (paymentMethod !== undefined && paymentMethod !== null && String(paymentMethod).trim()) {
     ride.paymentMethod = normalizeRidePaymentMethod(paymentMethod);
+  }
+
+  // Nothing is saved yet: an online ride stays open until it is paid in the app, on the QR, or in cash.
+  if (nextStatus === RIDE_LIVE_STATUS.COMPLETED && isFareAwaitingPayment(ride)) {
+    const error = new ApiError(409, `Customer has not paid ₹${rideAmountDue(ride)} yet. Take the payment first: show the QR or collect cash.`);
+    error.code = 'PAYMENT_PENDING';
+    throw error;
   }
 
   if (nextStatus === RIDE_LIVE_STATUS.COMPLETED) {

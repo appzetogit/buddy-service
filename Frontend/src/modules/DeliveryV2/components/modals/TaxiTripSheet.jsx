@@ -490,6 +490,25 @@ export const TaxiTripSheet = ({
     }
   }, [order?._id, order?.taxi?.parcel]);
 
+  // Waiting for the customer's online payment at the drop: the trip can be completed as soon as it arrives.
+  const awaitingPayment = status === 'REACHED_DROP' && Boolean(order?.taxi?.paymentPending) && !paidOnlineOverride && !cashCollectedOverride;
+  useEffect(() => {
+    if (!awaitingPayment) return undefined;
+    const timer = setInterval(async () => {
+      try {
+        const res = await taxiDeliveryAPI.getOrderDetails(order._id);
+        const fresh = res?.data?.data?.order || res?.data?.data;
+        if (fresh?.paymentStatus === 'paid') {
+          setPaidOnlineOverride(true);
+          toast.success('Customer has paid online');
+        }
+      } catch {
+        // silent poll
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [awaitingPayment, order?._id]);
+
   if (!order) return null;
 
   const taxi = order.taxi || {};
@@ -497,7 +516,7 @@ export const TaxiTripSheet = ({
   const isPaidOnline = paidOnlineOverride
     || String(order.paymentStatus || '').toLowerCase() === 'paid';
   const isCashCollected = cashCollectedOverride || Boolean(taxi.cashCollected);
-  // Online trip the customer has not paid: the earning waits, so offer QR / cash as well.
+  // Online trip the customer has not paid: it cannot be completed until they pay, by QR / cash as well.
   const isOnlineUnpaid = !isPaidOnline && !isCashCollected && Boolean(taxi.paymentPending);
   const isCash = !isPaidOnline && String(order.paymentMethod || taxi.paymentMethod || '').toLowerCase() === 'cash';
   const fare = Number(taxi.fare ?? order.pricing?.total ?? 0);
@@ -835,7 +854,7 @@ export const TaxiTripSheet = ({
           {isPaidOnline
             ? 'Paid online — nothing to collect'
             : isOnlineUnpaid
-              ? 'Customer has not paid online yet. Your earning is added after payment'
+              ? 'Customer has not paid online yet. Show the QR or take cash to complete'
             : isCashCollected
               ? 'Already collected — nothing to collect'
               : (hasCod ? 'COD trip' : 'Cash trip')} · You earn {money(earning)}
@@ -874,9 +893,9 @@ export const TaxiTripSheet = ({
 
       <ActionSlider
         key="taxi-complete"
-        label={needsHandoverPhoto ? 'Add the parcel photo first' : 'Slide: Complete ride'}
+        label={needsHandoverPhoto ? 'Add the parcel photo first' : isOnlineUnpaid ? 'Take the payment first' : 'Slide: Complete ride'}
         successLabel="Ride completed ✓"
-        disabled={needsHandoverPhoto}
+        disabled={needsHandoverPhoto || isOnlineUnpaid}
         onConfirm={() => onComplete({ collectedVia: isCash ? collectedVia : undefined })}
         color="bg-green-600"
       />

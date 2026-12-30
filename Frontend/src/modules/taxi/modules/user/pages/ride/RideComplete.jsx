@@ -96,6 +96,7 @@ const RideComplete = () => {
   const [paymentCollection, setPaymentCollection] = useState(() => state.driverPaymentCollection || null);
   // Cash on delivery with an advance: the advance was paid up front, only the rest is still owed.
   const [cod, setCod] = useState(() => state.cod || null);
+  const [cashTaken, setCashTaken] = useState(false);
   const [rideLiveStatus, setRideLiveStatus] = useState(() => String(state.liveStatus || state.status || '').toLowerCase());
   const [tipSettings, setTipSettings] = useState({
     enable_tips: '1',
@@ -138,6 +139,9 @@ const RideComplete = () => {
   const onlinePart = Math.max(payableNow - walletPart, 0);
   const walletOnly = canUseWallet && useWallet && walletBalance >= payableNow;
   const isRideFinalized = ['completed', 'delivered'].includes(rideLiveStatus) || Boolean(state.feedback?.submittedAt);
+  // An online ride is completed only after it is paid, so the fare is paid here, before rating and tip.
+  const mustPayFareNow = !isRideFinalized && !cashTaken && selectedPaymentMethod !== 'cash' && fareDueNow > 0;
+  const farePaidFromWallet = walletBalance >= fareDueNow && (selectedPaymentMethod === 'wallet' || useWallet);
   const tipsEnabled = String(tipSettings.enable_tips || '1') === '1';
   const minimumTipAmount = Number(tipSettings.min_tip_amount || 0);
   const availableTipOptions = useMemo(() => {
@@ -188,6 +192,7 @@ const RideComplete = () => {
         if (active) {
           setPaymentCollection(payload?.driverPaymentCollection || null);
           setCod(payload?.cod || null);
+          setCashTaken(Boolean(payload?.cashCollectedAt) || String(payload?.paymentMethod || '').toLowerCase() === 'cash');
           setRideLiveStatus(nextLiveStatus);
         }
 
@@ -305,6 +310,76 @@ const RideComplete = () => {
     });
   };
 
+  /** Opens Razorpay for an order and, once paid, posts the proof to `verifyPath`. */
+  const openCheckout = (order, verifyPath, extra = {}) => {
+    let userInfo = {};
+    try {
+      userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+    } catch {
+      userInfo = {};
+    }
+
+    return new Promise((resolve, reject) => {
+      const rzp = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency || 'INR',
+        name: appName,
+        description: `Ride payment for ${driver.name || 'driver'}`,
+        order_id: order.orderId,
+        prefill: {
+          name: userInfo?.name || '',
+          email: userInfo?.email || '',
+          contact: userInfo?.phone ? `+91${userInfo.phone}` : '',
+        },
+        modal: {
+          ondismiss: () => reject(new Error('Ride payment was cancelled')),
+        },
+        handler: async (paymentResponse) => {
+          try {
+            const verifyResponse = await api.post(verifyPath, { ...paymentResponse, ...extra });
+            resolve(verifyResponse);
+          } catch (verifyError) {
+            reject(new Error(verifyError?.message || 'Ride payment verification failed'));
+          }
+        },
+        theme: {
+          color: '#0f172a',
+        },
+      });
+
+      rzp.on('payment.failed', (event) => {
+        reject(new Error(event?.error?.description || event?.error?.reason || 'Ride payment failed'));
+      });
+
+      rzp.open();
+    });
+  };
+
+  const payFareNow = async () => {
+    try {
+      setIsSubmitting(true);
+      setError('');
+      let response;
+      if (farePaidFromWallet) {
+        response = await api.post(`/rides/${rideId}/fare-payment/wallet`, {});
+      } else {
+        if (selectedPaymentMethod === 'wallet') throw new Error('Wallet balance is too low. Add money, or pay the driver by QR or cash.');
+        if (!(await loadRazorpayScript())) throw new Error('Razorpay SDK failed to load');
+        const orderResponse = await api.post(`/rides/${rideId}/fare-payment/razorpay/order`, { useWallet: walletBalance > 0 && useWallet });
+        const order = orderResponse?.data || orderResponse || {};
+        if (!order.keyId || !order.orderId) throw new Error('Unable to start ride payment');
+        response = await openCheckout(order, `/rides/${rideId}/fare-payment/razorpay/verify`);
+      }
+      const payload = response?.data?.data || response?.data || response;
+      if (payload?.driverPaymentCollection) setPaymentCollection(payload.driverPaymentCollection);
+    } catch (payError) {
+      setError(payError?.message || 'Payment could not be completed.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const submitFeedback = async () => {
     if (!rideId) {
       navigate(routeHome, { replace: true });
@@ -360,52 +435,10 @@ const RideComplete = () => {
           throw new Error('Unable to start ride payment');
         }
 
-        let userInfo = {};
-        try {
-          userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-        } catch {
-          userInfo = {};
-        }
-
-        response = await new Promise((resolve, reject) => {
-          const rzp = new window.Razorpay({
-            key: order.keyId,
-            amount: order.amount,
-            currency: order.currency || 'INR',
-            name: appName,
-            description: `Ride payment for ${driver.name || 'driver'}`,
-            order_id: order.orderId,
-            prefill: {
-              name: userInfo?.name || '',
-              email: userInfo?.email || '',
-              contact: userInfo?.phone ? `+91${userInfo.phone}` : '',
-            },
-            modal: {
-              ondismiss: () => reject(new Error('Ride payment was cancelled')),
-            },
-            handler: async (paymentResponse) => {
-              try {
-                const verifyResponse = await api.post(`/rides/${rideId}/complete-payment/razorpay/verify`, {
-                  ...paymentResponse,
-                  rating,
-                  comment,
-                  tipAmount: selectedTip || 0,
-                });
-                resolve(verifyResponse);
-              } catch (verifyError) {
-                reject(new Error(verifyError?.message || 'Ride payment verification failed'));
-              }
-            },
-            theme: {
-              color: '#0f172a',
-            },
-          });
-
-          rzp.on('payment.failed', (event) => {
-            reject(new Error(event?.error?.description || event?.error?.reason || 'Ride payment failed'));
-          });
-
-          rzp.open();
+        response = await openCheckout(order, `/rides/${rideId}/complete-payment/razorpay/verify`, {
+          rating,
+          comment,
+          tipAmount: selectedTip || 0,
         });
       } else if (Number(payableNow || 0) > 0 && (selectedPaymentMethod === 'wallet' || walletOnly)) {
         response = await api.post(`/rides/${rideId}/complete-payment/wallet`, {
@@ -502,7 +535,9 @@ const RideComplete = () => {
           <div className="rounded-[18px] border border-green-100 bg-green-50/90 px-4 py-3 text-center shadow-[0_8px_20px_rgba(29, 227, 102,0.08)]">
             <p className="text-[10px] font-black uppercase tracking-[0.18em] text-green-700">Finalizing trip</p>
             <p className="mt-1 text-[12px] font-bold text-green-900">
-              The driver has marked destination arrival. This page will unlock rating and payment as soon as the trip is finalized.
+              {mustPayFareNow
+                ? 'You have arrived. Please pay the fare so the driver can complete the trip.'
+                : 'The driver has marked destination arrival. This page will unlock rating as soon as the trip is finalized.'}
             </p>
           </div>
         ) : null}
@@ -710,11 +745,13 @@ const RideComplete = () => {
 
           <button
             type="button"
-            onClick={submitFeedback}
-            disabled={isSubmitting || isSubmitted || !isRideFinalized}
+            onClick={mustPayFareNow ? payFareNow : submitFeedback}
+            disabled={isSubmitting || isSubmitted || (!isRideFinalized && !mustPayFareNow)}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-[16px] bg-slate-900 py-3.5 text-[14px] font-black text-white shadow-[0_12px_24px_rgba(15,23,42,0.18)] disabled:opacity-60"
           >
-            {isSubmitting
+            {mustPayFareNow
+              ? (isSubmitting ? 'Processing payment...' : `Pay Rs ${fareDueNow.toFixed(2)}${farePaidFromWallet ? ' from wallet' : ''}`)
+              : isSubmitting
               ? 'Saving your feedback...'
               : isSubmitted
                 ? 'Feedback already saved'

@@ -21,6 +21,8 @@ let db;
 let handleRazorpayWebhook;
 let updateRideLifecycle;
 let driverApi;
+let riderApi;
+let settleCompletedRideWallet;
 let M = {};
 
 const oid = () => new mongoose.Types.ObjectId();
@@ -97,6 +99,8 @@ before(async () => {
   mongoose = (await import('mongoose')).default;
   ({ handleRazorpayWebhook } = await import('../src/core/payments/controllers/razorpayWebhook.controller.js'));
   ({ updateRideLifecycle } = await import('../src/modules/taxi/services/rideService.js'));
+  ({ settleCompletedRideWallet } = await import('../src/modules/taxi/driver/services/walletService.js'));
+  riderApi = await import('../src/modules/taxi/user/controllers/rideController.js');
   driverApi = await import('../src/modules/taxi/delivery/taxiDelivery.controller.js');
   const load = async (path, name) => { M[name] = (await import(`../src/${path}`))[name]; };
   await load('modules/food/orders/models/foodCheckoutSession.model.js', 'FoodCheckoutSession');
@@ -280,14 +284,14 @@ test('taxi driver QR: payment_link.paid marks the ride paid', { skip }, async ()
   assert.deepEqual([paid.status, paid.providerPaymentId], ['paid', 'pay_link']);
 });
 
-/* ---- online ride completed before it is paid: the driver's earning waits for the payment ---- */
+/* ---- online rides: paid before completion; a ride already completed unpaid keeps the earning on hold ---- */
 
 const credited = async (driverId) =>
   Math.round((await M.WalletTransaction.find({ driverId }).lean()).reduce((sum, t) => sum + t.amount, 0) * 100) / 100;
 const finish = (row, driverId, extra = {}) => updateRideLifecycle({ rideId: row._id, driverId, nextStatus: 'completed', ...extra });
 const unpaidRide = async (over = {}) => {
-  const r = await ride({ paymentMethod: 'online', status: 'ongoing', liveStatus: 'arrived', ...over });
-  await finish(r.row, r.driverId);
+  const r = await ride({ paymentMethod: 'online', status: 'completed', liveStatus: 'completed', completedAt: new Date(), ...over });
+  await settleCompletedRideWallet({ rideId: r.row._id });
   return { ...r, done: await M.Ride.findById(r.row._id) };
 };
 const payFare = async ({ userId, row, amount = 100 }) => {
@@ -296,6 +300,11 @@ const payFare = async ({ userId, row, amount = 100 }) => {
   await Promise.all([captured(p), captured(p)]);
   assert.equal(await captured(p), 200);
 };
+const payFromWallet = async ({ userId, row }) => {
+  const res = { status: () => res, json: () => res };
+  await riderApi.payRideFareWithWallet({ auth: { sub: String(userId) }, params: { rideId: String(row._id) }, body: {} }, res);
+};
+const atDrop = (over = {}) => ride({ paymentMethod: 'online', status: 'ongoing', liveStatus: 'arrived', ...over });
 const asDriver = async (handler, driverId, row) => {
   const out = {};
   const res = { status(code) { out.status = code; return res; }, json(body) { out.body = body; return res; } };
@@ -373,4 +382,42 @@ test('COD ride whose rest was not paid online yet: advance and rest reach the dr
   const qr = await unpaidRide({ cod, driverPaymentCollection: { provider: 'razorpay', providerId: 'plink_3', status: 'issued', amount: 90 } });
   await deliver('payment_link.paid', { payment_link: { entity: { id: 'plink_3', status: 'paid' } }, payment: { entity: { id: 'pay_link3' } } });
   assert.equal(await credited(qr.driverId), qr.done.driverEarnings);
+});
+
+test('an unpaid online ride cannot be completed, and nothing changes', { skip }, async () => {
+  const r = await atDrop();
+  const out = await asDriver(driverApi.completeRideController, r.driverId, r.row);
+  assert.deepEqual([out.status, out.body.code], [409, 'PAYMENT_PENDING']);
+  assert.match(out.body.message, /₹100/);
+  const same = await M.Ride.findById(r.row._id);
+  assert.deepEqual([same.status, same.liveStatus, same.completedAt], ['ongoing', 'arrived', null]);
+
+  const cod = await atDrop({ cod: { enabled: true, percent: 10, advanceAmount: 10, advanceStatus: 'paid', remainingAmount: 90 } });
+  await assert.rejects(finish(cod.row, cod.driverId), /₹90/);
+});
+
+test('it completes once paid: online, on the QR, from the wallet, or in cash', { skip }, async () => {
+  const online = await atDrop();
+  await payFare(online);
+
+  const qr = await atDrop({ driverPaymentCollection: { provider: 'razorpay', providerId: 'plink_4', status: 'issued', amount: 100 } });
+  await deliver('payment_link.paid', { payment_link: { entity: { id: 'plink_4', status: 'paid' } }, payment: { entity: { id: 'pay_link4' } } });
+
+  const wallet = await atDrop();
+  await assert.rejects(payFromWallet(wallet), /Insufficient wallet balance/);
+  await M.UserWallet.updateOne({ userId: wallet.userId }, { $set: { balance: 130 } });
+  await payFromWallet(wallet);
+  await assert.rejects(payFromWallet(wallet), /already paid/);
+  assert.equal(await taxiWallet(wallet.userId), 30);
+
+  for (const r of [online, qr, wallet]) {
+    const out = await asDriver(driverApi.completeRideController, r.driverId, r.row);
+    assert.equal(out.status, 200, JSON.stringify(out.body));
+    assert.equal(await credited(r.driverId), 90);
+  }
+
+  const cash = await atDrop();
+  await asDriver(driverApi.cashCollectedController, cash.driverId, cash.row);
+  await finish(cash.row, cash.driverId);
+  assert.equal(await credited(cash.driverId), -10);
 });

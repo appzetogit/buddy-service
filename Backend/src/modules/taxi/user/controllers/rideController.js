@@ -341,6 +341,7 @@ const debitSplitWallet = async ({ userId, walletAmount, onlineAmount, rideId, pa
     session,
   });
   if (result.status === 'insufficient_funds') {
+    if (!onlineAmount) throw new ApiError(400, 'Insufficient wallet balance');
     const error = new ApiError(409, 'Your wallet balance changed. The online payment was added to your wallet; please pay again.');
     error.refundOnline = onlineAmount;
     throw error;
@@ -1311,10 +1312,8 @@ const loadRideForFarePayment = async (rideId, userId, session = null) => {
   return ride;
 };
 
-export const createRazorpayRideFareOrder = async (req, res) => {
-  const rideId = String(req.params.rideId || '').trim();
-  const ride = await loadRideForFarePayment(rideId, req.auth.sub);
-
+/** What is left to pay for this ride, or a clear refusal when nothing is. */
+const payableFareOf = (ride) => {
   if (isDriverCollectionPaid(ride)) {
     throw new ApiError(409, 'This fare is already paid');
   }
@@ -1328,7 +1327,129 @@ export const createRazorpayRideFareOrder = async (req, res) => {
   if (fare <= 0) {
     throw new ApiError(400, 'No fare to pay for this ride');
   }
+  return fare;
+};
 
+/**
+ * The fare is paid (gateway and / or wallet): debit the wallet part, mark the ride paid, credit the driver and
+ * tell them - all once, whoever reports it first.
+ */
+const settleRideFare = async ({ ride, userId, provider, orderId = '', paymentId, walletAmount, onlineAmount }) => {
+  const rideId = String(ride._id);
+  const paidAmount = roundMoney(onlineAmount + walletAmount);
+
+  if (isDriverCollectionPaid(ride)) {
+    throw new ApiError(409, 'This fare was already paid');
+  }
+
+  const session = await mongoose.startSession();
+  let walletResult = null;
+  let driverId = null;
+  try {
+    session.startTransaction();
+
+    await debitSplitWallet({ userId, walletAmount, onlineAmount, rideId, paymentId, session });
+
+    // Marking the fare paid and crediting the driver happen together, and
+    // only once: a second verify finds the fare already paid and stops.
+    const updated = await Ride.findOneAndUpdate(
+      {
+        _id: rideId,
+        userId,
+        'driverPaymentCollection.paidAt': null,
+        'driverPaymentCollection.status': { $nin: [...PAYMENT_PAID_STATUSES] },
+        // The driver took cash while the checkout was open: refuse, so the money goes back to the rider.
+        cashCollectedAt: null,
+      },
+      {
+        $set: {
+          collectedVia: 'online',
+          paymentMethod: 'online',
+          driverPaymentCollection: {
+            provider,
+            providerId: paymentId,
+            providerOrderId: orderId,
+            providerPaymentId: paymentId,
+            providerMode: provider === 'wallet' ? 'wallet_internal' : 'razorpay_order',
+            source: RIDER_FARE_ONLINE_SOURCE,
+            status: 'paid',
+            amount: paidAmount,
+            walletAmount,
+            onlineAmount,
+            currency: 'INR',
+            linkUrl: '',
+            paidAt: new Date(),
+            updatedAt: new Date(),
+          },
+        },
+      },
+      { returnDocument: 'after', session },
+    );
+    if (!updated) {
+      throw new ApiError(409, 'This fare was already paid');
+    }
+    driverId = updated.driverId;
+
+    // An online ride settled before earnings were held already paid the driver; the fare is not credited again.
+    const alreadyEarned = Boolean(ride.walletSettledAt) && ride.paymentMethod === 'online' && !hasCod(ride);
+    walletResult = alreadyEarned ? null : await applyDriverWalletAdjustment({
+      driverId,
+      rideId: updated._id,
+      amount: paidAmount,
+      type: 'adjustment',
+      description: 'Ride fare paid online by rider',
+      metadata: {
+        source: RIDER_FARE_ONLINE_SOURCE,
+        rideId,
+        userId: String(userId),
+        provider,
+        providerOrderId: orderId,
+        providerPaymentId: paymentId,
+      },
+      session,
+    });
+
+    await session.commitTransaction();
+  } catch (error) {
+    await session.abortTransaction();
+    if (error.refundOnline) {
+      await refundOnlinePartToWallet({ userId, amount: error.refundOnline, rideId, paymentId });
+    } else if (await isRideSettledBy(rideId, paymentId)) {
+      return;
+    }
+    throw error;
+  } finally {
+    session.endSession();
+  }
+
+  await settleRideAfterPayment(rideId);
+
+  // Tell the driver at once, so they do not also take cash.
+  emitToDriver(driverId, 'ride:payment:received', {
+    rideId,
+    amount: paidAmount,
+    method: 'online',
+    message: `Rider paid Rs ${paidAmount.toFixed(0)} in the app. Do not collect cash.`,
+  });
+  if (walletResult?.transaction) {
+    emitToDriver(driverId, 'driver:wallet:updated', {
+      wallet: walletResult.wallet,
+      transaction: walletResult.transaction,
+      notification: {
+        id: `ride-fare-${paymentId}`,
+        title: 'Rider paid online',
+        body: `Rs ${paidAmount.toFixed(0)} added to your wallet. Do not collect cash for this ride.`,
+        sentAt: new Date().toISOString(),
+      },
+    });
+  }
+};
+
+export const createRazorpayRideFareOrder = async (req, res) => {
+  const rideId = String(req.params.rideId || '').trim();
+  const ride = await loadRideForFarePayment(rideId, req.auth.sub);
+
+  const fare = payableFareOf(ride);
   const walletAmount = await resolveWalletSplit(req.auth.sub, fare, req.body?.useWallet);
   const onlineAmount = roundMoney(fare - walletAmount);
 
@@ -1416,115 +1537,21 @@ export const verifyRazorpayRideFare = async (req, res) => {
   }
   // Total settled = gateway part + the wallet part carried on the order.
   const walletAmount = walletPartOfOrder(order);
-  const paidAmount = roundMoney(onlineAmount + walletAmount);
 
-  if (isDriverCollectionPaid(ride)) {
-    throw new ApiError(409, 'This fare was already paid');
-  }
-
-  const session = await mongoose.startSession();
-  let walletResult = null;
-  let driverId = null;
-  try {
-    session.startTransaction();
-
-    await debitSplitWallet({ userId: req.auth.sub, walletAmount, onlineAmount, rideId, paymentId, session });
-
-    // Marking the fare paid and crediting the driver happen together, and
-    // only once: a second verify finds the fare already paid and stops.
-    const updated = await Ride.findOneAndUpdate(
-      {
-        _id: rideId,
-        userId: req.auth.sub,
-        'driverPaymentCollection.paidAt': null,
-        'driverPaymentCollection.status': { $nin: [...PAYMENT_PAID_STATUSES] },
-        // The driver took cash while the checkout was open: refuse, so the money goes back to the rider.
-        cashCollectedAt: null,
-      },
-      {
-        $set: {
-          collectedVia: 'online',
-          paymentMethod: 'online',
-          driverPaymentCollection: {
-            provider: 'razorpay',
-            providerId: paymentId,
-            providerOrderId: orderId,
-            providerPaymentId: paymentId,
-            providerMode: 'razorpay_order',
-            source: RIDER_FARE_ONLINE_SOURCE,
-            status: 'paid',
-            amount: paidAmount,
-            walletAmount,
-            onlineAmount,
-            currency: order.currency || 'INR',
-            linkUrl: '',
-            paidAt: new Date(),
-            updatedAt: new Date(),
-          },
-        },
-      },
-      { returnDocument: 'after', session },
-    );
-    if (!updated) {
-      throw new ApiError(409, 'This fare was already paid');
-    }
-    driverId = updated.driverId;
-
-    // An online ride settled before earnings were held already paid the driver; the fare is not credited again.
-    const alreadyEarned = Boolean(ride.walletSettledAt) && ride.paymentMethod === 'online' && !hasCod(ride);
-    walletResult = alreadyEarned ? null : await applyDriverWalletAdjustment({
-      driverId,
-      rideId: updated._id,
-      amount: paidAmount,
-      type: 'adjustment',
-      description: 'Ride fare paid online by rider',
-      metadata: {
-        source: RIDER_FARE_ONLINE_SOURCE,
-        rideId,
-        userId: String(req.auth.sub),
-        provider: 'razorpay',
-        providerOrderId: orderId,
-        providerPaymentId: paymentId,
-      },
-      session,
-    });
-
-    await session.commitTransaction();
-  } catch (error) {
-    await session.abortTransaction();
-    if (error.refundOnline) {
-      await refundOnlinePartToWallet({ userId: req.auth.sub, amount: error.refundOnline, rideId, paymentId });
-    } else if (await isRideSettledBy(rideId, paymentId)) {
-      return res.json({ success: true, data: await getRideDetails(rideId) });
-    }
-    throw error;
-  } finally {
-    session.endSession();
-  }
-
-  await settleRideAfterPayment(rideId);
-
-  // Tell the driver at once, so they do not also take cash.
-  emitToDriver(driverId, 'ride:payment:received', {
-    rideId,
-    amount: paidAmount,
-    method: 'online',
-    message: `Rider paid Rs ${paidAmount.toFixed(0)} online. Do not collect cash.`,
-  });
-  if (walletResult?.transaction) {
-    emitToDriver(driverId, 'driver:wallet:updated', {
-      wallet: walletResult.wallet,
-      transaction: walletResult.transaction,
-      notification: {
-        id: `ride-fare-${paymentId}`,
-        title: 'Rider paid online',
-        body: `Rs ${paidAmount.toFixed(0)} added to your wallet. Do not collect cash for this ride.`,
-        sentAt: new Date().toISOString(),
-      },
-    });
-  }
-
+  await settleRideFare({ ride, userId: req.auth.sub, provider: 'razorpay', orderId, paymentId, walletAmount, onlineAmount });
   res.json({ success: true, data: await getRideDetails(rideId) });
+};
+
+/** The same fare paid fully from the Buddy Wallet, also before the ride is completed. */
+export const payRideFareWithWallet = async (req, res) => {
+  const rideId = String(req.params.rideId || '').trim();
+  const ride = await loadRideForFarePayment(rideId, req.auth.sub);
+  const fare = payableFareOf(ride);
+  await ensureUserWallet(req.auth.sub);
+  await settleRideFare({
+    ride, userId: req.auth.sub, provider: 'wallet', paymentId: `wallet_${crypto.randomUUID()}`, walletAmount: fare, onlineAmount: 0,
+  });
+  res.status(201).json({ success: true, data: await getRideDetails(rideId) });
 };
 
 export const createRazorpayRideTipOrder = async (req, res) => {
