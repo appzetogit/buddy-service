@@ -164,7 +164,7 @@ export const syncDriverTodaySummaryDocument = async (driver, { now = new Date() 
   return nextSummary;
 };
 
-export const incrementDriverTodaySummaryForCompletedRide = async ({ driverId, completedAt, driverEarnings, distanceMeters }) => {
+export const incrementDriverTodaySummaryForCompletedRide = async ({ driverId, completedAt, driverEarnings, distanceMeters, rides = 1 }) => {
   if (!driverId) {
     return;
   }
@@ -180,7 +180,7 @@ export const incrementDriverTodaySummaryForCompletedRide = async ({ driverId, co
   const syncedSummary = buildDriverTodaySummaryFromDocument(driver, { now });
   const nextSummary = {
     ...syncedSummary,
-    rides: normalizeNumber(syncedSummary.rides) + 1,
+    rides: normalizeNumber(syncedSummary.rides) + rides,
     earnings: normalizeNumber(syncedSummary.earnings) + normalizeNumber(driverEarnings),
     distanceMeters: normalizeNumber(syncedSummary.distanceMeters) + normalizeNumber(distanceMeters),
     dateKey: todayKey,

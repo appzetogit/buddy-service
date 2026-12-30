@@ -24,6 +24,16 @@ export const rideAmountDue = (ride) => {
 
 const paidInApp = (ride) => String(ride?.driverPaymentCollection?.status || '').toLowerCase() === 'paid';
 
+/** An online ride nobody has paid yet: the platform holds no money for it, so the driver cannot be credited. */
+export const isFareAwaitingPayment = (ride) =>
+  String(ride?.paymentMethod || '').toLowerCase() === 'online'
+  && !ride?.driverPaymentCollection?.paidAt
+  && !['paid', 'captured', 'completed', 'refunded'].includes(String(ride?.driverPaymentCollection?.status || '').toLowerCase())
+  && rideAmountDue(ride) > 0;
+
+/** Completed, but the driver's earning is waiting for the customer's payment. */
+export const isEarningOnHold = (ride) => Boolean(ride?.earningHeldAt && !ride?.walletSettledAt);
+
 /** Cash that actually changed hands with the driver on a settled ride. */
 export const rideCashPortion = (ride) => {
   if (hasCod(ride)) return paidInApp(ride) ? 0 : rideAmountDue(ride);

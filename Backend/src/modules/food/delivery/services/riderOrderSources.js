@@ -52,7 +52,14 @@ const TAXI_AS_ORDER = {
       },
     },
     'deliveryState.deliveredAt': '$completedAt',
-    riderEarning: { $ifNull: ['$driverEarnings', 0] },
+    // An earning on hold (online ride not paid yet) is not earned money.
+    riderEarning: {
+      $cond: [
+        { $and: [{ $gt: ['$earningHeldAt', null] }, { $not: [{ $gt: ['$walletSettledAt', null] }] }] },
+        0,
+        { $ifNull: ['$driverEarnings', 0] },
+      ],
+    },
     amountToCollect: {
       $cond: [
         {

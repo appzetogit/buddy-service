@@ -2213,7 +2213,8 @@ export const updateRideLifecycle = async ({ rideId, driverId, nextStatus, paymen
     await incrementDriverTodaySummaryForCompletedRide({
       driverId,
       completedAt: settledRide?.completedAt || ride.completedAt,
-      driverEarnings: settledRide?.driverEarnings,
+      // On hold until the customer pays; settleRideAfterPayment adds it then.
+      driverEarnings: walletUpdate?.onHold ? 0 : settledRide?.driverEarnings,
       distanceMeters: settledRide?.estimatedDistanceMeters,
     });
 

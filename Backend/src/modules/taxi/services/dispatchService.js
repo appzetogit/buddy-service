@@ -7,7 +7,8 @@ import { UserWallet } from '../user/models/UserWallet.js';
 import { Driver } from '../driver/models/Driver.js';
 import { Vehicle } from '../admin/models/Vehicle.js';
 import { WalletTransaction } from '../driver/models/WalletTransaction.js';
-import { applyDriverWalletAdjustment, estimateRideDriverEarnings } from '../driver/services/walletService.js';
+import { applyDriverWalletAdjustment, estimateRideDriverEarnings, settleCompletedRideWallet } from '../driver/services/walletService.js';
+import { incrementDriverTodaySummaryForCompletedRide } from '../driver/services/driverTodaySummaryService.js';
 import { matchDrivers } from './matchingService.js';
 import {
   RIDE_LIVE_STATUS,
@@ -1066,10 +1067,51 @@ export const refundCodAdvanceExcess = async (rideOrId) => {
   return { refunded: true, amount: excess };
 };
 
+/// The fare of a completed ride has just been paid (app, driver QR or cash): release the driver's held earning.
+/// Does nothing for a ride that is still running or already settled. Never throws - the payment is already
+/// recorded, and the sweep below tries again.
+export const settleRideAfterPayment = async (rideId) => {
+  try {
+    if (!(await Ride.exists({ _id: rideId, status: RIDE_STATUS.COMPLETED, earningHeldAt: { $ne: null }, walletSettledAt: null }))) {
+      return null;
+    }
+    const settled = await settleCompletedRideWallet({ rideId });
+    if (!settled || settled.onHold) return null;
+
+    const { ride, wallet, transaction } = settled;
+    await incrementDriverTodaySummaryForCompletedRide({ driverId: ride.driverId, driverEarnings: ride.driverEarnings, rides: 0 });
+    emitToDriver(ride.driverId, 'driver:wallet:updated', {
+      wallet,
+      transaction,
+      notification: {
+        id: `ride-earning-${String(ride._id)}`,
+        title: 'Ride payment received',
+        body: `Your earning of Rs ${Number(ride.driverEarnings || 0).toFixed(2)} for trip #${String(ride._id).slice(-6).toUpperCase()} is released.`,
+        sentAt: new Date().toISOString(),
+      },
+    });
+    return settled;
+  } catch (error) {
+    console.error('Held earning not released yet for ride', String(rideId), error?.message || error);
+    return null;
+  }
+};
+
+const sweepHeldEarnings = async () => {
+  const paid = await Ride.find({
+    status: RIDE_STATUS.COMPLETED,
+    earningHeldAt: { $ne: null },
+    walletSettledAt: null,
+    $or: [{ paymentMethod: 'cash' }, { 'driverPaymentCollection.status': { $in: ['paid', 'captured', 'completed'] } }],
+  }).select('_id').limit(50).lean();
+  for (const ride of paid) await settleRideAfterPayment(ride._id);
+};
+
 /// Safety net for every cancellation path: cancelled COD rides still holding an advance, and completed COD rides
 /// that ended below their advance, get refunded to the wallet.
 export const sweepCodAdvanceRefunds = async () => {
   try {
+    await sweepHeldEarnings();
     const cancelled = await Ride.find({ status: RIDE_STATUS.CANCELLED, 'cod.enabled': true, 'cod.advanceStatus': 'paid' }).limit(50);
     for (const ride of cancelled) {
       await refundCodAdvanceToWallet(ride).catch((error) => console.error('COD advance refund failed', String(ride._id), error?.message || error));

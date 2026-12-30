@@ -695,6 +695,12 @@ const rideSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    // Completed as an online ride before the customer paid: the driver's earning waits for the payment
+    // (on hold while this is set and walletSettledAt is not).
+    earningHeldAt: {
+      type: Date,
+      default: null,
+    },
     walletSettledAt: {
       type: Date,
       default: null,

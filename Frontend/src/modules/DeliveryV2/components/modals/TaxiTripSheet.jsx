@@ -495,16 +495,17 @@ export const TaxiTripSheet = ({
   const taxi = order.taxi || {};
   const isParcel = taxi.serviceType === 'parcel';
   const isPaidOnline = paidOnlineOverride
-    || String(order.paymentStatus || '').toLowerCase() === 'paid'
-    || String(order.paymentMethod || taxi.paymentMethod || '').toLowerCase() === 'online';
+    || String(order.paymentStatus || '').toLowerCase() === 'paid';
   const isCashCollected = cashCollectedOverride || Boolean(taxi.cashCollected);
+  // Online trip the customer has not paid: the earning waits, so offer QR / cash as well.
+  const isOnlineUnpaid = !isPaidOnline && !isCashCollected && Boolean(taxi.paymentPending);
   const isCash = !isPaidOnline && String(order.paymentMethod || taxi.paymentMethod || '').toLowerCase() === 'cash';
   const fare = Number(taxi.fare ?? order.pricing?.total ?? 0);
   // COD with an advance: the passenger already paid the advance online, so only the remaining is collected.
   const cod = order.cod || taxi.cod || order.payment?.cod || null;
   const hasCod = Boolean(cod?.enabled);
   const advancePaid = hasCod && cod.advanceStatus === 'paid' ? Number(cod.advanceAmount) || 0 : 0;
-  const collect = hasCod
+  const collect = isOnlineUnpaid ? Number(taxi.amountDue) || 0 : hasCod
     ? Math.max(0, Number(order.amountToCollect ?? order.payment?.amountDue ?? cod.remainingAmount ?? fare - advancePaid) || 0)
     : fare;
   const earning = Number(order.riderEarning || 0);
@@ -833,13 +834,15 @@ export const TaxiTripSheet = ({
         <p className="text-white/60 text-[11px] font-semibold mt-2">
           {isPaidOnline
             ? 'Paid online — nothing to collect'
+            : isOnlineUnpaid
+              ? 'Customer has not paid online yet. Your earning is added after payment'
             : isCashCollected
-              ? 'Already collected at pickup — nothing to collect'
+              ? 'Already collected — nothing to collect'
               : (hasCod ? 'COD trip' : 'Cash trip')} · You earn {money(earning)}
         </p>
       </div>
 
-      {isCash && !isCashCollected && (
+      {((isCash && !isCashCollected) || isOnlineUnpaid) && (
         <CodCollectionPanel
           orderId={order._id}
           amountDue={collect}
@@ -853,6 +856,7 @@ export const TaxiTripSheet = ({
             setCollectedVia(tender);
             setCashCollectedOverride(true);
           }}
+          showMarkCollectedNow={isOnlineUnpaid}
         />
       )}
 

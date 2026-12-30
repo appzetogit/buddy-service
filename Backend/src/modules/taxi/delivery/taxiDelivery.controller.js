@@ -39,13 +39,14 @@ import {
   notifyRideAccepted,
   notifyRideBidUpdated,
   emitRideStateToRoom,
+  settleRideAfterPayment,
 } from '../services/dispatchService.js';
 import { mirrorRideDriverLocation, mirrorRideRealtimeState } from '../services/rideRealtimeSyncService.js';
 import { resolveTransportDispatchConfig } from '../services/transportSettingsService.js';
 import { SOCKET_EVENTS } from '../socket/events.js';
 import { buildRideJob } from './rideJob.js';
 import { notifyOwnerSafely } from '../../../core/notifications/firebase.service.js';
-import { rideAmountDue } from '../services/codAdvance.js';
+import { isEarningOnHold, rideAmountDue } from '../services/codAdvance.js';
 import {
   getDriverSelfieCheckStatus,
   assertDriverSelfieNotRequired,
@@ -440,13 +441,15 @@ export const reachedDropController = transition(RIDE_LIVE_STATUS.ARRIVED, 'Reach
 /** Fare collected (or already paid online); the ride is settled. */
 export const completeRideController = transition(RIDE_LIVE_STATUS.COMPLETED, 'Ride completed');
 
-/** Cash trips: the driver marks the fare as received (sender at pickup, or receiver at drop). Idempotent. */
+/**
+ * The driver marks the fare as received in cash (sender at pickup, or receiver at drop). Idempotent.
+ * Also for an online trip the customer has not paid, before or after completing it: it becomes a cash trip.
+ */
 export const cashCollectedController = async (req, res) => {
   try {
     const partnerId = await resolveRider(req);
     if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
     const ride = await loadOwnedRide(req.params.rideId, partnerId);
-    if (ride.paymentMethod !== 'cash') throw new ApiError(400, 'This trip is paid online - no cash to collect');
     if ([RIDE_STATUS.CANCELLED].includes(ride.status)) throw new ApiError(400, 'This trip was cancelled');
     if (ride.driverPaymentCollection?.paidAt || PAID_LINK_STATUSES.has(String(ride.driverPaymentCollection?.status || ''))) {
       throw new ApiError(409, 'This trip is already paid online - no cash to collect');
@@ -456,11 +459,17 @@ export const cashCollectedController = async (req, res) => {
       throw new ApiError(400, "Own UPI is not allowed. Take cash, or show the company QR (Razorpay QR / Link).");
     }
     const tender = 'cash';
-    const update = { collectedVia: tender };
+    const update = { collectedVia: tender, paymentMethod: 'cash' };
     if (!ride.cashCollectedAt) {
       update.cashCollectedAt = new Date();
     }
-    await Ride.updateOne({ _id: ride._id }, { $set: update });
+    // Conditional: the customer may be paying online at this very moment.
+    const marked = await Ride.updateOne(
+      { _id: ride._id, 'driverPaymentCollection.status': { $nin: [...PAID_LINK_STATUSES] } },
+      { $set: update },
+    );
+    if (!marked.matchedCount) throw new ApiError(409, 'This trip is already paid online - no cash to collect');
+    await settleRideAfterPayment(ride._id);
     await broadcastRideProgress(req.params.rideId);
     const fresh = await loadOwnedRide(req.params.rideId, partnerId);
     return sendResponse(res, 200, 'Cash marked as collected', {
@@ -505,6 +514,7 @@ const finalizePaidPaymentLinkOnRide = async (ride, paymentLinkObj, amountDue) =>
   );
 
   if (updated) {
+    await settleRideAfterPayment(ride._id);
     await broadcastRideProgress(ride._id);
   }
   return updated;
@@ -530,7 +540,8 @@ export const createRidePaymentLinkController = async (req, res) => {
     if (!isRazorpayConfigured()) throw new ApiError(503, 'Online payment is not configured');
 
     const ride = await loadOwnedRide(req.params.rideId, partnerId);
-    if ([RIDE_STATUS.CANCELLED, RIDE_STATUS.COMPLETED].includes(ride.status)) {
+    // A completed trip still waiting for its online payment may be collected by QR.
+    if ([RIDE_STATUS.CANCELLED, RIDE_STATUS.COMPLETED].includes(ride.status) && !isEarningOnHold(ride)) {
       throw new ApiError(409, 'Cannot create payment link for a closed trip');
     }
     if (PAID_LINK_STATUSES.has(String(ride.driverPaymentCollection?.status || '').toLowerCase())) {

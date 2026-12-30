@@ -7,7 +7,7 @@ import { Driver } from '../models/Driver.js';
 import { WalletTransaction } from '../models/WalletTransaction.js';
 import { Ride } from '../../user/models/Ride.js';
 import { getWalletSettings } from '../../services/appSettingsService.js';
-import { hasCod, codAdvanceApplied, rideAmountDue, rideCashPortion } from '../../services/codAdvance.js';
+import { hasCod, codAdvanceApplied, isFareAwaitingPayment, rideAmountDue, rideCashPortion } from '../../services/codAdvance.js';
 import { getRiderCashSummary, riderCanTakeWork, CASH_BLOCKED_MESSAGE, CASH_NO_HEADROOM_MESSAGE } from '../../../food/delivery/services/riderCash.service.js';
 
 /**
@@ -397,89 +397,96 @@ export const settleCompletedRideWallet = async ({ rideId }) => {
   const session = await mongoose.startSession();
 
   try {
-    session.startTransaction();
+    // withTransaction retries when the customer's payment is written at the same moment.
+    return await session.withTransaction(async () => {
+      const ride = await Ride.findOneAndUpdate(
+        { _id: rideId, walletSettledAt: null, driverId: { $ne: null } },
+        { $set: { walletSettledAt: new Date() } },
+        { returnDocument: 'after', session },
+      );
 
-    const ride = await Ride.findOneAndUpdate(
-      { _id: rideId, walletSettledAt: null, driverId: { $ne: null } },
-      { $set: { walletSettledAt: new Date() } },
-      { returnDocument: 'after', session },
-    );
+      if (!ride) {
+        return null;
+      }
 
-    if (!ride) {
-      await session.commitTransaction();
-      return null;
-    }
-
-    const fare = normalizeAmount(ride.fare || 0, 'fare');
-    const commissionConfig = await resolveCommissionConfigForRide(ride, session);
-    const tripCommission = computeCommissionAmount({
-      fare,
-      type: commissionConfig.type,
-      value: commissionConfig.value,
-    });
-    // The rider's per-ride platform fee was collected inside the fare but was
-    // never the driver's money: it goes to admin with the commission. Zero on
-    // every ride booked by an app that doesn't charge one, so those settle
-    // exactly as before. Read here, before the snapshot is replaced below.
-    const platformFee = Math.min(Math.max(0, Number(ride.pricingSnapshot?.rider_platform_fee) || 0), fare);
-
-    const commissionAmount = Math.min(Math.round((tripCommission + platformFee) * 100) / 100, fare);
-    const paymentMethod = normalizePaymentMethod(ride.paymentMethod);
-    const driverEarnings = Math.max(Math.round((fare - commissionAmount) * 100) / 100, 0);
-    // Paid in the app during the trip: verifyRazorpayRideFare already put the whole fare in the
-    // driver's wallet, so this settles like cash (commission out). Settling it as 'online' credited
-    // the earnings a second time on top of that fare.
-    const fareAlreadyInWallet = ride.driverPaymentCollection?.source === 'rider_fare_online'
-      && String(ride.driverPaymentCollection?.status || '').toLowerCase() === 'paid';
-    const codRide = hasCod(ride);
-    const settleAsCash = paymentMethod === 'cash' || fareAlreadyInWallet;
-    // COD with an advance: the platform already holds the advance (it covers part of the fare), the driver
-    // holds only the rest in cash (or was credited it when the rider paid it in the app). Either way the
-    // driver nets earnings - cash in hand, which is advance-applied minus commission. A normal ride keeps
-    // its old formula untouched.
-    const codNet = codRide ? Math.round((codAdvanceApplied(ride) - commissionAmount) * 100) / 100 : 0;
-    const amount = codRide ? codNet : (settleAsCash ? -commissionAmount : driverEarnings);
-    const type = codRide
-      ? (codNet >= 0 ? 'ride_earning' : 'commission_deduction')
-      : (settleAsCash ? 'commission_deduction' : 'ride_earning');
-    if (codRide) {
-      // What the driver actually handed over / collected for this ride, for reports.
-      ride.cod.remainingAmount = rideAmountDue(ride);
-      ride.cod.collectedAmount = rideAmountDue(ride);
-      ride.cod.collectedAt = new Date();
-    }
-
-    ride.paymentMethod = paymentMethod;
-    ride.commissionAmount = commissionAmount;
-    ride.driverEarnings = driverEarnings;
-    ride.pricingSnapshot = {
-      setPriceId: ride.pricingSnapshot?.setPriceId || commissionConfig.setPriceId || null,
-      admin_commission_type_from_driver: Number(commissionConfig.type ?? ride.pricingSnapshot?.admin_commission_type_from_driver ?? 1),
-      admin_commission_from_driver: Number(commissionConfig.value ?? ride.pricingSnapshot?.admin_commission_from_driver ?? 0),
-      rider_platform_fee: platformFee,
-      resolvedAt: ride.pricingSnapshot?.resolvedAt || new Date(),
-    };
-    await ride.save({ session });
-
-    let walletResult = null;
-    if (amount) {
-      walletResult = await applyDriverWalletAdjustment({
-        driverId: ride.driverId,
-        amount,
-        type,
-        rideId: ride._id,
-        description: (codRide ? codNet < 0 : settleAsCash)
-          ? `Admin commission for trip #${String(ride._id).slice(-8).toUpperCase()}`
-          : `Earnings for trip #${String(ride._id).slice(-8).toUpperCase()}`,
-        session,
+      const fare = normalizeAmount(ride.fare || 0, 'fare');
+      const commissionConfig = await resolveCommissionConfigForRide(ride, session);
+      const tripCommission = computeCommissionAmount({
+        fare,
+        type: commissionConfig.type,
+        value: commissionConfig.value,
       });
-    }
+      // The rider's per-ride platform fee was collected inside the fare but was
+      // never the driver's money: it goes to admin with the commission. Zero on
+      // every ride booked by an app that doesn't charge one, so those settle
+      // exactly as before. Read here, before the snapshot is replaced below.
+      const platformFee = Math.min(Math.max(0, Number(ride.pricingSnapshot?.rider_platform_fee) || 0), fare);
 
-    await session.commitTransaction();
-    return { ride, wallet: walletResult?.wallet || null, transaction: walletResult?.transaction || null };
-  } catch (error) {
-    await session.abortTransaction();
-    throw error;
+      const commissionAmount = Math.min(Math.round((tripCommission + platformFee) * 100) / 100, fare);
+      const paymentMethod = normalizePaymentMethod(ride.paymentMethod);
+      const driverEarnings = Math.max(Math.round((fare - commissionAmount) * 100) / 100, 0);
+      // Paid in the app during the trip: verifyRazorpayRideFare already put the whole fare in the
+      // driver's wallet, so this settles like cash (commission out). Settling it as 'online' credited
+      // the earnings a second time on top of that fare.
+      const fareAlreadyInWallet = ride.driverPaymentCollection?.source === 'rider_fare_online'
+        && String(ride.driverPaymentCollection?.status || '').toLowerCase() === 'paid';
+      const codRide = hasCod(ride);
+      const settleAsCash = paymentMethod === 'cash' || fareAlreadyInWallet;
+      // COD with an advance: the platform already holds the advance (it covers part of the fare), the driver
+      // holds only the rest in cash (or was credited it when the rider paid it in the app). Either way the
+      // driver nets earnings - cash in hand, which is advance-applied minus commission. A normal ride keeps
+      // its old formula untouched.
+      // Paid on the driver's company QR, the rest is with the platform too, so the driver is credited it here.
+      const restOnQr = codRide && ride.driverPaymentCollection?.source === 'driver_payment_link'
+        && String(ride.driverPaymentCollection?.status || '').toLowerCase() === 'paid' ? rideAmountDue(ride) : 0;
+      const codNet = codRide ? Math.round((codAdvanceApplied(ride) + restOnQr - commissionAmount) * 100) / 100 : 0;
+      const amount = codRide ? codNet : (settleAsCash ? -commissionAmount : driverEarnings);
+      const type = codRide
+        ? (codNet >= 0 ? 'ride_earning' : 'commission_deduction')
+        : (settleAsCash ? 'commission_deduction' : 'ride_earning');
+      const onHold = isFareAwaitingPayment(ride);
+      if (codRide && !onHold) {
+        // What the driver actually handed over / collected for this ride, for reports.
+        ride.cod.remainingAmount = rideAmountDue(ride);
+        ride.cod.collectedAmount = rideAmountDue(ride);
+        ride.cod.collectedAt = new Date();
+      }
+
+      ride.paymentMethod = paymentMethod;
+      ride.commissionAmount = commissionAmount;
+      ride.driverEarnings = driverEarnings;
+      ride.pricingSnapshot = {
+        setPriceId: ride.pricingSnapshot?.setPriceId || commissionConfig.setPriceId || null,
+        admin_commission_type_from_driver: Number(commissionConfig.type ?? ride.pricingSnapshot?.admin_commission_type_from_driver ?? 1),
+        admin_commission_from_driver: Number(commissionConfig.value ?? ride.pricingSnapshot?.admin_commission_from_driver ?? 0),
+        rider_platform_fee: platformFee,
+        resolvedAt: ride.pricingSnapshot?.resolvedAt || new Date(),
+      };
+      if (onHold) {
+        // Not paid yet: keep the figures for reports, credit nothing. settleRideAfterPayment runs this again.
+        ride.walletSettledAt = null;
+        ride.earningHeldAt = ride.earningHeldAt || new Date();
+        await ride.save({ session });
+        return { ride, onHold: true, wallet: null, transaction: null };
+      }
+      await ride.save({ session });
+
+      let walletResult = null;
+      if (amount) {
+        walletResult = await applyDriverWalletAdjustment({
+          driverId: ride.driverId,
+          amount,
+          type,
+          rideId: ride._id,
+          description: (codRide ? codNet < 0 : settleAsCash)
+            ? `Admin commission for trip #${String(ride._id).slice(-8).toUpperCase()}`
+            : `Earnings for trip #${String(ride._id).slice(-8).toUpperCase()}`,
+          session,
+        });
+      }
+
+      return { ride, wallet: walletResult?.wallet || null, transaction: walletResult?.transaction || null };
+    });
   } finally {
     session.endSession();
   }

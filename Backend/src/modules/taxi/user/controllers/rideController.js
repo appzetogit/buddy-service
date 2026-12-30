@@ -35,6 +35,7 @@ import {
   startDispatchFlow,
   announceScheduledRide,
   emitRideStateToRoom,
+  settleRideAfterPayment,
 } from '../../services/dispatchService.js';
 import { buildRideInvoicePdf } from '../../services/invoiceService.js';
 import { getTipSettings } from '../../services/appSettingsService.js';
@@ -201,7 +202,8 @@ const finalizeRideCompletion = async ({
   const { fare, fareDue, totalCharge } = buildCompletionAmounts(ride, tipAmount);
   const previousPaymentMethod = String(ride.paymentMethod || 'cash').trim().toLowerCase() === 'cash' ? 'cash' : 'online';
   const driverCreditAmount = roundMoney(
-    tipAmount + (fareDue > 0 && previousPaymentMethod === 'cash' ? fare : 0),
+    // A COD ride settles as if the driver holds the rest in cash, so paying it here credits the driver either way.
+    tipAmount + (fareDue > 0 && (previousPaymentMethod === 'cash' || hasCod(ride)) ? fare : 0),
   );
 
   let walletResult = null;
@@ -1149,6 +1151,7 @@ export const verifyRazorpayRideCompletion = async (req, res) => {
     });
 
     await session.commitTransaction();
+    await settleRideAfterPayment(rideId);
 
     // An online ride credits no extra wallet money here (its fare settles with the trip), so the
     // wallet event below often does not fire. The driver still has to hear that the rider paid.
@@ -1253,6 +1256,7 @@ export const payRideCompletionWithWallet = async (req, res) => {
     });
 
     await session.commitTransaction();
+    await settleRideAfterPayment(rideId);
 
     if (result.walletResult?.transaction) {
       emitToDriver(ride.driverId, 'driver:wallet:updated', {
@@ -1434,6 +1438,8 @@ export const verifyRazorpayRideFare = async (req, res) => {
         userId: req.auth.sub,
         'driverPaymentCollection.paidAt': null,
         'driverPaymentCollection.status': { $nin: [...PAYMENT_PAID_STATUSES] },
+        // The driver took cash while the checkout was open: refuse, so the money goes back to the rider.
+        cashCollectedAt: null,
       },
       {
         $set: {
@@ -1464,7 +1470,9 @@ export const verifyRazorpayRideFare = async (req, res) => {
     }
     driverId = updated.driverId;
 
-    walletResult = await applyDriverWalletAdjustment({
+    // An online ride settled before earnings were held already paid the driver; the fare is not credited again.
+    const alreadyEarned = Boolean(ride.walletSettledAt) && ride.paymentMethod === 'online' && !hasCod(ride);
+    walletResult = alreadyEarned ? null : await applyDriverWalletAdjustment({
       driverId,
       rideId: updated._id,
       amount: paidAmount,
@@ -1493,6 +1501,8 @@ export const verifyRazorpayRideFare = async (req, res) => {
   } finally {
     session.endSession();
   }
+
+  await settleRideAfterPayment(rideId);
 
   // Tell the driver at once, so they do not also take cash.
   emitToDriver(driverId, 'ride:payment:received', {

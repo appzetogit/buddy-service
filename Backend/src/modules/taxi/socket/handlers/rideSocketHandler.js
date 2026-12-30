@@ -352,7 +352,7 @@ export const registerRideSocketHandlers = ({ io, socket, onAsync }) => {
 
       if (status === RIDE_LIVE_STATUS.COMPLETED) {
         const walletUpdate = ride.$locals?.walletUpdate;
-        if (walletUpdate) {
+        if (walletUpdate && !walletUpdate.onHold) {
           io.to(getDriverRoom(socket.auth.sub)).emit('driver:wallet:updated', {
             wallet: walletUpdate.wallet,
             transaction: walletUpdate.transaction,
