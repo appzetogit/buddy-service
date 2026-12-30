@@ -696,6 +696,10 @@ export const resolveSetPriceForRide = async ({ zoneId = null, serviceLocationId 
           }
         }
 
+        // The admin sets outstation rates on the vehicle's 'taxi' price row; the apps book them as 'intercity'.
+        if (['intercity', 'outstation'].includes(normalizedTransportType)) {
+          return resolveSetPriceForRide({ zoneId, serviceLocationId, transportType: 'taxi', vehicleTypeId });
+        }
         return null;
       },
     },

@@ -435,7 +435,7 @@ test('outstation booked online: 25% advance books it, the rest is needed to comp
   const vehicleId = oid();
   await Vehicle.collection.insertOne({ _id: vehicleId, name: 'Cab', active: true, status: 1 });
   await SetPrice.collection.insertOne({
-    vehicle_type: vehicleId, transport_type: 'both', active: 1, status: 'active', payment_type: ['cash', 'online'], enable_outstation_ride: true,
+    vehicle_type: vehicleId, transport_type: 'taxi', active: 1, status: 'active', payment_type: ['cash', 'online'], enable_outstation_ride: true,
     outstation_base_price: 240, outstation_price_per_distance: 10, outstation_min_km_per_day: 250, outstation_driver_allowance_per_day: 300,
     admin_commission_type_from_driver: 1, admin_commission_from_driver: 10,
   });
