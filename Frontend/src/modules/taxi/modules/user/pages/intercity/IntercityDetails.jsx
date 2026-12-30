@@ -171,8 +171,13 @@ const IntercityDetails = () => {
       return;
     }
 
-    const nextPickupCoords = pickupCoords || getCityCoords(fromCity);
-    const nextDropCoords = dropCoords || getCityCoords(toCity);
+    // The fare depends on these points, so they are never guessed from the city name.
+    const nextPickupCoords = pickupCoords;
+    const nextDropCoords = dropCoords;
+    if (!nextPickupCoords || !nextDropCoords) {
+      setDriverFetchError(`Choose the ${nextPickupCoords ? 'drop' : 'pickup'} from the suggestions or on the map.`);
+      return;
+    }
     const bookingId = state.bookingId || generateIntercityBookingId();
     let availabilitySnapshot = {
       totalDrivers: liveDriverCount,

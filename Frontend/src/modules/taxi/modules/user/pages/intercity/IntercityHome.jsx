@@ -32,6 +32,13 @@ import toast from 'react-hot-toast';
 
 const normalizeSearchValue = (value) => String(value || '').trim().toLowerCase();
 
+/** Outstation goes anywhere: the city the customer typed becomes the destination. */
+const toTypedDestination = (packages, city) => {
+  const open = packages.find((pkg) => pkg.anyDestination);
+  const destination = String(city || '').trim();
+  return open && destination.length >= 2 ? { ...open, destination } : null;
+};
+
 const serializePackageForFlow = (pkg = {}) => ({
   id: pkg.id || '',
   serviceLocationId: pkg.serviceLocationId || '',
@@ -226,9 +233,7 @@ const IntercityHome = () => {
         if (cityObj) {
           // Check if this city exists in our packages
           const matched = packages.find(p => p.serviceLocationName.toLowerCase() === cityName.toLowerCase());
-          if (matched) {
-            setFromCity(matched.serviceLocationName);
-          }
+          setFromCity(matched?.serviceLocationName || cityName);
         }
       }
     });
@@ -483,15 +488,19 @@ const IntercityHome = () => {
   const filteredPackages = useMemo(() => {
     const query = normalizeSearchValue(toCitySearch);
 
+    const fixedRoutes = packages.filter((pkg) => !pkg.anyDestination);
+
     if (query) {
-      return packages.filter((pkg) =>
+      const matches = fixedRoutes.filter((pkg) =>
         normalizeSearchValue(pkg.destination).includes(query) ||
         normalizeSearchValue(pkg.packageTypeName).includes(query) ||
         normalizeSearchValue(pkg.serviceLocationName).includes(query)
       );
+      const typed = toTypedDestination(packages, toCitySearch);
+      return typed ? [...matches, typed] : matches;
     }
 
-    return packages;
+    return fixedRoutes;
   }, [packages, toCitySearch]);
 
   const handleSwapLocations = () => {
@@ -554,12 +563,13 @@ const IntercityHome = () => {
 
     if (!selectedPackage) {
       // Check if we can auto-match the current drop search query to a package
-      const match = packages.find(p => p.destination.toLowerCase().trim() === toCitySearch.toLowerCase().trim());
+      const match = packages.find(p => !p.anyDestination && p.destination.toLowerCase().trim() === toCitySearch.toLowerCase().trim())
+        || toTypedDestination(packages, toCitySearch);
       if (match) {
         setSelectedPackage(match);
         proceedWithPackage(match);
       } else {
-        toast.error('Please select a valid Drop Location from the suggestions');
+        toast.error('Please enter the city you want to go to');
         setIsToFocused(true);
       }
       return;
@@ -879,14 +889,14 @@ const IntercityHome = () => {
                             onClick={() => {
                               setSelectedPackage(pkg);
                               setToCitySearch(pkg.destination);
-                              setFromCity(pkg.serviceLocationName);
+                              if (pkg.serviceLocationName) setFromCity(pkg.serviceLocationName);
                               setIsToFocused(false);
                             }}
                             className="w-full px-5 py-3.5 text-left hover:bg-slate-50 flex items-center justify-between border-b border-slate-50 last:border-0 transition-colors group"
                           >
                             <div className="min-w-0 flex-1">
                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
-                                From {pkg.serviceLocationName}
+                                From {pkg.serviceLocationName || fromCity || 'your pickup'}
                               </p>
                               <p className="text-[14px] font-black text-slate-800 group-hover:text-blue-600 transition-colors">
                                 To {pkg.destination}
@@ -902,8 +912,7 @@ const IntercityHome = () => {
                         ))
                       ) : (
                         <div className="p-8 text-center text-slate-400">
-                          <p className="text-[13px] font-bold">No routes matching query</p>
-                          <p className="text-[11px] mt-0.5">Check spelling or try a different city</p>
+                          <p className="text-[13px] font-bold">Type the city you want to go to</p>
                         </div>
                       )}
                     </motion.div>

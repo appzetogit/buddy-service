@@ -526,7 +526,6 @@ const IntercityVehicle = () => {
             </div>
           ) : (
             vehicles.map((vehicle) => {
-              const vehicleFare = calculateFare(vehicle, tripType);
               const isActive = selectedVehicleId === vehicle.id;
 
               return (
@@ -556,8 +555,8 @@ const IntercityVehicle = () => {
                           <p className="mt-1 text-sm text-slate-500">{vehicle.seats} seats · {vehicle.packageTypeName}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-lg font-semibold text-slate-900">Rs {vehicleFare.toLocaleString()}</p>
-                          <p className="text-xs text-slate-500">estimated</p>
+                          <p className="text-lg font-semibold text-slate-900">Rs {vehicle.pricePerKm}/km</p>
+                          <p className="text-xs text-slate-500">base Rs {vehicle.baseFare}</p>
                         </div>
                       </div>
                     </div>
@@ -573,7 +572,7 @@ const IntercityVehicle = () => {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-slate-500">{tripType} · {getDisplayDate(rideMode, travelDate)}</p>
-            <p className="mt-1 text-xl font-semibold text-slate-900">Rs {finalFare.toLocaleString()}</p>
+            <p className="mt-1 text-sm font-semibold text-slate-900">Exact fare in the next step</p>
           </div>
           <motion.button
             type="button"

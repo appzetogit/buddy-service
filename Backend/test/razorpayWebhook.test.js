@@ -433,7 +433,7 @@ test('outstation booked online: 25% advance books it, the rest is needed to comp
   const { SetPrice } = await import('../src/modules/taxi/admin/models/SetPrice.js');
   const { User } = await import('../src/modules/taxi/user/models/User.js');
   const vehicleId = oid();
-  await Vehicle.collection.insertOne({ _id: vehicleId, name: 'Cab', active: true, status: 1 });
+  await Vehicle.collection.insertOne({ _id: vehicleId, name: 'Cab', active: true, status: 1, transport_type: 'taxi' });
   await SetPrice.collection.insertOne({
     vehicle_type: vehicleId, transport_type: 'taxi', active: 1, status: 'active', payment_type: ['cash', 'online'], enable_outstation_ride: true,
     outstation_base_price: 240, outstation_price_per_distance: 10, outstation_min_km_per_day: 250, outstation_driver_allowance_per_day: 300,
@@ -453,6 +453,12 @@ test('outstation booked online: 25% advance books it, the rest is needed to comp
     vehicleTypeId: String(vehicleId), scheduledAt: soon(5), intercity: { tripType: 'Round Trip', returnDate: soon(6) },
   };
   await assert.rejects(call(riderApi.createRide, { ...booking, intercity: { tripType: 'Round Trip' } }), /return date/);
+
+  const { getIntercityPackageCatalog } = await import('../src/modules/taxi/user/controllers/userController.js');
+  await Vehicle.collection.insertMany([{ name: 'Off', active: false, transport_type: 'taxi' }, { name: 'No rate', active: true, transport_type: 'taxi' }]);
+  let catalog;
+  await getIntercityPackageCatalog({}, { json: (body) => { catalog = body.results; } });
+  assert.deepEqual(catalog.map((entry) => entry.vehicles.map((v) => [v.vehicleTypeId, v.basePrice])), [[[String(vehicleId), 240]]]);
 
   const quote = await call(riderApi.getOutstationQuote, booking);
   assert.equal(quote.fare, 240 + 500 * 10 + 600); // 2 days x 250 km, not the client's Rs 1

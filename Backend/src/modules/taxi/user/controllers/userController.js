@@ -23,6 +23,8 @@ import {
 } from '../services/userOtpService.js';
 import { assignPushTokenToEntity } from '../../services/pushTokenService.js';
 import { SetPrice } from '../../admin/models/SetPrice.js';
+import { Vehicle } from '../../admin/models/Vehicle.js';
+import { tariffSupportsOutstation } from '../../services/outstationFareService.js';
 import { applyDriverWalletAdjustment } from '../../driver/services/walletService.js';
 import { emitToDriver } from '../../services/dispatchService.js';
 import { sendPushNotificationToEntities } from '../../services/pushNotificationService.js';
@@ -527,10 +529,46 @@ const assertRazorpayPaymentCaptured = async ({ paymentId, orderId, keyId, keySec
 const escapeRegex = (value = '') => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 
+/// Outstation on the website: one entry to any destination, with every active car that has an outstation rate.
+/// The exact fare comes from POST /rides/outstation-quote once pickup and drop are known.
 export const getIntercityPackageCatalog = async (_req, res) => {
+  const vehicles = await Vehicle.find({ active: true, transport_type: { $in: ['taxi', 'both'] } })
+    .select('name capacity image icon icon_types dispatch_type')
+    .lean();
+  const prices = await SetPrice.find({ vehicle_type: { $in: vehicles.map((v) => v._id) }, active: 1, status: 'active' })
+    .sort({ zone_id: 1, updatedAt: -1 }) // "All Zones" (null) first
+    .lean();
+  const cars = vehicles
+    .map((vehicle) => ({
+      vehicle,
+      price: prices.find((row) => String(row.vehicle_type) === String(vehicle._id) && tariffSupportsOutstation(row)),
+    }))
+    .filter(({ price }) => price)
+    .sort((a, b) => a.price.outstation_price_per_distance - b.price.outstation_price_per_distance);
+
   res.json({
     success: true,
-    results: [],
+    results: cars.length === 0 ? [] : [{
+      id: 'outstation',
+      packageTypeName: 'Outstation',
+      serviceLocationId: '',
+      serviceLocationName: '',
+      destination: '',
+      anyDestination: true,
+      vehicles: cars.map(({ vehicle, price }) => ({
+        vehicleTypeId: String(vehicle._id),
+        vehicleName: vehicle.name,
+        capacity: Number(vehicle.capacity || 4),
+        icon: vehicle.image || vehicle.icon || '',
+        iconType: vehicle.icon_types || 'car',
+        dispatchType: vehicle.dispatch_type || 'normal',
+        basePrice: Number(price.outstation_base_price || 0),
+        freeDistance: Number(price.outstation_base_distance || 0),
+        distancePrice: Number(price.outstation_price_per_distance || 0),
+        timePrice: Number(price.outstation_time_price || 0),
+        serviceTax: Number(price.service_tax || 0),
+      })),
+    }],
   });
 };
 
