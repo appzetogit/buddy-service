@@ -13,7 +13,7 @@ export const byRank = (a, b) => (Number(b?.displayRank) || 0) - (Number(a?.displ
 const badRequest = (message) => Object.assign(new Error(message), { statusCode: 400 });
 
 /**
- * `types[name]` = { Model, scope(parentId) -> filter, fields, view(doc) -> {name, image, note} }.
+ * `types[name]` = { Model, scope(parentId) -> filter, fields, view(doc) -> {name, image, note}, sort?, populate? }.
  * GET lists the rows of one scope with their position; PUT replaces the positions of that scope.
  */
 export function displayOrderHandlers(types, afterSave) {
@@ -30,8 +30,8 @@ export function displayOrderHandlers(types, afterSave) {
     return {
         async list(req, res) {
             try {
-                const { Model, filter, fields, view, sort } = pick(req.query.type, req.query.parentId);
-                const docs = await Model.find(filter).select(`${fields} displayRank`).sort({ displayRank: -1, ...(sort || {}), createdAt: -1 }).limit(MAX_POSITIONS).lean();
+                const { Model, filter, fields, view, sort, populate } = pick(req.query.type, req.query.parentId);
+                const docs = await Model.find(filter).select(`${fields} displayRank`).sort({ displayRank: -1, ...(sort || {}), createdAt: -1 }).limit(MAX_POSITIONS).populate(populate || []).lean();
                 let position = 0;
                 const items = docs.map((doc) => ({ id: String(doc._id), ...view(doc), position: doc.displayRank ? ++position : null }));
                 return res.json({ success: true, data: { items } });

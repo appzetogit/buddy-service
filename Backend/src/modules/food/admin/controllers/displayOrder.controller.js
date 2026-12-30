@@ -6,6 +6,10 @@ import { FoodItem } from '../models/food.model.js';
 
 const url = (value) => (typeof value === 'string' ? value : value?.url || '');
 
+/** `restaurantId` is populated: null when that restaurant no longer exists, missing on an admin category. */
+export const categoryOwner = (d) =>
+    (d.restaurantId === undefined ? 'Admin category' : d.restaurantId?.restaurantName || 'Restaurant category');
+
 export const foodDisplayOrder = displayOrderHandlers({
     restaurant: {
         Model: FoodRestaurant,
@@ -17,9 +21,10 @@ export const foodDisplayOrder = displayOrderHandlers({
         Model: FoodCategory,
         scope: () => ({ isActive: { $ne: false }, adminDeactivated: { $ne: true }, approvalStatus: { $nin: ['pending', 'rejected'] } }),
         fields: 'name image restaurantId',
+        populate: { path: 'restaurantId', select: 'restaurantName' },
         // Admin-made (global) categories first; there are far fewer of them than restaurant ones.
         sort: { restaurantId: 1 },
-        view: (d) => ({ name: d.name, image: url(d.image), note: d.restaurantId ? 'Restaurant category' : 'Admin category' }),
+        view: (d) => ({ name: d.name, image: url(d.image), note: categoryOwner(d) }),
     },
     food: {
         Model: FoodItem,
