@@ -1864,10 +1864,12 @@ export const listPublicFoods = async (query = {}) => {
     if (inZone) restaurantFilter._id = { $in: inZone };
 
     const restaurantDocs = await FoodRestaurant.find(restaurantFilter)
-        .select('_id status isAcceptingOrders')
+        .select('_id status isAcceptingOrders restaurantName')
         .lean();
     const restaurantIds = restaurantDocs.map((r) => r._id);
     if (!restaurantIds.length) return { foods: [] };
+    // Cross-restaurant dish lists (Under ₹250, ₹99) show whose dish it is.
+    const nameById = new Map(restaurantDocs.map((r) => [String(r._id), r.restaurantName || '']));
 
     // Open now = taking orders and inside today's outlet timings (the same
     // rule order placement uses). Closed restaurants' dishes go last.
@@ -1912,6 +1914,7 @@ export const listPublicFoods = async (query = {}) => {
         .lean();
     const withOpen = found.map((f) => ({
         ...f,
+        restaurantName: f.restaurantName || nameById.get(String(f.restaurantId)) || '',
         restaurantOpen: openNow.has(String(f.restaurantId)),
     }));
     const foods = [
