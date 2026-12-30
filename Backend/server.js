@@ -200,6 +200,17 @@ const startServer = async () => {
         };
         setInterval(() => withLock('selfie-check-cleanup', 3300000, runSelfieCleanup), 60 * 60 * 1000);
 
+        // Order-target bonuses a completed delivery did not trigger (Every 5 minutes)
+        const runEarningAddonSweep = async () => {
+            try {
+                const { sweepEarningAddons } = await import('./src/modules/food/delivery/services/earningAddon.service.js');
+                await sweepEarningAddons();
+            } catch (err) {
+                logger.error(`Earning addon sweep error: ${err.message}`);
+            }
+        };
+        setInterval(() => withLock('earning-addons', 240000, runEarningAddonSweep), 5 * 60 * 1000);
+
         // Scheduled Order Pre-Alerts (Every 1 minute)
         const runScheduledAlerts = async () => {
             try {

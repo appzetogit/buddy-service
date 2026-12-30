@@ -8,7 +8,13 @@ const earningAddonSchema = new mongoose.Schema(
         earningAmount: { type: Number, required: true, min: 0 },
         startDate: { type: Date, required: true, index: true },
         endDate: { type: Date, required: true, index: true },
-        maxRedemptions: { type: Number, min: 1, default: null },
+        /** How often the count starts again: every day, every week, or never (one bonus for the whole offer). */
+        period: { type: String, enum: ['daily', 'weekly', 'once'], default: 'daily' },
+        /** Which deliveries count. */
+        services: { type: [{ type: String, enum: ['food', 'quickCommerce', 'taxi'] }], default: ['food', 'quickCommerce', 'taxi'] },
+        /** true: paid on top of other offers; false: a step of the ladder of offers with the same period and services. */
+        stackable: { type: Boolean, default: false },
+        /** Bonuses given so far, all riders. */
         currentRedemptions: { type: Number, default: 0 },
         status: { type: String, enum: ['active', 'inactive'], default: 'active', index: true }
     },

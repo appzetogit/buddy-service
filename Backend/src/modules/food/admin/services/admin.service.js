@@ -38,6 +38,7 @@ import { DeliveryBonusTransaction } from '../models/deliveryBonusTransaction.mod
 import { FoodDeliverySalaryPayment } from '../models/deliverySalaryPayment.model.js';
 import { FoodEarningAddon } from '../models/earningAddon.model.js';
 import { FoodEarningAddonHistory } from '../models/earningAddonHistory.model.js';
+import { awardEarningAddons, creditAddonHistory, offerWindow } from '../../delivery/services/earningAddon.service.js';
 import { FoodRestaurantCommission } from '../models/restaurantCommission.model.js';
 import { FoodDeliveryCommissionRule } from '../models/deliveryCommissionRule.model.js';
 import { FoodPeakHourRule } from '../models/peakHourRule.model.js';
@@ -5362,15 +5363,15 @@ export async function getEarningAddons() {
 
     const now = Date.now();
     const earningAddons = list.map((a) => {
-        const start = a.startDate ? new Date(a.startDate).getTime() : 0;
-        const end = a.endDate ? new Date(a.endDate).getTime() : 0;
-        const isValid = Boolean(a.status === 'active' && start && end && now >= start && now <= end);
-        const isExpired = Boolean(end && now > end);
+        const { start, end } = offerWindow(a);
+        const isValid = Boolean(a.status === 'active' && now >= start && now < end);
+        const isExpired = now >= end;
+        const isUpcoming = a.status === 'active' && now < start;
 
         return {
             ...a,
             isValid,
-            status: isExpired ? 'expired' : (a.status || 'inactive')
+            status: isExpired ? 'expired' : isUpcoming ? 'upcoming' : (a.status || 'inactive')
         };
     });
 
@@ -5384,7 +5385,9 @@ export async function createEarningAddon(body) {
         earningAmount: body.earningAmount,
         startDate: body.startDate,
         endDate: body.endDate,
-        maxRedemptions: body.maxRedemptions ?? null,
+        period: body.period,
+        services: body.services,
+        stackable: body.stackable,
         status: 'active'
     });
     return created.toObject();
@@ -5399,7 +5402,9 @@ export async function updateEarningAddon(id, body) {
     doc.earningAmount = body.earningAmount;
     doc.startDate = body.startDate;
     doc.endDate = body.endDate;
-    doc.maxRedemptions = body.maxRedemptions ?? null;
+    doc.period = body.period;
+    doc.services = body.services;
+    doc.stackable = body.stackable;
     await doc.save();
     return doc.toObject();
 }
@@ -5465,7 +5470,8 @@ export async function getEarningAddonHistory(query = {}) {
             deliveryId: partnerId ? `DP-${partnerId.slice(-8).toUpperCase()}` : null,
             deliveryman: partner?.name || '',
             deliveryPhone: partner?.phone || 'N/A',
-            offerTitle: offer?.title || '',
+            offerTitle: offer?.title || h.offerTitle || '',
+            period: h.periodKey || '',
             ordersCompleted: h.ordersCompleted ?? 0,
             ordersRequired: h.ordersRequired ?? offer?.requiredOrders ?? 0,
             earningAmount: h.earningAmount ?? offer?.earningAmount ?? 0,
@@ -5487,62 +5493,12 @@ export async function getEarningAddonHistory(query = {}) {
     };
 }
 
+/** A bonus is credited automatically; this pays one that is still pending (its automatic credit failed). */
 export async function creditEarningAddonHistory(historyId, notes) {
     if (!historyId || !mongoose.Types.ObjectId.isValid(historyId)) return null;
-    const doc = await FoodEarningAddonHistory.findById(historyId).populate('offerId');
-    if (!doc) return null;
-    if (doc.status !== 'pending') return doc.toObject();
-
-    const amountToCredit = Number(doc.earningAmount || 0);
-
-    // 1. Update history status
-    doc.status = 'credited';
-    doc.creditedAt = new Date();
-    doc.creditedNotes = typeof notes === 'string' ? notes.trim() : '';
-    await doc.save();
-
-    // 2. Credit the wallet
-    if (amountToCredit > 0) {
-        await FoodDeliveryWallet.findOneAndUpdate(
-            { deliveryPartnerId: doc.deliveryPartnerId },
-            { $inc: { balance: amountToCredit, totalEarnings: amountToCredit } },
-            { upsert: true }
-        );
-
-        // 3. Create a transaction for ledger
-        try {
-            await DeliveryBonusTransaction.create({
-                deliveryPartnerId: doc.deliveryPartnerId,
-                transactionId: `ADDON-${String(doc._id).slice(-8).toUpperCase()}-${Date.now().toString().slice(-4)}`,
-                amount: amountToCredit,
-                reference: `Earning Addon: ${doc.offerId?.title || 'Offer Reward'}`
-            });
-        } catch (txnError) {
-            console.error('Failed to create bonus transaction:', txnError);
-            // Non-blocking but should be logged.
-        }
-    }
-
-    try {
-        const { notifyOwnerSafely } = await import('../../../../core/notifications/firebase.service.js');
-        await notifyOwnerSafely(
-            { ownerType: 'DELIVERY_PARTNER', ownerId: doc.deliveryPartnerId },
-            {
-                title: 'Incentive Credited! Ã°Å¸Å½Â¯',
-                body: `Your incentive for "${doc.offerId?.title || 'Earning Addon'}" has been approved and moved to your pocket.`,
-                image: 'https://i.ibb.co/3m2Yh7r/Appzeto-Brand-Image.png',
-                data: {
-                    type: 'incentive_credited',
-                    historyId: String(doc._id),
-                    amount: String(doc.earningAmount || 0)
-                }
-            }
-        );
-    } catch (e) {
-        console.error('Failed to send incentive credited notification:', e);
-    }
-
-    return doc.toObject();
+    const row = await FoodEarningAddonHistory.findById(historyId).lean();
+    if (!row || row.status !== 'pending') return row;
+    return creditAddonHistory(row, typeof notes === 'string' ? notes.trim() : '');
 }
 
 export async function cancelEarningAddonHistory(historyId, reason) {
@@ -5560,7 +5516,7 @@ export async function cancelEarningAddonHistory(historyId, reason) {
         await notifyOwnerSafely(
             { ownerType: 'DELIVERY_PARTNER', ownerId: doc.deliveryPartnerId },
             {
-                title: 'Incentive Update Ã°Å¸â€œâ€¹',
+                title: 'Incentive update',
                 body: `Your incentive request for "${doc.offerId?.title || 'Earning Addon'}" was not approved. Reason: ${doc.cancelReason || 'Ineligible'}`,
                 image: 'https://i.ibb.co/3m2Yh7r/Appzeto-Brand-Image.png',
                 data: {
@@ -5577,70 +5533,14 @@ export async function cancelEarningAddonHistory(historyId, reason) {
     return doc.toObject();
 }
 
-export async function checkEarningAddonCompletions(deliveryPartnerId, _force = false) {
-    const now = new Date();
-    
-    // Only search for active offers that are currently running.
-    const activeOffers = await FoodEarningAddon.find({
-        status: 'active',
-        startDate: { $lte: now },
-        endDate: { $gte: now }
-    }).lean();
-
-    if (activeOffers.length === 0) return { completionsFound: 0 };
-
-    let partnerIds = [];
-    if (deliveryPartnerId === 'all') {
-        const partners = await FoodDeliveryPartner.find({ status: 'approved' }).select('_id').lean();
-        partnerIds = partners.map(p => p._id);
-    } else if (deliveryPartnerId && mongoose.Types.ObjectId.isValid(deliveryPartnerId)) {
-        partnerIds = [deliveryPartnerId];
-    }
-
-    if (partnerIds.length === 0) return { completionsFound: 0 };
-
-    let globalCompletions = 0;
-
-    for (const pId of partnerIds) {
-        for (const offer of activeOffers) {
-            // Find existing history so we don't grant it twice for the same offer.
-            const existing = await FoodEarningAddonHistory.findOne({
-                deliveryPartnerId: pId,
-                offerId: offer._id,
-                status: { $in: ['pending', 'credited'] }
-            }).lean();
-
-            if (existing) continue;
-
-            // Count orders delivered by this partner during the offer period.
-            const orderCount = await FoodOrder.countDocuments({
-                'dispatch.deliveryPartnerId': pId,
-                orderStatus: 'delivered',
-                createdAt: { $gte: offer.startDate, $lte: offer.endDate }
-            });
-
-            if (orderCount >= (offer.requiredOrders || 1)) {
-                // Requirement met!
-                await FoodEarningAddonHistory.create({
-                    offerId: offer._id,
-                    deliveryPartnerId: pId,
-                    ordersCompleted: orderCount,
-                    ordersRequired: offer.requiredOrders,
-                    earningAmount: offer.earningAmount,
-                    totalEarning: offer.earningAmount,
-                    status: 'pending',
-                    completedAt: now
-                });
-                
-                // Update current redemptions in addon
-                await FoodEarningAddon.findByIdAndUpdate(offer._id, { $inc: { currentRedemptions: 1 } });
-                
-                globalCompletions++;
-            }
-        }
-    }
-
-    return { completionsFound: globalCompletions };
+/** Give every reached bonus now. It also happens by itself after each delivery. */
+export async function checkEarningAddonCompletions(deliveryPartnerId) {
+    const partnerIds = deliveryPartnerId === 'all'
+        ? (await FoodDeliveryPartner.find({ status: 'approved' }).select('_id').lean()).map((p) => p._id)
+        : [deliveryPartnerId];
+    let completionsFound = 0;
+    for (const partnerId of partnerIds) completionsFound += await awardEarningAddons(partnerId);
+    return { completionsFound };
 }
 
 const pickText = (value) => {

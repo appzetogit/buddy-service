@@ -15,6 +15,7 @@ import { deliveryAPI } from '@food/api';
 import { toast } from 'sonner';
 import { formatCurrency } from '@food/utils/currency';
 import CashCard from '../components/CashCard';
+import OrderTargetCard from '../components/OrderTargetCard';
 import ServiceFilter, { ServiceBadge, tripService, tripPaymentLine } from '../components/ServiceFilter';
 
 const TRIPS_PAGE_SIZE = 10;
@@ -275,6 +276,8 @@ export const PocketV2 = () => {
 
           {/* Cash in hand, limit, per-service split and deposit */}
           <CashCard />
+
+          <OrderTargetCard />
 
           {/* Earnings Overview & Delivery History */}
           <div className="bg-white rounded-3xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-gray-100">

@@ -113,6 +113,13 @@ export const recordDriverOrderCompletion = async ({
 
     if (!updated) return null;
 
+    // Order-target bonuses: a moment later, when the delivered order is surely saved. A miss is caught by the sweep.
+    setTimeout(() => {
+      import('../../modules/food/delivery/services/earningAddon.service.js')
+        .then(({ awardEarningAddons }) => awardEarningAddons(updated._id))
+        .catch((err) => logger.warn(`[EarningAddon] ${updated._id}: ${err.message}`));
+    }, 3000).unref();
+
     const count = Number(updated.selfieCheck?.completedSinceLastSelfie || 0);
     if (count >= SELFIE_TRIGGER_EVERY && !updated.selfieCheck?.required) {
       const now = new Date();

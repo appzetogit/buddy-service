@@ -14,7 +14,8 @@ import mongoose from 'mongoose';
 import { FoodDeliveryPartner } from '../models/deliveryPartner.model.js';
 import { DeliverySupportTicket } from '../models/supportTicket.model.js';
 import { DeliveryBonusTransaction } from '../../admin/models/deliveryBonusTransaction.model.js';
-import { FoodEarningAddon } from '../../admin/models/earningAddon.model.js';
+import { awardEarningAddons, getEarningAddonProgress } from './earningAddon.service.js';
+import { logger } from '../../../../utils/logger.js';
 import { riderOrders } from './riderOrderSources.js';
 import { ValidationError, ConflictError } from '../../../../core/auth/errors.js';
 import { getDeliveryCashLimitSettings } from '../../admin/services/admin.service.js';
@@ -1192,80 +1193,11 @@ export const getDeliveryPocketDetails = async (deliveryPartnerId, query = {}) =>
     };
 };
 
-export const getActiveEarningAddonsForPartner = async (deliveryPartnerId) => {
-    if (!deliveryPartnerId || !mongoose.Types.ObjectId.isValid(deliveryPartnerId)) {
-        throw new ValidationError('Delivery partner not found');
-    }
-
-    const partnerId = new mongoose.Types.ObjectId(deliveryPartnerId);
-    const now = new Date();
-
-    const addons = await FoodEarningAddon.find({
-        status: 'active',
-        startDate: { $lte: now },
-        endDate: { $gte: now }
-    })
-        .sort({ endDate: 1, createdAt: 1 })
-        .lean();
-
-    const liveAddons = (addons || []).filter((addon) => {
-        if (!addon) return false;
-        const maxRedemptions = Number(addon.maxRedemptions);
-        if (!Number.isFinite(maxRedemptions) || maxRedemptions <= 0) return true;
-        return Number(addon.currentRedemptions || 0) < maxRedemptions;
-    });
-
-    const offers = await Promise.all(
-        liveAddons.map(async (addon) => {
-            const startDate = addon.startDate ? new Date(addon.startDate) : null;
-            const endDate = addon.endDate ? new Date(addon.endDate) : null;
-
-            const baseMatch = {
-                $or: [
-                    { 'dispatch.deliveryPartnerId': partnerId },
-                    { 'dispatch.sharedPartnerId': partnerId }
-                ],
-                orderStatus: 'delivered'
-            };
-
-            if (startDate && endDate) {
-                baseMatch['deliveryState.deliveredAt'] = { $gte: startDate, $lte: endDate };
-            }
-
-            const [currentOrders, earningsAgg] = await Promise.all([
-                riderOrders.countDocuments(baseMatch),
-                riderOrders.aggregate([
-                    { $match: baseMatch },
-                    {
-                        $group: {
-                            _id: null,
-                            total: { $sum: { $ifNull: ['$riderEarning', 0] } }
-                        }
-                    }
-                ])
-            ]);
-
-            const currentEarnings = Number(earningsAgg?.[0]?.total) || 0;
-
-            return {
-                id: addon._id,
-                title: addon.title || 'Earnings Guarantee',
-                description: addon.description || '',
-                targetAmount: Number(addon.earningAmount) || 0,
-                targetOrders: Number(addon.requiredOrders) || 0,
-                currentOrders: Number(currentOrders) || 0,
-                currentEarnings,
-                startDate,
-                endDate,
-                validTill: endDate ? endDate.toISOString() : null,
-                isLive: true
-            };
-        })
-    );
-
-    return {
-        activeOffer: offers[0] || null,
-        offers
-    };
+export const getActiveEarningAddonsForPartner = async (accountId) => {
+    const partnerId = await resolvePartnerObjectId(accountId);
+    if (!partnerId) throw new ValidationError('Delivery partner not found');
+    // Anything already reached is paid before it is shown, so the screen never says "done" without the money.
+    await awardEarningAddons(partnerId).catch((err) => logger.warn(`[EarningAddon] ${partnerId}: ${err.message}`));
+    return getEarningAddonProgress(partnerId);
 };
 

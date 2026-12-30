@@ -9,6 +9,24 @@ const debugWarn = (...args) => {}
 const debugError = (...args) => {}
 
 
+const PERIODS = {
+  daily: "Every day",
+  weekly: "Every week",
+  once: "Once in the whole offer",
+}
+const SERVICES = { food: "Food", quickCommerce: "Marketplace", taxi: "Taxi" }
+const ALL_SERVICES = Object.keys(SERVICES)
+const EMPTY_FORM = {
+  title: "",
+  requiredOrders: "",
+  earningAmount: "",
+  startDate: "",
+  endDate: "",
+  period: "daily",
+  services: ALL_SERVICES,
+  stackable: false,
+}
+
 export default function EarningAddon() {
   const [searchQuery, setSearchQuery] = useState("")
   const [earningAddons, setEarningAddons] = useState([])
@@ -29,14 +47,7 @@ export default function EarningAddon() {
   })
 
   // Form state
-  const [formData, setFormData] = useState({
-    title: "",
-    requiredOrders: "",
-    earningAmount: "",
-    startDate: "",
-    endDate: "",
-    maxRedemptions: "",
-  })
+  const [formData, setFormData] = useState(EMPTY_FORM)
 
   useEffect(() => {
     fetchEarningAddons()
@@ -49,14 +60,6 @@ export default function EarningAddon() {
       if (response.data.success) {
         const addons = response.data.data.earningAddons || []
         debugLog('?? Fetched earning addons:', addons)
-        // Log redemption counts for debugging
-        addons.forEach(addon => {
-          debugLog(`?? Addon "${addon.title}":`, {
-            currentRedemptions: addon.currentRedemptions,
-            maxRedemptions: addon.maxRedemptions,
-            display: `${addon.currentRedemptions || 0} / ${addon.maxRedemptions || '8'}`
-          })
-        })
         setEarningAddons(addons)
       } else {
         toast.error(response.data.message || "Failed to fetch earning addons")
@@ -98,19 +101,14 @@ export default function EarningAddon() {
         earningAmount: addon.earningAmount?.toString() || "",
         startDate: addon.startDate ? new Date(addon.startDate).toISOString().split('T')[0] : "",
         endDate: addon.endDate ? new Date(addon.endDate).toISOString().split('T')[0] : "",
-        maxRedemptions: addon.maxRedemptions?.toString() || "",
+        period: addon.period || "daily",
+        services: addon.services?.length ? addon.services : ALL_SERVICES,
+        stackable: addon.stackable === true,
       })
     } else {
       setSelectedAddon(null)
       setIsEditMode(false)
-      setFormData({
-        title: "",
-        requiredOrders: "",
-        earningAmount: "",
-        startDate: "",
-        endDate: "",
-        maxRedemptions: "",
-      })
+      setFormData(EMPTY_FORM)
     }
     setIsDialogOpen(true)
   }
@@ -119,14 +117,7 @@ export default function EarningAddon() {
     setIsDialogOpen(false)
     setSelectedAddon(null)
     setIsEditMode(false)
-    setFormData({
-      title: "",
-      requiredOrders: "",
-      earningAmount: "",
-      startDate: "",
-      endDate: "",
-      maxRedemptions: "",
-    })
+    setFormData(EMPTY_FORM)
   }
 
   const handleSubmit = async (e) => {
@@ -156,8 +147,13 @@ export default function EarningAddon() {
     const startDate = new Date(formData.startDate)
     const endDate = new Date(formData.endDate)
     
-    if (endDate <= startDate) {
-      toast.error("End date must be after start date")
+    if (endDate < startDate) {
+      toast.error("End date cannot be before the start date")
+      return
+    }
+
+    if (formData.services.length === 0) {
+      toast.error("Choose at least one service")
       return
     }
 
@@ -168,7 +164,9 @@ export default function EarningAddon() {
         earningAmount: parseFloat(formData.earningAmount),
         startDate: formData.startDate,
         endDate: formData.endDate,
-        maxRedemptions: formData.maxRedemptions && formData.maxRedemptions.trim() ? parseInt(formData.maxRedemptions) : null,
+        period: formData.period,
+        services: formData.services,
+        stackable: formData.stackable,
       }
 
       debugLog('Submitting earning addon:', { isEditMode, payload })
@@ -232,7 +230,8 @@ export default function EarningAddon() {
 
   const handleToggleStatus = async (id, currentStatus) => {
     try {
-      const newStatus = currentStatus === 'active' ? 'inactive' : 'active'
+      // "upcoming" is an active offer that has not started yet
+      const newStatus = ['active', 'upcoming'].includes(currentStatus) ? 'inactive' : 'active'
       await adminAPI.toggleEarningAddonStatus(id, newStatus)
       toast.success(`Earning addon ${newStatus === 'active' ? 'activated' : 'deactivated'}`)
       fetchEarningAddons()
@@ -266,13 +265,14 @@ export default function EarningAddon() {
     startDate: "Start Date",
     endDate: "End Date",
     status: "Status",
-    redemptions: "Redemptions",
+    redemptions: "Bonuses given",
     actions: "Actions",
   }
 
   const getStatusBadge = (status, isValid) => {
     const statusConfig = {
       active: { bg: "bg-green-100", text: "text-green-700", label: "Active" },
+      upcoming: { bg: "bg-amber-100", text: "text-amber-700", label: "Upcoming" },
       inactive: { bg: "bg-gray-100", text: "text-gray-700", label: "Inactive" },
       expired: { bg: "bg-red-100", text: "text-red-700", label: "Expired" },
       completed: { bg: "bg-blue-100", text: "text-blue-700", label: "Completed" },
@@ -380,7 +380,7 @@ export default function EarningAddon() {
                     {visibleColumns.redemptions && (
                       <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
                         <div className="flex items-center gap-2">
-                          <span>Redemptions</span>
+                          <span>Bonuses given</span>
                         </div>
                       </th>
                     )}
@@ -405,6 +405,9 @@ export default function EarningAddon() {
                           <td className="px-6 py-4">
                             <div>
                               <p className="text-sm font-medium text-slate-900">{addon.title}</p>
+                              <p className="text-xs text-slate-500">
+                                {PERIODS[addon.period || 'daily']} · {(addon.services?.length ? addon.services : ALL_SERVICES).map((s) => SERVICES[s]).join(', ')}{addon.stackable ? ' · extra' : ''}
+                              </p>
                               {addon.description && (
                                 <p className="text-xs text-slate-500 mt-1">{addon.description}</p>
                               )}
@@ -449,7 +452,7 @@ export default function EarningAddon() {
                         {visibleColumns.redemptions && (
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span className="text-sm text-slate-700">
-                              {addon.currentRedemptions || 0} / {addon.maxRedemptions || '8'}
+                              {addon.currentRedemptions || 0}
                             </span>
                           </td>
                         )}
@@ -459,9 +462,9 @@ export default function EarningAddon() {
                               <button
                                 onClick={() => handleToggleStatus(addon._id, addon.status)}
                                 className="p-2 rounded-lg hover:bg-slate-100 transition-colors"
-                                title={addon.status === 'active' ? 'Deactivate' : 'Activate'}
+                                title={['active', 'upcoming'].includes(addon.status) ? 'Deactivate' : 'Activate'}
                               >
-                                {addon.status === 'active' ? (
+                                {['active', 'upcoming'].includes(addon.status) ? (
                                   <ToggleRight className="w-5 h-5 text-green-500" />
                                 ) : (
                                   <ToggleLeft className="w-5 h-5 text-gray-400" />
@@ -581,7 +584,7 @@ export default function EarningAddon() {
                   required
                   value={formData.startDate}
                   onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                  min={new Date().toISOString().split('T')[0]}
+                  min={isEditMode ? undefined : new Date().toISOString().split('T')[0]}
                   className="w-full px-3 py-2.5 border-2 border-slate-200 rounded-lg bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all text-sm"
                 />
               </div>
@@ -600,19 +603,57 @@ export default function EarningAddon() {
               </div>
             </div>
 
-            {/* Max Redemptions Field */}
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-slate-700">Max Redemptions</label>
-              <input
-                type="number"
-                min="1"
-                value={formData.maxRedemptions}
-                onChange={(e) => setFormData({ ...formData, maxRedemptions: e.target.value })}
-                className="w-full px-3 py-2.5 border-2 border-slate-200 rounded-lg bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all text-sm"
-                placeholder="Leave empty for unlimited"
-              />
-              <p className="text-xs text-slate-500">Leave empty for unlimited redemptions</p>
+              <label htmlFor="addon-period" className="block text-sm font-semibold text-slate-700">Count orders</label>
+              <select
+                id="addon-period"
+                value={formData.period}
+                onChange={(e) => setFormData({ ...formData, period: e.target.value })}
+                className="w-full px-3 py-2.5 border-2 border-slate-200 rounded-lg bg-white focus:outline-none focus:border-emerald-500 text-sm"
+              >
+                {Object.entries(PERIODS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+              <p className="text-xs text-slate-500">
+                {formData.period === "once"
+                  ? "Each rider can earn it once."
+                  : `The count starts again ${formData.period === "daily" ? "at midnight" : "on Monday"} and the bonus can be earned again.`}
+              </p>
             </div>
+
+            <fieldset className="space-y-1.5">
+              <legend className="block text-sm font-semibold text-slate-700">Which deliveries count</legend>
+              <div className="flex flex-wrap gap-4">
+                {Object.entries(SERVICES).map(([value, label]) => (
+                  <label key={value} className="flex items-center gap-2 text-sm text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={formData.services.includes(value)}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        services: ALL_SERVICES.filter((s) => (s === value ? e.target.checked : formData.services.includes(s))),
+                      })}
+                      className="h-4 w-4 accent-emerald-600"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <label className="flex items-start gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={formData.stackable}
+                onChange={(e) => setFormData({ ...formData, stackable: e.target.checked })}
+                className="mt-0.5 h-4 w-4 accent-emerald-600"
+              />
+              <span>
+                <b>Pay in addition to other offers</b>
+                <span className="block text-xs text-slate-500">
+                  Off: offers with the same settings above are steps, and the amount is the total for that step (7 orders ₹80, 15 orders ₹170: the rider gets ₹80, then ₹90 more).
+                </span>
+              </span>
+            </label>
 
             {/* Footer Buttons */}
             <DialogFooter className="pt-3 border-t border-slate-200 mt-4">
