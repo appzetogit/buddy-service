@@ -1,3 +1,4 @@
+import { shrinkImage } from '@/shared/utils/shrinkImage';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -173,11 +174,12 @@ const BannerImage = () => {
       let imageData = formData.use_url ? formData.image_url.trim() : '';
 
       if (!formData.use_url && formData.image instanceof File) {
+        const image = await shrinkImage(formData.image);
         imageData = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result);
           reader.onerror = reject;
-          reader.readAsDataURL(formData.image);
+          reader.readAsDataURL(image);
         });
       }
 

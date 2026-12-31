@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Image as ImageIcon, Loader2, Pencil, Plus, Trash2, 
 import { toast } from "sonner"
 import api from "@food/api"
 import { getModuleToken } from "@food/utils/auth"
+import { shrinkImage } from "@/shared/utils/shrinkImage"
 import { Button } from "@food/components/ui/button"
 import { Input } from "@food/components/ui/input"
 import { Label } from "@food/components/ui/label"
@@ -98,10 +99,10 @@ export default function HomeScreenManagement() {
     fd.append("section", tab)
     Object.entries(form).forEach(([k, v]) => fd.append(k, String(v)))
     if (isNew) fd.append("sortOrder", String(rows.length ? Math.max(...rows.map((r) => r.sortOrder)) + 1 : 0))
-    if (file) fd.append("image", file)
 
     try {
       setSaving(true)
+      if (file) fd.append("image", await shrinkImage(file))
       if (isNew) await api.post("/common/admin/home-config", fd, authConfig())
       else await api.put(`/common/admin/home-config/${editing._id}`, fd, authConfig())
       toast.success(isNew ? "Added" : "Saved")

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import apiClient, { uploadAPI } from "@/services/api";
+import { shrinkImage } from "@/shared/utils/shrinkImage";
 import { BLANK_ITEMS, mergeLanding } from "../../../../landing/landingContent";
 
 const INPUT = "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal text-gray-900";
@@ -57,7 +58,7 @@ function Field({ name, path, value, onChange }) {
     if (!file) return;
     setUploading(true);
     try {
-      const res = await uploadAPI.uploadMedia(file, { folder: "website/landing" });
+      const res = await uploadAPI.uploadMedia(await shrinkImage(file), { folder: "website/landing" });
       onChange(res.data.data.url);
     } catch (error) {
       toast.error(error.response?.data?.message || "Image upload failed");

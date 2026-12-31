@@ -3,6 +3,7 @@ import { Upload, Trash2, Image as ImageIcon, Loader2, AlertCircle, CheckCircle2,
 import api from "@food/api"
 import { adminAPI } from "@food/api"
 import { ENABLE_DINING } from "@/shared/featureFlags"
+import { shrinkImage } from "@/shared/utils/shrinkImage"
 import { getModuleToken } from "@food/utils/auth"
 import { Input } from "@food/components/ui/input"
 import { Label } from "@food/components/ui/label"
@@ -217,7 +218,8 @@ export default function LandingPageManagement() {
 
       // Use batch upload endpoint for multiple files
       const formData = new FormData()
-      files.forEach((file) => {
+      const smallFiles = await Promise.all(files.map(shrinkImage))
+      smallFiles.forEach((file) => {
         // Backend expects field name "files" (upload.array('files'))
         formData.append('files', file)
       })
@@ -827,7 +829,8 @@ export default function LandingPageManagement() {
       setUnder250BannersUploadProgress({ current: 0, total: files.length })
 
       const formData = new FormData()
-      files.forEach((file) => {
+      const smallFiles = await Promise.all(files.map(shrinkImage))
+      smallFiles.forEach((file) => {
         // Backend expects field name "files" (upload.array('files'))
         formData.append('files', file)
       })
@@ -952,7 +955,8 @@ export default function LandingPageManagement() {
       setDiningBannersUploadProgress({ current: 0, total: files.length })
 
       const formData = new FormData()
-      files.forEach((file) => {
+      const smallFiles = await Promise.all(files.map(shrinkImage))
+      smallFiles.forEach((file) => {
         formData.append('images', file)
       })
 
@@ -1116,7 +1120,7 @@ export default function LandingPageManagement() {
       const newUrls = []
       for (const file of files) {
         const formData = new FormData()
-        formData.append('file', file)
+        formData.append('file', await shrinkImage(file))
         formData.append('folder', 'food/landing/fest-banner')
 
         const response = await api.post('/uploads/image', formData, getAuthConfig())

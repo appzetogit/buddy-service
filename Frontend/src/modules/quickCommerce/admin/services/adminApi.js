@@ -1,3 +1,4 @@
+import { shrinkImage } from '@/shared/utils/shrinkImage';
 import axiosInstance from '@food/api/axios';
 import { runBulkJob } from '../../../../shared/utils/bulkJob.js';
 
@@ -429,7 +430,10 @@ export const adminApi = {
   updateExperienceSection: (id, payload) => axiosInstance.put(`/quick-commerce/admin/experience/sections/${id}`, payload),
   deleteExperienceSection: (id) => axiosInstance.delete(`/quick-commerce/admin/experience/sections/${id}`),
   reorderExperienceSections: (items) => axiosInstance.post('/quick-commerce/admin/experience/sections/reorder', items),
-  uploadExperienceBanner: (formData) => adminApi.uploadSettingsImage(formData, 'experience'),
+  uploadExperienceBanner: async (formData) => {
+    formData.set('image', await shrinkImage(formData.get('image')));
+    return adminApi.uploadSettingsImage(formData, 'experience');
+  },
   getHeroConfig: (params) => axiosInstance.get('/quick-commerce/admin/experience/hero', { params }),
   setHeroConfig: (payload) => axiosInstance.post('/quick-commerce/admin/experience/hero', payload),
   getOffers: () => axiosInstance.get('/quick-commerce/offers'),

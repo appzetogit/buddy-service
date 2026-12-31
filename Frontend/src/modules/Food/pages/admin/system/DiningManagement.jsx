@@ -1,3 +1,4 @@
+import { shrinkImage } from "@/shared/utils/shrinkImage"
 import { useState, useEffect, useRef } from "react"
 import { Upload, Trash2, Image as ImageIcon, Loader2, AlertCircle, CheckCircle2, ArrowUp, ArrowDown, Layout, Tag, UtensilsCrossed, Edit, X } from "lucide-react"
 import api, { adminAPI, uploadAPI } from "@food/api"
@@ -162,7 +163,7 @@ export default function DiningManagement() {
         try {
             setBannersUploading(true)
             const formData = new FormData()
-            formData.append('files', bannerFile)
+            formData.append('files', await shrinkImage(bannerFile))
             if (bannerTagline.trim()) formData.append('title', bannerTagline.trim())
             if (bannerPercentageOff.trim()) formData.append('ctaText', bannerPercentageOff.trim())
 

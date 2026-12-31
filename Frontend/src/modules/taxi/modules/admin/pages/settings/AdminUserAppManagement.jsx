@@ -1,3 +1,4 @@
+import { shrinkImage } from '@/shared/utils/shrinkImage';
 import React, { useState, useEffect } from 'react';
 import {
   ChevronRight,
@@ -186,11 +187,12 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
 
     try {
       setUploading(true);
+      const image = await shrinkImage(file);
       const base64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
         reader.onerror = (err) => reject(err);
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(image);
       });
 
       const response = await uploadService.uploadImage(base64, 'admin-user-app');
@@ -218,11 +220,12 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
 
     try {
       setUploading(true);
+      const image = await shrinkImage(file);
       const base64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
         reader.onerror = (err) => reject(err);
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(image);
       });
 
       const response = await uploadService.uploadImage(base64, 'admin-user-app-footer');

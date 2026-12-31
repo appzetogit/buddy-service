@@ -1,3 +1,4 @@
+import { shrinkImage } from "@/shared/utils/shrinkImage"
 import { useEffect, useState } from "react"
 import { Image, Plus, Trash2, Loader2, GripVertical } from "lucide-react"
 import { adminAPI, uploadAPI } from "@food/api"
@@ -89,7 +90,7 @@ export default function PromotionalBanner() {
     }
     try {
       setUploadingId(id)
-      const res = await uploadAPI.uploadMedia(file, { folder: "food/offer-banners" })
+      const res = await uploadAPI.uploadMedia(await shrinkImage(file), { folder: "food/offer-banners" })
       const url = res?.data?.data?.url || ""
       if (url) updateField(id, "imageUrl", url)
       else toast.error("Upload failed — no URL returned")
