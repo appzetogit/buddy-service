@@ -1274,7 +1274,8 @@ export default function LandingPageManagement() {
     { id: 'under-250', label: '250 Banner', icon: Tag },
     // Hidden while dining is off everywhere (shared/featureFlags).
     ...(ENABLE_DINING ? [{ id: 'dining', label: 'Dining', icon: UtensilsCrossed }] : []),
-    { id: 'explore-more', label: 'Explore More', icon: Layout },
+    // Hidden on the owner's request; uncomment to bring the tab (landing settings, icons, gourmet) back.
+    // { id: 'explore-more', label: 'Explore More', icon: Layout },
   ]
 
   const exploreMoreTabs = [
