@@ -1,5 +1,5 @@
 /**
- * Mirror Backend quick-commerce billing + Header Category GST.
+ * Mirror Backend quick-commerce billing (product GST comes only with the server bill).
  * Customer preview must match place-order / cart API charges.
  */
 
@@ -62,15 +62,9 @@ export const resolveCategoryId = (rawId) => {
   return id === '[object Object]' ? '' : id;
 };
 
-/**
- * Build per-category handling fee + GST maps.
- * GST is authoritative only on type === 'header'; children inherit that rate
- * (mirrors Backend commission.service resolveHeaderFromCategoryMap).
- */
+/** Per-category handling fee. */
 export const buildCategoryRateMaps = (categories = []) => {
   const feeMap = {};
-  const gstMap = {};
-  const byId = {};
 
   const flatten = (items = [], list = []) => {
     items.forEach((item) => {
@@ -87,34 +81,10 @@ export const buildCategoryRateMaps = (categories = []) => {
   all.forEach((item) => {
     const id = resolveCategoryId(item?._id || item?.id);
     if (!id) return;
-    byId[id] = item;
     feeMap[id] = Number(item?.handlingFees || 0);
   });
 
-  const resolveHeaderGst = (startId) => {
-    let currentId = resolveCategoryId(startId);
-    const visited = new Set();
-    let resolvedGst = null;
-    while (currentId && !visited.has(currentId)) {
-      visited.add(currentId);
-      const node = byId[currentId];
-      if (!node) break;
-      const type = String(node.type || '').toLowerCase();
-      const parentId = resolveCategoryId(node.parentId || node.parent?._id || node.parent);
-      const isHeader = type === 'header' || (!type && !parentId);
-      if (isHeader) {
-        resolvedGst = Number(node.gst || 0);
-      }
-      currentId = parentId;
-    }
-    return resolvedGst == null ? 0 : resolvedGst;
-  };
-
-  Object.keys(byId).forEach((id) => {
-    gstMap[id] = resolveHeaderGst(id);
-  });
-
-  return { categoryFeeMap: feeMap, categoryGstMap: gstMap };
+  return { categoryFeeMap: feeMap };
 };
 
 /**
@@ -130,28 +100,6 @@ export const resolveInheritedRate = (item, rateMap = {}) => {
     }
   }
   return 0;
-};
-
-/** Line-item GST from Header Category GST % — never from feeSettings.gstRate. */
-export const calculateQuickGstAmount = (cartItems = [], categoryGstMap = {}, discountAmount = 0) => {
-  const items = Array.isArray(cartItems) ? cartItems : [];
-  const subtotal = items.reduce(
-    (sum, item) => sum + Number(item?.price || 0) * Number(item?.quantity || 0),
-    0,
-  );
-  const safeDiscount = Math.max(0, Math.min(Number(discountAmount || 0), subtotal));
-
-  return Math.round(
-    items.reduce((sum, item) => {
-      const lineTotal = Number(item?.price || 0) * Number(item?.quantity || 0);
-      const taxable =
-        subtotal > 0 && safeDiscount > 0
-          ? Math.max(0, lineTotal - safeDiscount * (lineTotal / subtotal))
-          : lineTotal;
-      const gstRate = resolveInheritedRate(item, categoryGstMap);
-      return sum + taxable * (gstRate / 100);
-    }, 0),
-  );
 };
 
 export const calculateQuickHandlingFee = (cartItems = [], categoryFeeMap = {}) =>

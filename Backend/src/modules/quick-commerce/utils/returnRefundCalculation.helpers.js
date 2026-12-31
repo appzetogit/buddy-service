@@ -364,7 +364,20 @@ export const buildReturnItemsWithRefundCalculation = ({
         ),
       );
 
-  let cycleTax = fullyReturning
+  // Newer orders save the GST % of every line, so an item gives back its own GST (none for a seller without a GST number).
+  const hasLineGst = quickItems.some((item) => item?.gstRate != null);
+  const gstOf = (item, quantity) => Number(item?.price || 0) * quantity * Number(item?.gstRate || 0);
+  const taxWeights = hasLineGst ? draftItems.map((draft) => gstOf(draft.orderItem, draft.returnedQty)) : grossWeights;
+  const orderGstWeight = hasLineGst
+    ? (order?.items || quickItems).reduce((sum, item) => sum + gstOf(item, Number(item?.quantity || 0)), 0)
+    : 0;
+
+  let cycleTax = hasLineGst
+    ? roundMoney(Math.min(
+        priorFinance.remainingTaxAmount,
+        orderGstWeight > 0 ? (taxWeights.reduce((sum, w) => sum + w, 0) / orderGstWeight) * priorFinance.orderTaxTotal : 0,
+      ))
+    : fullyReturning
     ? priorFinance.remainingTaxAmount
     : roundMoney(
         Math.min(
@@ -374,7 +387,7 @@ export const buildReturnItemsWithRefundCalculation = ({
       );
 
   const couponShares = distributeProRataPaise(cycleCoupon, grossWeights);
-  const taxShares = distributeProRataPaise(cycleTax, grossWeights);
+  const taxShares = distributeProRataPaise(cycleTax, taxWeights);
 
   let normalized = draftItems.map((draft, index) => ({
     itemId: draft.key,

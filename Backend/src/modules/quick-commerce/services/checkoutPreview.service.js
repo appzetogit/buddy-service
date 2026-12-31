@@ -321,8 +321,10 @@ export async function buildQuickCheckoutPreview({
     userId: idQuery?.userId || null,
     items: items.map((item) => ({
       productId: item.productId,
+      sellerId: item.sellerId,
       price: item.price,
       quantity: item.quantity,
+      packingFee: item.packingFee,
     })),
   });
 

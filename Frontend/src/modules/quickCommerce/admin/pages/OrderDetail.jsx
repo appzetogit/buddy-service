@@ -453,7 +453,9 @@ export default function OrderDetail() {
                             </div>
                             {Number(order?.pricing?.feeGst) > 0 && (
                                 <div className="w-full max-w-[280px] space-y-0.5 border-l-2 border-slate-200 pl-3 text-[11px] text-slate-500">
-                                    <div className="flex justify-between"><span>GST on products</span><span>{formatCurrency(order.pricing.itemGst)}</span></div>
+                                    {Number(order.pricing.itemGst) > 0
+                                        ? <div className="flex justify-between"><span>GST on products</span><span>{formatCurrency(order.pricing.itemGst)}</span></div>
+                                        : <p>No GST on products (seller without GST number, or 0% category)</p>}
                                     {Number(order.pricing.deliveryGst) > 0 && <div className="flex justify-between"><span>GST on delivery fee</span><span>{formatCurrency(order.pricing.deliveryGst)}</span></div>}
                                     {Number(order.pricing.platformFeeGst) > 0 && <div className="flex justify-between"><span>GST on platform fee</span><span>{formatCurrency(order.pricing.platformFeeGst)}</span></div>}
                                     {Number(order.pricing.packagingGst) > 0 && <div className="flex justify-between"><span>GST on packaging</span><span>{formatCurrency(order.pricing.packagingGst)}</span></div>}

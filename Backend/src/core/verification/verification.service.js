@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { isGstin } from '../../utils/feeGst.js';
 import { FoodRestaurant } from '../../modules/food/restaurant/models/restaurant.model.js';
 import { Seller } from '../../modules/quick-commerce/seller/models/seller.model.js';
 import '../../modules/quick-commerce/models/homeTile.model.js';
@@ -110,7 +111,7 @@ export async function saveDocument(role, id, key, body, { byAdmin = false } = {}
     const subject = await loadSubject(role, id);
     const item = checklist(role, subject.doc).find((i) => i.key === key);
     // A live partner cannot silently swap a document that is already on file.
-    if (!byAdmin && item?.done && !subject.doc.docsHold) {
+    if (!byAdmin && item?.done && !subject.doc.docsHold && !(key === 'gst' && !isGstin(item.number))) {
         throw fail('This document is already uploaded. Contact admin to change it.', 409);
     }
 
@@ -121,8 +122,8 @@ export async function saveDocument(role, id, key, body, { byAdmin = false } = {}
         throw fail(e.message);
     }
 
-    // From now on the restaurant's food is billed with GST (see isGstin in utils/feeGst.js).
-    if (role === 'restaurant' && key === 'gst') set.gstRegistered = true;
+    // From now on the restaurant's / seller's items are billed with GST (see isGstin in utils/feeGst.js).
+    if (key === 'gst') set[role === 'seller' ? 'documents.gstRegistered' : 'gstRegistered'] = true;
 
     if (role !== 'driver') {
         await MODELS[role].updateOne({ _id: subject.id }, { $set: set });

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import axiosInstance from "@core/api/axios";
 import BuddyBillingView from "@/shared/components/BuddyBillingView";
+import GstCard from "@/shared/components/GstCard";
 
 export default function SellerBilling() {
   const [period, setPeriod] = useState("30d");
@@ -27,6 +28,7 @@ export default function SellerBilling() {
   }, [period, fetchBilling]);
 
   return (
+    <>
     <BuddyBillingView
       title="Seller Billing & Settlement"
       data={data}
@@ -36,5 +38,7 @@ export default function SellerBilling() {
       backPath="/seller/earnings"
       supportPath="/seller/support"
     />
+    <GstCard url="/seller" module="seller" goods="products" />
+    </>
   );
 }

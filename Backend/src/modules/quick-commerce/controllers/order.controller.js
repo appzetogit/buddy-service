@@ -777,7 +777,7 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
       0,
     );
 
-    const { pricing, deliveryMeta } = await calculateQuickPricing({
+    const { pricing, deliveryMeta, lineGstRates } = await calculateQuickPricing({
       subtotal,
       discount,
       products,
@@ -791,8 +791,10 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
       userId: req.user?.userId || null,
       items: items.map((item) => ({
         productId: item.productId,
+        sellerId: item.sellerId,
         price: item.price,
         quantity: item.quantity,
+        packingFee: item.packingFee,
       })),
     });
 
@@ -1080,7 +1082,7 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
       orderId: orderNumber,
       sessionId: quickSessionId || idQuery.sessionId || '',
       userId: idQuery.userId || null,
-      items: items.map((item) => {
+      items: items.map((item, i) => {
         const rates = headerRatesByProduct.get(String(item.productId)) || {};
         return {
           itemId: String(item.productId),
@@ -1094,6 +1096,7 @@ export async function placeOrderCore(req, res, { verifiedPrepaid = null } = {}) 
           variantName: item.variantName || '',
           notes: item.variantName || '',
           headerId: rates.headerId || '',
+          gstRate: lineGstRates[i],
           returnsEnabled: rates.returnsEnabled !== false,
           returnWindowHours: Number(rates.returnWindowHours) > 0 ? Number(rates.returnWindowHours) : 72,
         };

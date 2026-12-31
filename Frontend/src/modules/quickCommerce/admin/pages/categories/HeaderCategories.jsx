@@ -753,7 +753,7 @@ const HeaderCategories = () => {
                       className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                       placeholder="e.g., 18"
                     />
-                    <p className="text-xs text-gray-400">0 – 100</p>
+                    <p className="text-xs text-gray-400">0 – 100. Only for sellers with a GST number</p>
                   </div>
                 </div>
 

@@ -327,8 +327,10 @@ const mapCart = async (idQuery) => {
     packagingFee: totalPackingFee,
     items: items.map((item) => ({
       productId: item.productId,
+      sellerId: item.sellerId,
       price: item.price,
       quantity: item.quantity,
+      packingFee: item.packingFee,
       lineTotal: item.lineTotal,
     })),
   });

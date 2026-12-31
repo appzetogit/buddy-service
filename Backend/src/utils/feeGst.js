@@ -11,7 +11,7 @@ const gstOn = (amount, rate) => {
   return Number.isFinite(a) && a > 0 && r > 0 ? Math.round(a * (r / 100)) : 0;
 };
 
-/** A restaurant charges GST on its food (and packaging) only once it has a valid GST number. */
+/** A restaurant or seller charges GST on its goods (and packaging) only once it has a valid GST number. */
 export const isGstin = (value) => /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(String(value || '').trim().toUpperCase());
 
 /**
@@ -25,6 +25,26 @@ export const splitGst = (amounts, rate) => {
     sum += amount;
     return gstOn(sum, rate) - before;
   });
+};
+
+/** Rounds each part so that they add up to the rounded total. */
+export const roundParts = (values) => {
+  let sum = 0;
+  return values.map((value) => {
+    const before = Math.round(sum);
+    sum += value;
+    return Math.round(sum) - before;
+  });
+};
+
+/** GST collected on one seller's products and packaging. Orders from before it was saved per seller use its share of the items. */
+export const sellerGst = (pricing = {}, sellerId, sellerSubtotal = 0) => {
+  const saved = (Array.isArray(pricing.sellerGst) ? pricing.sellerGst : []).find((g) => String(g?.sellerId || '') === String(sellerId || ''));
+  if (saved) return saved.itemGst + saved.packagingGst;
+  const n = (v) => Number(v) || 0;
+  const whole = Math.max(0, n(pricing.tax) - n(pricing.feeGst)) + n(pricing.packagingGst);
+  const share = n(pricing.subtotal) > 0 ? Math.min(1, n(sellerSubtotal) / n(pricing.subtotal)) : 1;
+  return Math.round(whole * share * 100) / 100;
 };
 
 /** GST collected on one restaurant's food and packaging. Orders from before the split was saved use its share of the food. */

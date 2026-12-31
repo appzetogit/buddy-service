@@ -1,3 +1,4 @@
+import { isGstin } from '@food/utils/gst';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -85,6 +86,7 @@ const SellerDetail = () => {
     const docs = [
       { label: 'Shop Image', image: seller.shopInfo?.shopImage },
       { label: 'GST Number', value: seller.documents?.gstNumber },
+      { label: 'GST on product bill', value: isGstin(seller.documents?.gstNumber) ? 'Applied' : 'Not applied (no valid GST number)' },
       { label: 'GST Legal Name', value: seller.documents?.gstLegalName },
       { label: 'PAN Number', value: seller.documents?.panNumber },
       { label: 'FSSAI Number', value: seller.documents?.fssaiNumber, expiry: seller.documents?.fssaiExpiry, image: seller.documents?.fssaiImage },

@@ -419,7 +419,7 @@ export default function FeeSettings() {
               <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
                 <h2 className="text-lg font-bold text-slate-900">GST on charges</h2>
                 <p className="text-sm text-slate-500 mt-0.5">
-                  Added on top of each charge (excluded) and shown to the customer inside one GST line. Product GST comes from Header Categories (below). Leave empty for no GST.
+                  Added on top of each charge (excluded) and shown to the customer inside one GST line. Product GST comes from Header Categories (below). Product and packaging GST apply only to sellers that have a GST number. Leave empty for no GST.
                 </p>
               </div>
               <div className="p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -462,7 +462,7 @@ export default function FeeSettings() {
                   <p className="mt-2 text-xs text-slate-500">Change these in Categories → Header Categories.</p>
                 </div>
                 <div className="rounded-lg border border-blue-100 bg-blue-50/50 p-4">
-                  <p className="text-sm font-bold text-slate-800 mb-3">Customer bill example (₹500 of products at 12% GST)</p>
+                  <p className="text-sm font-bold text-slate-800 mb-3">Customer bill example (₹500 of products at 12% GST, seller with a GST number)</p>
                   {(() => {
                     const n = (v) => (Number(v) > 0 ? Number(v) : 0)
                     const rows = [

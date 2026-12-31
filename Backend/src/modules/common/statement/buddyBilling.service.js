@@ -1,4 +1,4 @@
-import { restaurantGst } from '../../../utils/feeGst.js';
+import { restaurantGst, sellerGst } from '../../../utils/feeGst.js';
 import mongoose from 'mongoose';
 import { FoodOrder } from '../../food/orders/models/order.model.js';
 import { FoodTransaction } from '../../food/orders/models/foodTransaction.model.js';
@@ -230,7 +230,7 @@ export async function getSellerBuddyBilling(sellerId, query = {}) {
 
   const parentIds = orders.map((o) => o.parentOrderId).filter(Boolean);
   const parentOrders = parentIds.length
-    ? await QuickOrder.find({ _id: { $in: parentIds } }).select('_id pricing.subtotal pricing.packagingFee pricing.gst').lean()
+    ? await QuickOrder.find({ _id: { $in: parentIds } }).select('_id pricing.subtotal pricing.packagingFee pricing.tax pricing.feeGst pricing.packagingGst pricing.sellerGst').lean()
     : [];
   const parentMap = new Map(parentOrders.map((p) => [String(p._id), p]));
 
@@ -251,7 +251,7 @@ export async function getSellerBuddyBilling(sellerId, query = {}) {
       pack = pSub > 0 ? round2((pPack * sub) / pSub) : pPack;
     }
     const disc = Number(p.discount || 0);
-    const gst = Number(p.gst || p.tax || 0);
+    const gst = sellerGst(parentMap.get(String(order.parentOrderId || ''))?.pricing, sid, sub);
     const comm = Number(p.commission || p.platformCommission || 0);
 
     itemSubtotal += sub;

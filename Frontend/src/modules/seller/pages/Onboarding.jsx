@@ -1635,6 +1635,7 @@ export default function SellerOnboarding() {
                   />
                   GST registered
                 </label>
+                <p className="text-xs text-slate-500 md:col-span-2">Customers pay GST on your products only when you give a GST number. You can add it later too.</p>
                 {form.gstRegistered ? (
                   <div ref={gstSectionRef} className="md:col-span-2 grid gap-4 md:grid-cols-2">
                     <div className="flex flex-col gap-1.5">

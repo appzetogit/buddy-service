@@ -1128,7 +1128,9 @@ export async function dropSellerFromQuickOrder(parentOrder, sellerId, sellerOrde
   const orderSubtotal = Math.max(Number(parentOrder.pricing?.subtotal || 0), 1);
   const share = droppedSubtotal / orderSubtotal;
   const packing = Number(sellerOrder?.pricing?.packingFee || 0);
-  const taxShare = Number(parentOrder.pricing?.tax || 0) * share;
+  // Newer orders know each store's own GST; older ones go by its share of the items.
+  const ownGst = (parentOrder.pricing?.sellerGst || []).find((g) => String(g?.sellerId || '') === key);
+  const taxShare = ownGst ? ownGst.itemGst + ownGst.packagingGst : Number(parentOrder.pricing?.tax || 0) * share;
   const discountShare = Number(parentOrder.pricing?.discount || 0) * share;
   const refundAmount = Math.max(0, Number((droppedSubtotal + packing + taxShare - discountShare).toFixed(2)));
 

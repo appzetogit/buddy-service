@@ -819,6 +819,7 @@ const SellerProfile = () => {
                 />
                 GST registered
               </label>
+              <p className="sm:col-span-2 text-[11px] text-slate-500">Customers pay GST on your products only when you have a GST number.</p>
               {[
                 ["panNumber", "PAN number"],
                 ...(formData.gstRegistered

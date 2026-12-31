@@ -1,3 +1,4 @@
+import { gstLabel } from "@food/utils/gst";
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Lottie from 'lottie-react';
@@ -31,7 +32,6 @@ import LocationDrawer from '../components/shared/LocationDrawer';
 import {
   buildCategoryRateMaps,
   calculateQuickDeliveryFee,
-  calculateQuickGstAmount,
   calculateQuickHandlingFee,
   calculateQuickFeeGst,
 } from '../utils/quickPricing';
@@ -178,7 +178,6 @@ const calculateQuickCartPricing = ({
   cartItems = [],
   feeSettings = DEFAULT_QUICK_BILLING_SETTINGS,
   categoryFeeMap = {},
-  categoryGstMap = {},
   distanceKm = 0,
   discountAmount = 0,
 }) => {
@@ -199,10 +198,8 @@ const calculateQuickCartPricing = ({
     return acc + (Number(item?.packingFee || 0) * Number(item?.quantity || 0));
   }, 0);
   const platformFee = Number(safeFees?.platformFee || 0);
-  // GST % from Header Category map only (supports mixed-category carts).
-  const gstAmount =
-    calculateQuickGstAmount(cartItems, categoryGstMap, discountAmount) +
-    calculateQuickFeeGst(safeFees, { deliveryFee, platformFee, packagingFee, handlingFee });
+  // Product and packaging GST depend on the seller's GST number: only the server's bill has them.
+  const gstAmount = calculateQuickFeeGst(safeFees, { deliveryFee, platformFee, handlingFee });
 
   return {
     deliveryFee,
@@ -383,7 +380,6 @@ const CartPage = () => {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [quickBillingSettings, setQuickBillingSettings] = useState(DEFAULT_QUICK_BILLING_SETTINGS);
   const [categoryFeeMap, setCategoryFeeMap] = useState({});
-  const [categoryGstMap, setCategoryGstMap] = useState({});
   const [isUserCodAllowed, setIsUserCodAllowed] = useState(true);
   const [codOrderLimit, setCodOrderLimit] = useState(null);
   const [storeLocation, setStoreLocation] = useState(null);
@@ -420,11 +416,10 @@ const CartPage = () => {
         cartItems: cart,
         feeSettings: quickBillingSettings,
         categoryFeeMap,
-        categoryGstMap,
         distanceKm,
         discountAmount: clientDiscountAmount,
       }),
-    [cartTotal, cart, quickBillingSettings, categoryFeeMap, categoryGstMap, distanceKm, clientDiscountAmount],
+    [cartTotal, cart, quickBillingSettings, categoryFeeMap, distanceKm, clientDiscountAmount],
   );
 
   const isFreeDeliveryCoupon = useMemo(() => {
@@ -755,10 +750,9 @@ const CartPage = () => {
 
       const results = categoriesResponse?.data?.results || categoriesResponse?.data?.result || [];
       if (Array.isArray(results) && results.length) {
-        const { categoryFeeMap: nextFeeMap, categoryGstMap: nextGstMap } =
+        const { categoryFeeMap: nextFeeMap } =
           buildCategoryRateMaps(results);
         setCategoryFeeMap(nextFeeMap);
-        setCategoryGstMap(nextGstMap);
       }
 
       const profile =
@@ -1347,7 +1341,7 @@ const CartPage = () => {
               ['Platform fee', platformFee],
               ...(handlingFee > 0 ? [['Handling fee', handlingFee]] : []),
               ...(packagingFee > 0 ? [['Packing Fee', packagingFee]] : []),
-              ['GST', gstAmount],
+              ...(gstAmount > 0 ? [[useServerBill ? gstLabel(serverPricing) : 'GST', gstAmount]] : []),
             ].map(([label, value]) => (
               <div key={label} className="flex items-center justify-between">
                 <span>{label}</span>

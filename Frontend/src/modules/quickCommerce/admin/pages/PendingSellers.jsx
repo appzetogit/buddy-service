@@ -1,3 +1,4 @@
+import { isGstin } from '@food/utils/gst';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -562,6 +563,7 @@ const PendingSellers = () => {
                             {[
                               ['PAN number', viewingSeller.documents?.panNumber],
                               ['GST registered', viewingSeller.documents?.gstRegistered ? 'Yes' : 'No'],
+                              ['GST on product bill', isGstin(viewingSeller.documents?.gstNumber) ? 'Applied' : 'Not applied (no valid GST number)'],
                               ['GST number', viewingSeller.documents?.gstNumber],
                               ['GST legal name', viewingSeller.documents?.gstLegalName],
                                                               ['FSSAI number', viewingSeller.documents?.fssaiNumber],

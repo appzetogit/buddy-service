@@ -163,37 +163,10 @@ async function ensureProductDocs(lineItems = [], products = []) {
     .lean();
 }
 
-/**
- * Line-item GST from Header Category GST % (single source of truth).
- */
-export async function calculateHeaderGstAmount({
-  products = [],
-  items = [],
-  subtotal = 0,
-} = {}) {
-  const productDocs = await ensureProductDocs(items, products);
-  const rateByProduct = await resolveHeaderRatesByProduct(productDocs);
-
-  if (Array.isArray(items) && items.length > 0) {
-    const gst = items.reduce((sum, item) => {
-      const productId = normalizeId(item?.productId || item?.itemId || item?._id);
-      const rates = rateByProduct.get(productId) || { gst: 0 };
-      const lineTotal =
-        Number(item?.lineTotal) ||
-        Math.max(0, Number(item?.price || 0) * Number(item?.quantity || 0));
-      return sum + lineTotal * (rates.gst / 100);
-    }, 0);
-    return Math.round(gst);
-  }
-
-  // Fallback when only products + subtotal are available: use shared header GST if uniform.
-  const rates = [...rateByProduct.values()];
-  if (!rates.length) return 0;
-  const uniqueGst = [...new Set(rates.map((r) => r.gst))];
-  if (uniqueGst.length === 1) {
-    return Math.round(Math.max(0, Number(subtotal) || 0) * (uniqueGst[0] / 100));
-  }
-  return 0;
+/** GST % of each line, from its Header Category (single source of truth). Same order as `items`. */
+export async function resolveLineGstRates(items = [], products = []) {
+  const rateByProduct = await resolveHeaderRatesByProduct(await ensureProductDocs(items, products));
+  return items.map((item) => rateByProduct.get(normalizeId(item?.productId || item?.itemId || item?._id))?.gst || 0);
 }
 
 /**

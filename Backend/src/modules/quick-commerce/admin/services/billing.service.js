@@ -2,8 +2,9 @@ import mongoose from 'mongoose';
 import { ValidationError } from '../../../../core/auth/errors.js';
 import { QuickFeeSettings } from '../models/feeSettings.model.js';
 import { QuickCategory } from '../../models/category.model.js';
-import { calculateHeaderGstAmount } from './commission.service.js';
-import { FEE_GST_FIELDS, computeFeeGst } from '../../../../utils/feeGst.js';
+import { resolveLineGstRates } from './commission.service.js';
+import { Seller } from '../../seller/models/seller.model.js';
+import { FEE_GST_FIELDS, computeFeeGst, isGstin, roundParts, splitGst } from '../../../../utils/feeGst.js';
 import {
   normalizeDeliveryPricing,
   slabStandardFee,
@@ -379,26 +380,31 @@ export async function calculateQuickPricing({
     riderAdditionalCharge: riderSurcharge.surcharge,
   };
 
-  // GST % from Header Category only — apply on post-discount taxable item value
-  const taxableSubtotal = Math.max(0, safeSubtotal - safeDiscount);
-  const gst = await calculateHeaderGstAmount({
-    products,
-    items: (Array.isArray(items) && items.length
-      ? items
-      : []
-    ).map((item) => {
-      if (!safeSubtotal || !safeDiscount) return item;
-      const lineTotal =
-        Number(item?.lineTotal) ||
-        Math.max(0, Number(item?.price || 0) * Number(item?.quantity || 0));
-      const share = lineTotal / safeSubtotal;
-      return {
-        ...item,
-        lineTotal: Math.max(0, lineTotal - safeDiscount * share),
-      };
-    }),
-    subtotal: taxableSubtotal,
+  // Product GST: the Header Category's %, on the price after the discount, and only for the sellers that
+  // have a GST number.
+  const lines = Array.isArray(items) ? items : [];
+  const sellerIds = [...new Set(lines.map((item) => String(item?.sellerId || '')).filter((id) => mongoose.isValidObjectId(id)))];
+  const [headerRates, sellers] = await Promise.all([
+    resolveLineGstRates(lines, products),
+    sellerIds.length ? Seller.find({ _id: { $in: sellerIds } }).select('documents.gstNumber').lean() : [],
+  ]);
+  const gstSellers = new Set(sellers.filter((s) => isGstin(s.documents?.gstNumber)).map((s) => String(s._id)));
+  const lineGstRates = lines.map((item, i) => (gstSellers.has(String(item?.sellerId || '')) ? headerRates[i] : 0));
+  const discountShare = safeSubtotal > 0 ? Math.min(1, safeDiscount / safeSubtotal) : 0;
+  const perSeller = sellerIds.map((sellerId) => {
+    let itemGst = 0;
+    let packaging = 0;
+    lines.forEach((item, i) => {
+      if (String(item?.sellerId || '') !== sellerId) return;
+      const quantity = Number(item?.quantity || 0);
+      const lineTotal = Number(item?.lineTotal) || Math.max(0, Number(item?.price || 0) * quantity);
+      itemGst += lineTotal * (1 - discountShare) * (lineGstRates[i] / 100);
+      packaging += Number(item?.packingFee || 0) * quantity;
+    });
+    return { sellerId, gstApplied: gstSellers.has(sellerId), itemGst, packaging };
   });
+  const itemGstParts = roundParts(perSeller.map((s) => s.itemGst));
+  const gst = itemGstParts.reduce((sum, part) => sum + part, 0);
 
   // Membership: ticked charges become free for this customer. Rider pay is separate (computed above),
   // so the platform bears the waived amount. Sellers keep their packaging (pricing.packagingFee is unchanged).
@@ -423,8 +429,11 @@ export async function calculateQuickPricing({
   }
 
   // GST on delivery / platform / packaging / handling charges: added on top and counted inside `gst`.
+  // Packaging is the seller's own charge, so it follows the same rule as the products.
+  const packagingPaidShare = safePackagingFee > 0 ? (safePackagingFee - packagingWaived) / safePackagingFee : 0;
+  const taxablePackaging = perSeller.map((s) => (s.gstApplied ? s.packaging * packagingPaidShare : 0));
   const feeTax = computeFeeGst(
-    { delivery: deliveryFee, platform: platformFee, packaging: safePackagingFee - packagingWaived, handling: handlingFee },
+    { delivery: deliveryFee, platform: platformFee, packaging: taxablePackaging.reduce((sum, amount) => sum + amount, 0), handling: handlingFee },
     {
       delivery: feeSettings.deliveryGstRate,
       platform: feeSettings.platformFeeGstRate,
@@ -432,6 +441,7 @@ export async function calculateQuickPricing({
       handling: feeSettings.handlingFeeGstRate,
     },
   );
+  const packagingGstParts = splitGst(taxablePackaging, feeSettings.packagingGstRate);
   const itemGst = gst;
   const totalGst = itemGst + feeTax.feeGst;
 
@@ -450,6 +460,7 @@ export async function calculateQuickPricing({
       platformFeeGst: feeTax.platformFeeGst,
       packagingGst: feeTax.packagingGst,
       handlingGst: feeTax.handlingGst,
+      sellerGst: perSeller.map((s, i) => ({ sellerId: s.sellerId, gstApplied: s.gstApplied, itemGst: itemGstParts[i], packagingGst: packagingGstParts[i] })),
       tax: 0,
       packagingFee: safePackagingFee,
       packagingWaived,
@@ -464,6 +475,7 @@ export async function calculateQuickPricing({
       peakHourCharge,
       peakHourSurcharge,
     },
+    lineGstRates,
     deliveryMeta: {
       riderFee,
       isSplitOrder,

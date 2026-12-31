@@ -31,6 +31,8 @@ const orderItemSchema = new mongoose.Schema(
         notes: { type: String, default: '' },
         /** QC-only: header category id at order time. Food items leave this empty. */
         headerId: { type: String, default: '', trim: true },
+        /** QC-only: GST % this line was billed with (0 when the seller has no GST number). Absent on older orders. */
+        gstRate: { type: Number, min: 0 },
         /** QC-only return-policy snapshot. Absent on historical / Food items. */
         returnsEnabled: { type: Boolean },
         returnWindowHours: { type: Number, min: 1 },
@@ -118,6 +120,8 @@ const pricingSchema = new mongoose.Schema(
         platformFeeGst: { type: Number, default: 0, min: 0 },
         packagingGst: { type: Number, default: 0, min: 0 },
         handlingGst: { type: Number, default: 0, min: 0 },
+        /** [{ sellerId, gstApplied, itemGst, packagingGst }]: each seller's own part of itemGst and packagingGst. */
+        sellerGst: { type: mongoose.Schema.Types.Mixed },
         packagingFee: { type: Number, default: 0, min: 0 },
         /** Packaging the customer did not pay because of a membership (seller still gets packagingFee). */
         packagingWaived: { type: Number, default: 0, min: 0 },

@@ -23,6 +23,7 @@
 // / static constants) are preserved unchanged.
 // ============================================================
 
+import { gstLabel } from "@food/utils/gst";
 import PremiumBillNote from "@shared/membership/PremiumBillNote"
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import DriversBusyModal from "@/shared/components/DriversBusyModal";
@@ -69,7 +70,6 @@ import { getRoadDistanceKm, getRoadDistanceDetails } from "@/shared/services/roa
 import {
   buildCategoryRateMaps,
   calculateQuickDeliveryFee,
-  calculateQuickGstAmount,
   calculateQuickHandlingFee,
   calculateQuickFeeGst,
 } from "../utils/quickPricing";
@@ -122,7 +122,7 @@ const sanitizeQuickFeeSettings = (feeSettings = {}) => {
 const calculateQuickCheckoutPricing = ({
   subtotal = 0, discountAmount = 0, selectedTip = 0,
   feeSettings = DEFAULT_QUICK_BILLING_SETTINGS, cartItems = [],
-  categoryFeeMap = {}, categoryGstMap = {}, distanceKm = 0,
+  categoryFeeMap = {}, distanceKm = 0,
   couponType = "",
 }) => {
   const safeSubtotal = Number(subtotal || 0);
@@ -144,13 +144,10 @@ const calculateQuickCheckoutPricing = ({
   }, 0);
 
   const platformFeeCharged = Number(safeFees?.platformFee || 0);
-  // GST % from Header Category only (mixed-category carts supported).
-  const gstAmount =
-    calculateQuickGstAmount(cartItems, categoryGstMap, safeDiscount) +
-    calculateQuickFeeGst(safeFees, {
-      deliveryFee: deliveryFeeCharged, platformFee: platformFeeCharged,
-      packagingFee: packagingFeeCharged, handlingFee: handlingFeeCharged,
-    });
+  // Product and packaging GST depend on the seller's GST number: only the server's bill has them.
+  const gstAmount = calculateQuickFeeGst(safeFees, {
+    deliveryFee: deliveryFeeCharged, platformFee: platformFeeCharged, handlingFee: handlingFeeCharged,
+  });
 
   return {
     deliveryFeeCharged, handlingFeeCharged, platformFeeCharged, gstAmount, packagingFeeCharged,
@@ -454,7 +451,6 @@ const CheckoutPage = () => {
   const [distanceKm, setDistanceKm] = useState(0);
   const [distanceEstimated, setDistanceEstimated] = useState(false);
   const [categoryFeeMap, setCategoryFeeMap] = useState({});
-  const [categoryGstMap, setCategoryGstMap] = useState({});
   const postOrderNavigateRef = useRef(null);
   const [currentAddress, setCurrentAddress] = useState(storedCheckoutState.currentAddress || DEFAULT_CURRENT_ADDRESS);
   const [isEditAddressOpen, setIsEditAddressOpen] = useState(false);
@@ -495,7 +491,6 @@ const CheckoutPage = () => {
         feeSettings: quickBillingSettings,
         cartItems: cart,
         categoryFeeMap,
-        categoryGstMap,
         distanceKm,
         couponType: selectedCoupon?.couponType || selectedCoupon?.discountType || "",
       }),
@@ -505,7 +500,6 @@ const CheckoutPage = () => {
       quickBillingSettings,
       cart,
       categoryFeeMap,
-      categoryGstMap,
       distanceKm,
       selectedCoupon?.couponType,
       selectedCoupon?.discountType,
@@ -1452,11 +1446,10 @@ const CheckoutPage = () => {
         }
         const results = categoriesResponse?.data?.results || categoriesResponse?.data?.result || [];
         if (Array.isArray(results) && results.length) {
-          const { categoryFeeMap: nextFeeMap, categoryGstMap: nextGstMap } =
+          const { categoryFeeMap: nextFeeMap } =
             buildCategoryRateMaps(results);
           if (mounted) {
             setCategoryFeeMap(nextFeeMap);
-            setCategoryGstMap(nextGstMap);
           }
         }
       } catch (error) {
@@ -1703,6 +1696,7 @@ const CheckoutPage = () => {
             membership: result.membership || null,
             platformFeeCharged: Number(result.platformFee || 0),
             gstAmount: Number(result.gst || result.tax || 0),
+            gstLabel: gstLabel(result),
             discountAmount: Number(result.discount || 0),
             grandTotal: Number(result.total || 0),
             distanceKmActual: distance,
@@ -1724,7 +1718,6 @@ const CheckoutPage = () => {
             feeSettings: quickBillingSettings,
             cartItems: cart,
             categoryFeeMap,
-            categoryGstMap,
             distanceKm,
             couponType: selectedCoupon?.couponType || selectedCoupon?.discountType || '',
           });
@@ -1740,7 +1733,6 @@ const CheckoutPage = () => {
           feeSettings: quickBillingSettings,
           cartItems: cart,
           categoryFeeMap,
-          categoryGstMap,
           distanceKm,
           couponType: selectedCoupon?.couponType || selectedCoupon?.discountType || '',
         });
@@ -2186,10 +2178,12 @@ const CheckoutPage = () => {
                     <span className="font-medium text-[13px] tabular-nums tracking-normal text-slate-800">₹{packagingFee}</span>
                   </div>
                 )}
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500 font-medium text-[12px]">GST</span>
-                  <span className="font-medium text-[13px] tabular-nums tracking-normal text-slate-800">₹{gstAmount}</span>
-                </div>
+                {gstAmount > 0 && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-500 font-medium text-[12px]">{(useServerBill && pricingPreview?.gstLabel) || "GST"}</span>
+                    <span className="font-medium text-[13px] tabular-nums tracking-normal text-slate-800">₹{gstAmount}</span>
+                  </div>
+                )}
                 {selectedCoupon && (
                   <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="flex justify-between items-center px-2.5 py-1.5 bg-rose-50 rounded-lg border border-rose-100">
                     <span className="text-rose-700 font-medium text-[11px] flex items-center gap-1.5">

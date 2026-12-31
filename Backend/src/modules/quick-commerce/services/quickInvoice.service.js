@@ -1,4 +1,4 @@
-import { restaurantGst } from '../../../utils/feeGst.js';
+import { restaurantGst, sellerGst } from '../../../utils/feeGst.js';
 import { FoodUser } from '../../../core/users/user.model.js';
 import { Seller } from '../seller/models/seller.model.js';
 import { QuickCategory } from '../models/category.model.js';
@@ -96,7 +96,7 @@ const quickContext = async (order) => {
     symbol,
     customer,
     vendors: await loadVendors(restaurantIds, sellerIds, categoryOf),
-    itemRate: (it) => header.get(String(it.headerId))?.gst,
+    itemRate: (it) => it.gstRate ?? header.get(String(it.headerId))?.gst,
     restaurantIds,
     sellerIds,
   };
@@ -199,6 +199,7 @@ export const buildSellerInvoicePdf = async (orderId, sellerId) => {
     party: {
       id: String(sellerId),
       packaging: earned.packingFee,
+      gst: sellerGst(order.pricing, sellerId, mine.pricing?.subtotal),
       discount: earned.couponDiscount,
       cancelled: mine.status === 'cancelled',
       earnings: earningRows({

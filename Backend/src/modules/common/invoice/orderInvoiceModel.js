@@ -97,7 +97,9 @@ export const buildOrderInvoiceModel = (order, ctx) => {
   // GST on the charges is not GST on the items, so it must not end up in the items' GST %.
   const goodsTax = Math.max(0, tax - num(p.feeGst));
   const fromRates = items.reduce((s, it, i) => s + itemTotal(it) * (num(known[i]) / 100), 0);
-  const ratesMatch = known.every((r) => r !== undefined) && Math.abs(fromRates - goodsTax) < 1;
+  // Rates saved on the order are what was billed, even when a coupon made the tax smaller than price x rate.
+  const ratesMatch = items.every((it) => it.gstRate != null)
+    || (known.every((r) => r !== undefined) && Math.abs(fromRates - goodsTax) < 1);
   const allGoods = items.reduce((s, it) => s + itemTotal(it), 0);
   const effective = allGoods > 0 ? (goodsTax / allGoods) * 100 : 0;
   const rateOf = (i) => (ratesMatch ? num(known[i]) : effective);
