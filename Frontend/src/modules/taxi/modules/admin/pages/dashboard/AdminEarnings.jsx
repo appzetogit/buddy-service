@@ -619,7 +619,7 @@ const AdminEarnings = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 mb-8">
         
         {/* Settlement Summary */}
-        <div className="bg-white border border-slate-200 rounded-xl">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
             <h3 className="text-xs font-bold text-[#0B1220] uppercase tracking-wider">Settlement Ledger Summary</h3>
             <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -649,7 +649,7 @@ const AdminEarnings = () => {
         </div>
 
         {/* Refund & Adjustment Summary */}
-        <div className="bg-white border border-slate-200 rounded-xl">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
             <h3 className="text-xs font-bold text-[#0B1220] uppercase tracking-wider">Refunds & Adjustments</h3>
             <div className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
@@ -904,7 +904,7 @@ const BreakdownPanel = ({ title, icon: Icon, rows, emptyText }) => {
   const max = Math.max(...rows.map((row) => Number(row.adminCommission || 0)), 0);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="mb-5 flex items-center justify-between">
         <div>
           <h3 className="text-xs font-bold text-[#0B1220] uppercase tracking-wider">{title}</h3>
