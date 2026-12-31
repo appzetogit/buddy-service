@@ -1032,6 +1032,7 @@ const ContentManager = () => {
                                                                 ? 'Image uploaded'
                                                                 : 'PNG, JPG up to 5MB'}
                                                         </p>
+                                                        <p className="text-xs font-semibold text-slate-500">Best size: 1200 × 450 px (landscape, 8:3)</p>
                                                     </div>
                                                 </div>
                                                 <input

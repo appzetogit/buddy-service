@@ -329,6 +329,7 @@ export default function HeroCategoriesPerPage() {
                   Add banner
                 </button>
               </div>
+              <p className="mb-2 text-xs font-semibold text-slate-500">Best size: 1200 × 450 px (landscape, 8:3), JPG/PNG/WebP. Keep text in the middle.</p>
               <div className="space-y-3 max-h-48 overflow-y-auto">
                 {formBanners.map((item, idx) => (
                   <Card key={idx} className="border border-slate-200 p-3 bg-white border-slate-100">

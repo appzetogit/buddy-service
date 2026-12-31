@@ -107,7 +107,10 @@ export default function PromotionalBanner() {
           <div className="flex items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
               <Image className="w-5 h-5 text-slate-600" />
-              <h1 className="text-2xl font-bold text-slate-900">Offer Banners</h1>
+              <div>
+                <h1 className="text-2xl font-bold text-slate-900">Offer Banners</h1>
+                <p className="text-xs font-semibold text-slate-600">Best size: 1200 × 400 px (wide, 3:1), JPG/PNG/WebP.</p>
+              </div>
             </div>
             <button
               type="button"

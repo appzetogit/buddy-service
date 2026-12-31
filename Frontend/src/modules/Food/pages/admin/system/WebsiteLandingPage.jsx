@@ -6,6 +6,16 @@ import { BLANK_ITEMS, mergeLanding } from "../../../../landing/landingContent";
 const INPUT = "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal text-gray-900";
 const label = (key) => key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 const TITLES = { brand: "Logo & Colour", hero: "Top Banner", services: "Services", steps: "How It Works", download: "Download Apps", partner: "Become a Partner", reviews: "Customer Reviews", contact: "Contact & Social", footer: "Footer" };
+// Sizes follow how LandingPage.jsx shows each image.
+const IMAGE_SIZES = {
+  "brand.logoImage": "512 × 512 px (square)",
+  "hero.image": "1080 × 1080 px (square)",
+  "services.cards.image": "800 × 800 px (square, shown in a circle)",
+  "steps.image": "1200 × 600 px (landscape, 2:1)",
+  "download.image": "800 × 800 px (transparent PNG)",
+  "partner.cards.image": "600 × 600 px (square, shown in a circle)",
+  "reviews.image": "300 × 300 px (square, shown in a circle)",
+};
 
 // The form is built from the content shape, so a new field in landingContent.js needs nothing here.
 function Field({ name, path, value, onChange }) {
@@ -60,6 +70,7 @@ function Field({ name, path, value, onChange }) {
     return (
       <div className="text-xs font-semibold text-gray-600">
         {label(name)}
+        {IMAGE_SIZES[path] && <span className="block font-normal text-gray-500">Best size: {IMAGE_SIZES[path]}</span>}
         <span className="mt-1 flex items-center gap-3">
           {value ? <img src={value} alt="" className="h-16 w-20 shrink-0 rounded-lg bg-gray-900 object-contain" /> : <span className="text-gray-400">No image</span>}
           <input type="file" accept="image/png,image/jpeg,image/webp" aria-label={label(name)} disabled={uploading} onChange={(e) => upload(e.target.files?.[0])} className="min-w-0 text-xs" />

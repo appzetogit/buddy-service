@@ -1386,6 +1386,7 @@ export default function LandingPageManagement() {
                       </button>
                       <span className="text-slate-600"> or drag and drop</span>
                     </div>
+                    <p className="text-xs font-semibold text-slate-600">Best size: 1200 × 675 px (landscape, 16:9). Keep text in the middle, edges can be cropped.</p>
                     <p className="text-xs text-slate-500">PNG, JPG, WEBP up to 5MB each (Max 5 images at once)</p>
                   </div>
                 )}
@@ -1532,6 +1533,7 @@ export default function LandingPageManagement() {
                       </button>
                       <span className="text-slate-600"> or drag and drop</span>
                     </div>
+                    <p className="text-xs font-semibold text-slate-600">Best size: 1200 × 400 px (wide, 3:1). Keep text in the middle, edges can be cropped.</p>
                     <p className="text-xs text-slate-500">PNG, JPG, WEBP up to 5MB each (Max 5 images at once)</p>
                   </div>
                 )}
@@ -1648,6 +1650,7 @@ export default function LandingPageManagement() {
                       </button>
                       <span className="text-slate-600"> or drag and drop</span>
                     </div>
+                    <p className="text-xs font-semibold text-slate-600">Best size: 1200 × 540 px (landscape, 20:9). Keep text in the middle, edges can be cropped.</p>
                     <p className="text-xs text-slate-500">PNG, JPG, WEBP up to 5MB each (Max 5 images at once)</p>
                   </div>
                 )}
@@ -1779,6 +1782,7 @@ export default function LandingPageManagement() {
                     <Label>Fest Banner Images (User Home)</Label>
                     <p className="text-xs text-slate-500 mt-1 mb-3">
                       Upload promo images for the home fest banner. These will appear in a carousel.
+                      <span className="block font-semibold text-slate-600">Best size: 1200 × 675 px (landscape, 16:9), JPG/PNG/WebP.</span>
                     </p>
                     <div className="flex flex-col gap-4">
                       <input

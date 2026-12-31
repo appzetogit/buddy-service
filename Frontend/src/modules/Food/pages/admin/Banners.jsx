@@ -194,7 +194,7 @@ export default function Banners() {
                 <Upload className="w-12 h-12 text-slate-400 mx-auto mb-3" />
                 <p className="text-sm font-medium text-blue-600 mb-1">Click to upload</p>
                 <p className="text-xs text-slate-500 mb-2">Or drag and drop</p>
-                <p className="text-xs text-slate-500">Supported format : JPG, JPEG, PNG, Gif image size : Max 2 MB (2:1)</p>
+                <p className="text-xs text-slate-500">Supported format : JPG, JPEG, PNG, Gif image size : Max 2 MB. Best size: 1200 × 600 px (2:1)</p>
               </div>
             </div>
 

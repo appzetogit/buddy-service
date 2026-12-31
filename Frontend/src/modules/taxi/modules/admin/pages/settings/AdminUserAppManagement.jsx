@@ -592,6 +592,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                 {/* Upload Footer Image Section */}
                 <div>
                   <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Upload Footer Background Image</label>
+                  <p className="text-xs font-semibold text-slate-600 mb-2">Best size: 1080 × 1350 px (portrait, 4:5)</p>
 
                   {settings.footer.uploadedImage ? (
                     <div className="relative rounded-xl border border-slate-200 p-4 bg-gray-50 flex items-center gap-4">
@@ -803,6 +804,9 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                     {/* Upload Image Section */}
                     <div>
                       <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Upload Image</label>
+                      {activeTab === 'promos' && (
+                        <p className="text-xs font-semibold text-slate-600 mb-2">Best size: 1200 × 480 px (landscape, 5:2). Keep the main picture on the right, the title covers the left.</p>
+                      )}
 
                       {uploadedImageUrl ? (
                         <div className="relative rounded-xl border border-slate-200 p-4 bg-gray-50 flex items-center gap-4">

@@ -10,9 +10,9 @@ import { Label } from "@food/components/ui/label"
 // Home screen of the user apps (Quick Commerce / Food / Taxi). Everything here is read by the apps
 // from GET /api/v1/common/home-config.
 const SECTIONS = [
-  { key: "hero_banner", label: "Hero Banners", hint: "Top carousel. Add as many as you like.", image: true, subtitle: false, title: "optional" },
-  { key: "service_card", label: "Service Cards", hint: "The 'Choose a service' cards (Marketplace, Food, Taxi).", image: true, subtitle: true, title: "optional" },
-  { key: "feature", label: "Bottom Options", hint: "Small icon + text options at the bottom (4 recommended).", image: false, subtitle: true, title: "required" },
+  { key: "hero_banner", label: "Hero Banners", hint: "Top carousel. Add as many as you like.", size: "1600 × 670 px (landscape, 12:5)", image: true, subtitle: false, title: "optional" },
+  { key: "service_card", label: "Service Cards", hint: "The 'Choose a service' cards (Marketplace, Food, Taxi).", size: "1312 × 1200 px (almost square), PNG", image: true, subtitle: true, title: "optional" },
+  { key: "feature", label: "Bottom Options", hint: "Small icon + text options at the bottom (4 recommended).", size: "256 × 256 px (square), PNG", image: false, subtitle: true, title: "required" },
 ]
 const SERVICES = [
   { value: "quick_commerce", label: "Marketplace" },
@@ -196,6 +196,7 @@ export default function HomeScreenManagement() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label>{section.image ? "Image" : "Icon image (optional)"}</Label>
+              <p className="text-xs font-semibold text-slate-600">Best size: {section.size}</p>
               <input ref={fileRef} type="file" accept="image/*" onChange={pickFile} className="block w-full text-sm" />
               {preview && <img src={preview} alt="preview" className="h-28 rounded-lg border border-slate-200 object-contain bg-slate-50" />}
             </div>

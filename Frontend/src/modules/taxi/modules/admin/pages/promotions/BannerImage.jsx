@@ -408,7 +408,7 @@ const BannerImage = () => {
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-3">
                   Banner Image<span className="text-rose-500">*</span>
-                  <span className="text-gray-400 font-medium">(500px x 100px)</span>
+                  <span className="text-gray-400 font-medium"> Best size: 1200 × 675 px (landscape, 16:9)</span>
                 </label>
 
                 <div className="rounded-xl border-2 border-dashed border-gray-300 bg-white p-4">

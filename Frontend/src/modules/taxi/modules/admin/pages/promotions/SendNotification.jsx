@@ -464,7 +464,7 @@ const SendNotification = () => {
                   </div>
 
                   <div className="md:col-span-2">
-                    <FieldLabel>Notification Banner (320px x 320px)</FieldLabel>
+                    <FieldLabel>Notification Banner (Best size: 1024 × 512 px, landscape 2:1)</FieldLabel>
                     <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-5">
                       {imagePreview ? (
                         <div className="space-y-4">

@@ -317,6 +317,7 @@ export default function DiningManagement() {
                                 <div className="space-y-4">
                                     <div>
                                         <Label>Image</Label>
+                                        <p className="text-xs font-semibold text-slate-600">Best size: 1200 × 540 px (landscape, 20:9). Keep text in the middle, edges can be cropped.</p>
                                         <Input
                                             type="file"
                                             ref={bannerFileInputRef}
