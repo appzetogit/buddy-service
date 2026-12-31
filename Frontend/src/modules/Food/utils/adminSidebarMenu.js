@@ -106,6 +106,12 @@ export const adminSidebarMenu = [
       },
       {
         type: "link",
+        label: "Order Refunds",
+        path: "/admin/food/order-refunds/new",
+        icon: "Receipt",
+      },
+      {
+        type: "link",
         label: "Order Detect Delivery",
         path: "/admin/food/order-detect-delivery",
         icon: "Truck",
