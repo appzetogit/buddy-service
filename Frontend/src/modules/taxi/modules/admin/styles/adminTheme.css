@@ -501,6 +501,11 @@
   color: var(--admin-text) !important;
 }
 
+/* Room for the icon inside a search box: the padding above would put the text under it. */
+.redigo-admin-root .admin-input:is(.pl-9, .pl-10) {
+  padding-left: 2.25rem !important;
+}
+
 .redigo-admin-root .admin-input:focus {
   border-color: var(--admin-accent) !important;
   outline: none !important;

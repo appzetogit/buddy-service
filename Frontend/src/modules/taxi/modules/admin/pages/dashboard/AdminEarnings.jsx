@@ -450,7 +450,7 @@ const AdminEarnings = () => {
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1220]">Financial Ledger Filtering</h3>
         </div>
         
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-8">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <DatePickerField label="From" value={pendingFilters.from} onChange={(val) => updatePendingFilter('from', val)} />
           <DatePickerField label="To" value={pendingFilters.to} onChange={(val) => updatePendingFilter('to', val)} />
 
