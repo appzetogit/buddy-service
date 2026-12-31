@@ -1581,6 +1581,24 @@ export const uploadRestaurantMenuImages = async (restaurantId, files = []) => {
     };
 };
 
+
+/**
+ * A category chip carries one id, but restaurants often make their own
+ * category with the same name ("Thali & Combos" twice). Match them all by
+ * name so the chip shows every restaurant's dishes, not just one.
+ */
+export async function sameNameCategoryIds(categoryId) {
+    const id = new mongoose.Types.ObjectId(String(categoryId));
+    const { FoodCategory } = await import('../../admin/models/category.model.js');
+    const cat = await FoodCategory.findById(id).select('name').lean();
+    const name = String(cat?.name || '').trim();
+    if (!name) return [id];
+    const ids = await FoodCategory.find({
+        name: new RegExp(`^\\s*${escapeRegex(name)}\\s*$`, 'i'),
+    }).distinct('_id');
+    return ids.length ? ids : [id];
+}
+
 export const listApprovedRestaurants = async (query = {}) => {
     const homeScope = isHomeRestaurantListScope(query);
     const { page, limit, skip } = buildPaginationOptions(query, {
@@ -1620,7 +1638,7 @@ export const listApprovedRestaurants = async (query = {}) => {
         const { FoodItem } = await import('../../admin/models/food.model.js');
         filter._id = {
             $in: await FoodItem.distinct('restaurantId', {
-                categoryId: new mongoose.Types.ObjectId(categoryIdRaw),
+                categoryId: { $in: await sameNameCategoryIds(categoryIdRaw) },
                 approvalStatus: 'approved',
                 isAvailable: true,
                 $and: [timeSlotFilter()],
@@ -1891,7 +1909,7 @@ export const listPublicFoods = async (query = {}) => {
 
     const categorySlug = String(query.categorySlug || '').trim();
     if (categorySlug && mongoose.Types.ObjectId.isValid(categorySlug)) {
-        foodFilter.categoryId = new mongoose.Types.ObjectId(categorySlug);
+        foodFilter.categoryId = { $in: await sameNameCategoryIds(categorySlug) };
     }
 
     // No dedicated promo-tagging exists on FoodItem yet, so promo slugs map to
