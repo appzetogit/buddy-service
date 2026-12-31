@@ -7,6 +7,7 @@ import RestaurantPanelModal from "@food/components/restaurant/panel/RestaurantPa
 import { PanelPill, PanelSurface } from "@food/components/restaurant/panel/panelUi"
 import { RESTAURANT_BASE } from "@food/utils/restaurantNavConfig"
 import { restaurantAPI } from "@food/api"
+import CommissionLines from "@food/components/commission/CommissionLines"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
 const debugError = (...args) => {}
@@ -62,6 +63,7 @@ const buildRestaurantOrderDetail = (order) => {
       itemSubtotal,
       packagingFee,
       commission,
+      commissionLines: earnings.commissionLines,
       discount,
       youGet,
     },
@@ -1473,6 +1475,7 @@ export default function HubFinance() {
                     <span className="text-gray-900">{formatDiscount(orderDetail.billing.commission)}</span>
                   </div>
                 )}
+                <CommissionLines lines={orderDetail.billing.commissionLines} />
                 {Number(orderDetail.billing.discount) > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-green-700">Discount</span>

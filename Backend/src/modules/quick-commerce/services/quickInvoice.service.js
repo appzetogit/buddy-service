@@ -109,12 +109,14 @@ export const buildQuickInvoicePdf = async (order, { admin = false } = {}) => {
 };
 
 /** What the restaurant / seller copy lists under "Your earnings"; the rows add up to the payout. */
-export const earningRows = ({ goods, packaging, speedShare = 0, commission, discount, payout }) => {
+export const earningRows = ({ goods, packaging, speedShare = 0, commission, commissionLines = [], discount, payout }) => {
   const rows = [
     ['Item Value', goods],
     ['Packaging Charges', packaging],
     ['Delivery Speed Share', speedShare],
-    ['Less: Platform Commission', -commission],
+    ...(commissionLines.length
+      ? commissionLines.map((l) => [`Less: Commission on ${l.name}${l.quantity ? ` x${l.quantity}` : ''}`, -l.commission])
+      : [['Less: Platform Commission', -commission]]),
     ['Less: Coupon funded by you', -discount],
   ].filter(([, v]) => v);
   const rest = Math.round((payout - rows.reduce((s, [, v]) => s + v, 0)) * 100) / 100;
@@ -161,6 +163,7 @@ export const buildRestaurantInvoicePdf = async (orderMongoId, restaurantId) => {
         packaging: earned.packagingFee,
         speedShare: earned.speedShare,
         commission: earned.commission,
+        commissionLines: earned.commissionLines,
         discount: earned.discount,
         payout: earned.payout,
       }),

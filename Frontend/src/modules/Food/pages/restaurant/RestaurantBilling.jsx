@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import apiClient from "@food/api/axios";
 import BuddyBillingView from "@/shared/components/BuddyBillingView";
+import MyCommission from "@food/components/commission/MyCommission";
 
 export default function RestaurantBilling() {
   const [period, setPeriod] = useState("30d");
@@ -28,6 +29,7 @@ export default function RestaurantBilling() {
   }, [period, fetchBilling]);
 
   return (
+    <>
     <BuddyBillingView
       title="Restaurant Billing & Settlement"
       data={data}
@@ -37,5 +39,7 @@ export default function RestaurantBilling() {
       backPath="/food/restaurant/hub-finance"
       supportPath="/food/restaurant/help-centre/support"
     />
+    <MyCommission />
+    </>
   );
 }

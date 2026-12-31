@@ -1086,6 +1086,11 @@ export const adminAPI = {
       {},
       { contextModule: "admin" },
     ),
+  /** Commission of single dishes / add-ons; `commission: null` puts them back on the restaurant's. */
+  getItemCommissions: (restaurantId) =>
+    apiClient.get(`/food/admin/restaurant-commissions/items/${String(restaurantId)}`, { contextModule: "admin" }),
+  setItemCommissions: (itemIds, commission) =>
+    apiClient.patch("/food/admin/restaurant-commissions/items", { itemIds, commission }, { contextModule: "admin" }),
   /** Backward-compatible alias used in UI */
   getApprovedRestaurants: (params = {}) =>
     apiClient.get("/food/admin/restaurants", {
@@ -1279,6 +1284,8 @@ export const restaurantAPI = {
   /** Finance dashboard for `hub-finance`. */
   getDashboard: (params = {}) =>
     apiClient.get("/food/restaurant/dashboard", { contextModule: "restaurant", params }),
+  getCommission: () =>
+    apiClient.get("/food/restaurant/commission", { contextModule: "restaurant" }),
   getFinance: (params = {}) =>
     apiClient.get("/food/restaurant/finance", {
       contextModule: "restaurant",

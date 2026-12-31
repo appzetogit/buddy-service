@@ -592,9 +592,10 @@ export async function createOrder(userId, dto, options = {}) {
   for (const group of restaurantGroups) {
     const foodAmount = Number(group.subtotal) || 0;
     const packaging = Number(group.packagingFee) || 0;
-    const { commissionAmount } = await foodTransactionService.getRestaurantCommissionSnapshot({
+    const { commissionAmount, lines: commissionLines } = await foodTransactionService.getRestaurantCommissionSnapshot({
       pricing: { subtotal: foodAmount },
       restaurantId: group.restaurantId,
+      items: pricedItems,
     });
     const commission = Number(commissionAmount) || 0;
     const commissionGST = Number((commission * 0.18).toFixed(2));
@@ -614,6 +615,7 @@ export async function createOrder(userId, dto, options = {}) {
       foodAmount,
       packagingFee: packaging,
       commission,
+      commissionLines: commissionLines?.length ? commissionLines : undefined,
       commissionGST,
       speedShare,
       couponDiscount,
@@ -1557,6 +1559,7 @@ export async function getOrderById(
 
   if (admin) {
     const out = normalizeOrderForClient(order);
+    out.restaurantSettlement = order.restaurantSettlement;
     out.deliveryPhotos = buildDeliveryPhotos(order);
     out.otps = buildAdminOtps(order);
     if (isDualLegActive(order)) {

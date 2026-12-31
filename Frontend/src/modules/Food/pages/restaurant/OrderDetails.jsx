@@ -10,6 +10,7 @@ import { buildOrderReceipt } from "@food/utils/orderReceiptPdf"
 import { codPaymentLines, imageUrlToDataUrl } from "@food/utils/printOrderInvoice"
 import { getCachedSettings } from "@common/utils/businessSettings"
 import { restaurantAPI } from "@food/api"
+import CommissionLines from "@food/components/commission/CommissionLines"
 import PrepTimeExtend from "@food/components/restaurant/PrepTimeExtend"
 import { KotButton, KotWidthSelect } from "@food/components/restaurant/Kot"
 import {
@@ -755,6 +756,9 @@ export default function OrderDetails() {
                 <span className="text-sm text-gray-600">Commission</span>
                 <span className="text-sm text-gray-900">{formatDiscount(orderData.billing.commission)}</span>
               </div>
+            )}
+            {orderData.raw?.restaurantEarnings?.commissionLines?.length > 0 && (
+              <div className="mb-3"><CommissionLines lines={orderData.raw.restaurantEarnings.commissionLines} /></div>
             )}
             {Number(orderData.billing.discount) > 0 && (
               <div className="flex items-center justify-between mb-3">

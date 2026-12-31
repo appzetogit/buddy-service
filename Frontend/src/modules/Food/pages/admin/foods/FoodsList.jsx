@@ -1,7 +1,7 @@
 import TimeSlotFields from "@/shared/components/TimeSlotFields"
 import { useState, useMemo, useEffect, useCallback, useRef } from "react"
 import { useSearchParams, useNavigate } from "react-router-dom"
-import { Search, Trash2, Loader2, Eye, Pencil, Plus, Save, ChevronDown, ChevronLeft, ChevronRight, Utensils, CheckCircle2, XCircle, RotateCw, MoreVertical, UploadCloud } from "lucide-react"
+import { Search, Trash2, Loader2, Eye, Pencil, Plus, Save, ChevronDown, ChevronLeft, ChevronRight, Utensils, CheckCircle2, XCircle, RotateCw, MoreVertical, UploadCloud, Percent } from "lucide-react"
 import { adminAPI, uploadAPI } from "@food/api"
 import { getAdminFoodsCached, getAdminRestaurantsActiveCached, getAdminRestaurantsInactiveCached } from "@food/utils/foodListingsCache"
 import { toast } from "sonner"
@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@food/componen
 import { Popover, PopoverContent, PopoverTrigger } from "@food/components/ui/popover"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@food/components/ui/dropdown-menu"
 import { getFoodDisplayPrice, getFoodVariants } from "@food/utils/foodVariants"
+import CommissionBadge from "@food/components/commission/CommissionBadge"
+import SetCommissionDialog from "@food/components/commission/SetCommissionDialog"
 import BulkDeleteBar, { useRowSelection } from "@/shared/components/admin/BulkDeleteBar"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
@@ -50,6 +52,7 @@ export default function FoodsList() {
   const [restaurantsForFilter, setRestaurantsForFilter] = useState([])
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
+  const [commissionFor, setCommissionFor] = useState(null)
   const [selectedFood, setSelectedFood] = useState(null)
   const [showDetailModal, setShowDetailModal] = useState(false)
   const [showFoodFormModal, setShowFoodFormModal] = useState(false)
@@ -155,6 +158,7 @@ export default function FoodsList() {
               availableDays: f.availableDays || [],
               availableMonths: f.availableMonths || [],
               isAvailable: f.isAvailable !== false,
+              commission: f.commission,
               createdAt: f.createdAt,
               updatedAt: f.updatedAt,
             }))
@@ -671,7 +675,11 @@ export default function FoodsList() {
             onClear={selection.clear}
             onDelete={handleBulkDelete}
             busy={deleting}
-          />
+          >
+            <button type="button" onClick={() => setCommissionFor(foods.filter((food) => selection.selected.has(food.id)))} className="rounded-lg border border-violet-300 bg-white px-4 py-2 font-semibold text-violet-700 hover:bg-violet-50">
+              Set commission ({selection.selected.size})
+            </button>
+          </BulkDeleteBar>
         )}
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -695,6 +703,9 @@ export default function FoodsList() {
                 <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
                   Category
                 </th>
+                <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
+                  Commission
+                </th>
                 <th className="px-6 py-4 text-center text-[10px] font-bold text-slate-700 uppercase tracking-wider">
                   Action
                 </th>
@@ -703,7 +714,7 @@ export default function FoodsList() {
             <tbody className="bg-white divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-20 text-center">
+                  <td colSpan={8} className="px-6 py-20 text-center">
                     <div className="flex flex-col items-center justify-center">
                       <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-2" />
                       <p className="text-sm text-slate-500">Loading foods...</p>
@@ -712,7 +723,7 @@ export default function FoodsList() {
                 </tr>
               ) : filteredFoods.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-20 text-center">
+                  <td colSpan={8} className="px-6 py-20 text-center">
                     <div className="flex flex-col items-center justify-center">
                       <p className="text-lg font-semibold text-slate-700 mb-1">No Data Found</p>
                       <p className="text-sm text-slate-500">No food items match your search or restaurant filter</p>
@@ -760,6 +771,7 @@ export default function FoodsList() {
                         <span className="text-sm font-medium text-slate-800">{food.categoryName || "-"}</span>
                       </div>
                     </td>
+                    <td className="px-6 py-4 whitespace-nowrap"><CommissionBadge commission={food.commission} /></td>
                      <td className="px-6 py-4 whitespace-nowrap text-center">
                        <DropdownMenu>
                          <DropdownMenuTrigger asChild>
@@ -781,6 +793,10 @@ export default function FoodsList() {
                            >
                              <Pencil className="w-4 h-4 text-blue-500" />
                              <span>Edit</span>
+                           </DropdownMenuItem>
+                           <DropdownMenuItem onClick={() => setCommissionFor([food])} className="cursor-pointer flex items-center gap-2">
+                             <Percent className="w-4 h-4 text-violet-500" />
+                             <span>Set commission</span>
                            </DropdownMenuItem>
                            <DropdownMenuSeparator />
                            <DropdownMenuItem
@@ -856,6 +872,8 @@ export default function FoodsList() {
           </div>
         )}
       </div>
+
+      <SetCommissionDialog items={commissionFor} onClose={() => setCommissionFor(null)} onSaved={async () => { selection.clear(); await fetchAllFoods({ force: true }) }} />
 
       <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">

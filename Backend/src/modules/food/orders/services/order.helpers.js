@@ -963,6 +963,10 @@ const isPopulatedRef = (v) => v && typeof v === 'object' && !v._bsontype && (v._
 
 /** An order that carries a populated restaurant / customer document must never carry their secrets (bank, tax, push tokens). */
 function scrubPopulatedRefs(o, { forRider = false } = {}) {
+  // Item-wise commission is between the platform and the restaurant (admin order details put it back).
+  if (Array.isArray(o.restaurantSettlement)) {
+    o.restaurantSettlement = o.restaurantSettlement.map(({ commissionLines, ...rest }) => rest);
+  }
   if (isPopulatedRef(o.restaurantId)) {
     o.restaurantId = { ...o.restaurantId };
     SECRET_RESTAURANT_FIELDS.forEach((k) => delete o.restaurantId[k]);
@@ -1635,6 +1639,8 @@ export function resolveRestaurantEarnings(order, restaurantId) {
     foodAmount: Number(foodAmount.toFixed(2)),
     packagingFee: Number(packagingFee.toFixed(2)),
     commission: Number(commission.toFixed(2)),
+    // Only when a dish / add-on has its own commission rate: how the commission adds up.
+    commissionLines: match?.commissionLines?.length ? match.commissionLines : undefined,
     speedShare: Number(speedShare.toFixed(2)),
     discount: Number(restaurantDiscount.toFixed(2)),
     payout: Number((Number.isFinite(payout) ? payout : 0).toFixed(2)),

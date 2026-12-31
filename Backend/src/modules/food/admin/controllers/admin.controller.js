@@ -6,6 +6,7 @@ import { validateCategoryListQuery, validateCategoryRejectDto, validateCategoryU
 import { validateCreateOfferDto, validateUpdateOfferDto, validateUpdateOfferCartVisibilityDto } from '../validators/offer.validator.js';
 import { validateAddDeliveryBonusDto } from '../validators/deliveryBonus.validator.js';
 import { validateCheckCompletionsDto, validateEarningAddonHistoryActionDto, validateEarningAddonUpsertDto, validateToggleEarningAddonStatusDto } from '../validators/earningAddon.validator.js';
+import { getRestaurantItemCommissions, setItemCommissions } from '../services/itemCommission.service.js';
 import { validateDeliveryCommissionRuleDto, validateOptionalStatusDto, validateRestaurantCommissionUpsertDto } from '../validators/commission.validator.js';
 import { validatePeakHourRuleDto, validateOptionalStatusDto as validatePeakHourStatusDto } from '../validators/peakHourRule.validator.js';
 import { validateFeeSettingsUpsertDto } from '../validators/feeSettings.validator.js';
@@ -1010,6 +1011,23 @@ export async function getRestaurantCommissionBootstrap(req, res, next) {
     try {
         const data = await adminService.getRestaurantCommissionBootstrap();
         res.status(200).json({ success: true, message: 'Restaurant commission bootstrap fetched successfully', data });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function getItemCommissions(req, res, next) {
+    try {
+        res.status(200).json({ success: true, data: await getRestaurantItemCommissions(req.params.restaurantId) });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function saveItemCommissions(req, res, next) {
+    try {
+        const data = await setItemCommissions(req.body || {});
+        res.status(200).json({ success: true, message: `Commission saved for ${data.updated} item(s)`, data });
     } catch (error) {
         next(error);
     }

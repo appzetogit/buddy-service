@@ -39,6 +39,7 @@ import { FoodDeliverySalaryPayment } from '../models/deliverySalaryPayment.model
 import { FoodEarningAddon } from '../models/earningAddon.model.js';
 import { FoodEarningAddonHistory } from '../models/earningAddonHistory.model.js';
 import { awardEarningAddons, creditAddonHistory, offerWindow } from '../../delivery/services/earningAddon.service.js';
+import { withCommission } from './itemCommission.service.js';
 import { FoodRestaurantCommission } from '../models/restaurantCommission.model.js';
 import { FoodDeliveryCommissionRule } from '../models/deliveryCommissionRule.model.js';
 import { FoodPeakHourRule } from '../models/peakHourRule.model.js';
@@ -1933,6 +1934,7 @@ export async function getRestaurantCommissions() {
                 }
                 : null,
             defaultCommission: c.defaultCommission || { type: 'percentage', value: 0 },
+            itemCommissionCount: c.itemCommissions?.length || 0,
             notes: c.notes || '',
             status: c.status !== false,
         };
@@ -3469,7 +3471,7 @@ export async function getRestaurantAddonsAdmin(query = {}) {
         updatedAt: a.updatedAt
     }));
 
-    return { addons, total, page, limit };
+    return { addons: await withCommission(addons), total, page, limit };
 }
 
 export async function updateRestaurantAddonAdmin(addonId, body) {
@@ -3669,7 +3671,7 @@ export async function getFoods(query) {
         updatedAt: f.updatedAt
     }));
 
-    return { foods, total, page, limit };
+    return { foods: await withCommission(foods), total, page, limit };
 }
 
 const resolveAdminFoodCategory = async ({ categoryId, categoryName, foodType, pureVegRestaurant }) => {

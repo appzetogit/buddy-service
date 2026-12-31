@@ -114,6 +114,10 @@ export const orderDetails = (order, { customer, vendors = [], riders = new Map()
       ['Coupon', p.couponCode ? join(p.couponCode, p.couponCreatedBy && `by ${p.couponCreatedBy}`) : ''],
       ...(order.restaurantSettlement || []).flatMap((s) => [
         [`${s.restaurantName || 'Restaurant'}: food amount`, amount(s.foodAmount)],
+        ...(s.commissionLines || []).map((l) => [
+          `Commission: ${l.name}${l.quantity ? ` x${l.quantity}` : ''} (${l.type === 'amount' ? money(l.value, symbol) : `${l.value}%`})`,
+          money(l.commission, symbol),
+        ]),
         [`${s.restaurantName || 'Restaurant'}: GST on commission`, amount(s.commissionGST)],
         [`${s.restaurantName || 'Restaurant'}: coupon borne`, amount(s.couponDiscount)],
       ]),

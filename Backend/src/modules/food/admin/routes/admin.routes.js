@@ -138,6 +138,8 @@ router.delete('/restaurants/:id', invRestaurant, adminController.deleteRestauran
 router.get('/restaurant-commissions/bootstrap', adminController.getRestaurantCommissionBootstrap);
 router.get('/restaurant-commissions', adminController.getRestaurantCommissions);
 router.post('/restaurant-commissions', adminController.createRestaurantCommission);
+router.get('/restaurant-commissions/items/:restaurantId', adminController.getItemCommissions);
+router.patch('/restaurant-commissions/items', adminController.saveItemCommissions);
 router.get('/restaurant-commissions/:id', adminController.getRestaurantCommissionById);
 router.patch('/restaurant-commissions/:id', adminController.updateRestaurantCommission);
 router.delete('/restaurant-commissions/:id', adminController.deleteRestaurantCommission);

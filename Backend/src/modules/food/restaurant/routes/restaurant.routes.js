@@ -197,6 +197,16 @@ router.get('/billing', authMiddleware, requireRestaurant, async (req, res, next)
         next(error);
     }
 });
+// The commission this restaurant pays: its default, and dishes / add-ons with their own rate.
+router.get('/commission', authMiddleware, requireRestaurant, async (req, res, next) => {
+    try {
+        const { getRestaurantItemCommissions } = await import('../../admin/services/itemCommission.service.js');
+        const { defaultCommission, items } = await getRestaurantItemCommissions(req.user.userId);
+        return res.status(200).json({ success: true, message: 'Commission fetched', data: { defaultCommission, items } });
+    } catch (error) {
+        next(error);
+    }
+});
 router.get('/dashboard', authMiddleware, requireRestaurant, getRestaurantDashboardController);
 router.post('/withdraw', authMiddleware, requireRestaurant, createWithdrawalRequestController);
 router.get('/withdrawals', authMiddleware, requireRestaurant, listMyWithdrawalsController);

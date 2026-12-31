@@ -2,7 +2,7 @@ import { FoodTransaction } from '../models/foodTransaction.model.js';
 import { FoodRestaurantCommission } from '../../admin/models/restaurantCommission.model.js';
 import mongoose from 'mongoose';
 
-const RESTAURANT_COMMISSION_CACHE_MS = 60 * 1000;
+const RESTAURANT_COMMISSION_CACHE_MS = 5 * 1000;
 let restaurantCommissionRulesCache = null;
 let restaurantCommissionRulesLoadedAt = 0;
 
@@ -47,6 +47,40 @@ export function computeRestaurantCommissionAmount(baseAmount, rule) {
   return { commissionAmount, commissionType, commissionValue, baseAmount: safeBase };
 }
 
+const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+/**
+ * Commission on one restaurant's part of an order. Dishes / add-ons with their own rate are charged that;
+ * the rest of the food amount is charged the restaurant's commission. `lines` explains the sum ([] when no
+ * item has its own rate: then this is exactly computeRestaurantCommissionAmount).
+ */
+export function computeOrderCommission(baseAmount, items, rule) {
+  const own = new Map((rule?.itemCommissions || []).map((r) => [String(r.itemId), r]));
+  const lines = [];
+  for (const item of items || []) {
+    const rate = own.get(String(item?.itemId || ''));
+    if (!rate) continue;
+    const quantity = Number(item.quantity) || 1;
+    const amount = round2((Number(item.price) || 0) * quantity);
+    const commission = round2(Math.min(amount, rate.type === 'amount' ? rate.value * quantity : (amount * rate.value) / 100));
+    lines.push({
+      name: [item.name, item.variantName].filter(Boolean).join(' - '),
+      quantity, amount, type: rate.type, value: rate.value, commission,
+    });
+  }
+  if (!lines.length) return { ...computeRestaurantCommissionAmount(baseAmount, rule), lines };
+
+  const sum = (key) => lines.reduce((total, line) => total + line[key], 0);
+  const rest = computeRestaurantCommissionAmount(round2(Math.max(0, (Number(baseAmount) || 0) - sum('amount'))), rule);
+  if (rest.baseAmount > 0) {
+    lines.push({
+      name: 'Other items', quantity: null, amount: rest.baseAmount,
+      type: rest.commissionType, value: rest.commissionValue, commission: rest.commissionAmount,
+    });
+  }
+  return { ...rest, baseAmount: Number(baseAmount) || 0, commissionAmount: round2(sum('commission')), lines };
+}
+
 export async function getRestaurantCommissionSnapshot(orderDoc) {
   const baseAmount = Number(orderDoc?.pricing?.subtotal ?? 0) || 0;
   const restaurantIdRaw =
@@ -77,7 +111,10 @@ export async function getRestaurantCommissionSnapshot(orderDoc) {
     };
   }
 
-  return computeRestaurantCommissionAmount(baseAmount, rule);
+  const items = (orderDoc.items || []).filter(
+    (it) => !it?.restaurantId || String(it.restaurantId._id || it.restaurantId) === String(restaurantIdRaw),
+  );
+  return computeOrderCommission(baseAmount, items, rule);
 }
 
 function buildPaymentSnapshot(order) {

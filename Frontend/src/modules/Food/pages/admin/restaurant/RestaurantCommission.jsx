@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { adminAPI } from "@food/api"
 import { API_BASE_URL } from "@food/api/config"
 import { toast } from "sonner"
+import RestaurantItemsDialog from "@food/components/commission/RestaurantItemsDialog"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
 const debugError = (...args) => {}
@@ -24,6 +25,7 @@ export default function RestaurantCommission() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [isRestaurantSelectOpen, setIsRestaurantSelectOpen] = useState(false)
   const [selectedCommission, setSelectedCommission] = useState(null)
+  const [itemsFor, setItemsFor] = useState(null)
   const [selectedRestaurant, setSelectedRestaurant] = useState(null)
   const [formData, setFormData] = useState({
     restaurantId: "",
@@ -39,6 +41,7 @@ export default function RestaurantCommission() {
     restaurant: true,
     restaurantId: true,
     defaultCommission: true,
+    itemCommission: true,
     status: true,
     actions: true,
   })
@@ -342,6 +345,7 @@ export default function RestaurantCommission() {
     restaurant: "Restaurant Name",
     restaurantId: "Restaurant ID",
     defaultCommission: "Default Commission",
+    itemCommission: "Item Commission",
     status: "Status",
     actions: "Actions",
   }
@@ -415,6 +419,11 @@ export default function RestaurantCommission() {
                         Default Commission
                       </th>
                     )}
+                    {visibleColumns.itemCommission && (
+                      <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
+                        Item Commission
+                      </th>
+                    )}
                     {visibleColumns.status && (
                       <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
                         Status
@@ -461,6 +470,17 @@ export default function RestaurantCommission() {
                                 <>₹{commission.defaultCommission.value}</>
                               )}
                             </span>
+                          </td>
+                        )}
+                        {visibleColumns.itemCommission && (
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => setItemsFor(commission.restaurantMongoId)}
+                              className="rounded-lg border border-violet-300 px-3 py-1.5 text-xs font-semibold text-violet-700 hover:bg-violet-50"
+                            >
+                              {commission.itemCommissionCount ? `${commission.itemCommissionCount} item(s) set` : "Set for items"}
+                            </button>
                           </td>
                         )}
                         {visibleColumns.status && (
@@ -585,7 +605,7 @@ export default function RestaurantCommission() {
                     className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   >
                     <option value="percentage">Percentage (%)</option>
-                    <option value="amount">Fixed Amount (\u20B9)</option>
+                    <option value="amount">Fixed Amount (₹)</option>
                   </select>
                 </div>
                 <div>
@@ -642,6 +662,8 @@ export default function RestaurantCommission() {
         </DialogContent>
       </Dialog>
 
+      {itemsFor && <RestaurantItemsDialog restaurantId={itemsFor} onClose={() => setItemsFor(null)} onSaved={fetchCommissions} />}
+
       {/* Delete Confirmation Dialog */}
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
         <DialogContent className="max-w-md bg-white">
@@ -650,7 +672,7 @@ export default function RestaurantCommission() {
           </DialogHeader>
           <div className="py-4">
             <p className="text-sm text-slate-700">
-              Are you sure you want to delete commission for "{selectedCommission?.restaurantName || selectedCommission?.restaurant?.name}"? This action cannot be undone.
+              Are you sure you want to delete commission for "{selectedCommission?.restaurantName || selectedCommission?.restaurant?.name}"? {selectedCommission?.itemCommissionCount ? `The commission set on its ${selectedCommission.itemCommissionCount} item(s) is deleted too. ` : ""}This action cannot be undone.
             </p>
           </div>
           <DialogFooter>

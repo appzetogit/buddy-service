@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from "react"
-import { Eye, Loader2, Search, Trash2, Pencil, FolderOpen, CheckCircle2, XCircle, RotateCw, MoreVertical } from "lucide-react"
+import { Eye, Loader2, Search, Trash2, Pencil, FolderOpen, CheckCircle2, XCircle, RotateCw, MoreVertical, Percent } from "lucide-react"
 import { Switch } from "@food/components/ui/switch"
 import { adminAPI, uploadAPI } from "@food/api"
 import { getAdminAddonsCached, invalidateAdminAddonsCache } from "@food/utils/foodListingsCache"
 import { toast } from "sonner"
+import CommissionBadge from "@food/components/commission/CommissionBadge"
+import SetCommissionDialog from "@food/components/commission/SetCommissionDialog"
+import { useRowSelection } from "@/shared/components/admin/BulkDeleteBar"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@food/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@food/components/ui/dropdown-menu"
 
@@ -118,6 +121,10 @@ export default function AddonsList() {
   }, [addons, selectedRestaurant, statusFilter])
 
   const countLabel = filteredAddons.length
+  const [commissionFor, setCommissionFor] = useState(null)
+  const { selected, setMany, clear } = useRowSelection(JSON.stringify([searchQuery, selectedRestaurant, statusFilter]))
+  const addonId = (addon) => String(addon.id || addon._id)
+  const openCommission = (list) => setCommissionFor(list.map((a) => ({ id: addonId(a), name: getAddonTitle(a), commission: a.commission })))
 
   const handleViewDetails = (addon) => {
     setSelectedAddon(addon)
@@ -323,10 +330,22 @@ export default function AddonsList() {
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        {selected.size > 0 && (
+          <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-50 px-6 py-3 text-sm">
+            <span className="font-semibold text-slate-700">{selected.size} selected</span>
+            <button type="button" onClick={clear} className="font-semibold text-slate-500 hover:text-slate-700">Clear</button>
+            <button type="button" onClick={() => openCommission(filteredAddons.filter((a) => selected.has(addonId(a))))} className="rounded-lg border border-violet-300 bg-white px-4 py-2 font-semibold text-violet-700 hover:bg-violet-50">
+              Set commission ({selected.size})
+            </button>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
+                <th className="pl-6 py-4 w-8">
+                  <input type="checkbox" aria-label="Select all add-ons" checked={filteredAddons.length > 0 && filteredAddons.every((a) => selected.has(addonId(a)))} onChange={(e) => setMany(filteredAddons.map(addonId), e.target.checked)} />
+                </th>
                 <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
                   SL
                 </th>
@@ -342,6 +361,9 @@ export default function AddonsList() {
                 <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
                   Price
                 </th>
+                <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
+                  Commission
+                </th>
                 <th className="px-6 py-4 text-center text-[10px] font-bold text-slate-700 uppercase tracking-wider">
                   Action
                 </th>
@@ -350,7 +372,7 @@ export default function AddonsList() {
             <tbody className="bg-white divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center">
+                  <td colSpan={8} className="px-6 py-20 text-center">
                     <div className="flex flex-col items-center justify-center">
                       <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-2" />
                       <p className="text-sm text-slate-500">Loading add-ons...</p>
@@ -359,7 +381,7 @@ export default function AddonsList() {
                 </tr>
               ) : filteredAddons.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center">
+                  <td colSpan={8} className="px-6 py-20 text-center">
                     <div className="flex flex-col items-center justify-center">
                       <p className="text-lg font-semibold text-slate-700 mb-1">No Data Found</p>
                       <p className="text-sm text-slate-500">No add-ons match your search</p>
@@ -369,6 +391,9 @@ export default function AddonsList() {
               ) : (
                 filteredAddons.map((addon, index) => (
                   <tr key={String(addon.id || addon._id)} className="hover:bg-slate-50 transition-colors">
+                    <td className="pl-6 py-4 w-8">
+                      <input type="checkbox" aria-label={`Select ${getAddonTitle(addon)}`} checked={selected.has(addonId(addon))} onChange={(e) => setMany([addonId(addon)], e.target.checked)} />
+                    </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="text-sm font-medium text-slate-700">{index + 1}</span>
                     </td>
@@ -403,6 +428,7 @@ export default function AddonsList() {
                         ₹{Number(addon?.draft?.price ?? addon?.price ?? 0).toFixed(2)}
                       </span>
                     </td>
+                    <td className="px-6 py-4 whitespace-nowrap"><CommissionBadge commission={addon.commission} /></td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -425,6 +451,10 @@ export default function AddonsList() {
                             <Pencil className="w-4 h-4 text-blue-500" />
                             <span>Edit</span>
                           </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => openCommission([addon])} className="cursor-pointer flex items-center gap-2">
+                            <Percent className="w-4 h-4 text-violet-500" />
+                            <span>Set commission</span>
+                          </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             onClick={() => handleDelete(addon)}
@@ -443,6 +473,8 @@ export default function AddonsList() {
           </table>
         </div>
       </div>
+
+      <SetCommissionDialog items={commissionFor} onClose={() => setCommissionFor(null)} onSaved={() => { clear(); handleRefresh() }} />
 
       <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">

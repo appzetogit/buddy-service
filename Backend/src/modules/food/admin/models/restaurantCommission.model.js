@@ -17,6 +17,18 @@ const restaurantCommissionSchema = new mongoose.Schema(
             },
             value: { type: Number, default: 0 }
         },
+        /** Dishes / add-ons with their own rate; a fixed amount is per piece. The rest use defaultCommission. */
+        itemCommissions: {
+            type: [
+                {
+                    _id: false,
+                    itemId: { type: mongoose.Schema.Types.ObjectId, required: true },
+                    type: { type: String, enum: ['percentage', 'amount'], required: true },
+                    value: { type: Number, required: true, min: 0 }
+                }
+            ],
+            default: []
+        },
         notes: { type: String, trim: true, default: '' },
         status: { type: Boolean, default: true, index: true }
     },

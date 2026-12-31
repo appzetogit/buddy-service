@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import DeliveryPhotos from "@shared/components/DeliveryPhotos"
+import CommissionLines from "@food/components/commission/CommissionLines"
 import OtpSummary from "@shared/components/OtpSummary"
 import {
   Eye,
@@ -1739,6 +1740,7 @@ export default function ViewOrderDialog({ isOpen, onOpenChange, order }) {
                 foodAmount: s.foodAmount,
                 packagingFee: s.packagingFee,
                 commission: s.commission,
+                commissionLines: s.commissionLines,
                 speedShare: s.speedShare,
                 couponDiscount: s.couponDiscount,
                 payout: s.restaurantPayout,
@@ -1862,6 +1864,7 @@ export default function ViewOrderDialog({ isOpen, onOpenChange, order }) {
                               <span>Coupon −{money(r.couponDiscount)}</span>
                             )}
                           </div>
+                          <CommissionLines lines={r.commissionLines} />
                           <PriceRow label="Payout" value={r.payout} emphasize />
                         </div>
                       ))

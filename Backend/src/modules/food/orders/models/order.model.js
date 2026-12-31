@@ -82,6 +82,8 @@ const restaurantSettlementSchema = new mongoose.Schema(
         foodAmount: { type: Number, default: 0, min: 0 },
         packagingFee: { type: Number, default: 0, min: 0 },
         commission: { type: Number, default: 0, min: 0 },
+        /** How `commission` adds up; only when a dish / add-on on this order has its own rate. */
+        commissionLines: { type: [mongoose.Schema.Types.Mixed], default: undefined },
         commissionGST: { type: Number, default: 0, min: 0 },
         /** Restaurant share of positive Cart Delivery Speed fee */
         speedShare: { type: Number, default: 0, min: 0 },

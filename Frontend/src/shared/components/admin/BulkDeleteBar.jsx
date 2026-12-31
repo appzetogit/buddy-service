@@ -13,7 +13,7 @@ export function useRowSelection(resetKey) {
   return { selected, setMany, clear: () => setSelected(new Set()) };
 }
 
-export default function BulkDeleteBar({ selectedCount, totalCount, onSelectAll, onClear, onDelete, busy, noun }) {
+export default function BulkDeleteBar({ selectedCount, totalCount, onSelectAll, onClear, onDelete, busy, noun, children }) {
   if (!totalCount) return null;
   return (
     <div className="flex flex-wrap items-center gap-3 px-6 py-3 border-b border-slate-200 bg-slate-50 text-sm">
@@ -28,6 +28,7 @@ export default function BulkDeleteBar({ selectedCount, totalCount, onSelectAll, 
           <button type="button" disabled={busy} onClick={onClear} className="font-semibold text-slate-500 hover:text-slate-700 disabled:opacity-50">
             Clear
           </button>
+          {children}
           <button type="button" disabled={busy} onClick={onDelete} className="ml-auto rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-50">
             {busy ? "Please wait..." : `Delete selected (${selectedCount})`}
           </button>
