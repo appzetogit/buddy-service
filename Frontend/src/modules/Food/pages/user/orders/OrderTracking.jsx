@@ -1,3 +1,4 @@
+import { gstLabel } from "@food/utils/gst"
 import { useParams, Link, useSearchParams, useNavigate, useLocation } from "react-router-dom"
 import React, { useState, useEffect, useMemo, useRef, useCallback, memo } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -482,6 +483,7 @@ const transformOrderForTracking = (apiOrder, previousOrder = null, explicitResta
     createdAt: apiOrder?.createdAt || previousOrder?.createdAt || null,
     totalAmount: apiOrder?.pricing?.total || apiOrder?.totalAmount || previousOrder?.totalAmount || 0,
     deliveryFee: apiOrder?.pricing?.deliveryFee || apiOrder?.deliveryFee || previousOrder?.deliveryFee || 0,
+    gstLabel: apiOrder?.pricing ? gstLabel(apiOrder.pricing) : previousOrder?.gstLabel,
     gst: apiOrder?.pricing?.tax || apiOrder?.pricing?.gst || apiOrder?.gst || apiOrder?.tax || previousOrder?.gst || 0,
     packagingFee: apiOrder?.pricing?.packagingFee || apiOrder?.packagingFee || 0,
     platformFee: apiOrder?.pricing?.platformFee || apiOrder?.platformFee || 0,
@@ -2961,10 +2963,12 @@ export default function OrderTracking() {
                 <span className="text-gray-900 font-medium">₹{Number(order?.deliveryFee || 0).toFixed(2)}</span>
               </div>
 
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-gray-600">GST</span>
-                <span className="text-gray-900 font-medium">₹{Number(order?.gst || 0).toFixed(2)}</span>
-              </div>
+              {Number(order?.gst) > 0 && (
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-gray-600">{order.gstLabel || "GST"}</span>
+                  <span className="text-gray-900 font-medium">₹{Number(order.gst).toFixed(2)}</span>
+                </div>
+              )}
 
               {Number(order?.discount) > 0 && (
                 <div className="flex justify-between items-center text-sm text-green-600 font-medium">

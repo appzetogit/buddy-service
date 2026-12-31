@@ -1,4 +1,4 @@
-import { computeFeeGst } from '../../../../utils/feeGst.js';
+import { computeFeeGst, isGstin, splitGst } from '../../../../utils/feeGst.js';
 import { isInTimeSlot, slotDescription } from '../../shared/timeSlot.js';
 import mongoose from 'mongoose';
 import { FoodRestaurant } from '../../restaurant/models/restaurant.model.js';
@@ -273,6 +273,7 @@ export function buildRestaurantGroups(items, restaurants, defaultPackagingFee = 
         items: [],
         subtotal: 0,
         packagingFee: Math.max(0, packaging),
+        gstApplied: isGstin(restaurant?.gstNumber),
       };
       seen.set(rid, group);
       groups.push(group);
@@ -307,7 +308,7 @@ export async function calculateOrderPricing(userId, dto) {
 
   const restaurantsRaw = await FoodRestaurant.find({ _id: { $in: restaurantIds } })
     .select(
-      'status location name restaurantName packagingFee prepTimeMinutes profileImage coverImages isAcceptingOrders profileReviewStatus docsHold',
+      'status location name restaurantName packagingFee prepTimeMinutes profileImage coverImages isAcceptingOrders profileReviewStatus docsHold gstNumber',
     )
     .lean();
 
@@ -613,10 +614,9 @@ export async function calculateOrderPricing(userId, dto) {
   };
 
   const gstRate = feeSettings.gstRate != null ? Number(feeSettings.gstRate) : 0;
-  const tax =
-    Number.isFinite(gstRate) && gstRate > 0
-      ? Math.round(subtotal * (gstRate / 100))
-      : 0;
+  // Food GST only for the restaurants that have a GST number.
+  const foodGst = splitGst(restaurantGroups.map((g) => (g.gstApplied ? g.subtotal : 0)), gstRate);
+  const tax = foodGst.reduce((sum, gst) => sum + gst, 0);
 
   let discount = 0;
   let deliveryDiscount = 0;
@@ -715,8 +715,12 @@ export async function calculateOrderPricing(userId, dto) {
 
   const customerDeliveryFee = Math.max(0, deliveryFee - deliveryDiscount);
   // GST on delivery / platform / packaging is added on top, like the GST on food (all shown to the customer as GST).
+  // Packaging is the restaurant's own charge, so it follows the same rule as its food.
+  const packagingPaidShare = packagingFee > 0 ? (packagingFee - packagingWaived) / packagingFee : 0;
+  const taxablePackaging = restaurantGroups.map((g) => (g.gstApplied ? g.packagingFee * packagingPaidShare : 0));
+  const packagingGst = splitGst(taxablePackaging, feeSettings.packagingGstRate);
   const feeTax = computeFeeGst(
-    { delivery: customerDeliveryFee, platform: platformFee, packaging: packagingFee - packagingWaived },
+    { delivery: customerDeliveryFee, platform: platformFee, packaging: taxablePackaging.reduce((sum, amount) => sum + amount, 0) },
     { delivery: feeSettings.deliveryGstRate, platform: feeSettings.platformFeeGstRate, packaging: feeSettings.packagingGstRate },
   );
   const totalTax = tax + feeTax.feeGst;
@@ -760,12 +764,16 @@ export async function calculateOrderPricing(userId, dto) {
       offerId: appliedCoupon?.offerId || null,
       appliedCoupon,
       couponError,
-      restaurantGroups: restaurantGroups.map((g) => ({
+      restaurantGroups: restaurantGroups.map((g, i) => ({
         restaurantId: g.restaurantId,
         restaurantName: g.restaurantName,
         restaurantImage: g.restaurantImage,
         subtotal: g.subtotal,
         packagingFee: g.packagingFee,
+        gstApplied: g.gstApplied,
+        gstRate: g.gstApplied ? gstRate : 0,
+        foodGst: foodGst[i],
+        packagingGst: packagingGst[i],
         itemCount: g.items.reduce((n, it) => n + (Number(it.quantity) || 1), 0),
       })),
     },

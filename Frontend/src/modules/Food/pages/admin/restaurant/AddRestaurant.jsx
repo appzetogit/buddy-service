@@ -1234,6 +1234,7 @@ export default function AddRestaurant() {
             No
           </button>
         </div>
+        <p className="text-xs text-gray-500">GST is added to the customer's food bill only when a GST number is given. It can be added later too.</p>
         {step3.gstRegistered && (
           <div className="space-y-3">
             <Input value={step3.gstNumber || ""} onChange={(e) => setStep3({ ...step3, gstNumber: sanitizeGst(e.target.value) })} className="bg-white text-sm" placeholder="GST number*" maxLength={15} />

@@ -1,3 +1,4 @@
+import { gstLabel } from "@food/utils/gst"
 import { downloadOrderInvoice } from "@shared/utils/invoiceDownload"
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
@@ -473,12 +474,14 @@ export default function UserOrderDetails() {
                 </span>
               </div>
             </div>
-            <div className="flex justify-between">
-              <span className="text-gray-500 dark:text-gray-400">GST (govt. taxes)</span>
-              <span className="text-gray-800 dark:text-gray-200">
-                ₹{Number(pricing.tax || 0).toFixed(2)}
-              </span>
-            </div>
+            {Number(pricing.tax) > 0 && (
+              <div className="flex justify-between">
+                <span className="text-gray-500 dark:text-gray-400">{gstLabel(pricing)}</span>
+                <span className="text-gray-800 dark:text-gray-200">
+                  ₹{Number(pricing.tax).toFixed(2)}
+                </span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-gray-400 dark:text-gray-500 font-medium">Delivery fee</span>
               {pricing.deliveryFee === 0 && (

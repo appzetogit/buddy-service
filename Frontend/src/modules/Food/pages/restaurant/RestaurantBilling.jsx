@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import apiClient from "@food/api/axios";
 import BuddyBillingView from "@/shared/components/BuddyBillingView";
+import GstCard from "@food/components/restaurant/GstCard";
 import MyCommission from "@food/components/commission/MyCommission";
 
 export default function RestaurantBilling() {
@@ -39,6 +40,7 @@ export default function RestaurantBilling() {
       backPath="/food/restaurant/hub-finance"
       supportPath="/food/restaurant/help-centre/support"
     />
+    <GstCard />
     <MyCommission />
     </>
   );

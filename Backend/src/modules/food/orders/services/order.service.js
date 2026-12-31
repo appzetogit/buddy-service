@@ -2534,12 +2534,8 @@ async function finalizeDroppedRestaurantPartialContinue(order, restaurantId, not
     const lockedDeliveryDiscount = Number(order.pricing.deliveryDiscount) || 0;
     const prevTotal = Number(order.pricing.total) || 0;
     const prevTaxBefore = Number(order.pricing.tax) || 0;
-    const prevPackaging = Number(order.pricing.packagingFee) || 0;
     const prevPackagingGst = Number(order.pricing.packagingGst) || 0;
-    const packagingGstShare =
-      prevPackagingGst > 0 && prevPackaging > 0
-        ? Math.min(prevPackagingGst, Math.round(prevPackagingGst * Math.min(1, refundBreakdown.packagingFee / prevPackaging)))
-        : 0;
+    const packagingGstShare = Math.min(prevPackagingGst, refundBreakdown.packagingGstShare);
     order.pricing.foodSubtotal = Math.max(
       0,
       Number(order.pricing.foodSubtotal || order.pricing.subtotal || 0) - refundBreakdown.foodAmount,

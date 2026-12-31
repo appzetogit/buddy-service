@@ -1,3 +1,5 @@
+import { restaurantGst } from '../../../utils/feeGst.js';
+
 /**
  * Billing statement shown in the restaurant and rider apps: totals for a date range, each with the
  * lines it is made of. The apps draw whatever sections come back, so a new charge only needs a line here.
@@ -84,7 +86,7 @@ export function buildRestaurantStatement(rows, withdrawals = []) {
     c.items += num(p.subtotal);
     c.packaging += num(p.packagingFee);
     // GST on food and packaging only; GST on the delivery and platform fees is not the restaurant's.
-    c.tax += num(p.tax) - num(p.deliveryGst) - num(p.platformFeeGst);
+    c.tax += restaurantGst(p, settlement.restaurantId);
     c.discount += num(p.discount);
   }
   const buddyDiscount = c.discount - s.coupon;

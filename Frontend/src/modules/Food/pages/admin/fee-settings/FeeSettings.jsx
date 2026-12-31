@@ -510,7 +510,7 @@ export default function FeeSettings() {
                     className="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
                     placeholder="5"
                   />
-                  <p className="text-xs text-slate-500">GST percentage applied on food items subtotal (added on top)</p>
+                  <p className="text-xs text-slate-500">Added on top of the food items, only for restaurants that have a GST number</p>
                 </div>
               </div>
             </div>
@@ -519,7 +519,7 @@ export default function FeeSettings() {
               <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
                 <h2 className="text-lg font-bold text-slate-900">GST on charges</h2>
                 <p className="text-sm text-slate-500 mt-0.5">
-                  Every GST here is added on top of the charge (excluded) and shown to the customer as one GST line. Leave empty for no GST.
+                  Every GST here is added on top of the charge (excluded) and shown to the customer as one GST line. Leave empty for no GST. Packaging GST, like food GST, applies only to restaurants that have a GST number.
                 </p>
               </div>
               <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -545,7 +545,7 @@ export default function FeeSettings() {
               </div>
               <div className="px-6 pb-6">
                 <div className="rounded-lg border border-green-100 bg-green-50/60 p-4">
-                  <p className="text-sm font-bold text-slate-800 mb-3">How the customer's bill will look (example: ₹200 of food)</p>
+                  <p className="text-sm font-bold text-slate-800 mb-3">How the customer's bill will look (example: ₹200 of food, restaurant with a GST number)</p>
                   {(() => {
                     const n = (v) => (Number(v) > 0 ? Number(v) : 0)
                     const food = 200

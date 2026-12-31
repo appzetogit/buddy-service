@@ -316,10 +316,12 @@ export default function OrderInvoice() {
                   <span>Delivery Fee:</span>
                   <span>₹{order.deliveryFee.toFixed(2)}</span>
                 </div>
-                <div className="total-row flex justify-between text-xs sm:text-sm sm:text-base py-1 sm:py-2 dark:text-gray-300">
-                  <span>GST:</span>
-                  <span>₹{order.tax.toFixed(2)}</span>
-                </div>
+                {order.tax > 0 && (
+                  <div className="total-row flex justify-between text-xs sm:text-sm sm:text-base py-1 sm:py-2 dark:text-gray-300">
+                    <span>GST:</span>
+                    <span>₹{order.tax.toFixed(2)}</span>
+                  </div>
+                )}
                 {order.discount > 0 && (
                   <div className="total-row flex justify-between text-xs sm:text-sm sm:text-base py-1 sm:py-2 text-green-600 dark:text-green-400">
                     <span>Discount:</span>

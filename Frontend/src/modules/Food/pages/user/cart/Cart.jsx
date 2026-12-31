@@ -1,4 +1,5 @@
 import PremiumBillNote from "@shared/membership/PremiumBillNote"
+import { gstLabel } from "@food/utils/gst"
 import { useState, useEffect, useRef, useMemo, Fragment } from "react"
 import { createPortal } from "react-dom"
 import { Link, useNavigate } from "react-router-dom"
@@ -1445,12 +1446,11 @@ function Cart() {
   const packagingFee = pricing != null
     ? (pricing.packagingFee ?? 0)
     : (feeSettings.packagingFee ?? 0) * Math.max(1, uniqueRestaurantIds.length)
-  // Server pricing is authoritative; this fallback covers food + platform/packaging GST (delivery fee is not known yet).
+  // Server pricing is authoritative. Until it arrives only the platform fee GST is known: food GST depends on
+  // whether the restaurant has a GST number, and the delivery fee is not known yet.
   const gstCharges = pricing != null
     ? (pricing.tax ?? 0)
-    : Math.round(subtotal * ((feeSettings.gstRate ?? 0) / 100)) +
-      Math.round(platformFee * ((feeSettings.platformFeeGstRate ?? 0) / 100)) +
-      Math.round(packagingFee * ((feeSettings.packagingGstRate ?? 0) / 100))
+    : Math.round(platformFee * ((feeSettings.platformFeeGstRate ?? 0) / 100))
 
   // Calculate discount from backend pricing or applied coupon
   const discount = (() => {
@@ -3123,10 +3123,12 @@ function Cart() {
                       <span className="text-gray-600 dark:text-gray-400">Packaging Total</span>
                       <span className="text-gray-800 dark:text-gray-200 font-medium">{RUPEE_SYMBOL}{billPackagingFee.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 dark:text-gray-400">GST</span>
-                      <span className="text-gray-800 dark:text-gray-200 font-medium">{RUPEE_SYMBOL}{billTax.toFixed(2)}</span>
-                    </div>
+                    {billTax > 0 && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 dark:text-gray-400">{gstLabel(pricing)}</span>
+                        <span className="text-gray-800 dark:text-gray-200 font-medium">{RUPEE_SYMBOL}{billTax.toFixed(2)}</span>
+                      </div>
+                    )}
                     {billDiscount > 0 && (
                       <div className="flex justify-between text-sm text-[#16A34A] font-medium">
                         <span>Coupon Discount</span>

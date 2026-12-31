@@ -1,3 +1,4 @@
+import { restaurantGst } from '../../../utils/feeGst.js';
 import mongoose from 'mongoose';
 import { FoodOrder } from '../../food/orders/models/order.model.js';
 import { FoodTransaction } from '../../food/orders/models/foodTransaction.model.js';
@@ -111,7 +112,7 @@ export async function getRestaurantBuddyBilling(restaurantId, query = {}) {
     const sub = matched ? Number(matched.foodAmount || 0) : Number(group?.subtotal ?? p.subtotal ?? 0);
     const pack = Number(group?.packagingFee ?? p.restaurantPackagingTotal ?? p.packagingFee ?? 0);
     const disc = String(p.couponCreatedBy || '').toLowerCase() === 'restaurant' ? Number(p.discount || 0) : 0;
-    const tax = Number(p.tax || 0);
+    const tax = restaurantGst(p, rid);
     const comm = matched ? Number(matched.commission || 0) : Number(p.restaurantCommission || 0);
 
     itemSubtotal += sub;

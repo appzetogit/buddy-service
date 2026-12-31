@@ -1,3 +1,4 @@
+import { restaurantGst } from '../../../../utils/feeGst.js';
 import mongoose from 'mongoose';
 import { FoodOrder } from '../../orders/models/order.model.js';
 import { FoodTransaction } from '../../orders/models/foodTransaction.model.js';
@@ -168,6 +169,7 @@ export async function getRestaurantFinance(restaurantId, query = {}) {
             ),
             payout,
             commission,
+            gst: restaurantGst(order.pricing, rid),
             paymentMethod: tx?.paymentMethod || order?.payment?.method,
             orderStatus:
                 order?.orderStatus ||
@@ -240,7 +242,7 @@ export async function getRestaurantFinance(restaurantId, query = {}) {
     const invoiceSummary = {
         count: currentCycleOrders.length,
         subtotal: currentCycleOrders.reduce((sum, o) => sum + (Number(o.orderTotal) || 0), 0),
-        taxes: currentCycleOrders.reduce((sum, o) => sum + Math.max(0, (Number(o.totalAmount) || 0) - (Number(o.orderTotal) || 0)), 0),
+        taxes: currentCycleOrders.reduce((sum, o) => sum + o.gst, 0),
         gross: currentCycleOrders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0)
     };
 

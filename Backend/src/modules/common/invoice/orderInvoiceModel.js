@@ -94,10 +94,12 @@ export const buildOrderInvoiceModel = (order, ctx) => {
   const itemTotal = (it) => num(it.price) * num(it.quantity || 1);
   const known = items.map((it) => ctx.itemRate?.(it));
   const tax = num(p.tax);
+  // GST on the charges is not GST on the items, so it must not end up in the items' GST %.
+  const goodsTax = Math.max(0, tax - num(p.feeGst));
   const fromRates = items.reduce((s, it, i) => s + itemTotal(it) * (num(known[i]) / 100), 0);
-  const ratesMatch = known.every((r) => r !== undefined) && Math.abs(fromRates - tax) < 1;
+  const ratesMatch = known.every((r) => r !== undefined) && Math.abs(fromRates - goodsTax) < 1;
   const allGoods = items.reduce((s, it) => s + itemTotal(it), 0);
-  const effective = allGoods > 0 ? (tax / allGoods) * 100 : 0;
+  const effective = allGoods > 0 ? (goodsTax / allGoods) * 100 : 0;
   const rateOf = (i) => (ratesMatch ? num(known[i]) : effective);
 
   // Everything above is worked out on the whole order; a party copy then keeps only its own lines.
@@ -136,7 +138,7 @@ export const buildOrderInvoiceModel = (order, ctx) => {
   const fees = round(charges.reduce((s, c) => s + c[2], 0));
   const freeDelivery = party ? 0 : num(p.deliveryDiscount);
   const discount = party ? num(party.discount) : num(p.discount);
-  const ownTax = party ? round(shown.reduce((s, x) => s + itemTotal(x.it) * (x.rate / 100), 0)) : tax;
+  const ownTax = party ? party.gst ?? round(shown.reduce((s, x) => s + itemTotal(x.it) * (x.rate / 100), 0)) : tax;
   const grand = party ? round(goods + fees + ownTax - discount) : num(p.total);
   // Whatever the lines above do not explain (a rider tip, rounding) is shown, so the invoice always adds up.
   const rest = party ? 0 : round(grand - (goods + fees + tax - discount - freeDelivery));
@@ -148,7 +150,7 @@ export const buildOrderInvoiceModel = (order, ctx) => {
     [party ? 'Packaging Charges' : 'Delivery, Packaging & Platform Fees', money(fees, symbol)],
     ...(freeDelivery > 0 ? [['Delivery Discount', `- ${money(freeDelivery, symbol)}`]] : []),
     ...(discount > 0 ? [[party ? 'Coupon Discount (funded by you)' : `Promo / Coupon Discount${p.couponCode ? ` (${p.couponCode})` : ''}`, `- ${money(discount, symbol)}`]] : []),
-    ...taxLines(ownTax, states[0], addr.state).map(([l, v]) => [l, money(v, symbol)]),
+    ...(ownTax > 0 ? taxLines(ownTax, states[0], addr.state).map(([l, v]) => [l, money(v, symbol)]) : []),
     ...(Math.abs(rest) >= 0.01
       ? [[tip > 0 && Math.abs(rest - tip) < 1 ? 'Rider Tip' : rest > 0 ? 'Other Charges' : 'Adjustment',
         `${rest < 0 ? '- ' : ''}${money(Math.abs(rest), symbol)}`]]

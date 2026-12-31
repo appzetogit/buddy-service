@@ -121,6 +121,9 @@ export async function saveDocument(role, id, key, body, { byAdmin = false } = {}
         throw fail(e.message);
     }
 
+    // From now on the restaurant's food is billed with GST (see isGstin in utils/feeGst.js).
+    if (role === 'restaurant' && key === 'gst') set.gstRegistered = true;
+
     if (role !== 'driver') {
         await MODELS[role].updateOne({ _id: subject.id }, { $set: set });
     } else {

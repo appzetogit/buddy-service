@@ -1,3 +1,4 @@
+import { isGstin } from "@food/utils/gst"
 import { useState, useMemo, useEffect, useRef } from "react"
 import { 
   Search, Filter, Eye, Check, X, UtensilsCrossed, ArrowUpDown, Loader2,
@@ -1296,6 +1297,10 @@ export default function JoiningRequest() {
                                   GST Details
                                 </h5>
                                 <div className="grid grid-cols-1 gap-2 text-xs">
+                              <div>
+                                <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">GST on food bill</p>
+                                <p className={`font-semibold ${isGstin(gstNo) ? "text-green-700" : "text-slate-800"}`}>{isGstin(gstNo) ? "Applied" : "Not applied (no valid GST number). Add it under Document verification."}</p>
+                              </div>
                                   {isReg != null && (
                                     <div>
                                       <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">GST Registered</p>

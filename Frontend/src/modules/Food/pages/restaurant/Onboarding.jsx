@@ -2511,6 +2511,7 @@ export default function RestaurantOnboarding() {
             No
           </button>
         </div>
+        <p className="text-xs text-gray-500">Customers pay GST on your food only when you give a GST number. You can add it later too.</p>
         {step3.gstRegistered && (
           <div className="space-y-3">
             <Input

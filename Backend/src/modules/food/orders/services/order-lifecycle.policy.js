@@ -720,11 +720,12 @@ export function computeDroppedRestaurantRefundAmount(order, restaurantId) {
     Number(order?.pricing?.foodTax) || Math.max(0, (Number(order?.pricing?.tax) || 0) - (Number(order?.pricing?.feeGst) || 0)); // older orders have no foodTax
   const packagingGstTotal = Number(order?.pricing?.packagingGst) || 0;
   const packagingTotal = Number(order?.pricing?.packagingFee) || 0;
-  const taxShare =
-    (foodSubtotal > 0 && foodAmount > 0 ? Math.round(taxTotal * (foodAmount / foodSubtotal)) : 0) +
-    (packagingGstTotal > 0 && packagingTotal > 0 && packagingFee > 0
-      ? Math.round(packagingGstTotal * Math.min(1, packagingFee / packagingTotal))
-      : 0);
+  // Newer orders know each restaurant's own GST (0 without a GST number); older ones go by its share.
+  const packagingGstShare = group?.packagingGst ?? (packagingGstTotal > 0 && packagingTotal > 0 && packagingFee > 0
+    ? Math.round(packagingGstTotal * Math.min(1, packagingFee / packagingTotal))
+    : 0);
+  const taxShare = packagingGstShare + (group?.foodGst ??
+    (foodSubtotal > 0 && foodAmount > 0 ? Math.round(taxTotal * (foodAmount / foodSubtotal)) : 0));
 
   const amount = Math.max(0, Number((foodAmount + packagingFee + taxShare).toFixed(2)));
   return {
@@ -732,6 +733,7 @@ export function computeDroppedRestaurantRefundAmount(order, restaurantId) {
     foodAmount,
     packagingFee,
     taxShare,
+    packagingGstShare,
   };
 }
 

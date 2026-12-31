@@ -1,3 +1,4 @@
+import { isGstin } from "@food/utils/gst"
 import { useState, useMemo, useEffect, useRef } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Search, Download, ChevronDown, Eye, Settings, ArrowUpDown, Loader2, X, MapPin, Phone, Mail, Clock, Star, Building2, User, FileText, CreditCard, Calendar, Image as ImageIcon, ExternalLink, ShieldX, AlertTriangle, Trash2, Plus, MoreVertical, CheckCircle2, XCircle, RefreshCw } from "lucide-react"
@@ -2589,11 +2590,15 @@ export default function RestaurantsList() {
                               GST Details
                             </h5>
                             <div className="grid grid-cols-1 gap-2 text-xs">
+                              <div>
+                                <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">GST on food bill</p>
+                                <p className={`font-semibold ${isGstin(r.gstNumber) ? "text-green-700" : "text-slate-800"}`}>{isGstin(r.gstNumber) ? "Applied" : "Not applied (no valid GST number). Add it under Document verification."}</p>
+                              </div>
                               {(r.gstRegistered != null || r?.onboarding?.step3?.gst?.isRegistered != null) && (
                                 <div>
                                   <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">GST Registered</p>
                                   <p className="font-semibold text-slate-800">
-                                    {r.gstRegistered != null ? (r.gstRegistered ? "Yes" : "No") : (r?.onboarding?.step3?.gst?.isRegistered ? "Yes" : "No")}
+                                    {isGstin(r.gstNumber) ? "Yes" : r.gstRegistered != null ? (r.gstRegistered ? "Yes" : "No") : (r?.onboarding?.step3?.gst?.isRegistered ? "Yes" : "No")}
                                   </p>
                                 </div>
                               )}

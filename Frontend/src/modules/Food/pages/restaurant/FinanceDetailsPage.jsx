@@ -305,7 +305,7 @@ export default function FinanceDetailsPage() {
                                   ₹{settlementData.netOrderValue.itemSubtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </span>
                               </div>
-                              <div className="flex items-center justify-between py-2 border-t border-dashed border-gray-200">
+                              {settlementData.netOrderValue.totalGSTCollected > 0 && <div className="flex items-center justify-between py-2 border-t border-dashed border-gray-200">
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-sm text-gray-700">Total GST collected from customers</span>
                                   <Info className="w-3.5 h-3.5 text-gray-400" />
@@ -313,7 +313,7 @@ export default function FinanceDetailsPage() {
                                 <span className="text-sm font-medium text-gray-900">
                                   ₹{(settlementData.netOrderValue?.totalGSTCollected || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </span>
-                              </div>
+                              </div>}
                               <div className="flex items-center justify-between py-2 border-t border-dashed border-gray-200">
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-sm text-gray-700">Restaurant discount (Promos)</span>
@@ -462,7 +462,7 @@ export default function FinanceDetailsPage() {
                                   ₹{settlementData.taxDeductions.tds194O.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </span>
                               </div>
-                              <div className="flex items-center justify-between py-2 border-t border-dashed border-gray-200">
+                              {settlementData.taxDeductions.gstPaidByZomato > 0 && <div className="flex items-center justify-between py-2 border-t border-dashed border-gray-200">
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-sm text-gray-700">GST paid by Zomato on behalf of the restaurant u/s 9(5) of GST</span>
                                   <Info className="w-3.5 h-3.5 text-gray-400" />
@@ -470,7 +470,7 @@ export default function FinanceDetailsPage() {
                                 <span className="text-sm font-medium text-gray-900">
                                   ₹{(settlementData.taxDeductions?.gstPaidByZomato || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </span>
-                              </div>
+                              </div>}
                             </div>
                           </motion.div>
                         )}

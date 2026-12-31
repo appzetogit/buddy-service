@@ -1,3 +1,4 @@
+import { restaurantGst } from '../../../utils/feeGst.js';
 import { FoodUser } from '../../../core/users/user.model.js';
 import { Seller } from '../seller/models/seller.model.js';
 import { QuickCategory } from '../models/category.model.js';
@@ -108,6 +109,12 @@ export const buildQuickInvoicePdf = async (order, { admin = false } = {}) => {
   return renderInvoice(buildOrderInvoiceModel(order, { ...ctx, parties, admin }));
 };
 
+/** GST % of a food item: what its restaurant was billed with on this order (older orders: today's rate). */
+const foodRateOf = (order, rate) => (item) => {
+  const id = String(item.restaurantId || order.restaurantId || '');
+  return (order.pricing?.restaurantGroups || []).find((g) => String(g?.restaurantId || '') === id)?.gstRate ?? rate;
+};
+
 /** What the restaurant / seller copy lists under "Your earnings"; the rows add up to the payout. */
 export const earningRows = ({ goods, packaging, speedShare = 0, commission, commissionLines = [], discount, payout }) => {
   const rows = [
@@ -152,10 +159,11 @@ export const buildRestaurantInvoicePdf = async (orderMongoId, restaurantId) => {
     symbol,
     customer: { name: customer?.name },
     vendors,
-    itemRate: () => rate,
+    itemRate: foodRateOf(order, rate),
     party: {
       id: rid,
       packaging: earned.packagingFee,
+      gst: restaurantGst(order.pricing, rid),
       discount: earned.discount,
       cancelled: String(scoped.orderStatus || '').startsWith('cancelled'),
       earnings: earningRows({
@@ -230,7 +238,7 @@ export const buildFoodInvoicePdf = async (identityFilter, userId, { admin = fals
     symbol,
     customer,
     vendors,
-    itemRate: () => rate,
+    itemRate: foodRateOf(order, rate),
     parties,
     admin,
   }));
