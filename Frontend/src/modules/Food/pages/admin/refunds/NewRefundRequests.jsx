@@ -364,6 +364,53 @@ export default function NewRefundRequests() {
           ) : null}
         </div>
       )}
+      <PaidNotPlaced />
+    </div>
+  )
+}
+
+/** Online payments that never became an order: the reason and the wallet refund. */
+function PaidNotPlaced() {
+  const [rows, setRows] = useState(null)
+  useEffect(() => {
+    adminAPI
+      .getCheckoutRefunds()
+      .then((r) => setRows(r?.data?.data?.refunds || []))
+      .catch(() => setRows([]))
+  }, [])
+  if (!rows?.length) return null
+  const when = (d) =>
+    d ? new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : ""
+  return (
+    <div className="mt-6 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div className="px-6 py-4 border-b border-slate-100">
+        <h2 className="text-base font-semibold text-slate-900">Paid, but order not placed</h2>
+        <p className="text-xs text-slate-500">The payment came in but the order could not be made, so the money went to the customer's wallet.</p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 text-left text-xs text-slate-600">
+            <tr>
+              <th className="px-6 py-3">Refunded</th>
+              <th className="px-6 py-3">Customer</th>
+              <th className="px-6 py-3">Amount</th>
+              <th className="px-6 py-3">Reason</th>
+              <th className="px-6 py-3">Payment ID</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td className="px-6 py-3 whitespace-nowrap">{when(r.refundedAt)}</td>
+                <td className="px-6 py-3">{r.customerName}<div className="text-xs text-slate-500">{r.customerPhone}</div></td>
+                <td className="px-6 py-3 whitespace-nowrap">{"\u20B9"}{Number(r.amount).toFixed(2)}</td>
+                <td className="px-6 py-3 text-slate-700">{r.reason}</td>
+                <td className="px-6 py-3 text-xs text-slate-500">{r.paymentId}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

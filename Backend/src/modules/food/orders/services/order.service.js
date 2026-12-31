@@ -1135,7 +1135,7 @@ async function refundCheckoutToWallet(session, reason, rzPaymentId) {
     await userWalletService.refundWalletBalance(
       String(session.userId),
       Number(session.amountDue || 0),
-      'Refund: order could not be placed',
+      `Refund: order could not be placed (${failureReason})`,
       {
         source: 'checkout_refund',
         checkoutId: String(session._id),
@@ -1152,6 +1152,11 @@ async function refundCheckoutToWallet(session, reason, rzPaymentId) {
     { $set: { status: 'failed', failureReason, refundedAt: new Date(), 'razorpay.paymentId': String(rzPaymentId || '') } },
   );
   logger.warn(`Checkout ${session._id} paid (${rzPaymentId}) but not ordered: ${failureReason}. Credited Rs ${session.amountDue} to the wallet.`);
+  void notifyOwnersSafely([{ ownerType: 'USER', ownerId: String(session.userId) }], {
+    title: 'Order not placed, money added to wallet',
+    body: `₹${session.amountDue} is back in your Sooper Buddy wallet. Reason: ${failureReason}.`,
+    data: { type: 'checkout_refund', checkoutId: String(session._id) },
+  }).catch(() => {});
   void notifyOwnersSafely([{ ownerType: 'ADMIN', ownerId: 'GLOBAL' }], {
     title: 'Food checkout refunded to wallet',
     body: `Payment ${rzPaymentId} (₹${session.amountDue}) could not become an order: ${failureReason}.`,

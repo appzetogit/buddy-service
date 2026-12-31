@@ -12,6 +12,7 @@ import * as feedbackExperienceController from '../controllers/feedbackExperience
 import * as notificationBroadcastController from '../controllers/notificationBroadcast.controller.js';
 import * as diningAdminController from '../../dining/controllers/diningAdmin.controller.js';
 import * as orderController from '../../orders/controllers/order.controller.js';
+import { FoodCheckoutSession } from '../../orders/models/foodCheckoutSession.model.js';
 import { getAdminPageController, upsertAdminPageController } from '../controllers/pageContent.controller.js';
 import { upload } from '../../../../middleware/upload.js';
 import { bulkUpload } from '../../../../middleware/bulkUpload.js';
@@ -335,6 +336,36 @@ router.get('/dining/bookings/analytics', diningAdminController.getDiningBookingA
 
 // ----- Orders -----
 router.get('/orders', orderController.listOrdersAdminController);
+// Paid online but no order was made: the money went to the customer's wallet.
+// ponytail: newest 200 only, add paging when the list grows past that.
+router.get('/checkout-refunds', async (req, res, next) => {
+    try {
+        const rows = await FoodCheckoutSession.find({ refundedAt: { $ne: null } })
+            .sort({ refundedAt: -1 })
+            .limit(200)
+            .select('userId amountDue walletAmount failureReason refundedAt createdAt razorpay.paymentId')
+            .populate('userId', 'name phone')
+            .lean();
+        res.json({
+            success: true,
+            data: {
+                refunds: rows.map((r) => ({
+                    id: String(r._id),
+                    customerName: r.userId?.name || '',
+                    customerPhone: r.userId?.phone || '',
+                    amount: r.amountDue,
+                    walletUsed: r.walletAmount || 0,
+                    reason: r.failureReason || '',
+                    paymentId: r.razorpay?.paymentId || '',
+                    paidAt: r.createdAt,
+                    refundedAt: r.refundedAt,
+                })),
+            },
+        });
+    } catch (err) {
+        next(err);
+    }
+});
 router.get('/orders/settlement-report', orderController.getMultiOrderSettlementReportController);
 router.get('/orders/:orderId/invoice', orderController.getOrderInvoiceAdminController);
 router.get('/orders/:orderId', orderController.getOrderByIdAdminController);

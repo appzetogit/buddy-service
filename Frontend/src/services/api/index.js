@@ -731,6 +731,9 @@ export const adminAPI = {
       params: { limit: 30, page: 1, ...params },
       contextModule: "admin",
     }),
+  /** Paid online but the order was never made; money went to the wallet. */
+  getCheckoutRefunds: () =>
+    apiClient.get("/food/admin/checkout-refunds", { contextModule: "admin" }),
   /** Cancelled orders with refund info (uses orders list API). */
   getRefundRequests: (params = {}) =>
     apiClient.get("/food/admin/orders", {
