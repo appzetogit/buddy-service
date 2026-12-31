@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from "react"
 import { Upload, Trash2, Image as ImageIcon, Loader2, AlertCircle, CheckCircle2, ArrowUp, ArrowDown, Layout, Tag, UtensilsCrossed, ChefHat, Megaphone, Search } from "lucide-react"
 import api from "@food/api"
 import { adminAPI } from "@food/api"
+import { ENABLE_DINING } from "@/shared/featureFlags"
 import { getModuleToken } from "@food/utils/auth"
 import { Input } from "@food/components/ui/input"
 import { Label } from "@food/components/ui/label"
@@ -1267,7 +1268,8 @@ export default function LandingPageManagement() {
   const tabs = [
     { id: 'banners', label: 'Hero Banners', icon: ImageIcon },
     { id: 'under-250', label: '250 Banner', icon: Tag },
-    { id: 'dining', label: 'Dining', icon: UtensilsCrossed },
+    // Hidden while dining is off everywhere (shared/featureFlags).
+    ...(ENABLE_DINING ? [{ id: 'dining', label: 'Dining', icon: UtensilsCrossed }] : []),
     { id: 'explore-more', label: 'Explore More', icon: Layout },
   ]
 
