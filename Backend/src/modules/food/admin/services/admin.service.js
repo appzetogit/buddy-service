@@ -4522,17 +4522,18 @@ export async function expireExpiredOffers() {
 }
 // ----- Delivery join requests -----
 export async function getDeliveryJoinRequests(query) {
-    const { getJoinRequests, ONBOARDING_SERVICES } = await import('../../../../core/identity/driverOnboardingAdmin.service.js');
+    const { getJoinRequests, newestFirst, ONBOARDING_SERVICES } = await import('../../../../core/identity/driverOnboardingAdmin.service.js');
     const { service: svcParam, ...rest } = query || {};
     if (String(svcParam) === 'all') {
         // One row per driver: everyone who is in this state (pending / denied) for at least one service.
         const merged = new Map();
         for (const s of ONBOARDING_SERVICES) {
             for (const row of (await getJoinRequests(s, rest)).requests) {
-                if (!merged.has(String(row.identityId))) merged.set(String(row.identityId), row);
+                const seen = merged.get(String(row.identityId));
+                if (!seen || new Date(row.requestedAt) > new Date(seen.requestedAt)) merged.set(String(row.identityId), row);
             }
         }
-        return { requests: [...merged.values()].map((row, i) => ({ ...row, sl: i + 1, service: 'all' })) };
+        return { requests: newestFirst([...merged.values()]).map((row) => ({ ...row, service: 'all' })) };
     }
     const svc = svcParam && ONBOARDING_SERVICES.includes(String(svcParam)) ? String(svcParam) : 'food';
     return getJoinRequests(svc, rest);
@@ -4666,7 +4667,7 @@ export async function getDeliveryPartners(query) {
 
     const [list, total] = await Promise.all([
         FoodDeliveryPartner.find(filter)
-            .select('identityId name email phone city state address vehicleType status isActive availabilityStatus lastLocation lastLat lastLng lastLocationAt profilePhoto')
+            .select('identityId name email phone city state address zone quickZoneId taxiZoneId vehicleType status isActive availabilityStatus lastLocation lastLat lastLng lastLocationAt profilePhoto')
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limitNum)
@@ -4708,6 +4709,9 @@ export async function getDeliveryPartners(query) {
             .filter((x) => x.status !== 'not_enabled');
     };
 
+    const { describeZones, loadZoneNames } = await import('../../../../core/identity/driverCities.service.js');
+    const zoneNames = await loadZoneNames();
+
     const deliveryPartners = list.map((doc, index) => ({
         _id: doc._id,
         services: servicesOf(doc),
@@ -4716,7 +4720,8 @@ export async function getDeliveryPartners(query) {
         email: doc.email || '',
         phone: doc.phone || '',
         deliveryId: doc._id ? `DP-${doc._id.toString().slice(-8).toUpperCase()}` : null,
-        zone: doc.city || doc.state || doc.address || '',
+        ...describeZones(zoneNames, doc),
+        city: doc.city || doc.state || doc.address || '',
         vehicleType: doc.vehicleType || '',
         status: doc.status,
         isActive: doc.isActive !== false && identityById.get(String(doc.identityId))?.isActive !== false,
@@ -5673,11 +5678,22 @@ const buildDeliveryPartnerDetail = (partner, identity = null) => {
 };
 
 export async function getDeliveryPartnerById(id) {
-    const partner = await FoodDeliveryPartner.findById(id).lean();
-    if (!partner) return null;
+    const { getEffectiveServiceStatus, getRequestedAt, resolveIdentityFromRequestId, ONBOARDING_SERVICES } = await import(
+        '../../../../core/identity/driverOnboardingAdmin.service.js'
+    );
+    const { describeZones, loadZoneNames, partnerZoneFields } = await import('../../../../core/identity/driverCities.service.js');
 
     let identity = null;
-    if (partner.identityId) {
+    let partner = await FoodDeliveryPartner.findById(id).lean();
+    if (!partner) {
+        // A request whose partner profile is missing (deleted, or never created) is listed by identity id.
+        identity = (await resolveIdentityFromRequestId(id))?.toObject() || null;
+        if (!identity) return null;
+        partner = (await FoodDeliveryPartner.findOne({ identityId: identity._id }).lean())
+            || { _id: identity._id, identityId: identity._id, status: 'pending', createdAt: identity.createdAt, ...partnerZoneFields(identity) };
+    }
+
+    if (!identity && partner.identityId) {
         identity = await BuddyIdentity.findById(partner.identityId).lean();
     }
     if (!identity && partner.phone) {
@@ -5686,10 +5702,13 @@ export async function getDeliveryPartnerById(id) {
 
     const detail = buildDeliveryPartnerDetail(partner, identity);
 
+    // `zone` stays the zone id here (as before); the names are in zoneName / zoneNames.
+    const place = describeZones(await loadZoneNames(), partner);
+    Object.assign(detail, { zoneName: place.zone, zoneNames: place.zones, cityId: identity?.workZone?.cityId || '' });
+
     if (identity) {
-        const { getEffectiveServiceStatus, ONBOARDING_SERVICES } = await import(
-            '../../../../core/identity/driverOnboardingAdmin.service.js'
-        );
+        const asked = (identity.onboardingServices || []).map((svc) => new Date(getRequestedAt(identity, svc, partner)));
+        detail.requestedAt = asked.length ? new Date(Math.max(...asked)) : null;
         detail.serviceStatuses = ONBOARDING_SERVICES.reduce((acc, svc) => {
             acc[svc] = getEffectiveServiceStatus(identity, svc, partner);
             return acc;

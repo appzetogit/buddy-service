@@ -14,7 +14,6 @@ export const ALLOWED_IMAGE_MIME_TYPES = new Set([
 export const FIELD_LIMITS = {
   name: 80,
   email: 120,
-  city: 60,
   state: 60,
   vehicleMake: 60,
   vehicleModel: 60,
@@ -70,7 +69,10 @@ export const buildValidators = () => ({
       optionalMatches(RE_EMAIL, "Enter a valid email address"),
       maxLen("Email", FIELD_LIMITS.email),
     ),
-    "basics.city": compose(maxLen("City", FIELD_LIMITS.city)),
+    "basics.cityId": (val) => {
+      if (val === "other") return "Service is not available in your city yet, so you cannot register now";
+      return val ? "" : "City is required";
+    },
     "basics.gender": (val) => {
       if (!val || !String(val).trim()) return "";
       return ["male", "female", "other"].includes(String(val)) ? "" : "Select a valid gender option";

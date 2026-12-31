@@ -1,15 +1,16 @@
 import { useState, useMemo, useEffect } from "react"
 import { Search, Filter, Eye, Check, X, Package, ArrowUpDown, FileText, FileSpreadsheet, Loader2 } from "lucide-react"
 import { adminAPI } from "@food/api"
-import { getZonesCached } from "@food/utils/adminRestaurantCache"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@food/components/ui/dialog"
-import { exportJoinRequestsToExcel, exportJoinRequestsToPDF } from "@food/components/admin/deliveryman/joinRequestExportUtils"
+import { exportJoinRequestsToExcel, exportJoinRequestsToPDF, formatRequestDate } from "@food/components/admin/deliveryman/joinRequestExportUtils"
 import DeliveryPartnerJoinDetailModal from "@food/components/admin/deliveryman/DeliveryPartnerJoinDetailModal"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
 const debugError = (...args) => {}
 
+
+const NO_FILTERS = { zone: "", vehicleType: "", fromDate: "", toDate: "" }
 
 const SERVICE_TABS = [
   { value: "all", label: "All" },
@@ -35,16 +36,13 @@ export default function JoinRequest() {
   const [processingService, setProcessingService] = useState(null)
   const [processingAll, setProcessingAll] = useState(false)
   const [rejectionReason, setRejectionReason] = useState("")
-  const [filters, setFilters] = useState({
-    zone: "",
-    vehicleType: "",
-  })
+  const [filters, setFilters] = useState(NO_FILTERS)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [debouncedSearch, setDebouncedSearch] = useState("")
-  const [realZones, setRealZones] = useState([])
+  const [cities, setCities] = useState([])
 
   useEffect(() => {
-    getZonesCached().then((z) => setRealZones(Array.isArray(z) ? z : [])).catch(() => {})
+    adminAPI.getDriverCities().then((res) => setCities(res.data?.data?.cities || [])).catch(() => {})
   }, [])
 
   // Debounce search so we don't fetch on every keystroke
@@ -75,6 +73,8 @@ export default function JoinRequest() {
       if (filters.vehicleType) {
         params.vehicleType = filters.vehicleType.toLowerCase()
       }
+      if (filters.fromDate) params.fromDate = filters.fromDate
+      if (filters.toDate) params.toDate = filters.toDate
 
       const response = await adminAPI.getDeliveryPartnerJoinRequests(params)
       
@@ -228,6 +228,18 @@ export default function JoinRequest() {
     }
   }
 
+  const handleSetCity = async (cityId) => {
+    try {
+      await adminAPI.setDriverCity(selectedRequest._id, cityId)
+      toast.success("Zone saved")
+      const response = await adminAPI.getDeliveryPartnerById(selectedRequest._id)
+      if (response.data?.success) setViewDetails(response.data.data.delivery)
+      await fetchJoinRequests()
+    } catch (err) {
+      toast.error(err.response?.data?.message || err?.message || "Failed to save the zone")
+    }
+  }
+
   const handleModalApproveAll = async () => {
     if (!selectedRequest) return
     try {
@@ -305,22 +317,16 @@ export default function JoinRequest() {
   }
 
   const handleResetFilters = () => {
-    setFilters({ zone: "", vehicleType: "" })
+    setFilters(NO_FILTERS)
   }
 
   const handleTabChange = (tab) => {
     setActiveTab(tab)
     setSearchQuery("") // Reset search when changing tabs
-    setFilters({ zone: "", vehicleType: "" }) // Reset filters
+    setFilters(NO_FILTERS)
   }
 
   const activeFiltersCount = Object.values(filters).filter(v => v).length
-  const zones = useMemo(() => {
-    const names = realZones
-      .map((z) => String(z?.name || z?.zoneName || "").trim())
-      .filter(Boolean)
-    return [...new Set(names)].sort((a, b) => a.localeCompare(b))
-  }, [realZones])
   const vehicleTypes = useMemo(() => {
     const base = ["bike", "scooter", "auto", "car", "cab", "cycle", "e-rickshaw"]
     const dynamic = requests
@@ -480,6 +486,11 @@ export default function JoinRequest() {
                     </th>
                     <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
                       <div className="flex items-center gap-2">
+                        <span>Request Date</span>
+                      </div>
+                    </th>
+                    <th className="px-6 py-4 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wider">
+                      <div className="flex items-center gap-2">
                         <span>Vehicle Type</span>
                         <ArrowUpDown className="w-3 h-3 text-slate-400 cursor-pointer hover:text-slate-600" />
                       </div>
@@ -499,7 +510,7 @@ export default function JoinRequest() {
                 <tbody className="bg-white divide-y divide-slate-100">
                   {filteredRequests.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="px-6 py-20 text-center">
+                      <td colSpan={9} className="px-6 py-20 text-center">
                         <p className="text-sm text-slate-500">
                           {error ? "Error loading requests" : activeService === "all" ? "No requests found" : `No ${activeTab === "pending" ? "pending" : "denied"} ${SERVICE_TABS.find((t) => t.value === activeService)?.label} requests (see the All tab for every driver)`}
                         </p>
@@ -551,7 +562,20 @@ export default function JoinRequest() {
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="text-sm text-slate-700">{request.zone}</span>
+                          {request.zone ? (
+                            <span className="text-sm text-slate-700">{request.zone}</span>
+                          ) : (
+                            <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">Not set</span>
+                          )}
+                          {request.zone && request.zones?.taxi && request.zones.taxi !== request.zone ? (
+                            <span className="block text-xs text-slate-500">Taxi: {request.zones.taxi}</span>
+                          ) : null}
+                          {!request.zone && request.city ? (
+                            <span className="mt-1 block text-xs text-slate-500">City: {request.city}</span>
+                          ) : null}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className="text-sm text-slate-700">{formatRequestDate(request.requestedAt) || "—"}</span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className="text-sm text-slate-700">{request.vehicleType}</span>
@@ -734,6 +758,8 @@ export default function JoinRequest() {
         }}
         details={viewDetails}
         loading={viewLoading}
+        cities={cities}
+        onSetCity={handleSetCity}
         onApproveService={activeTab === "pending" ? handleModalApprove : undefined}
         onRejectService={activeTab === "pending" ? handleModalReject : undefined}
         onApproveAll={activeTab === "pending" ? handleModalApproveAll : undefined}
@@ -760,10 +786,30 @@ export default function JoinRequest() {
                 className="w-full px-4 py-2.5 border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
               >
                 <option value="">All Zones</option>
-                {zones.map(zone => (
-                  <option key={zone} value={zone}>{zone}</option>
+                {cities.map((city) => (
+                  <option key={city.id} value={city.name}>{city.label}</option>
                 ))}
+                <option value="not_set">Not set</option>
               </select>
+            </div>
+            <div>
+              <p className="block text-sm font-semibold text-slate-700 mb-2">Request Date</p>
+              <div className="grid grid-cols-2 gap-3">
+                {[["fromDate", "From"], ["toDate", "To"]].map(([field, label]) => (
+                  <label key={field} className="text-xs text-slate-500">
+                    {label}
+                    <input
+                      type="date"
+                      value={filters[field]}
+                      min={field === "toDate" ? filters.fromDate || undefined : undefined}
+                      max={field === "fromDate" ? filters.toDate || undefined : undefined}
+                      onChange={(e) => setFilters({ ...filters, [field]: e.target.value })}
+                      className="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                    />
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-slate-500">For a single day, choose the same date in both.</p>
             </div>
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">Vehicle Type</label>

@@ -107,7 +107,7 @@ export default function OnboardingWizard() {
   const [state, setState] = useState({
     onboardingServices: [],
     foodVehicle: { type: "bike", number: "", make: "", model: "", color: "", photoUrl: "", rcUrl: "", insuranceUrl: "", pucUrl: "", commercialPermitUrl: "" },
-    basics: { name: "", email: "", gender: "", city: "", state: "" },
+    basics: { name: "", email: "", gender: "", cityId: "", state: "" },
     kyc: {
       aadhaar: { number: "", documentUrl: "", backDocumentUrl: "" },
       pan: { number: "", documentUrl: "" },
@@ -132,6 +132,14 @@ export default function OnboardingWizard() {
   const [pendingUploads, setPendingUploads] = useState({});
   const [resubmitMode, setResubmitMode] = useState(false);
   const [rejectedServices, setRejectedServices] = useState([]);
+  const [cities, setCities] = useState([]);
+
+  useEffect(() => {
+    driverOnboardingAPI
+      .getCities()
+      .then((res) => setCities(res?.data?.data?.cities || []))
+      .catch((err) => toast.error(getApiErrorMessage(err, "Could not load the cities")));
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -195,7 +203,7 @@ export default function OnboardingWizard() {
             name: data?.basics?.name || prev.basics.name,
             email: data?.basics?.email || prev.basics.email,
             gender: data?.basics?.gender || prev.basics.gender,
-            city: data?.basics?.city || prev.basics.city,
+            cityId: data?.basics?.cityId || prev.basics.cityId,
             state: data?.basics?.state || prev.basics.state,
           },
           kyc: {
@@ -665,12 +673,20 @@ export default function OnboardingWizard() {
                       { value: "other", label: "Other" },
                     ]}
                   />
-                  <Field
-                    label="City"
-                    value={state.basics.city}
-                    onChange={(v) => setField("basics.city", v.slice(0, FIELD_LIMITS.city))}
-                    placeholder="e.g. Indore (optional)"
+                  <Select
+                    label="City you will work in *"
+                    value={state.basics.cityId}
+                    onChange={(v) => setField("basics.cityId", v)}
+                    options={[
+                      { value: "", label: "Select your city" },
+                      ...cities.map((c) => ({ value: c.id, label: c.label })),
+                      { value: "other", label: "My city is not in this list" },
+                    ]}
                   />
+                  {showErr("basics.cityId") || state.basics.cityId === "other" ? (
+                    <p className="text-red-500 text-xs font-semibold" role="alert">{stepErrors["basics.cityId"]}</p>
+                  ) : null}
+                  <CityServices city={cities.find((c) => c.id === state.basics.cityId)} services={state.onboardingServices} />
                   <Field
                     label="State"
                     required
@@ -955,6 +971,14 @@ function Select({ label, value, onChange, options }) {
       </select>
     </div>
   );
+}
+
+/** Says which of the driver's services do not run in the chosen city. */
+function CityServices({ city, services }) {
+  const names = { food: "Food delivery", quickCommerce: "Marketplace", taxi: "Taxi" };
+  const missing = city ? services.filter((s) => !city.services.includes(s)).map((s) => names[s] || s) : [];
+  if (!missing.length) return null;
+  return <p className="text-amber-600 text-xs font-semibold">{missing.join(", ")} is not available in {city.name} yet.</p>;
 }
 
 function SectionCard({ title, required: isRequired, optional, children }) {

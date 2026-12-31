@@ -177,6 +177,7 @@ export const identityAPI = {
 
 export const driverOnboardingAPI = {
   getState: () => apiClient.get(DRIVER_ROUTES.ONBOARDING, { contextModule: "driver" }),
+  getCities: () => apiClient.get(`${DRIVER_ROUTES.ONBOARDING}/cities`, { contextModule: "driver" }),
   saveServices: (services) =>
     apiClient.patch(
       DRIVER_ROUTES.ONBOARDING_SERVICES,

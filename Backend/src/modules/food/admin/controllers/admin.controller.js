@@ -1600,6 +1600,26 @@ export async function getDeliveryJoinRequestDetail(req, res, next) {
     }
 }
 
+/** Cities a driver can be put in (an employee sees only those of their zones). */
+export async function getDriverCities(req, res, next) {
+    try {
+        const { listAdminCities, publicCity } = await import('../../../../core/identity/driverCities.service.js');
+        res.status(200).json({ success: true, data: { cities: (await listAdminCities()).map(publicCity) } });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function setDriverCity(req, res, next) {
+    try {
+        const { setDriverCity: save } = await import('../../../../core/identity/driverOnboardingAdmin.service.js');
+        const data = await save(req.params.id, req.body?.cityId);
+        res.status(200).json({ success: true, message: 'Zone saved', data });
+    } catch (error) {
+        next(error);
+    }
+}
+
 export async function getDeliveryPartnerById(req, res, next) {
     try {
         const delivery = await adminService.getDeliveryPartnerById(req.params.id);

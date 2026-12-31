@@ -9,6 +9,7 @@ import {
   Loader2,
   ShieldCheck,
 } from "lucide-react"
+import { formatRequestDate } from "@food/components/admin/deliveryman/joinRequestExportUtils"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@food/components/ui/dialog"
 import VerificationChecklist from "@shared/components/VerificationChecklist"
 
@@ -131,6 +132,8 @@ export default function DeliveryPartnerJoinDetailModal({
   onRejectService,
   onApproveAll,
   onRejectAll,
+  cities = [],
+  onSetCity,
   processingService = null,
   processingAll = false,
 }) {
@@ -190,6 +193,7 @@ export default function DeliveryPartnerJoinDetailModal({
                     <DetailField label="State" value={details.state} />
                     <DetailField label="Gender" value={details.gender} />
                     <DetailField label="Joined" value={formatDate(details.createdAt)} />
+                    <DetailField label="Request date" value={formatRequestDate(details.requestedAt)} />
                     <DetailField label="Availability" value={details.availabilityStatus} />
                   </div>
                   {services.length > 0 ? (
@@ -218,6 +222,29 @@ export default function DeliveryPartnerJoinDetailModal({
                   ) : null}
                 </div>
               </div>
+
+              <Section title="Zone" icon={MapPin}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <DetailField label="Food" value={details.zoneNames?.food || "Not set"} />
+                  <DetailField label="Marketplace" value={details.zoneNames?.quickCommerce || "Not set"} />
+                  <DetailField label="Taxi" value={details.zoneNames?.taxi || "Not set"} />
+                </div>
+                {onSetCity && cities.length > 0 ? (
+                  <label className="mt-4 block text-xs font-semibold text-slate-600">
+                    {details.zoneName ? "Change city" : "Set city"} (sets the zone of all three services)
+                    <select
+                      value={cities.some((c) => c.id === details.cityId) ? details.cityId : ""}
+                      onChange={(e) => onSetCity(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal text-slate-900 sm:max-w-xs"
+                    >
+                      <option value="" disabled>Select city</option>
+                      {cities.map((c) => (
+                        <option key={c.id} value={c.id}>{c.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+              </Section>
 
               {details.location ? (
                 <Section title="Location" icon={MapPin}>

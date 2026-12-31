@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import { ValidationError, NotFoundError } from '../auth/errors.js';
 import { BuddyIdentity } from './buddyIdentity.model.js';
 import { FoodDeliveryPartner } from '../../modules/food/delivery/models/deliveryPartner.model.js';
+import { runWithScope, partnerInScope } from '../admin/zoneScope.js';
+import { describeZones, listAdminCities, loadZoneNames, partnerZoneFields, requireCity, toWorkZone } from './driverCities.service.js';
 import { Driver as LegacyTaxiDriverView } from '../../modules/taxi/driver/models/Driver.js';
 
 export const ONBOARDING_SERVICES = ['food', 'quickCommerce', 'taxi'];
@@ -72,6 +74,7 @@ export const setServiceStatusOnIdentity = (identity, service, patch) => {
     rejectionReason: patch.rejectionReason ?? current.rejectionReason ?? '',
     rejectedAt: patch.rejectedAt !== undefined ? patch.rejectedAt : current.rejectedAt ?? null,
     approvedAt: patch.approvedAt !== undefined ? patch.approvedAt : current.approvedAt ?? null,
+    requestedAt: patch.status === 'pending' ? new Date() : current.requestedAt ?? null,
   };
   identity.markModified('serviceStatuses');
 };
@@ -103,7 +106,10 @@ export const resolveIdentityFromRequestId = async (id) => {
   if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
 
   const identity = await BuddyIdentity.findById(id);
-  if (identity) return identity;
+  if (identity) {
+    const own = await runWithScope(null, async () => (await findProfilesForIdentity(identity._id)).partner);
+    return partnerInScope(own || partnerZoneFields(identity)) ? identity : null;
+  }
 
   const partner = await FoodDeliveryPartner.findById(id).select('identityId phone').lean();
   if (partner?.identityId) {
@@ -121,7 +127,24 @@ const findProfilesForIdentity = async (identityId) => {
 const formatServicesLabel = (services = []) =>
   services.map((s) => SERVICE_LABELS[s] || s).join(', ');
 
-const buildJoinRequestRow = (identity, service, partner, index = 0) => {
+/** When the driver asked for this service; requests from before that was saved fall back to their submission. */
+export const getRequestedAt = (identity, service, partner) => {
+  const last = partner?.submissionHistory?.at(-1);
+  return identity?.serviceStatuses?.[service]?.requestedAt
+    || last?.resubmittedAt || last?.submittedAt || partner?.createdAt || identity?.createdAt || null;
+};
+
+/** 'YYYY-MM-DD' as the start of that day in India. */
+const indiaDay = (value, label) => {
+  if (!value) return null;
+  const day = new Date(`${value}T00:00:00+05:30`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value)) || Number.isNaN(day.getTime())) {
+    throw new ValidationError(`${label} must be a date like 2026-12-31`);
+  }
+  return day.getTime();
+};
+
+const buildJoinRequestRow = (identity, service, partner, index = 0, zoneNames = new Map()) => {
   const svcStatus = getEffectiveServiceStatus(identity, service, partner);
   const services = Array.isArray(identity.onboardingServices) ? identity.onboardingServices : [];
   const foodVehicle = identity.foodVehicle || {};
@@ -136,7 +159,9 @@ const buildJoinRequestRow = (identity, service, partner, index = 0) => {
     name: identity.name || partner?.name || '',
     email: identity.email || partner?.email || '',
     phone: identity.phone || partner?.phone || '',
-    zone: identity.city || partner?.city || '',
+    ...describeZones(zoneNames, partner, identity),
+    city: identity.city || partner?.city || '',
+    requestedAt: getRequestedAt(identity, service, partner),
     jobType: partner?.jobType || '',
     vehicleType: foodVehicle.type || taxiVehicle.type || legacyVehicle.type || partner?.vehicleType || '',
     services,
@@ -162,6 +187,22 @@ const buildJoinRequestRow = (identity, service, partner, index = 0) => {
   };
 };
 
+/** Newest request on top, numbered from 1. */
+export const newestFirst = (rows) => rows
+  .sort((a, b) => new Date(b.requestedAt || 0) - new Date(a.requestedAt || 0))
+  .map((row, i) => ({ ...row, sl: i + 1 }));
+
+/** Admin: put a driver in a city (its Food, Marketplace and Taxi zones). */
+export async function setDriverCity(requestId, cityId) {
+  const identity = await resolveIdentityFromRequestId(requestId);
+  if (!identity) throw new NotFoundError('Driver not found');
+  const city = requireCity(await listAdminCities(), { cityId: String(cityId || '') });
+  identity.workZone = toWorkZone(city);
+  await identity.save();
+  await FoodDeliveryPartner.updateMany({ identityId: identity._id }, { $set: partnerZoneFields(identity) });
+  return { cityId: city.id, zone: city.name };
+}
+
 export async function getJoinRequests(service, query = {}) {
   const svc = normalizeService(service);
   const listStatus = normalizeListStatus(query.status);
@@ -182,24 +223,30 @@ export async function getJoinRequests(service, query = {}) {
       ],
     });
   }
-  if (query.zone && String(query.zone).trim()) {
-    const z = String(query.zone).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    andParts.push({ city: { $regex: z, $options: 'i' } });
-  }
   if (andParts.length) filter.$and = andParts;
+
+  const wantZone = String(query.zone || '').trim().toLowerCase();
+  const from = indiaDay(query.fromDate, 'From date');
+  const to = indiaDay(query.toDate, 'To date');
 
   const skip = Math.max(0, (Number(query.page) || 1) - 1) * Math.max(1, Math.min(1000, Number(query.limit) || 100));
   const limitNum = Math.max(1, Math.min(1000, Number(query.limit) || 100));
 
-  const identities = await BuddyIdentity.find(filter).sort({ updatedAt: -1 }).lean();
+  const identities = await BuddyIdentity.find(filter).lean();
   const identityIds = identities.map((i) => i._id);
 
-  const partners = await FoodDeliveryPartner.find({ identityId: { $in: identityIds } }).lean();
+  // Read past the employee's zone filter, so a driver of another zone is left out instead of looking like
+  // one without a profile.
+  const [partners, zoneNames] = await Promise.all([
+    runWithScope(null, async () => await FoodDeliveryPartner.find({ identityId: { $in: identityIds } }).lean()),
+    loadZoneNames(),
+  ]);
   const partnerByIdentity = new Map(partners.map((p) => [String(p.identityId), p]));
 
   const matched = [];
   for (const identity of identities) {
     const partner = partnerByIdentity.get(String(identity._id)) || null;
+    if (!partnerInScope(partner || partnerZoneFields(identity))) continue;
     const svcStatus = getEffectiveServiceStatus(identity, svc, partner);
     if (svcStatus.status !== listStatus) continue;
 
@@ -215,10 +262,15 @@ export async function getJoinRequests(service, query = {}) {
       if (!rowType.includes(vt)) continue;
     }
 
-    matched.push(buildJoinRequestRow(identity, svc, partner, matched.length));
+    const row = buildJoinRequestRow(identity, svc, partner, 0, zoneNames);
+    if (wantZone === 'not_set' ? row.zone : wantZone && !Object.values(row.zones).some((z) => z.toLowerCase() === wantZone)) continue;
+    const at = new Date(row.requestedAt || 0).getTime();
+    if ((from && at < from) || (to && at >= to + 86400000)) continue;
+    matched.push(row);
   }
 
-  return { requests: matched.slice(skip, skip + limitNum) };
+  const requests = newestFirst(matched);
+  return { requests: requests.slice(skip, skip + limitNum) };
 }
 
 export async function getJoinRequestDetail(identityId) {

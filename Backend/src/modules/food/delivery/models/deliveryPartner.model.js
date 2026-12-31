@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { buildLocationSchema } from '../../../../core/location/location.schema.js';
-import { zoneScopePlugin, byFields } from '../../../../core/admin/zoneScope.js';
+import { zoneScopePlugin, byPartnerZones } from '../../../../core/admin/zoneScope.js';
 
 const normalizeRatingValue = (value) => {
     const numeric = Number(value);
@@ -214,6 +214,9 @@ const deliveryPartnerSchema = new mongoose.Schema(
             ref: 'FoodZone',
             default: null
         },
+        // The same city's zone in the other two services (their zones are separate lists).
+        quickZoneId: { type: mongoose.Schema.Types.ObjectId, default: null },
+        taxiZoneId: { type: mongoose.Schema.Types.ObjectId, default: null },
         isVerified: {
             type: Boolean,
             default: true
@@ -263,7 +266,7 @@ deliveryPartnerSchema.index({ currentLocation: '2dsphere' });
 deliveryPartnerSchema.index({ lastLocation: '2dsphere' });
 deliveryPartnerSchema.index({ location: '2dsphere' });
 
-deliveryPartnerSchema.plugin(zoneScopePlugin, { filter: byFields('food', 'zone') });
+deliveryPartnerSchema.plugin(zoneScopePlugin, { filter: byPartnerZones });
 export const FoodDeliveryPartner = mongoose.model('FoodDeliveryPartner', deliveryPartnerSchema);
 
 /** Mongo filter for partners who take `service` jobs (no saved choice = all). */

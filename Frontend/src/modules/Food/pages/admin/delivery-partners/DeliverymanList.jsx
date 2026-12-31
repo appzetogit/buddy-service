@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect, useCallback } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Search, ChevronLeft, ChevronRight, Eye, User, Star, ArrowUpDown, Settings, FileText, FileSpreadsheet, Loader2, Check, Columns, ExternalLink, Calendar, MapPin, CreditCard, Mail, Phone, Bike, FileCheck, Save, Trash2, MoreVertical, History, IndianRupee } from "lucide-react"
 import { adminAPI } from "@food/api"
-import { getZonesCached } from "@food/utils/adminRestaurantCache"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@food/components/ui/dropdown-menu"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@food/components/ui/dialog"
 import { exportDeliverymenToExcel, exportDeliverymenToPDF } from "@food/components/admin/deliveryman/deliverymanExportUtils"
@@ -166,7 +165,7 @@ export default function DeliverymanList() {
   // Dropdown lists the real admin-created zones (partner's typed city is free text: duplicates/typos)
   const [realZones, setRealZones] = useState([])
   useEffect(() => {
-    getZonesCached().then((z) => setRealZones(Array.isArray(z) ? z : [])).catch(() => {})
+    adminAPI.getDriverCities().then((res) => setRealZones(res.data?.data?.cities || [])).catch(() => {})
   }, [])
   const zonesList = useMemo(() => {
     const names = realZones.map((z) => String(z.name || z.zoneName || "").trim()).filter(Boolean)
@@ -180,7 +179,7 @@ export default function DeliverymanList() {
     }
     if (zoneFilter !== "all") {
       const want = zoneFilter.trim().toLowerCase()
-      result = result.filter((dm) => String(dm.zoneName || dm.zone || "").trim().toLowerCase() === want)
+      result = result.filter((dm) => Object.values(dm.zones || {}).some((z) => z.toLowerCase() === want))
     }
     return result
   }, [deliverymen, statusFilter, zoneFilter])
@@ -695,7 +694,8 @@ availableCashLimit: deliveryman.availableCashLimit || 0,
                         )}
                         {visibleColumns.zone && (
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className="text-sm text-slate-700">{dm.zone}</span>
+                            <span className="text-sm text-slate-700">{dm.zone || "Not set"}</span>
+                            {!dm.zone && dm.city ? <span className="block text-xs text-slate-500">City: {dm.city}</span> : null}
                           </td>
                         )}
                         {visibleColumns.services && (

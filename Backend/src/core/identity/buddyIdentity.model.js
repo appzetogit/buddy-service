@@ -75,6 +75,8 @@ const serviceStatusSchema = new mongoose.Schema(
     rejectionReason: { type: String, default: '', trim: true },
     rejectedAt: { type: Date, default: null },
     approvedAt: { type: Date, default: null },
+    // When the driver (last) asked for this service.
+    requestedAt: { type: Date, default: null },
   },
   { _id: false },
 );
@@ -121,6 +123,14 @@ const buddyIdentitySchema = new mongoose.Schema(
       type: String,
       default: '',
       trim: true,
+    },
+
+    // The city the driver chose to work in and its zone in each service (driverCities.service.js).
+    workZone: {
+      cityId: { type: String, default: '' },
+      food: { type: mongoose.Schema.Types.ObjectId, default: null },
+      quick: { type: mongoose.Schema.Types.ObjectId, default: null },
+      taxi: { type: mongoose.Schema.Types.ObjectId, default: null },
     },
 
     // The delivery partner whose referral code this driver typed while onboarding.

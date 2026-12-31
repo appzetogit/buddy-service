@@ -39,6 +39,31 @@ export const byGeo = (module, field) => () => {
 };
 
 /**
+ * Drivers: in the employee's Food or Marketplace zone (or their Taxi zone). A driver with no zone yet
+ * shows to every employee, so that a new request is not missed.
+ */
+export const byPartnerZones = () => {
+    const food = idsFor('food');
+    const quick = idsFor('quick');
+    const taxi = idsFor('taxi');
+    if (!food && !quick) return null;
+    const any = [{ zone: null, quickZoneId: null, taxiZoneId: null }];
+    if (food) any.push({ zone: { $in: food } });
+    if (quick) any.push({ quickZoneId: { $in: quick } });
+    if (taxi) any.push({ taxiZoneId: { $in: taxi } });
+    return { $or: any };
+};
+
+/** The same rule for a driver already in hand (their partner profile, or its zone fields). */
+export const partnerInScope = (partner) => {
+    const filter = byPartnerZones();
+    if (!filter) return true;
+    return filter.$or.some((rule) => Object.entries(rule).every(([field, want]) => (
+        want ? want.$in.some((id) => String(id) === String(partner?.[field] || '')) : !partner?.[field]
+    )));
+};
+
+/**
  * Marketplace orders carry no zone of their own (zoneId is empty): an order belongs to a zone through
  * the seller it was bought from. The scope holds the ids of the sellers in the employee's zones.
  */
@@ -58,6 +83,7 @@ export const byDriverZones = () => {
         $or: [
             { zoneId: { $in: ids } },
             { zone: { $in: ids } },
+            { taxiZoneId: { $in: ids } },
             ...polygons.map((geometry) => ({ location: { $geoWithin: { $geometry: geometry } } })),
         ],
     };

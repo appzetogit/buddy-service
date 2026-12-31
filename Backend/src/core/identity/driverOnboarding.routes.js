@@ -16,6 +16,7 @@ import {
   enableCapability,
   getOnboardingState,
 } from './driverOnboarding.service.js';
+import { listDriverCities, publicCity } from './driverCities.service.js';
 
 const router = express.Router();
 
@@ -94,6 +95,15 @@ router.patch('/vehicle-taxi', driverOnly, async (req, res, next) => {
     return sendResponse(res, 200, 'Taxi vehicle saved', {
       onboardingStep: updated.onboardingStep,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// The cities a driver can choose from, and which services run in each.
+router.get('/cities', driverOnly, async (req, res, next) => {
+  try {
+    return sendResponse(res, 200, 'Cities', { cities: (await listDriverCities()).map(publicCity) });
   } catch (err) {
     next(err);
   }

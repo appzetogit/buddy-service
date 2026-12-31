@@ -421,6 +421,11 @@ export const adminAPI = {
     }),
   getDeliveryPartnerById: (id) =>
     apiClient.get(`/food/admin/delivery/${id}`, { contextModule: "admin" }),
+  /** Cities a driver can be put in; each gives its Food, Marketplace and Taxi zone. */
+  getDriverCities: () =>
+    apiClient.get("/food/admin/delivery/cities", { contextModule: "admin" }),
+  setDriverCity: (id, cityId) =>
+    apiClient.patch(`/food/admin/delivery/${id}/city`, { cityId }, { contextModule: "admin" }),
   updateDeliveryPartner: (id, body) =>
     apiClient.patch(`/food/admin/delivery/${id}`, body ?? {}, { contextModule: "admin" }),
   toggleDeliveryPartnerStatus: (id, isActive) =>

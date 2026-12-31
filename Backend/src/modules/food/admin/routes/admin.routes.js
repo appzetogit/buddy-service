@@ -288,7 +288,9 @@ router.get('/delivery/support-tickets/stats', adminController.getSupportTicketSt
 router.get('/delivery/support-tickets', adminController.getSupportTickets);
 router.patch('/delivery/support-tickets/:id', adminController.updateSupportTicket);
 router.get('/delivery/partners', adminController.getDeliveryPartners);
+router.get('/delivery/cities', adminController.getDriverCities);
 router.get('/delivery/:id', adminController.getDeliveryPartnerById);
+router.patch('/delivery/:id/city', adminController.setDriverCity);
 router.patch('/delivery/:id', adminController.updateDeliveryPartner);
 router.patch('/delivery/:id/status', adminController.toggleDeliveryPartnerStatus);
 router.delete('/delivery/:id', adminController.deleteDeliveryPartner);

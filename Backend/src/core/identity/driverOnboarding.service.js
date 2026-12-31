@@ -3,6 +3,7 @@ import { ValidationError, NotFoundError, ConflictError } from '../auth/errors.js
 import { BuddyIdentity } from './buddyIdentity.model.js';
 import { FoodDeliveryPartner } from '../../modules/food/delivery/models/deliveryPartner.model.js';
 import { normalizeTaxiCategories, syncTaxiProfileToPartner } from './taxiPartnerSync.js';
+import { listDriverCities, matchCity, requireCity, toWorkZone, partnerZoneFields } from './driverCities.service.js';
 import { Vehicle } from '../../modules/taxi/admin/models/Vehicle.js';
 
 import {
@@ -374,8 +375,25 @@ export const resolveReferrer = async (identity, code) => {
   return referrer._id;
 };
 
+/**
+ * Sets the zones from the chosen city (`cityId`), or from the typed one (older app). A new driver whose
+ * city we do not serve cannot register; one who already registered keeps the zones they have.
+ */
+const applyCity = async (identity, { cityId, city }) => {
+  const text = sanitize(city) || '';
+  if (cityId === undefined && !text) return;
+  if (cityId === undefined && identity.onboardingComplete && identity.workZone?.cityId) return;
+  const cities = await listDriverCities();
+  if (!cities.length) return;
+  if (cityId === undefined && identity.onboardingComplete && !matchCity(cities, text)) return;
+  const services = identity.onboardingComplete ? [] : getSelectedServices(identity);
+  const chosen = requireCity(cities, { cityId, text, services });
+  identity.workZone = toWorkZone(chosen);
+  if (cityId !== undefined) identity.city = chosen.name;
+};
+
 export const updateBasics = async (identity, body) => {
-  const { name, email, gender, city, state, profileImage, referralCode } = body || {};
+  const { name, email, gender, city, state, profileImage, referralCode, cityId } = body || {};
   if (referralCode !== undefined) {
     identity.referredBy = await resolveReferrer(identity, referralCode);
   }
@@ -404,6 +422,7 @@ export const updateBasics = async (identity, body) => {
   if (profileImage !== undefined) {
     identity.profileImage = assertOptionalHttpUrl(profileImage, 'Profile image') || '';
   }
+  await applyCity(identity, { cityId, city });
 
   await advanceStep(identity, 'basics');
 
@@ -413,6 +432,7 @@ export const updateBasics = async (identity, body) => {
     email: identity.email || '',
     city: identity.city || '',
     state: identity.state || '',
+    ...partnerZoneFields(identity),
   };
   await FoodDeliveryPartner.updateMany(
     { $or: [{ identityId: identity._id }, { phone: identity.phone }] },
@@ -643,6 +663,8 @@ export const completeOnboarding = async (identity, body) => {
   }
 
   assertOnboardingDataComplete(identityDoc, services);
+  // Again here: the services may have changed since, or the city was saved before cities were checked.
+  await applyCity(identityDoc, { cityId: identityDoc.workZone?.cityId || undefined, city: identityDoc.city });
 
   if (!identityDoc.onboardingServices?.length) {
     identityDoc.onboardingServices = services;
@@ -687,6 +709,7 @@ export const completeOnboarding = async (identity, body) => {
         onboardingComplete: true,
         onboardingStep: 'done',
         serviceStatuses: identityDoc.serviceStatuses,
+        workZone: identityDoc.workZone,
         'identityRefs.foodPartnerId': createdPartner?._id || identityDoc.identityRefs?.foodPartnerId || null,
       },
       $addToSet: { roles: 'DRIVER' },
@@ -715,6 +738,7 @@ const buildFoodPartnerFields = (identity) => ({
   countryCode: identity.countryCode || '+91',
   city: identity.city || '',
   state: identity.state || '',
+  ...partnerZoneFields(identity),
   vehicleType: identity.foodVehicle?.type || identity.vehicle?.type || identity.taxiVehicle?.type || '',
   vehicleName:
     [identity.foodVehicle?.make, identity.foodVehicle?.model]
@@ -951,6 +975,7 @@ export const getOnboardingState = async (identity) => {
       email: identity.email,
       gender: identity.gender,
       city: identity.city,
+      cityId: identity.workZone?.cityId || '',
       state: identity.state,
       profileImage: identity.profileImage,
       referralCode: identity.referredBy ? String(identity.referredBy) : '',
