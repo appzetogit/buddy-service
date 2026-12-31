@@ -1,3 +1,4 @@
+import PremiumBillNote from "@shared/membership/PremiumBillNote"
 import { useState, useEffect, useRef, useMemo, Fragment } from "react"
 import { createPortal } from "react-dom"
 import { Link, useNavigate } from "react-router-dom"
@@ -3098,6 +3099,7 @@ function Cart() {
                         {deliveryFeeBreakdownText}
                       </div>
                     )}
+                    <PremiumBillNote membership={pricing?.membership} />
                     {isMultiRestaurantOrder && (
                       <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-lg p-2.5 -mx-1 mt-1">
                         <div className="flex items-start gap-2">
@@ -3131,9 +3133,15 @@ function Cart() {
                         <span>-{RUPEE_SYMBOL}{billDiscount.toFixed(2)}</span>
                       </div>
                     )}
+                    {Number(pricing?.packagingWaived) > 0 && (
+                      <div className="flex justify-between text-sm text-[#16A34A] font-medium">
+                        <span>Packaging Discount (Premium)</span>
+                        <span>-{RUPEE_SYMBOL}{Number(pricing.packagingWaived).toFixed(2)}</span>
+                      </div>
+                    )}
                     {deliveryDiscount > 0 && (
                       <div className="flex justify-between text-sm text-[#16A34A] font-medium">
-                        <span>Free Delivery (Coupon)</span>
+                        <span>{pricing?.membership?.waived?.delivery || pricing?.membership?.waived?.multiStore ? "Delivery Discount (Premium)" : "Free Delivery (Coupon)"}</span>
                         <span>-{RUPEE_SYMBOL}{deliveryDiscount.toFixed(2)}</span>
                       </div>
                     )}

@@ -3,6 +3,7 @@ import { Crown, Check } from "lucide-react"
 import { toast } from "sonner"
 import apiClient from "@food/api/axios"
 import { initRazorpayPayment } from "@food/utils/razorpay"
+import { benefitDetail } from "./benefitText"
 
 /**
  * Customer membership screen, shared by the Food, Marketplace and Taxi apps (one account).
@@ -42,6 +43,12 @@ export default function MembershipPage() {
   useEffect(() => { load() }, [load])
 
   const chargeLabel = (svc, key) => (catalog[svc] || []).find((c) => c.key === key)?.label || key
+  const benefitList = (svc, b) => b.charges
+    .map((c) => {
+      const detail = benefitDetail(c, b)
+      return c === "fareDiscount" ? detail : `free ${chargeLabel(svc, c)}${detail ? ` (${detail})` : ""}`
+    })
+    .join(", ")
   const active = me?.active
 
   const buy = async (plan) => {
@@ -91,6 +98,7 @@ export default function MembershipPage() {
               <div key={s.key} className="rounded-xl bg-white/15 p-2 text-sm">
                 <p className="font-bold">{s.label}</p>
                 <p className="text-xs">{active.remaining?.[s.key] == null ? "Unlimited orders" : `${active.remaining[s.key]} free order(s) left`}</p>
+                {benefitDetail("delivery", active.plan.benefits[s.key]) && active.plan.benefits[s.key].charges.includes("delivery") && <p className="text-xs">Delivery: {benefitDetail("delivery", active.plan.benefits[s.key])}</p>}
                 <p className="text-xs">Saved {inr(active.savings?.[s.key])}</p>
               </div>
             ))}
@@ -111,7 +119,7 @@ export default function MembershipPage() {
               <ul className="mt-2 space-y-1 text-sm">
                 {SERVICES.filter((s) => p.benefits?.[s.key]?.enabled).map((s) => (
                   <li key={s.key} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
-                    <span><b>{s.label}:</b> free {p.benefits[s.key].charges.map((c) => chargeLabel(s.key, c)).join(", ")} on {p.benefits[s.key].maxOrders ? `${p.benefits[s.key].maxOrders} orders` : "all orders"}</span>
+                    <span><b>{s.label}:</b> {benefitList(s.key, p.benefits[s.key])} on {p.benefits[s.key].maxOrders ? `${p.benefits[s.key].maxOrders} orders` : "all orders"}</span>
                   </li>
                 ))}
               </ul>

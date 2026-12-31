@@ -58,3 +58,42 @@ test('savePlan refuses bad plans before touching the database', async () => {
 test('zone plan needs at least one zone', async () => {
   await assert.rejects(savePlan({ ...okBody(), audience: 'zones', zones: {} }), /at least one zone/);
 });
+
+const limited = normalizeBenefits({
+  food: { enabled: true, charges: ['delivery', 'platformFee'], freeKm: 4, perKm: 10 },
+  taxi: { enabled: true, charges: ['fareDiscount'], discountPercent: 10, discountMax: 30 },
+});
+const delivery = (fee, distanceKm) => {
+  const w = computeWaiver({ benefits: limited, usage: {} }, 'food', { delivery: fee }, { distanceKm });
+  return { pays: fee - (w.waived.delivery || 0), extraKm: w.deliveryRule?.extraKm };
+};
+
+test('delivery is free up to the plan distance, then per km', () => {
+  assert.deepEqual(delivery(80, 3.2), { pays: 0, extraKm: 0 });
+  assert.deepEqual(delivery(80, 4), { pays: 0, extraKm: 0 });
+  assert.deepEqual(delivery(80, 6), { pays: 20, extraKm: 2 });
+  assert.deepEqual(delivery(80, 5.34), { pays: 13, extraKm: 1.34 });
+});
+
+test('a member never pays more than the normal delivery fee', () => {
+  assert.deepEqual(delivery(40, 12), { pays: 40, extraKm: 8 });
+  assert.equal(delivery(0, 12).pays, 0);
+});
+
+test('plans bought before the distance limit keep delivery free at any distance', () => {
+  const old = { food: { enabled: true, charges: ['delivery'], maxOrders: 0 } };
+  const w = computeWaiver({ benefits: old, usage: {} }, 'food', { delivery: 140 }, { distanceKm: 12 });
+  assert.equal(w.total, 140);
+  assert.equal('deliveryRule' in w, false);
+});
+
+test('cashback is a percent of the fare with a maximum', () => {
+  const back = (fare) => computeWaiver({ benefits: limited, usage: {} }, 'taxi', { fareDiscount: fare }).total;
+  assert.deepEqual([back(100), back(155), back(900), back(0)], [10, 16, 30, 0]);
+});
+
+test('savePlan asks for the missing distance and cashback amounts', async () => {
+  const withBenefits = (benefits) => savePlan({ ...okBody(), benefits });
+  await assert.rejects(withBenefits({ food: { enabled: true, charges: ['delivery'], freeKm: 4 } }), /Food: enter the charge per km after 4 km/);
+  await assert.rejects(withBenefits({ taxi: { enabled: true, charges: ['fareDiscount'], discountPercent: 10 } }), /Taxi: enter the cashback/);
+});

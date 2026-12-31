@@ -1,7 +1,13 @@
 import mongoose from 'mongoose';
 import { SERVICES, TIERS } from './membership.catalog.js';
 
-const serviceBenefit = { enabled: { type: Boolean, default: false }, charges: [String], maxOrders: { type: Number, default: 0 }, _id: false };
+const amount = { type: Number, default: 0, min: 0 };
+const serviceBenefit = {
+  enabled: { type: Boolean, default: false }, charges: [String], maxOrders: { type: Number, default: 0 },
+  // see normalizeBenefits in membership.catalog.js
+  freeKm: amount, perKm: amount, discountPercent: amount, discountMax: amount,
+  _id: false,
+};
 const benefitsShape = Object.fromEntries(SERVICES.map((s) => [s, serviceBenefit]));
 
 const planSchema = new mongoose.Schema(

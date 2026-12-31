@@ -699,7 +699,7 @@ export async function calculateOrderPricing(userId, dto) {
   {
     const deliveryLeft = Math.max(0, deliveryFee - deliveryDiscount);
     const surcharge = Math.min(deliveryLeft, customerSurcharge);
-    const m = await previewWaiver(userId, 'food', { delivery: deliveryLeft - surcharge, multiStore: surcharge, platformFee, packaging: packagingFee });
+    const m = await previewWaiver(userId, 'food', { delivery: deliveryLeft - surcharge, multiStore: surcharge, platformFee, packaging: packagingFee }, { distanceKm });
     if (m) {
       const deliveryWaivedByPlan = (m.waived.delivery || 0) + (m.waived.multiStore || 0);
       if (deliveryWaivedByPlan) {
@@ -709,7 +709,7 @@ export async function calculateOrderPricing(userId, dto) {
       if (m.waived.platformFee) platformFee = Math.max(0, platformFee - m.waived.platformFee);
       // Restaurant still gets its packaging (settlement reads packagingFee); only the customer's bill drops.
       packagingWaived = m.waived.packaging || 0;
-      membership = { membershipId: m.membershipId, planName: m.planName, tier: m.tier, waived: m.waived, total: m.total, limitReached: m.limitReached, remaining: m.remaining };
+      membership = { membershipId: m.membershipId, planName: m.planName, tier: m.tier, waived: m.waived, total: m.total, limitReached: m.limitReached, remaining: m.remaining, deliveryRule: m.deliveryRule };
     }
   }
 

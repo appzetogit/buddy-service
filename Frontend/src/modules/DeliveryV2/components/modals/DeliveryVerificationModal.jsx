@@ -395,7 +395,7 @@ const PaymentModal = ({ order, otpString, onComplete, onClose }) => {
                 {isSalaryPartner
                   ? 'You are on salary — no per-order payout'
                   : Number(order.pricing?.deliveryDiscount || order.pricing?.platformSubsidy || 0) > 0
-                    ? 'Customer delivery free · admin bears delivery cost'
+                    ? 'Customer got a delivery discount · admin bears it'
                     : 'Delivery earning for this trip'}
               </p>
             </div>

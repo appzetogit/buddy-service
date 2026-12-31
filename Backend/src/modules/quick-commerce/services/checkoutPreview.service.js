@@ -352,6 +352,8 @@ export async function buildQuickCheckoutPreview({
     deliveryFee,
     handlingFee,
     packagingFee: packaging,
+    packagingWaived: Number(pricing?.packagingWaived || 0),
+    membership: pricing?.membership || null,
     platformFee,
     gst: tax,
     tax,

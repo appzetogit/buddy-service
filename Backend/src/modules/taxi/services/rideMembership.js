@@ -5,16 +5,18 @@ const serviceOf = (ride) => (ride.serviceType === 'parcel' ? 'parcel' : 'taxi');
 
 /**
  * Membership on a Taxi ride / parcel. The fare comes from the app and feeds bidding, COD advance and
- * driver pay, so it is left alone: the booking fee the customer paid is handed back to their wallet when
- * the trip completes (creditRideMembership), and the platform bears it. Never blocks a booking.
+ * driver pay, so it is left alone: the fees the plan makes free, and its
+ * cashback on the booked fare, go to the customer's wallet when the trip completes (creditRideMembership), and the platform bears it. Never blocks a booking.
  */
 export async function applyRideMembership(ride, extra = {}) {
   try {
     const fee = Number(ride?.pricingSnapshot?.rider_platform_fee) || 0;
     const multiPickup = Number(extra.multiPickup) || 0;
-    if (!ride?.userId || (fee <= 0 && multiPickup <= 0)) return;
+    if (!ride?.userId) return;
+    // Cashback counts on the trip itself: fees that can be returned on their own are left out.
+    const fareDiscount = Math.max(0, (Number(ride.fare) || 0) - fee - multiPickup);
     const service = serviceOf(ride);
-    const m = await previewWaiver(ride.userId, service, { platformFee: fee, multiPickup });
+    const m = await previewWaiver(ride.userId, service, { platformFee: fee, multiPickup, fareDiscount });
     if (!m?.total) return;
     const used = await recordUsage({
       userId: ride.userId, membershipId: m.membershipId, service,
@@ -30,7 +32,7 @@ export async function applyRideMembership(ride, extra = {}) {
   }
 }
 
-/** On completion: return the waived booking fee to the customer's wallet (once). */
+/** On completion: return the waived fees and the cashback to the customer's wallet (once). */
 export async function creditRideMembership(ride) {
   const total = Number(ride?.membership?.total) || 0;
   if (!total || ride.membership.creditedAt) return;
@@ -43,7 +45,7 @@ export async function creditRideMembership(ride) {
     const { applyUserWalletAdjustment } = await import('./dispatchService.js');
     await applyUserWalletAdjustment({
       userId: ride.userId, amount: total, kind: 'credit',
-      title: `Membership: booking fee returned (${String(ride._id).slice(-6)})`,
+      title: `Membership benefit (${serviceOf(ride)} ${String(ride._id).slice(-6)})`,
       referenceKey: `membership:ride:${String(ride._id)}`, walletField: 'balance', provider: 'membership_benefit',
     });
   } catch (err) {

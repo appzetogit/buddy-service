@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { MembershipPlan, UserMembership, MembershipUsage } from './membership.model.js';
-import { CHARGE_CATALOG, SERVICES, TIERS, computeWaiver, durationDays, normalizeBenefits } from './membership.catalog.js';
+import { CHARGE_CATALOG, SERVICES, TIERS, benefitsError, computeWaiver, durationDays, normalizeBenefits } from './membership.catalog.js';
 import {
   assertRazorpayAvailableInProduction,
   createRazorpayOrder,
@@ -29,6 +29,8 @@ export async function savePlan(body = {}, id = null) {
   if (!days) throw bad('Duration must be a whole number of days, weeks or months');
   const benefits = normalizeBenefits(body.benefits);
   if (!SERVICES.some((s) => benefits[s].enabled)) throw bad('Tick at least one charge to make free');
+  const mistake = benefitsError(benefits);
+  if (mistake) throw bad(mistake);
   const audience = ['selected', 'zones'].includes(body.audience) ? body.audience : 'all';
   const zoneIds = (list) => [...new Set((Array.isArray(list) ? list : []).map(String))].filter((x) => mongoose.isValidObjectId(x)).map(oid);
   const zones = audience === 'zones'
@@ -226,12 +228,11 @@ async function creditAdminWallet(m) {
 /* ───────────── use at checkout ───────────── */
 
 /** Used by Food / QC / Taxi pricing. Returns null when the customer has no membership for that service. */
-export async function previewWaiver(userId, service, charges) {
+export async function previewWaiver(userId, service, charges, context = {}) {
   try {
     const m = await getActiveMembership(userId);
     if (!m) return null;
-    const w = computeWaiver({ benefits: m.plan?.benefits, usage: m.usage }, service, charges);
-    if (!w.total) return { membershipId: String(m._id), planName: m.plan?.name, tier: m.plan?.tier, ...w };
+    const w = computeWaiver({ benefits: m.plan?.benefits, usage: m.usage }, service, charges, context);
     return { membershipId: String(m._id), planName: m.plan?.name, tier: m.plan?.tier, ...w };
   } catch (err) {
     logger.warn(`[Membership] preview failed, billing continues without it: ${err.message}`);
@@ -242,6 +243,7 @@ export async function previewWaiver(userId, service, charges) {
 /** Counts one use after the order really exists. Safe to call twice for the same order. */
 export async function recordUsage({ userId, membershipId, service, refType, refId, refLabel = '', waived = {} }) {
   const total = round2(Object.values(waived).reduce((a, b) => a + (Number(b) || 0), 0));
+  if (!(total > 0)) return null; // nothing was made free, so no free order is used up
   const m = await UserMembership.findOne({ _id: membershipId, userId: oid(userId), status: 'active', expiresAt: { $gt: new Date() } }).lean();
   if (!m) return null;
   try {

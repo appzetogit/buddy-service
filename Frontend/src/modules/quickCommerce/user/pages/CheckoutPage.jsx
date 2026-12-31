@@ -23,6 +23,7 @@
 // / static constants) are preserved unchanged.
 // ============================================================
 
+import PremiumBillNote from "@shared/membership/PremiumBillNote"
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import DriversBusyModal from "@/shared/components/DriversBusyModal";
 import { Link, useLocation as useRouterLocation, useNavigate } from "react-router-dom";
@@ -1698,7 +1699,8 @@ const CheckoutPage = () => {
             subtotal: Number(result.subtotal || 0),
             deliveryFeeCharged: Number(result.deliveryFee || 0),
             handlingFeeCharged: Number(result.handlingFee || 0),
-            packagingFeeCharged: Number(result.packagingFee || 0),
+            packagingFeeCharged: Math.max(0, Number(result.packagingFee || 0) - Number(result.packagingWaived || 0)),
+            membership: result.membership || null,
             platformFeeCharged: Number(result.platformFee || 0),
             gstAmount: Number(result.gst || result.tax || 0),
             discountAmount: Number(result.discount || 0),
@@ -2146,6 +2148,7 @@ const CheckoutPage = () => {
                   <span className="text-slate-500 font-medium text-[12px]">Delivery Fee</span>
                   <span className="font-medium text-[13px] tabular-nums tracking-normal text-slate-800">₹{deliveryFee}</span>
                 </div>
+                <PremiumBillNote membership={pricingPreview?.membership} />
                 {Number(pricingPreview?.peakHourCharge) > 0 && (
                   <div className="flex justify-between items-center">
                     <span className="text-amber-700 font-medium text-[12px] flex items-center gap-1">

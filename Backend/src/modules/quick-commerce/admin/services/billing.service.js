@@ -412,13 +412,13 @@ export async function calculateQuickPricing({
       platformFee,
       handlingFee,
       packaging: safePackagingFee,
-    });
+    }, { distanceKm });
     if (m) {
       deliveryFee = Math.max(0, deliveryFee - (m.waived.delivery || 0) - (m.waived.multiStore || 0));
       if (m.waived.platformFee) platformFee = Math.max(0, platformFee - m.waived.platformFee);
       if (m.waived.handlingFee) handlingFee = Math.max(0, handlingFee - m.waived.handlingFee);
       packagingWaived = m.waived.packaging || 0;
-      membership = { membershipId: m.membershipId, planName: m.planName, tier: m.tier, waived: m.waived, total: m.total, limitReached: m.limitReached, remaining: m.remaining };
+      membership = { membershipId: m.membershipId, planName: m.planName, tier: m.tier, waived: m.waived, total: m.total, limitReached: m.limitReached, remaining: m.remaining, deliveryRule: m.deliveryRule };
     }
   }
 

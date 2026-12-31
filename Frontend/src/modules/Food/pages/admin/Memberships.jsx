@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { Check, Crown, Pencil, Plus, Search, Trash2, X } from "lucide-react"
 import { adminAPI } from "@food/api"
 import { toast } from "sonner"
+import { benefitDetail } from "@shared/membership/benefitText"
 
 const SERVICES = [
   { key: "food", label: "Food" },
@@ -17,7 +18,7 @@ const TIER_TONE = { basic: "bg-slate-100 text-slate-700", silver: "bg-zinc-200 t
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
 const errorOf = (e, f) => e?.response?.data?.message || e?.message || f
 const day = (d) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-")
-const emptyBenefits = () => Object.fromEntries(SERVICES.map((s) => [s.key, { enabled: false, charges: [], maxOrders: 0 }]))
+const emptyBenefits = () => Object.fromEntries(SERVICES.map((s) => [s.key, { enabled: false, charges: [], maxOrders: 0, freeKm: 0, perKm: 0, discountPercent: 0, discountMax: 0 }]))
 const emptyPlan = () => ({ zones: { food: [], quick: [], taxi: [] }, name: "", tier: "basic", price: "", durationValue: 1, durationUnit: "month", description: "", audience: "all", allowedUserIds: [], isActive: true, benefits: emptyBenefits() })
 const durationText = (p) => `${p.durationValue} ${p.durationUnit}${p.durationValue > 1 ? "s" : ""}`
 
@@ -115,7 +116,13 @@ function PlanForm({ initial, catalog, zones, onClose, onSaved }) {
   const setBenefit = (svc, patch) => setPlan((p) => ({ ...p, benefits: { ...p.benefits, [svc]: { ...p.benefits[svc], ...patch } } }))
   const toggleCharge = (svc, key) => {
     const cur = plan.benefits[svc].charges
-    setBenefit(svc, { charges: cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key] })
+    const on = !cur.includes(key)
+    setBenefit(svc, {
+      enabled: on || cur.length > 1,
+      charges: on ? [...cur, key] : cur.filter((k) => k !== key),
+      // Start a newly ticked free delivery with a distance limit; the admin can change or clear it.
+      ...(on && key === "delivery" && !plan.benefits[svc].freeKm ? { freeKm: 4, perKm: 10 } : {}),
+    })
   }
   const save = async () => {
     try {
@@ -131,6 +138,13 @@ function PlanForm({ initial, catalog, zones, onClose, onSaved }) {
       setSaving(false)
     }
   }
+  // An empty box is 0: "no limit" for the km, "missing" (the server says so) for the amounts.
+  const numberBox = (svc, field, label) => (
+    <label className="block text-xs font-medium text-slate-600">
+      {label}
+      <input type="number" min="0" step="any" value={plan.benefits[svc][field] || ""} onChange={(e) => setBenefit(svc, { [field]: Number(e.target.value) || 0 })} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+    </label>
+  )
   const input = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
   return (
     <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-auto bg-black/40 p-4">
@@ -164,10 +178,26 @@ function PlanForm({ initial, catalog, zones, onClose, onSaved }) {
             <div key={s.key} className="rounded-xl border border-slate-200 p-3">
               <p className="mb-2 text-sm font-bold">{s.label}</p>
               {(catalog[s.key] || []).map((c) => (
-                <label key={c.key} className="flex items-center gap-2 py-0.5 text-sm">
-                  <input type="checkbox" checked={plan.benefits[s.key].charges.includes(c.key)} onChange={() => toggleCharge(s.key, c.key)} />
-                  {c.label}
-                </label>
+                <div key={c.key}>
+                  <label className="flex items-center gap-2 py-0.5 text-sm">
+                    <input type="checkbox" checked={plan.benefits[s.key].charges.includes(c.key)} onChange={() => toggleCharge(s.key, c.key)} />
+                    {c.label}
+                  </label>
+                  {plan.benefits[s.key].charges.includes(c.key) && (c.key === "delivery" || c.key === "fareDiscount") && (
+                    <div className="mb-2 ml-6 rounded-lg bg-emerald-50 p-2">
+                      <div className="grid grid-cols-2 gap-2">
+                        {c.key === "delivery"
+                          ? <>{numberBox(s.key, "freeKm", "Free up to (km)")}{numberBox(s.key, "perKm", "After that, ₹ per km")}</>
+                          : <>{numberBox(s.key, "discountPercent", "Cashback %")}{numberBox(s.key, "discountMax", "Maximum ₹ per trip")}</>}
+                      </div>
+                      <p className="mt-1.5 text-[11px] text-slate-600">
+                        {c.key === "delivery"
+                          ? `${benefitDetail(c.key, plan.benefits[s.key]) || "No km limit: delivery is free at any distance"}. A member never pays more than the normal delivery fee.`
+                          : "Goes to the customer's wallet when the trip is completed. The driver is paid in full."}
+                      </p>
+                    </div>
+                  )}
+                </div>
               ))}
               <label className="mt-2 block text-xs font-medium text-slate-600">
                 Free for how many orders in the plan period? (0 = unlimited)
@@ -364,7 +394,7 @@ export default function Memberships() {
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                           {b.charges.map((c) => (
                             <span key={c} style={{ display: "inline-flex", alignItems: "center", gap: 3, background: "#ecfdf5", color: "#047857", border: "1px solid #a7f3d0", borderRadius: 999, padding: "1px 8px", fontSize: 11, fontWeight: 600 }}>
-                              <Check style={{ width: 10, height: 10 }} />{shortLabel(catalog, s.key, c)}
+                              <Check style={{ width: 10, height: 10 }} />{shortLabel(catalog, s.key, c)}{benefitDetail(c, b) ? `: ${benefitDetail(c, b)}` : ""}
                             </span>
                           ))}
                         </div>
