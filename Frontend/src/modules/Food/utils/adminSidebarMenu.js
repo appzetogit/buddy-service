@@ -101,7 +101,6 @@ export const adminSidebarMenu = [
           { label: "Restaurant cancelled", path: "/admin/food/orders/restaurant-cancelled" },
           { label: "Payment Failed", path: "/admin/food/orders/payment-failed" },
           { label: "Refunded", path: "/admin/food/orders/refunded" },
-          { label: "Refund requests", path: "/admin/food/order-refunds/new" },
           { label: "Offline Payments", path: "/admin/food/orders/offline-payments" },
         ],
       },
