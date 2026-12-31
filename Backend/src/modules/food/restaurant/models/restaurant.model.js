@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { outletGstPlugin } from '../../../../utils/outletGst.js';
 import { buildLocationSchema } from "../../../../core/location/location.schema.js";
 import { zoneScopePlugin, byFields } from '../../../../core/admin/zoneScope.js';
 import { addPublicCode } from '../../../../utils/publicCode.js';
@@ -497,8 +498,12 @@ restaurantSchema.index({ status: 1, restaurantName: 1 });
 restaurantSchema.index({ restaurantName: 'text', cuisines: 'text' }, { weights: { restaurantName: 10, cuisines: 3 } });
 restaurantSchema.index({ status: 1, "location.city": 1, createdAt: -1 });
 
+export const RESTAURANT_GST = {
+  parent: 'parentRestaurantId', number: 'gstNumber', fields: ['gstRegistered', 'gstNumber', 'gstLegalName', 'gstAddress', 'gstImage'],
+};
 restaurantSchema.plugin(zoneScopePlugin, { filter: byFields('food', 'zoneId') });
 addPublicCode(restaurantSchema, 'REST');
+restaurantSchema.plugin(outletGstPlugin, RESTAURANT_GST);
 export const FoodRestaurant = mongoose.model(
   "FoodRestaurant",
   restaurantSchema,

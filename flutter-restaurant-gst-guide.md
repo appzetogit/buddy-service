@@ -2,6 +2,7 @@
 
 **User app**, **restaurant app** aur **seller app** ke liye. Driver app me kuch nahi badla.
 
+- **Outlets:** main restaurant ya seller ka GST number uske un outlets par bhi lag jata hai jinka apna number nahi hai. Outlet ka apna number ho to wahi rehta hai. Ye server karta hai, app me kuch nahi karna. Card har outlet ka apna status dikhaye.
 - **Food** ka hissa pehle hai.
 - **Marketplace (seller)** ka hissa neeche hai: [Marketplace](#marketplace-seller).
 

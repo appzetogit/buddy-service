@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-import { FoodRestaurant } from '../models/restaurant.model.js';
+import { FoodRestaurant, RESTAURANT_GST } from '../models/restaurant.model.js';
+import { shareGstWithOutlets } from '../../../../utils/outletGst.js';
 import { ValidationError, ForbiddenError, NotFoundError } from '../../../../core/auth/errors.js';
 import { updateRestaurantAcceptingOrders } from './restaurant.service.js';
 import { FoodItem } from '../../admin/models/food.model.js';
@@ -126,6 +127,7 @@ export async function groupOutlets(mainId, outletIds = []) {
   const hasKids = await FoodRestaurant.exists({ parentRestaurantId: { $in: ids.map(oid) } });
   if (hasKids) throw new ValidationError('One of the selected restaurants already has outlets of its own');
   const res = await FoodRestaurant.collection.updateMany({ _id: { $in: ids.map(oid) } }, { $set: { parentRestaurantId: oid(mainId) }, $unset: { ownerPhoneLast10: '', ownerPhoneDigits: '' } });
+  await shareGstWithOutlets(FoodRestaurant, main._id, RESTAURANT_GST);
   return { grouped: res.modifiedCount };
 }
 

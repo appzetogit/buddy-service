@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { outletGstPlugin } from '../../../../utils/outletGst.js';
 import { zoneScopePlugin, byFields } from '../../../../core/admin/zoneScope.js';
 import { addPublicCode } from '../../../../utils/publicCode.js';
 
@@ -382,6 +383,9 @@ sellerSchema.index({ businessCategoryIds: 1, approvalStatus: 1 });
 // Sellers are resolved by delivery zone in fanout/zone flows.
 sellerSchema.index({ "shopInfo.zoneId": 1 });
 
+sellerSchema.plugin(outletGstPlugin, {
+  parent: 'parentSellerId', number: 'documents.gstNumber', fields: ['documents.gstRegistered', 'documents.gstNumber', 'documents.gstLegalName'],
+});
 sellerSchema.plugin(zoneScopePlugin, { filter: byFields('quick', 'shopInfo.zoneId') });
 addPublicCode(sellerSchema, 'SELL');
 export const Seller = mongoose.model('Seller', sellerSchema, 'quick_sellers');
