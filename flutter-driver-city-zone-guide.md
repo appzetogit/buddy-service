@@ -8,10 +8,9 @@ Food, Marketplace aur Taxi ke zone alag-alag hain. Driver ko 3 zone **nahi** chu
 
 | Driver ne chuna | Food | Marketplace | Taxi |
 |---|---|---|---|
-| Kashipur | Kashipur | Kashipur | Uttarakhand |
+| Kashipur | Kashipur | Kashipur | Kashipur |
 | Indore | Indore | Indore | Indore |
 | Khandwa | Khandwa | nahi hai | Indore |
-| Uttarakhand (Taxi only) | nahi hai | nahi hai | Uttarakhand |
 
 Ye table sirf example hai. List hamesha API se lein: admin naya zone banayega to wo bina app update ke list me aa jayega.
 
@@ -28,8 +27,7 @@ Jis driver ka sheher list me nahi hai, wo **register nahi kar sakta**.
   "data": {
     "cities": [
       { "id": "indore", "name": "Indore", "label": "Indore", "services": ["food", "quickCommerce", "taxi"] },
-      { "id": "khandwa", "name": "Khandwa", "label": "Khandwa", "services": ["food", "taxi"] },
-      { "id": "uttarakhand", "name": "Uttarakhand", "label": "Uttarakhand (Taxi only)", "services": ["taxi"] }
+      { "id": "khandwa", "name": "Khandwa", "label": "Khandwa", "services": ["food", "taxi"] }
     ]
   }
 }
@@ -68,7 +66,7 @@ Error (status 400) me server ka `message` waisa hi dikhayein:
 
 | Kab | Message |
 |---|---|
-| Sheher me service nahi | `Service is not available in your city yet. We work in: Indore, Kashipur, Khandwa, Uttarakhand (Taxi only)` |
+| Sheher me service nahi | `Service is not available in your city yet. We work in: Indore, Kashipur, Khandwa` |
 | Chuni hui koi bhi service wahan nahi | `Marketplace is not available in Khandwa yet` |
 
 `POST /api/v1/driver/onboarding/complete` bhi yahi 2 error de sakta hai (jaise driver ne sheher chunne ke baad service badal di). Message dikhakar driver ko basics screen par le jayein.
@@ -96,7 +94,7 @@ Order aur ride ka offer driver ki **live location** se hi milta hai, is sheher s
 ## Release se pehle test
 
 - [ ] Dropdown me API wale sheher aa rahe hain.
-- [ ] Kashipur chunkar onboarding poori karein: admin ke Join Request me Zone **Kashipur** aur "Taxi: Uttarakhand" dikhe.
+- [ ] Kashipur chunkar onboarding poori karein: admin ke Join Request me Zone **Kashipur** dikhe.
 - [ ] "My city is not in this list" par message aaye aur driver aage na badhe.
 - [ ] Sirf Marketplace + Khandwa chunne par server ka error dikhe.
 - [ ] Basics ke baad app band karke kholein: sheher selected rahe.

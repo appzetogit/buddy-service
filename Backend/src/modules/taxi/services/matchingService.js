@@ -279,6 +279,11 @@ const isDriverWithinMatchedZone = (driver, zone) => {
   return isPointInsidePolygonRing(coordinates, ring);
 };
 
+/** The zone (of an already loaded list) a [lng, lat] point is in: for reports, which would otherwise query per ride. */
+export const zoneOfPoint = (zones, point) => (Array.isArray(point) && point.length === 2
+  ? pickMostSpecificZone(zones.filter((zone) => isPointInsidePolygonRing(point, zone.geometry?.coordinates?.[0])))
+  : null);
+
 const filterDriversForMatchedZone = ({ drivers = [], zone = null, pickupCoords, maxDistance }) =>
   drivers.filter((driver) => {
     const coordinates = getDriverMatchCoordinates(driver);
