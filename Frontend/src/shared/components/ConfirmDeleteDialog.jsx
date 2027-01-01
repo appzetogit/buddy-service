@@ -4,6 +4,7 @@ import { Trash2, AlertTriangle, Loader2 } from "lucide-react";
 
 /**
  * Confirm popup for deleting an order / trip / delivery from the admin list (Food, QC, Taxi).
+ * `note` = extra line about what else goes away.
  * `live` = the order is still running: the server cancels it first, then hides it.
  */
 export default function ConfirmDeleteDialog({
@@ -11,6 +12,7 @@ export default function ConfirmDeleteDialog({
   noun = "order",
   subject = "",
   live = false,
+  note = "",
   busy = false,
   onConfirm,
   onCancel,
@@ -54,6 +56,7 @@ export default function ConfirmDeleteDialog({
           <p className="mt-3 text-sm text-slate-500">
             It will be removed from the admin list. Payments, earnings and reports keep the record.
           </p>
+          {note ? <p className="mt-2 text-sm font-medium text-slate-700">{note}</p> : null}
           {live ? (
             <div className="mt-4 flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />

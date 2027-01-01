@@ -37,6 +37,7 @@ import {
   getAdminProductById,
   getAdminStats,
   rejectAdminSellerRequest,
+  deleteAdminSeller,
   removeCategory,
   removeProduct,
   bulkRemoveProducts,
@@ -236,6 +237,7 @@ router.patch("/seller-requests/:sellerId/profile", updateAdminSellerProfile);
 router.put("/seller-requests/:sellerId/approve", approveAdminSellerRequest);
 router.put("/seller-requests/:sellerId/reject", rejectAdminSellerRequest);
 router.post("/sellers", createAdminSeller);
+router.delete("/sellers/:id", deleteAdminSeller);
 router.get("/sellers/:id/pos-analytics", getSellerPosAnalytics);
 // Admin adds an outlet (name, shop picture, hours) to a seller; the rest follows the main seller.
 router.post("/sellers/:id/outlets/new", upload.single("shopImage"), addOutletAdminController);

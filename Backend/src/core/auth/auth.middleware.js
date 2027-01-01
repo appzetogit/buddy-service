@@ -5,6 +5,7 @@ import { FoodUser } from '../users/user.model.js';
 import { FoodRestaurant } from '../../modules/food/restaurant/models/restaurant.model.js';
 import { FoodDeliveryPartner } from '../../modules/food/delivery/models/deliveryPartner.model.js';
 import { BuddyIdentity } from '../identity/buddyIdentity.model.js';
+import { Seller } from '../../modules/quick-commerce/seller/models/seller.model.js';
 import { isRestaurantBanned } from '../../modules/food/restaurant/utils/restaurantBan.util.js';
 
 export const requireAdmin = (req, res, next) => {
@@ -146,6 +147,16 @@ export const authMiddleware = (req, res, next) => {
                     return sendError(res, 401, 'Your account has been deactivated by admin. Please contact support.');
                 }
                 activeCacheSet(cacheKey, true);
+                next();
+            }).catch(() => sendError(res, 503, 'Service temporarily unavailable. Please retry.'));
+            return;
+        }
+        if (decoded.role === 'SELLER' && decoded.userId) { // no userId = still registering
+            // A deleted seller is signed out on the next request, not when the token runs out.
+            if (activeCacheGet(`S:${decoded.userId}`)?.ok) return next();
+            Seller.findById(decoded.userId).select('accountStatus').lean().then((doc) => {
+                if (doc?.accountStatus === 'deleted') return sendError(res, 401, 'Your account has been deleted. Please contact support.');
+                activeCacheSet(`S:${decoded.userId}`, true);
                 next();
             }).catch(() => sendError(res, 503, 'Service temporarily unavailable. Please retry.'));
             return;

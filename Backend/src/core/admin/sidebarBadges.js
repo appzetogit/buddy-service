@@ -89,6 +89,7 @@ export async function getMarketplaceAndTaxiCounts(seen = {}) {
         newDeletedAccounts: newSince(AccountDeletion, seen.newDeletedAccounts, 'deletedAt'),
 
         qcSellers: count(Seller.countDocuments({
+            accountStatus: { $ne: 'deleted' },
             $or: [{ approvalStatus: 'pending' }, { 'pendingProfileChanges.hasPendingUpdate': true }],
         })),
         qcOrders: count(QuickOrder.countDocuments({

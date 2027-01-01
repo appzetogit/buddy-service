@@ -2794,6 +2794,7 @@ export const getAdminSellerRequests = async (req, res) => {
   const currentPage = Math.max(1, parseInt(page, 10) || 1);
   const perPage = Math.max(1, Math.min(parseInt(limit, 10) || 50, 100));
   const query = {
+    accountStatus: { $ne: 'deleted' },
     $nor: [
       {
         approvalStatus: 'draft',
@@ -2881,7 +2882,7 @@ export const getAdminSellerRequests = async (req, res) => {
   if (roots.length) {
     const rootIds = roots.map((i) => new mongoose.Types.ObjectId(i));
     const [kids, parents] = await Promise.all([
-      Seller.find({ parentSellerId: { $in: rootIds } }).select('shopName name parentSellerId').lean(),
+      Seller.find({ parentSellerId: { $in: rootIds }, accountStatus: { $ne: 'deleted' } }).select('shopName name parentSellerId').lean(),
       Seller.find({ _id: { $in: rootIds } }).select('shopName name').lean(),
     ]);
     kids.forEach((k) => kidsByRoot.set(String(k.parentSellerId), [...(kidsByRoot.get(String(k.parentSellerId)) || []), k.shopName || k.name || 'Store']));
@@ -2984,6 +2985,20 @@ export const approveAdminSellerRequest = async (req, res) => {
     message: 'Seller approved successfully',
     result: toSellerRequest(seller, { businessCategories: await resolveSellerBusinessCategories(seller) }),
   });
+};
+
+/** Same deletion as the seller's own "delete my account"; order and money history is kept. */
+export const deleteAdminSeller = async (req, res) => {
+  try {
+    const { deleteSellerAccount } = await import('../seller/services/deleteAccount.service.js');
+    const result = await deleteSellerAccount(req.params.id, { source: 'admin' });
+    return res.json({ success: true, message: 'Seller deleted', result });
+  } catch (error) {
+    const message = error.name === 'ConflictError' // the guard words it for the account owner
+      ? 'This seller (or one of its outlets) has a running order. Finish or cancel it first, then delete.'
+      : error.message;
+    return res.status(error.statusCode || 500).json({ success: false, message: message || 'Failed to delete seller' });
+  }
 };
 
 export const rejectAdminSellerRequest = async (req, res) => {

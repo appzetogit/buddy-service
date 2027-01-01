@@ -11,12 +11,14 @@ import {
   HiOutlineMapPin,
   HiOutlinePencilSquare,
   HiOutlinePhone,
+  HiOutlineTrash,
 } from 'react-icons/hi2';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import Card from '@shared/components/ui/Card';
 import Badge from '@shared/components/ui/Badge';
 import { adminApi } from '../services/adminApi';
+import ConfirmDeleteDialog from '@shared/components/ConfirmDeleteDialog';
 import SellerEditModal from '../components/SellerEditModal';
 import OutletBadge from '../components/OutletBadge';
 import { DocStatusFilter, DocStatusTag, useVerificationChanged } from "@shared/components/DocStatus"
@@ -53,6 +55,8 @@ const ActiveSellers = () => {
   const [editingSeller, setEditingSeller] = useState(null);
   const [brandId, setBrandId] = useState('');
   const [adding, setAdding] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadActiveSellers = async () => {
     setIsLoading(true);
@@ -69,6 +73,20 @@ const ActiveSellers = () => {
       setSellers([]);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await adminApi.deleteSeller(deleteTarget._id || deleteTarget.id);
+      toast.success(`${deleteTarget.shopName || 'Seller'} deleted`);
+      setDeleteTarget(null);
+      loadActiveSellers();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Failed to delete seller');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -317,7 +335,7 @@ const ActiveSellers = () => {
                         </span>
                       </td>
                       <td className="px-4 py-4 text-right">
-                        <div className="inline-flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           title="View seller"
@@ -346,6 +364,15 @@ const ActiveSellers = () => {
                         >
                           <HiOutlinePencilSquare className="h-5 w-5" />
                         </button>
+                        <button
+                          type="button"
+                          title="Delete seller"
+                          aria-label={`Delete ${seller.shopName || 'seller'}`}
+                          onClick={() => setDeleteTarget(seller)}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-red-600 transition hover:bg-red-50"
+                        >
+                          <HiOutlineTrash className="h-5 w-5" />
+                        </button>
                         </div>
                       </td>
                     </tr>
@@ -367,6 +394,15 @@ const ActiveSellers = () => {
           </table>
         </div>
       </Card>
+      <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        noun="seller"
+        subject={deleteTarget?.shopName || deleteTarget?.ownerName || ''}
+        note={`The shop${deleteTarget?.outletCount ? `, its ${deleteTarget.outletCount} outlet(s)` : ''} and all products stop showing to customers, and the seller can no longer log in. This cannot be undone.`}
+        busy={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
       {adding && <SellerEditModal seller={{}} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); loadActiveSellers(); }} />}
       {editingSeller && (
         <SellerEditModal seller={editingSeller} onClose={() => setEditingSeller(null)} onSaved={() => { setEditingSeller(null); loadActiveSellers(); }} />

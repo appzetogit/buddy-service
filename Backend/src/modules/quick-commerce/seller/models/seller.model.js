@@ -285,7 +285,8 @@ sellerSchema.pre("validate", function normalizeSeller(next) {
   }
 
   // An outlet shares the main seller's phone and has no email of its own: keep it out of the unique phone/email indexes.
-  if (this.parentSellerId) {
+  // A deleted seller gives them up too, so the admin can add a seller with that phone again.
+  if (this.parentSellerId || this.accountStatus === "deleted") {
     this.phoneDigits = undefined;
     this.phoneLast10 = undefined;
     this.alternatePhoneDigits = undefined;

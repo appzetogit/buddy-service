@@ -388,6 +388,7 @@ export const adminApi = {
     return response;
   },
   updateSellerProfile: (sellerId, data) => axiosInstance.patch(`/quick-commerce/admin/seller-requests/${sellerId}/profile`, data),
+  deleteSeller: (sellerId) => axiosInstance.delete(`/quick-commerce/admin/sellers/${sellerId}`),
   createSeller: (body) => axiosInstance.post('/quick-commerce/admin/sellers', body),
   addSellerOutlet: (mainId, formData) => axiosInstance.post(`/quick-commerce/admin/sellers/${mainId}/outlets/new`, formData),
   getSellerRequests: (params) => axiosInstance.get('/quick-commerce/admin/seller-requests', { params }),
