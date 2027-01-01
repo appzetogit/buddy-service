@@ -34,13 +34,6 @@ const formatDate = (value) => {
   });
 };
 
-const resolveSellerZoneName = (seller = {}) =>
-  String(
-    seller.zoneName ||
-      seller.shopInfo?.zoneName ||
-      '',
-  ).trim();
-
 const resolveSellerProductCount = (seller = {}) => {
   const raw = seller.productCount ?? seller.productsCount ?? seller.totalProducts;
   const count = Number(raw);
@@ -97,12 +90,21 @@ const ActiveSellers = () => {
   const [docsFilter, setDocsFilter] = useState('');
   useVerificationChanged(loadActiveSellers);
   const [zoneFilter, setZoneFilter] = useState('');
-  // Keyed in lower case: the same zone may be saved as "kashipur" and "Kashipur".
-  const zones = new Map(sellers.map((s) => resolveSellerZoneName(s) || 'Zone not set').map((name) => [name.toLowerCase(), name]));
-  const zone = zones.has(zoneFilter) ? zoneFilter : ''; // the zone's last seller may just have been deleted
+  const [zones, setZones] = useState([]);
+  useEffect(() => {
+    adminApi.getZones({ limit: 1000 })
+      .then((res) => {
+        const d = res?.data?.data || res?.data?.result || {};
+        setZones(Array.isArray(d) ? d : d.zones || d.items || []);
+      })
+      .catch(() => toast.error('Failed to load zones'));
+  }, []);
+  const zoneNames = useMemo(() => new Map(zones.map((z) => [String(z._id || z.id), z.name || z.zoneName])), [zones]);
+  // The name saved on a seller goes stale when a zone is renamed, so the zone's own name wins.
+  const zoneNameOf = (seller) => zoneNames.get(String(seller.zoneId)) || seller.zoneName || '';
   const zoneSellers = useMemo(
-    () => (zone ? sellers.filter((s) => (resolveSellerZoneName(s) || 'Zone not set').toLowerCase() === zone) : sellers),
-    [sellers, zone],
+    () => (zoneFilter ? sellers.filter((s) => String(s.zoneId) === zoneFilter) : sellers),
+    [sellers, zoneFilter],
   );
   const docCounts = zoneSellers.reduce((acc, s) => ({ ...acc, [s.docStatus]: (acc[s.docStatus] || 0) + 1 }), {});
 
@@ -119,12 +121,12 @@ const ActiveSellers = () => {
         seller.phone,
         seller.category,
         seller.location,
-        resolveSellerZoneName(seller),
+        zoneNameOf(seller),
       ]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(query)),
     );
-  }, [searchTerm, zoneSellers, docsFilter, brandId]);
+  }, [searchTerm, zoneSellers, zoneNames, docsFilter, brandId]);
 
   const stats = useMemo(
     () => ({
@@ -223,13 +225,13 @@ const ActiveSellers = () => {
           </div>
           <select
             aria-label="Filter by zone"
-            value={zone}
+            value={zoneFilter}
             onChange={(e) => setZoneFilter(e.target.value)}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/30 md:mr-auto md:w-52"
           >
             <option value="">All zones</option>
-            {[...zones].sort((a, b) => a[1].localeCompare(b[1])).map(([key, name]) => (
-              <option key={key} value={key}>{name}</option>
+            {[...zoneNames].map(([id, name]) => (
+              <option key={id} value={id}>{name}</option>
             ))}
           </select>
           <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2 border border-emerald-100">
@@ -272,7 +274,7 @@ const ActiveSellers = () => {
             <tbody className="divide-y divide-slate-50">
               {!isLoading && filteredSellers.length > 0 ? (
                 filteredSellers.map((seller) => {
-                  const zoneName = resolveSellerZoneName(seller);
+                  const zoneName = zoneNameOf(seller);
                   const productCount = resolveSellerProductCount(seller);
                   return (
                     <tr key={seller._id || seller.id} className="hover:bg-slate-50/30 transition-colors">
