@@ -96,11 +96,19 @@ const ActiveSellers = () => {
 
   const [docsFilter, setDocsFilter] = useState('');
   useVerificationChanged(loadActiveSellers);
-  const docCounts = sellers.reduce((acc, s) => ({ ...acc, [s.docStatus]: (acc[s.docStatus] || 0) + 1 }), {});
+  const [zoneFilter, setZoneFilter] = useState('');
+  // Keyed in lower case: the same zone may be saved as "kashipur" and "Kashipur".
+  const zones = new Map(sellers.map((s) => resolveSellerZoneName(s) || 'Zone not set').map((name) => [name.toLowerCase(), name]));
+  const zone = zones.has(zoneFilter) ? zoneFilter : ''; // the zone's last seller may just have been deleted
+  const zoneSellers = useMemo(
+    () => (zone ? sellers.filter((s) => (resolveSellerZoneName(s) || 'Zone not set').toLowerCase() === zone) : sellers),
+    [sellers, zone],
+  );
+  const docCounts = zoneSellers.reduce((acc, s) => ({ ...acc, [s.docStatus]: (acc[s.docStatus] || 0) + 1 }), {});
 
   const filteredSellers = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
-    const byBrand = brandId ? sellers.filter((seller) => String(seller._id || seller.id) === brandId || String(seller.parentSellerId || '') === brandId) : sellers;
+    const byBrand = brandId ? zoneSellers.filter((seller) => String(seller._id || seller.id) === brandId || String(seller.parentSellerId || '') === brandId) : zoneSellers;
     const byDocs = docsFilter ? byBrand.filter((seller) => seller.docStatus === docsFilter) : byBrand;
     if (!query) return byDocs;
     return byDocs.filter((seller) =>
@@ -116,7 +124,7 @@ const ActiveSellers = () => {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(query)),
     );
-  }, [searchTerm, sellers, docsFilter, brandId]);
+  }, [searchTerm, zoneSellers, docsFilter, brandId]);
 
   const stats = useMemo(
     () => ({
@@ -213,6 +221,17 @@ const ActiveSellers = () => {
               className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500/30"
             />
           </div>
+          <select
+            aria-label="Filter by zone"
+            value={zone}
+            onChange={(e) => setZoneFilter(e.target.value)}
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/30 md:mr-auto md:w-52"
+          >
+            <option value="">All zones</option>
+            {[...zones].sort((a, b) => a[1].localeCompare(b[1])).map(([key, name]) => (
+              <option key={key} value={key}>{name}</option>
+            ))}
+          </select>
           <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2 border border-emerald-100">
             <HiOutlineCheckCircle className="h-4 w-4 text-emerald-600" />
             <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-widest">
