@@ -101,9 +101,9 @@ export async function addOutlet(activeId, body = {}, { byAdmin = false } = {}) {
     menuImages: Array.isArray(body.menuImages) && body.menuImages.length
       ? body.menuImages.map((m) => String(m?.url || m)).filter(Boolean)
       : main.menuImages,
-    // Admin-made outlets go live at once; an owner's own outlet waits for admin approval.
+    // Admin-made outlets are approved at once (the restaurant switches orders on itself); an owner's own outlet waits for admin approval.
     ...(byAdmin
-      ? { status: 'approved', approvedAt: new Date(), isAcceptingOrders: true, onboardingStatus: 'APPROVED' }
+      ? { status: 'approved', approvedAt: new Date(), isAcceptingOrders: false, onboardingStatus: 'APPROVED' }
       : { status: 'pending', isAcceptingOrders: false, onboardingStatus: 'SUBMITTED', pendingUpdateReason: 'New Outlet' }),
   });
   const doc = await FoodRestaurant.create(data);

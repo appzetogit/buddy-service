@@ -109,7 +109,8 @@ test('admin-made outlet: own name/pictures, approved at once, owner data from ma
   t.mock.method(FoodRestaurant, 'create', async (d) => { saved = d; return { _id: id(), ...d }; });
   await addOutlet(main._id, { restaurantName: 'Mava', profileImage: 'p.jpg', menuImages: ['m1.jpg', { url: 'm2.jpg' }] }, { byAdmin: true });
   assert.equal(saved.status, 'approved');
-  assert.equal(saved.isAcceptingOrders, true);
+  assert.equal(saved.isAcceptingOrders, false, 'orders stay off until the restaurant goes online itself');
+  assert.equal(new FoodRestaurant({}).isAcceptingOrders, false);
   assert.equal(saved.profileImage, 'p.jpg');
   assert.deepEqual(saved.menuImages, ['m1.jpg', 'm2.jpg']);
   assert.equal(saved.ownerName, 'O');

@@ -89,10 +89,11 @@ const restaurantSchema = new mongoose.Schema(
     /**
      * Operational toggle controlled by restaurant dashboard.
      * When false, restaurant is shown as offline / not accepting orders even within open hours.
+     * Off until the restaurant goes online itself.
      */
     isAcceptingOrders: {
       type: Boolean,
-      default: true,
+      default: false,
       index: true,
     },
     panNumber: {
