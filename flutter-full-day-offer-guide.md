@@ -120,7 +120,7 @@ Driver "Reject" dabaye to ye API zaroor bulayein, warna admin ki reject limit na
 
 - Ek hi order dobara reject ho to ek hi baar ginta hai.
 - Limit se ek zyada reject hote hi `status` `failed` ho jata hai. Isliye reject se pehle poochein, jab `today.status == "running"` aur `rejectedCount >= maxRejects` ho: "Ye order reject kiya to aaj ka ₹400 offer khatam ho jayega. Reject karein?"
-- Order popup ka time khatam hone par (driver ne kuch nahi dabaya) ye API **na** bulayein.
+- Order popup ka time khatam hone par (driver ne kuch nahi dabaya) app abhi jo karti hai **wahi rakhein, kuch na badlein**. Taxi mein app tab bhi ye API bulati hai taaki ride agle driver ko jaye, aur wo bhi reject mein ginta hai.
 
 ## Push notification
 
