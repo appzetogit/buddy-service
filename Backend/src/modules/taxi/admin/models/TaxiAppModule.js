@@ -30,6 +30,11 @@ const taxiAppModuleSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    /** Parcel: what customers may not send, one item per line in the app's "See what is not allowed". */
+    not_allowed_items: {
+      type: [String],
+      default: [],
+    },
     mobile_menu_icon: {
       type: String,
       default: '',

@@ -9549,6 +9549,7 @@ export const listAppModules = async (query = {}) => {
     order_by: m.order_by,
     short_description: m.short_description,
     description: m.description,
+    not_allowed_items: m.not_allowed_items || [],
     mobile_menu_icon: m.mobile_menu_icon,
     mobile_menu_cover_image: m.mobile_menu_cover_image,
     active: m.active,
@@ -9567,6 +9568,13 @@ export const listAppModules = async (query = {}) => {
   };
 };
 
+/** The parcel "not allowed" list from the admin form: lines or an array, blanks dropped, at most 20 of 120 chars. */
+export const notAllowedItems = (value) =>
+  (Array.isArray(value) ? value : String(value ?? '').split('\n'))
+    .map((line) => String(line ?? '').trim().slice(0, 120))
+    .filter(Boolean)
+    .slice(0, 20);
+
 export const createAppModule = async (payload) => {
   const item = await TaxiAppModule.create({
     name: String(payload.name || '').trim(),
@@ -9576,6 +9584,7 @@ export const createAppModule = async (payload) => {
     order_by: Number(payload.order_by || 1),
     short_description: String(payload.short_description || '').trim(),
     description: String(payload.description || '').trim(),
+    not_allowed_items: notAllowedItems(payload.not_allowed_items),
     mobile_menu_icon: String(payload.mobile_menu_icon || '').trim(),
     mobile_menu_cover_image: payload.mobile_menu_cover_image || null,
     active: payload.active !== undefined ? (normalizeBoolean(payload.active) ? 1 : 0) : 1,
@@ -9593,6 +9602,7 @@ export const updateAppModule = async (id, payload) => {
   if (payload.order_by !== undefined) update.order_by = Number(payload.order_by);
   if (payload.short_description !== undefined) update.short_description = String(payload.short_description);
   if (payload.description !== undefined) update.description = String(payload.description);
+  if (payload.not_allowed_items !== undefined) update.not_allowed_items = notAllowedItems(payload.not_allowed_items);
   if (payload.mobile_menu_icon !== undefined) update.mobile_menu_icon = String(payload.mobile_menu_icon);
   if (payload.mobile_menu_cover_image !== undefined) update.mobile_menu_cover_image = payload.mobile_menu_cover_image;
   if (payload.active !== undefined) update.active = normalizeBoolean(payload.active) ? 1 : 0;

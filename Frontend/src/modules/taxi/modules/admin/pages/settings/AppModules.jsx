@@ -67,6 +67,7 @@ const AppModules = ({ mode: propMode }) => {
     order_by: '',
     short_description: '',
     description: '',
+    not_allowed_items: '',
     active: true,
     mobile_menu_icon: ''
   });
@@ -102,6 +103,7 @@ const AppModules = ({ mode: propMode }) => {
               order_by: item.order_by || '',
               short_description: item.short_description || '',
               description: item.description || '',
+              not_allowed_items: (item.not_allowed_items || []).join('\n'),
               active: item.active !== false,
               mobile_menu_icon: item.mobile_menu_icon || ''
             });
@@ -525,6 +527,14 @@ const AppModules = ({ mode: propMode }) => {
             <label className={labelClass}>Description *</label>
             <textarea name="description" value={formData.description} onChange={handleInputChange} rows={4} placeholder="Enter Description" className={inputClass + " resize-none"} />
           </div>
+
+          {formData.transport_type === 'delivery' && (
+            <div className="mt-8 space-y-1.5">
+              <label className={labelClass}>Not allowed in parcels (one per line)</label>
+              <textarea name="not_allowed_items" value={formData.not_allowed_items} onChange={handleInputChange} rows={6} placeholder={"Cash, jewellery and other valuables\nLive animals"} className={inputClass + " resize-none"} />
+              <p className="text-xs text-slate-500">Customers see this list under "See what is not allowed" when sending a parcel. Leave empty to hide it.</p>
+            </div>
+          )}
 
           <div className="mt-10">
             <label className={labelClass}>Thumbnail (512px x 512px) *</label>
