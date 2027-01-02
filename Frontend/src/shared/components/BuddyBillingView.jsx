@@ -231,7 +231,7 @@ export default function BuddyBillingView({
 
                   <div className="grid grid-cols-2 sm:grid-cols-1 gap-2 sm:text-right text-xs">
                     <div className="bg-white/10 rounded-xl px-3 py-2 backdrop-blur-sm">
-                      <span className="block text-[11px]" style={{ color: "#fde68a" }}>
+                      <span className="block text-[11px]" style={{ color: "#fef9c3" }}>
                         Platform Fees
                       </span>
                       <span className="font-bold tabular-nums" style={{ color: "#ffffff" }}>

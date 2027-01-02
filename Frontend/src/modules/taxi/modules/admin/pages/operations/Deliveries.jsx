@@ -785,7 +785,7 @@ const Deliveries = () => {
                 ) : rows.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-24 text-center">
-                      <div className="mx-auto flex flex-col items-center justify-center opacity-50">
+                      <div className="mx-auto flex flex-col items-center justify-center">
                         <Truck size={48} className="text-slate-300 mb-3" />
                         <p className="text-sm font-bold text-slate-500">No delivery requests found</p>
                         <p className="text-xs text-slate-400 font-medium mt-1">Try adjusting your filters or search term.</p>

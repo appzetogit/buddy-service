@@ -358,7 +358,7 @@ const FAQManagement = () => {
                                     <Layers className="h-4 w-4 opacity-70" />
                                     All Topics
                                 </span>
-                                <span className="text-[10px] opacity-60 font-bold">{faqs.length}</span>
+                                <span className="text-[10px] font-bold">{faqs.length}</span>
                             </button>
                             {categoriesWithCounts.map((cat) => (
                                 <button
@@ -373,7 +373,7 @@ const FAQManagement = () => {
                                         <div className={cn("h-1.5 w-1.5 rounded-full", activeCategory === cat.name ? "bg-white" : `bg-${cat.color}-500`)} />
                                         {cat.name}
                                     </span>
-                                    <span className="text-[10px] opacity-60 font-bold">{cat.count}</span>
+                                    <span className="text-[10px] font-bold">{cat.count}</span>
                                 </button>
                             ))}
                         </div>

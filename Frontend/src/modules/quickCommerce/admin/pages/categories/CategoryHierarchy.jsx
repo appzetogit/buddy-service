@@ -211,7 +211,7 @@ const CategoryHierarchy = () => {
           </div>
           <div className="flex flex-col overflow-hidden">
             <span className="font-semibold text-sm truncate">{item.name}</span>
-            <span className="text-[10px] uppercase tracking-wider opacity-60 truncate">
+            <span className="text-[10px] uppercase tracking-wider truncate">
               {item.slug}
             </span>
           </div>

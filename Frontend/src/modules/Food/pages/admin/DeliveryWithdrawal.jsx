@@ -316,7 +316,7 @@ export default function DeliveryWithdrawal() {
                     {tab.label}
                     <span
                       className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                        isActive ? "bg-white/20 text-white" : "bg-white text-slate-600"
+                        isActive ? "bg-black/20 text-white" : "bg-white text-slate-600"
                       }`}
                     >
                       {count}

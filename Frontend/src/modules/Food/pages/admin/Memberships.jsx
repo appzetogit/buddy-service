@@ -10,7 +10,7 @@ const SERVICES = [
   { key: "taxi", label: "Taxi" },
   { key: "parcel", label: "Parcel" },
 ]
-const TIER_STYLE = { basic: { from: "#475569", to: "#0f172a", border: "#cbd5e1" }, silver: { from: "#0ea5e9", to: "#4f46e5", border: "#a5b4fc" }, gold: { from: "#f59e0b", to: "#ea580c", border: "#fcd34d" } }
+const TIER_STYLE = { basic: { from: "#475569", to: "#0f172a", border: "#cbd5e1" }, silver: { from: "#0284c7", to: "#4f46e5", border: "#a5b4fc" }, gold: { from: "#d97706", to: "#ea580c", border: "#fcd34d" } }
 const TIER_HEAD_UNUSED = { basic: "from-slate-600 to-slate-800", silver: "from-sky-500 to-indigo-600", gold: "from-amber-400 to-orange-600" }
 // "Delivery fee (incl. speed / peak-hour charge)" -> "Delivery fee": the long text is for the form, not the card.
 const shortLabel = (catalog, svc, key) => ((catalog[svc] || []).find((c) => c.key === key)?.label || key).replace(/\s*\(.*?\)\s*/g, "").replace("Multi-restaurant / split-order delivery charge", "Multi-restaurant charge").replace("Multi-store / split-order delivery charge", "Multi-store charge").replace("Extra charge for multiple pickups", "Extra pickup charge")
@@ -358,7 +358,7 @@ export default function Memberships() {
             const days = p.durationDays || 0
             // Inline colours on purpose: the admin theme restyles stat-like cards and Tailwind colour classes.
             return (
-              <div key={p._id} style={{ borderColor: t.border, borderWidth: 2, borderStyle: "solid", opacity: p.isActive ? 1 : 0.75 }} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm">
+              <div key={p._id} style={{ borderColor: t.border, borderWidth: 2, borderStyle: "solid", opacity: p.isActive ? 1 : 0.95 }} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm">
                 <div style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})`, color: "#fff", padding: "12px 16px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <span style={{ background: "#fff", color: t.to, borderRadius: 999, padding: "2px 10px", fontSize: 10, fontWeight: 800, letterSpacing: 1.2 }}>{p.tier.toUpperCase()}</span>
@@ -366,9 +366,9 @@ export default function Memberships() {
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 6 }}>
                     <p style={{ fontSize: 17, fontWeight: 800 }}>{p.name}</p>
-                    <p><span style={{ fontSize: 26, fontWeight: 800 }}>{inr(p.price)}</span> <span style={{ fontSize: 12, opacity: 0.9 }}>/ {durationText(p)}</span></p>
+                    <p><span style={{ fontSize: 26, fontWeight: 800 }}>{inr(p.price)}</span> <span style={{ fontSize: 12 }}>/ {durationText(p)}</span></p>
                   </div>
-                  <p style={{ fontSize: 11, opacity: 0.9, marginTop: 2 }}>Valid {days} day{days === 1 ? "" : "s"} from purchase</p>
+                  <p style={{ fontSize: 11, marginTop: 2 }}>Valid {days} day{days === 1 ? "" : "s"} from purchase</p>
                 </div>
 
                 <div style={{ display: "flex", borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
@@ -402,7 +402,7 @@ export default function Memberships() {
                     )
                   })}
                   {SERVICES.some((s) => !p.benefits?.[s.key]?.enabled) && (
-                    <p style={{ fontSize: 11, color: "#94a3b8" }}>Not included: {SERVICES.filter((s) => !p.benefits?.[s.key]?.enabled).map((s) => s.label).join(", ")}</p>
+                    <p style={{ fontSize: 11, color: "#64748b" }}>Not included: {SERVICES.filter((s) => !p.benefits?.[s.key]?.enabled).map((s) => s.label).join(", ")}</p>
                   )}
                 </div>
 

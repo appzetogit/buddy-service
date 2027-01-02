@@ -518,7 +518,7 @@ const AdminWallet = () => {
                                     <h3 className="text-4xl font-bold">₹{(walletData.stats?.sellerPendingPayouts || 0).toLocaleString()}</h3>
                                 </div>
                                 <div className="space-y-3">
-                                    <div className="flex justify-between items-center bg-slate-800/50 p-3 rounded-xl border border-white/5">
+                                    <div className="flex justify-between items-center bg-slate-800 p-3 rounded-xl border border-white/5">
                                         <div className="flex items-center gap-2">
                                             <div className="h-2 w-2 rounded-full bg-blue-400" />
                                             <span className="text-xs font-bold text-slate-300">Sellers</span>

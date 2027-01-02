@@ -68,7 +68,7 @@ export default function DeletedAccounts() {
             onClick={() => { setPage(1); setType(t.key) }}
             className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${type === t.key ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
           >
-            {t.label} <span className="ml-1 opacity-70">{counts[t.count] ?? 0}</span>
+            {t.label} <span className="ml-1">{counts[t.count] ?? 0}</span>
           </button>
         ))}
         <form

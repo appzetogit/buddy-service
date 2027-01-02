@@ -207,8 +207,9 @@ html:is(.admin-brand-theme, .mgr-look) main .admin-h1 {
   letter-spacing: -0.02em !important;
   color: #111827 !important;
 }
-html:is(.admin-brand-theme, .mgr-look) main :is(h2, .ds-h2) { font-size: 1.125rem !important; font-weight: 700 !important; color: #111827; }
-html:is(.admin-brand-theme, .mgr-look) main :is(h3, .ds-h3) { font-size: 1rem !important; font-weight: 700 !important; color: #111827; }
+html:is(.admin-brand-theme, .mgr-look) main :is(h2, .ds-h2) { font-size: 1.125rem !important; font-weight: 700 !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(h3, .ds-h3) { font-size: 1rem !important; font-weight: 700 !important; }
+html:is(.admin-brand-theme, .mgr-look) main :is(h2, h3, .ds-h2, .ds-h3):not(:where([class*="text-white"])) { color: #111827; }
 /* Numbers in stat cards and bold values read as extra-bold like the reference */
 html:is(.admin-brand-theme, .mgr-look) main :is([class*="text-2xl"], [class*="text-3xl"]):is(p, span, h3, h4, div) { font-weight: 800 !important; letter-spacing: -0.02em; color: #111827; }
 /* The old black "ink" micro-labels become quiet gray caps */
@@ -444,3 +445,16 @@ html:is(.admin-brand-theme, .mgr-look) th[aria-sort] svg:is(.lucide-arrow-up-dow
 /* The panels paint the Manager gradient once; inner wrappers must not cover it with flat grey. */
 html.mgr-look main,
 html.mgr-look main .rt-panel-bg { background: transparent !important; }
+
+/* ---------- Readable shades ----------
+   Same colours, one step darker, where the light step was hard to read on white. Only the variable the utility
+   reads is changed, so hover: and active: colours keep working. Text inside dark boxes keeps the light step. */
+html:is(.admin-brand-theme, .mgr-look) .text-slate-400:not(:where([class~="bg-black"] *, [class~="bg-slate-800"] *, [class~="bg-slate-900"] *, [class~="bg-slate-950"] *, [class~="bg-gray-800"] *, [class~="bg-gray-900"] *, [class~="bg-gray-950"] *, [class~="bg-neutral-800"] *, [class~="bg-neutral-900"] *, [class~="bg-zinc-800"] *, [class~="bg-zinc-900"] *)) { --color-slate-400: var(--color-slate-500); }
+html:is(.admin-brand-theme, .mgr-look) .text-gray-400:not(:where([class~="bg-black"] *, [class~="bg-slate-800"] *, [class~="bg-slate-900"] *, [class~="bg-slate-950"] *, [class~="bg-gray-800"] *, [class~="bg-gray-900"] *, [class~="bg-gray-950"] *, [class~="bg-neutral-800"] *, [class~="bg-neutral-900"] *, [class~="bg-zinc-800"] *, [class~="bg-zinc-900"] *)) { --color-gray-400: var(--color-gray-500); }
+html:is(.admin-brand-theme, .mgr-look) .text-neutral-400:not(:where([class~="bg-black"] *, [class~="bg-slate-800"] *, [class~="bg-slate-900"] *, [class~="bg-slate-950"] *, [class~="bg-gray-800"] *, [class~="bg-gray-900"] *, [class~="bg-gray-950"] *, [class~="bg-neutral-800"] *, [class~="bg-neutral-900"] *, [class~="bg-zinc-800"] *, [class~="bg-zinc-900"] *)) { --color-neutral-400: var(--color-neutral-500); }
+html:is(.admin-brand-theme, .mgr-look) .text-zinc-400:not(:where([class~="bg-black"] *, [class~="bg-slate-800"] *, [class~="bg-slate-900"] *, [class~="bg-slate-950"] *, [class~="bg-gray-800"] *, [class~="bg-gray-900"] *, [class~="bg-gray-950"] *, [class~="bg-neutral-800"] *, [class~="bg-neutral-900"] *, [class~="bg-zinc-800"] *, [class~="bg-zinc-900"] *)) { --color-zinc-400: var(--color-zinc-500); }
+html:is(.admin-brand-theme, .mgr-look) :is(.text-amber-500, .bg-amber-500) { --color-amber-500: var(--color-amber-600); }
+html.admin-brand-theme td .text-amber-500:is(span, p, div) { --color-amber-500: var(--color-amber-600); }
+html:is(.admin-brand-theme, .mgr-look) [data-slot="select-trigger"] > svg { opacity: 0.8; }
+html:is(.admin-brand-theme, .mgr-look) .redigo-admin-root [class~="bg-slate-900"] :is(h2, h3, h4)[class~="text-white"] { color: #ffffff !important; }
+html.mgr-look { --color-green-500: var(--color-green-600); --color-emerald-500: var(--color-emerald-600); }

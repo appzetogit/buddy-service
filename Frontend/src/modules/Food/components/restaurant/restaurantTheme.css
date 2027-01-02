@@ -1,7 +1,7 @@
 /* Variables live on :root because dialogs are portaled to <body>, outside .restaurant-theme. */
 :root {
   --rt-primary: #23361A;
-  --rt-primary-strong: #27A344;
+  --rt-primary-strong: #1F8A39;
   --rt-primary-soft: #E8F7EC;
   --rt-surface: #ffffff;
   --rt-surface-muted: #f4f6f9;

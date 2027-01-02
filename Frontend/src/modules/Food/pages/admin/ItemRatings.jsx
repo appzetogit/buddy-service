@@ -65,7 +65,7 @@ export default function ItemRatings() {
             onClick={() => { setPage(1); setOwnerType(t.key) }}
             className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${ownerType === t.key ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
           >
-            {t.label} <span className="ml-1 opacity-70">{counts[t.count] ?? 0}</span>
+            {t.label} <span className="ml-1">{counts[t.count] ?? 0}</span>
           </button>
         ))}
         <form onSubmit={(e) => { e.preventDefault(); setPage(1); load() }} className="ml-auto flex items-center gap-2">

@@ -607,9 +607,9 @@
 .redigo-admin-root .text-gray-500 {
   color: #64748b !important;
 }
-.redigo-admin-root .text-slate-400,
-.redigo-admin-root .text-gray-400 {
-  color: #94a3b8 !important;
+.redigo-admin-root .text-slate-400:not(:where([class~="bg-slate-800"] *, [class~="bg-slate-900"] *, [class~="bg-slate-950"] *)),
+.redigo-admin-root .text-gray-400:not(:where([class~="bg-slate-800"] *, [class~="bg-slate-900"] *, [class~="bg-slate-950"] *)) {
+  color: #64748b !important;
 }
 
 /* Stops double padding where a page wrapper repeats AdminLayout's own padding. */

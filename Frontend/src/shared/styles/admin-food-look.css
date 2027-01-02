@@ -295,6 +295,7 @@
   --primary-foreground: #ffffff;
   --secondary: #15803D;
   --color-secondary: #15803D;
+  --secondary-foreground: #ffffff;
   background-color: #f8fafc;
   min-height: 100%;
   /* Taxi's brand yellow -> Food blue (same steps as Tailwind blue) */
@@ -302,8 +303,8 @@
   --color-yellow-100: #dcfce7;
   --color-yellow-200: #bbf7d0;
   --color-yellow-300: #86efac;
-  --color-yellow-400: #22c55e;
-  --color-yellow-500: #22c55e;
+  --color-yellow-400: #16a34a;
+  --color-yellow-500: #16a34a;
   --color-yellow-600: #16a34a;
   --color-yellow-700: #16a34a;
 }
@@ -421,9 +422,9 @@
 }
 .admin-food-look div[class*='bg-gradient-to'] [class*='bg-white/'] {
   background-color: #f0fdf4 !important;
-  color: #22c55e !important;
+  color: #15803d !important;
 }
-.admin-food-look div[class*='bg-gradient-to'] [class*='bg-white/'] * { color: #22c55e !important; }
+.admin-food-look div[class*='bg-gradient-to'] [class*='bg-white/'] * { color: #15803d !important; }
 
 /* page titles: Food uses text-xl bold (the pages here use 3xl/4xl black) */
 .admin-food-look h1:not(#afl) {

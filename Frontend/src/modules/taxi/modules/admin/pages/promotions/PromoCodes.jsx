@@ -517,7 +517,7 @@ const PromoCodes = () => {
                   <button
                     type="button"
                     onClick={() => navigate(CREATE_PATH)}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#22C55E] border border-[#22C55E] rounded-lg hover:bg-[#16A34A] transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#16A34A] border border-[#16A34A] rounded-lg hover:bg-[#15803D] transition-colors"
                   >
                     <Plus size={16} /> Add Promo Code
                   </button>
@@ -604,7 +604,7 @@ const PromoCodes = () => {
                       <tr>
                         <td colSpan="6" className="px-6 py-16 text-center text-sm font-medium text-gray-500">
                           <div className="flex items-center justify-center gap-3">
-                            <Loader2 className="animate-spin text-[#22C55E]" size={24} />
+                            <Loader2 className="animate-spin text-[#16A34A]" size={24} />
                             Loading Promo Codes...
                           </div>
                         </td>
@@ -912,7 +912,7 @@ const PromoCodes = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 bg-[#22C55E] text-white rounded-lg text-sm font-medium hover:bg-[#16A34A] transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-[#16A34A] text-white rounded-lg text-sm font-medium hover:bg-[#15803D] transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
                   {submitting ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
                   {isEditRoute ? 'Update Promo Code' : 'Save Promo Code'}

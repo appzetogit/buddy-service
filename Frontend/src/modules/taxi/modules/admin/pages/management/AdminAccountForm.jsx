@@ -297,7 +297,7 @@ const AdminAccountForm = ({
         <button
           type="submit"
           disabled={saving}
-          className="admin-btn-primary h-10 min-w-[140px] !bg-[#22C55E] !text-white"
+          className="admin-btn-primary h-10 min-w-[140px] !bg-[#16A34A] !text-white"
         >
           {saving ? <Loader2 size={16} className="animate-spin" /> : mode === 'create' ? 'Create admin' : 'Save changes'}
         </button>
