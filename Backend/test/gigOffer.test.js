@@ -7,11 +7,11 @@ const uri = process.env.TEST_MONGODB_URI || '';
 const skip = uri ? false : 'TEST_MONGODB_URI is not set';
 if (uri && !/_test\b/.test(uri)) throw new Error('TEST_MONGODB_URI must name a *_test database (it is dropped)');
 
-let mongoose; let svc; let Day; let Partner; let Booking; let Wallet; let Ledger; let zone; let other;
+let mongoose; let svc; let Day; let Partner; let Booking; let Wallet; let Ledger; let zone; let other; let taxiZone;
 const H = 3600000;
 const START = Date.parse('2027-01-05T07:00:00+05:30');
 const at = (hour, min = 0) => new Date(START + hour * H + min * 60000); // hours after 7 AM
-const TERMS = { isActive: true, amount: 400, requiredMinutes: 120, graceMinutes: 10, maxRejects: 1 };
+const TERMS = { popupTitle: 'Offer', message: 'M', rules: ['One', ' ', 'Two'], isActive: true, amount: 400, requiredMinutes: 120, graceMinutes: 10, maxRejects: 1 };
 
 before(async () => {
   process.chdir(os.tmpdir()); // no .env here
@@ -31,6 +31,7 @@ before(async () => {
   const zones = mongoose.model('FoodZone').collection;
   const box = (lat) => [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([a, b]) => ({ latitude: lat + a, longitude: 79 + b }));
   zone = (await zones.insertOne({ name: 'Kashipur', coordinates: box(29) })).insertedId;
+  taxiZone = (await mongoose.model('TaxiZone').collection.insertOne({ name: 'Uttarakhand', geometry: { type: 'Polygon', coordinates: [[[78, 28], [84, 28], [84, 30], [78, 30], [78, 28]]] } })).insertedId;
   other = (await zones.insertOne({ name: 'Indore', coordinates: box(22) })).insertedId;
 });
 after(async () => {
@@ -42,9 +43,9 @@ after(async () => {
 });
 
 /** A rider with `slots` one-hour gigs from 7 AM. */
-const rider = async (slots, zoneId = zone) => {
-  const { insertedId } = await Partner.collection.insertOne({ name: 'R', phone: String(Math.random()), status: 'approved', zone: zoneId, availabilityStatus: 'online', lastLat: 29, lastLng: 79 });
-  if (slots) await Booking.collection.insertMany(Array.from({ length: slots }, (_, i) => ({ partnerId: insertedId, date: '2027-01-05', status: 'booked', startMin: 420 + i * 60, endMin: 480 + i * 60, startAt: at(i), endAt: at(i + 1), ordersCount: 1 })));
+const rider = async (slots, zoneId = zone, extra = {}) => {
+  const { insertedId } = await Partner.collection.insertOne({ name: 'R', phone: String(Math.random()), status: 'approved', zone: zoneId, availabilityStatus: 'online', lastLat: 29, lastLng: 79, ...extra });
+  if (slots) await Booking.collection.insertMany(Array.from({ length: slots }, (_, i) => ({ partnerId: insertedId, date: '2027-01-05', status: 'booked', startMin: 420 + i * 60, endMin: 480 + i * 60, startAt: at(i), endAt: at(i + 1), ordersCount: 1, services: ['food', 'taxi'] })));
   return insertedId;
 };
 const gps = (id, now, extra = {}) => Partner.collection.updateOne({ _id: id }, { $set: { lastLocationAt: now, ...extra } });
@@ -56,7 +57,7 @@ const run = async (id, fromMin, toMin, extra) => {
 };
 const reset = async (terms = {}) => {
   await Promise.all([Day.deleteMany({}), Partner.deleteMany({}), Booking.deleteMany({})]);
-  await svc.saveOfferSettings({ ...TERMS, zoneIds: [zone], ...terms }, at(-5));
+  await svc.saveOfferSettings({ ...TERMS, zones: { food: [zone] }, ...terms }, at(-5));
 };
 
 test('only riders with enough booked hours in an offer zone are in', { skip }, async () => {
@@ -75,7 +76,7 @@ test('offer off, or switched on after the shift began: nobody is enrolled', { sk
   await reset({ isActive: false });
   await rider(2);
   await svc.tickGigOffer(at(0));
-  await svc.saveOfferSettings({ ...TERMS, zoneIds: [zone] }, at(0, 30));
+  await svc.saveOfferSettings({ ...TERMS, zones: { food: [zone] } }, at(0, 30));
   await svc.tickGigOffer(at(0, 31));
   assert.equal(await Day.countDocuments(), 0);
 });
@@ -106,7 +107,7 @@ test('full hours complete it; the admin pays once', { skip }, async () => {
   assert.equal((await Wallet.findOne({ deliveryPartnerId: id }).lean()).balance, 400);
   assert.equal(await Ledger.countDocuments({ deliveryPartnerId: id }), 1);
   const list = await svc.listOfferDays({ date: '2027-01-05' });
-  assert.deepEqual([list.counts.paid.riders, list.days[0].zone, list.days[0].orders], [1, 'Kashipur', 3]);
+  assert.deepEqual([list.counts.paid.riders, list.days[0].zones, list.days[0].orders], [1, [{ service: 'food', name: 'Kashipur' }], 3]);
 });
 
 test('a short break is forgiven at the end of the day, a long one is not', { skip }, async () => {
@@ -121,6 +122,19 @@ test('a short break is forgiven at the end of the day, a long one is not', { ski
   assert.deepEqual(await of(ok), ['completed', 111, '']);
   assert.deepEqual(await of(late), ['failed', 100, 'hours']);
   await assert.rejects(svc.payOfferDay((await Day.findOne({ partnerId: late }).lean())._id), /not completed/);
+});
+
+test('a taxi zone is separate: its riders are in, and the whole taxi area counts', { skip }, async () => {
+  await reset({ zones: { taxi: [taxiZone] } });
+  const taxi = await rider(2, zone, { taxiZoneId: taxiZone, lastLng: 83 }); // outside the Food zone, inside the Taxi one
+  const foodOnly = await rider(2);
+  await gps(taxi, at(0));
+  await svc.tickGigOffer(at(0));
+  const days = await Day.find().lean();
+  assert.deepEqual(days.map((d) => [String(d.partnerId), d.zone, String(d.taxiZoneId), d.workedMinutes]), [[String(taxi), null, String(taxiZone), 1]]);
+  assert.equal((await svc.riderOffer(foodOnly, at(-2))).offer, null);
+  const { offer } = await svc.riderOffer(taxi, at(-2));
+  assert.deepEqual([offer.services, offer.popup.title, offer.popup.rules], [['taxi'], 'Offer', ['One', 'Two']]);
 });
 
 test('one reject is allowed, the same order counts once, the next order ends it', { skip }, async () => {
@@ -138,9 +152,9 @@ test('a day keeps the terms it started with; bad settings are refused', { skip }
   await reset();
   const id = await rider(2);
   await svc.tickGigOffer(at(0));
-  await svc.saveOfferSettings({ ...TERMS, amount: 100, isActive: false, zoneIds: [] }, at(0, 5));
+  await svc.saveOfferSettings({ ...TERMS, amount: 100, isActive: false, zones: {} }, at(0, 5));
   assert.equal((await Day.findOne({ partnerId: id }).lean()).amount, 400);
-  for (const bad of [{ zoneIds: [] }, { amount: 0 }, { amount: '' }, { graceMinutes: 120 }, { maxRejects: -1 }]) {
-    await assert.rejects(svc.saveOfferSettings({ ...TERMS, zoneIds: [zone], ...bad }), /./);
+  for (const bad of [{ zones: { food: [] } }, { zones: { food: [String(taxiZone)] } }, { popupTitle: ' ' }, { rules: ['x'.repeat(301)] }, { amount: 0 }, { amount: '' }, { graceMinutes: 120 }, { maxRejects: -1 }]) {
+    await assert.rejects(svc.saveOfferSettings({ ...TERMS, zones: { food: [zone] }, ...bad }), /./);
   }
 });

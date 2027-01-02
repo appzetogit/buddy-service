@@ -46,7 +46,8 @@ export const buildCities = (zones) => {
   }).sort((a, b) => a.taxiOnly - b.taxiOnly || a.name.localeCompare(b.name));
 };
 
-const loadZones = () => runWithScope(null, async () => {
+/** Every zone of the three services: { food, quick, taxi } lists of { id, name, active, area }. */
+export const loadZones = () => runWithScope(null, async () => {
   const [food, quick, taxi] = await Promise.all([
     FoodZone.find().select('name zoneName isActive coordinates').lean(),
     QuickZone.find().select('name zoneName isActive coordinates').lean(),

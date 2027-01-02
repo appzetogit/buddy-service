@@ -1,12 +1,12 @@
 # Flutter (driver app): Full Day Offer (12 ghante = ₹400 extra)
 
-Driver ek din mein poore 12 ghante ke gig slot book kare aur utna time app chalu rakh kar kaam kare, to use order ki kamai ke **upar se** ₹400 milte hain. Amount, ghante, chhoot, reject limit aur zone admin set karta hai. **App mein 400 ya 12 kahin bhi fix (hard-code) na karein**, sab API se aata hai.
+Driver ek din mein poore 12 ghante ke gig slot book kare aur utna time app chalu rakh kar kaam kare, to use order ki kamai ke **upar se** ₹400 milte hain. Amount, ghante, chhoot, reject limit, zone, aur popup ka message aur rules admin set karta hai. **App mein 400 ya 12 kahin bhi fix (hard-code) na karein**, sab API se aata hai.
 
 ## Flow
 
-1. Driver Gigs page par offer dekhta hai aur kal ya aage ke din ke slot book karta hai (booking API pehle wali hi hai).
+1. App khulte hi driver ko offer ka **popup** dikhta hai. "Book slots" se wo Gigs page par jata hai aur kal ya aage ke din ke slot book karta hai (booking API pehle wali hi hai).
 2. Us din pehla slot shuru hote hi server timer shuru kar deta hai. App ko "start" nahi bhejna.
-3. Ek minute tabhi judta hai jab **chaaron** baatein sahi hon: booked slot chal raha ho, driver Online ho, pichle 5 minute mein GPS aaya ho, aur driver apne zone ke andar ho.
+3. Ek minute tabhi judta hai jab **chaaron** baatein sahi hon: booked slot chal raha ho, driver Online ho, pichle 5 minute mein GPS aaya ho, aur driver offer wale apne zone ke andar ho.
 4. Poore ghante hote hi status `completed`. Driver aur admin dono ko push jata hai.
 5. Admin "Add to wallet" dabata hai, tab status `paid` aur paisa wallet mein. **App se claim karne ka koi button nahi hai.**
 
@@ -22,7 +22,19 @@ Timer server par chalta hai. App sirf dikhati hai, isliye phone ka time badalne 
   "message": "OK",
   "data": {
     "serverTime": "2027-01-05T05:11:20.000Z",
-    "offer": { "amount": 400, "requiredMinutes": 720, "graceMinutes": 30, "maxRejects": 1 },
+    "offer": {
+      "amount": 400,
+      "requiredMinutes": 720,
+      "graceMinutes": 30,
+      "maxRejects": 1,
+      "services": ["food", "quickCommerce", "taxi"],
+      "popup": {
+        "key": "1799999999000",
+        "title": "Full Day Offer",
+        "message": "Poore din gig slot book karke kaam karein...",
+        "rules": ["Duty ke dauran GPS ON rakhein aur app chalu rakhein.", "Apne zone ke andar rahein."]
+      }
+    },
     "today": {
       "date": "2027-01-05",
       "status": "running",
@@ -52,6 +64,8 @@ Timer server par chalta hai. App sirf dikhati hai, isliye phone ka time badalne 
 | Field | Matlab |
 |---|---|
 | `offer` | `null` = is driver ke zone mein offer band hai |
+| `offer.services` | Driver ke jin services ke zone offer mein hain. Sirf inhi services wale slot 12 ghante mein ginte hain |
+| `offer.popup` | Admin ka likha title, message aur rules |
 | `today` | `null` = aaj ka timer shuru nahi hua, ya aaj ke slot kam hain |
 | `upcoming` | Aage ke din. `qualifies: false` ho to `requiredMinutes - bookedMinutes` itna aur book karna hai |
 | `history` | Pichle din, `today` jaise hi fields |
@@ -77,6 +91,37 @@ Timer server par chalta hai. App sirf dikhati hai, isliye phone ka time badalne 
 | `outside_zone` | Aap apne zone se bahar hain |
 | `no_slot` | Abhi koi booked slot nahi hai |
 | khaali, par `isCounting` false | Timer shuru ho raha hai |
+
+## Popup (naya)
+
+App khulne par API 1 bulayein aur popup tab dikhayein jab **teeno** sahi hon:
+
+1. `offer` `null` nahi hai.
+2. `today` `null` hai (shift shuru ho gayi ho to popup nahi, Gigs page ka timer dikhega).
+3. Ye popup aaj pehle nahi dikhaya. Phone mein `"<popup.key>:<aaj ki date>"` save karein aur usi se milayein.
+
+Isse popup **din mein ek baar** aata hai, aur admin offer badle to `key` badal jati hai, isliye turant dobara aata hai.
+
+Popup mein upar se neeche:
+
+- `popup.title`
+- Bada hara box: "₹{amount} extra" aur "{requiredMinutes / 60} hours in one day". Ye number **message se nahi, in fields se** lein.
+- `popup.message` (khaali ho to na dikhayein; line break waise hi rakhein)
+- `popup.rules` number wali list mein, aur `maxRejects` `null` na ho to aakhri line: "Rejects allowed in a day: {maxRejects}"
+- Do button: **Close** aur **Book slots** (Gigs page)
+
+List lambi ho sakti hai (20 rule tak), isliye beech ka hissa scroll ho aur button hamesha dikhein. Koi order chal raha ho ya naya order aa raha ho to popup **na** dikhayein. Yahi details Gigs page ke card mein "Offer details and rules" ke andar bhi rakhein, taaki driver baad mein padh sake.
+
+```dart
+final d = res.data;
+if (d.offer != null && d.today == null && activeOrder == null && incomingOrder == null) {
+  final seen = '${d.offer!.popup.key}:${DateFormat('yyyy-MM-dd').format(DateTime.now())}';
+  if (prefs.getString('gig_offer_popup_seen') != seen) {
+    await showGigOfferPopup(d.offer!);
+    await prefs.setString('gig_offer_popup_seen', seen);
+  }
+}
+```
 
 ## Timer dikhana
 
@@ -136,7 +181,7 @@ Paisa aane par wallet ki bonus history mein "Full day gig offer: 12 hours on 202
 
 ## Test checklist
 
-1. Offer wale zone ka driver card dekhe, doosre zone ka nahi.
+1. Offer wale zone ka driver popup aur card dekhe, doosre zone ka nahi. Popup band karke app dobara kholein: usi din phir na aaye. Admin Save kare to phir aaye.
 2. 11 ghante book karne par "1 ghanta aur book karein" dikhe, 12 par "aap offer mein hain".
 3. Slot shuru hone ke 1 minute mein timer chale.
 4. Screen band karke 15 minute rakhein: timer chalta rahe.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { adminAPI } from "@food/api"
 import { toast } from "sonner"
+import GigOfferDetails from "@/modules/DeliveryV2/components/GigOfferDetails"
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`
 const errorOf = (e, fallback) => e?.response?.data?.message || fallback
@@ -13,6 +14,8 @@ const STATUS = {
   paid: ["Paid", "bg-emerald-50 text-emerald-700"],
   failed: ["Not completed", "bg-red-50 text-red-700"],
 }
+const SERVICES = [["food", "Food"], ["quickCommerce", "Marketplace"], ["taxi", "Taxi"]]
+const SERVICE_LABEL = Object.fromEntries(SERVICES)
 const TABS = [["completed", "To pay"], ["running", "Running"], ["paid", "Paid"], ["failed", "Not completed"], ["", "All"]]
 const REFRESH_MS = 30000
 
@@ -23,11 +26,18 @@ const noteOf = (d) => {
   return time ? new Date(time).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : ""
 }
 
+/** "Indore (Food, Taxi)": zones of the same name are shown once with their services. */
+const zoneText = (zones = []) => {
+  const byName = new Map()
+  zones.forEach((z) => byName.set(z.name, [...(byName.get(z.name) || []), SERVICE_LABEL[z.service]]))
+  return [...byName].map(([name, services]) => ({ name, services: services.join(", ") }))
+}
+
 const field = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-green-600"
 
 function Settings() {
   const [form, setForm] = useState(null)
-  const [zones, setZones] = useState([])
+  const [zones, setZones] = useState({})
   const [saving, setSaving] = useState(false)
 
   const fill = (offer) => setForm({
@@ -36,7 +46,10 @@ function Settings() {
     hours: offer.requiredMinutes / 60,
     graceMinutes: offer.graceMinutes,
     maxRejects: offer.maxRejects ?? "",
-    zoneIds: (offer.zoneIds || []).map(String),
+    zones: Object.fromEntries(SERVICES.map(([s]) => [s, (offer.zones?.[s] || []).map(String)])),
+    popupTitle: offer.popupTitle,
+    message: offer.message,
+    rules: offer.rules.join("\n"),
   })
   useEffect(() => {
     adminAPI.getGigOffer()
@@ -57,7 +70,10 @@ function Settings() {
         requiredMinutes: Math.round(Number(form.hours) * 60),
         graceMinutes: form.graceMinutes,
         maxRejects: form.maxRejects === "" ? null : form.maxRejects,
-        zoneIds: form.zoneIds,
+        zones: form.zones,
+        popupTitle: form.popupTitle,
+        message: form.message,
+        rules: form.rules.split("\n"),
       })
       fill(res.data.data.offer)
       toast.success(form.isActive ? "Saved. The offer is ON" : "Saved. The offer is OFF")
@@ -102,22 +118,62 @@ function Settings() {
       </div>
       <div>
         <div className="text-sm font-semibold text-slate-700">Zones</div>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {zones.map((z) => {
-            const on = form.zoneIds.includes(z.id)
+        <div className="mt-2 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {SERVICES.map(([service, label]) => {
+            const list = zones[service] || []
+            const picked = form.zones[service]
+            const setPicked = (ids) => setForm({ ...form, zones: { ...form.zones, [service]: ids } })
+            const all = list.length > 0 && picked.length === list.length
             return (
-              <label key={z.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold capitalize ${on ? "border-green-600 text-green-700" : "border-slate-300 text-slate-700"}`}>
-                <input
-                  type="checkbox"
-                  checked={on}
-                  onChange={() => setForm({ ...form, zoneIds: on ? form.zoneIds.filter((id) => id !== z.id) : [...form.zoneIds, z.id] })}
-                />
-                {z.name}
-              </label>
+              <fieldset key={service} className="rounded-lg border border-slate-200 p-3">
+                <legend className="px-1 text-sm font-bold text-slate-900">{label} ({picked.length} of {list.length})</legend>
+                <button type="button" onClick={() => setPicked(all ? [] : list.map((z) => z.id))} className="text-sm font-semibold text-green-700">
+                  {all ? "Remove all" : "Select all"}
+                </button>
+                <div className="mt-2 flex max-h-56 flex-wrap gap-2 overflow-y-auto">
+                  {list.map((z) => {
+                    const on = picked.includes(z.id)
+                    return (
+                      <label key={z.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold capitalize ${on ? "border-green-600 text-green-700" : "border-slate-300 text-slate-700"}`}>
+                        <input type="checkbox" checked={on} onChange={() => setPicked(on ? picked.filter((id) => id !== z.id) : [...picked, z.id])} />
+                        {z.name}{z.active ? "" : " (inactive)"}
+                      </label>
+                    )
+                  })}
+                  {list.length === 0 && <span className="text-sm text-slate-600">No zones yet</span>}
+                </div>
+              </fieldset>
             )
           })}
         </div>
-        <p className="mt-2 text-xs text-slate-600">Only riders of these zones see the offer, and only time inside their zone counts. Changes apply to shifts that start after you save.</p>
+        <p className="mt-2 text-xs text-slate-600">A rider gets the offer when any of their zones is picked. Only time inside those zones, in gig slots of those services, counts. Changes apply to shifts that start after you save.</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 border-t border-slate-200 pt-4 lg:grid-cols-2">
+        <div className="space-y-4">
+          <h3 className="text-base font-bold text-slate-900">Popup in the driver app</h3>
+          <label className="block text-sm font-semibold text-slate-700">
+            Title
+            <input value={form.popupTitle} maxLength={80} required onChange={(e) => setForm({ ...form, popupTitle: e.target.value })} className={field} />
+          </label>
+          <label className="block text-sm font-semibold text-slate-700">
+            Message
+            <textarea value={form.message} maxLength={1000} rows={4} onChange={(e) => setForm({ ...form, message: e.target.value })} className={field} />
+          </label>
+          <label className="block text-sm font-semibold text-slate-700">
+            Rules, one on each line
+            <textarea value={form.rules} rows={7} onChange={(e) => setForm({ ...form, rules: e.target.value })} className={field} />
+          </label>
+        </div>
+        <div>
+          <h3 className="text-base font-bold text-slate-900">What the driver sees</h3>
+          <div className="mt-3 max-w-sm rounded-lg border border-slate-300 bg-white p-5">
+            <GigOfferDetails
+              offer={{ amount: Number(form.amount) || 0, requiredMinutes: Number(form.hours) * 60 || 0, maxRejects: form.maxRejects === "" ? null : Number(form.maxRejects) }}
+              popup={{ title: form.popupTitle, message: form.message, rules: form.rules.split("\n").map((r) => r.trim()).filter(Boolean) }}
+            />
+          </div>
+        </div>
       </div>
       <div className="flex justify-end">
         <button type="submit" disabled={saving} className="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">
@@ -206,7 +262,7 @@ export default function GigOffer() {
                 <tr key={d.id}>
                   <td className="whitespace-nowrap px-3 py-3 font-semibold text-slate-800">{d.date}</td>
                   <td className="px-3 py-3"><div className="font-semibold text-slate-900">{d.name || "Driver removed"}</div><div className="text-xs text-slate-600">{d.phone}</div></td>
-                  <td className="px-3 py-3 capitalize text-slate-700">{d.zone}</td>
+                  <td className="px-3 py-3 text-slate-700">{zoneText(d.zones).map((z) => <div key={z.name}><div className="font-semibold">{z.name}</div><div className="text-xs text-slate-600">{z.services}</div></div>)}</td>
                   <td className="whitespace-nowrap px-3 py-3">
                     <div className="font-semibold text-slate-900">{hm(d.workedMinutes)} <span className="font-normal text-slate-600">of {hm(d.requiredMinutes)}</span></div>
                     <div className="mt-1 h-1.5 w-32 rounded-full bg-slate-200"><div className="h-1.5 rounded-full bg-green-600" style={{ width: `${Math.min(100, (d.workedMinutes / d.requiredMinutes) * 100)}%` }} /></div>

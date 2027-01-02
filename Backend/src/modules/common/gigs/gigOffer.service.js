@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { ValidationError } from '../../../core/auth/errors.js';
 import { logger } from '../../../utils/logger.js';
 import { isPointInPolygon } from '../../../utils/geo.js';
-import { FoodZone } from '../../food/admin/models/zone.model.js';
+import { loadZones, loadZoneNames } from '../../../core/identity/driverCities.service.js';
 import { FoodDeliveryPartner } from '../../food/delivery/models/deliveryPartner.model.js';
 import { FoodDeliveryWallet } from '../../food/delivery/models/deliveryWallet.model.js';
 import { DeliveryBonusTransaction } from '../../food/admin/models/deliveryBonusTransaction.model.js';
@@ -15,6 +15,15 @@ const MIN = 60 * 1000;
 const FRESH_MS = 5 * MIN;
 const TICK_MS = 30 * 1000;
 const hours = (minutes) => `${+(minutes / 60).toFixed(1)} hours`;
+
+/** Offer service -> the rider's zone field, and the name of that service's list in loadZones(). */
+const SERVICES = {
+  food: { field: 'zone', list: 'food' },
+  quickCommerce: { field: 'quickZoneId', list: 'quick' },
+  taxi: { field: 'taxiZoneId', list: 'taxi' },
+};
+const ZONE_FIELDS = Object.values(SERVICES).map((s) => s.field);
+const same = (a, b) => String(a || '') === String(b || '');
 
 const notify = async (targets, payload) => {
   try {
@@ -29,9 +38,21 @@ const rider = (day) => [{ ownerType: 'DELIVERY_PARTNER', ownerId: String(day.par
 // ---------- settings ---------------------------------------------------------------------------
 const loadSettings = async () => (await GigOffer.findOne({ key: 'default' }).lean()) || new GigOffer().toObject();
 
+/** The rider's zones that are in the offer: { services: ['food'], zones: { zone, quickZoneId: null, ... } }, or null. */
+const matchOffer = (offer, partner) => {
+  if (!offer.isActive || !partner) return null;
+  const services = Object.keys(SERVICES).filter((s) => {
+    const mine = partner[SERVICES[s].field];
+    return mine && offer.zones[s].some((id) => same(id, mine));
+  });
+  if (!services.length) return null;
+  return { services, zones: Object.fromEntries(Object.entries(SERVICES).map(([s, { field }]) => [field, services.includes(s) ? partner[field] : null])) };
+};
+
 export const getOfferSettings = async () => {
-  const [offer, zones] = await Promise.all([loadSettings(), FoodZone.find().select('name zoneName').sort({ name: 1 }).lean()]);
-  return { offer, zones: zones.map((z) => ({ id: String(z._id), name: z.name || z.zoneName })) };
+  const [offer, all] = await Promise.all([loadSettings(), loadZones()]);
+  const names = (list) => list.map(({ id, name, active }) => ({ id, name, active })).sort((a, b) => a.name.localeCompare(b.name));
+  return { offer, zones: Object.fromEntries(Object.entries(SERVICES).map(([s, { list }]) => [s, names(all[list])])) };
 };
 
 export const saveOfferSettings = async (body = {}, now = new Date()) => {
@@ -48,20 +69,37 @@ export const saveOfferSettings = async (body = {}, now = new Date()) => {
   const maxRejects = body.maxRejects === null || body.maxRejects === '' || body.maxRejects === undefined
     ? null
     : number(body.maxRejects, 'Allowed rejects', { min: 0, max: 1000 });
-  const ids = [...new Set((Array.isArray(body.zoneIds) ? body.zoneIds : []).map(String))].filter((id) => mongoose.Types.ObjectId.isValid(id));
-  const zoneIds = (await FoodZone.find({ _id: { $in: ids } }).select('_id').lean()).map((z) => z._id);
+  const all = await loadZones();
+  const zones = Object.fromEntries(Object.entries(SERVICES).map(([s, { list }]) => {
+    const wanted = new Set((Array.isArray(body.zones?.[s]) ? body.zones[s] : []).map(String));
+    return [s, all[list].filter((z) => wanted.has(z.id)).map((z) => z.id)];
+  }));
   const isActive = body.isActive === true;
-  if (isActive && !zoneIds.length) throw new ValidationError('Pick at least one zone');
+  if (isActive && !Object.values(zones).some((ids) => ids.length)) throw new ValidationError('Pick at least one zone');
+
+  const text = (value, label, max) => {
+    const clean = String(value ?? '').trim();
+    if (clean.length > max) throw new ValidationError(`${label} can have ${max} letters at most`);
+    return clean;
+  };
+  const popupTitle = text(body.popupTitle, 'Popup title', 80);
+  if (!popupTitle) throw new ValidationError('Popup title is required');
+  const message = text(body.message, 'Message', 1000);
+  const rules = (Array.isArray(body.rules) ? body.rules : []).map((r) => text(r, 'A rule', 300)).filter(Boolean);
+  if (rules.length > 20) throw new ValidationError('Write 20 rules at most');
 
   await enroll(now); // whoever started under the old terms keeps them
   return GigOffer.findOneAndUpdate(
     { key: 'default' },
-    { $set: { isActive, amount, requiredMinutes, graceMinutes, maxRejects, zoneIds, activeSince: now } },
+    { $set: { isActive, amount, requiredMinutes, graceMinutes, maxRejects, zones, popupTitle, message, rules, activeSince: now } },
     { new: true, upsert: true, setDefaultsOnInsert: true },
   ).lean();
 };
 
 // ---------- the clock --------------------------------------------------------------------------
+/** A slot helps only when it is for a service the offer covers in the rider's zones. */
+const inOffer = (booking, match) => booking.services.some((s) => match.services.includes(s));
+
 const groupByPartner = (bookings) => {
   const groups = new Map();
   for (const b of bookings) {
@@ -78,24 +116,22 @@ const groupByPartner = (bookings) => {
 /** Start the day for riders whose first slot has begun, who booked enough hours and work in an offer zone. */
 const enroll = async (now) => {
   const offer = await loadSettings();
-  if (!offer.isActive || !offer.zoneIds.length) return;
+  if (!offer.isActive) return;
   const date = istDate(now);
-  const due = groupByPartner(await GigBooking.find({ date, status: 'booked' }).lean()).filter((g) =>
-    g.minutes >= offer.requiredMinutes && g.slots[0].startAt <= now && g.slots[0].startAt >= offer.activeSince);
-  if (!due.length) return;
+  const bookings = await GigBooking.find({ date, status: 'booked' }).lean();
+  if (!bookings.length) return;
   const started = new Set((await GigOfferDay.find({ date }).distinct('partnerId')).map(String));
-  const fresh = due.filter((g) => !started.has(String(g.partnerId)));
-  if (!fresh.length) return;
-  const partners = await FoodDeliveryPartner.find({ _id: { $in: fresh.map((g) => g.partnerId) }, zone: { $in: offer.zoneIds } }).select('zone').lean();
-  const zoneOf = new Map(partners.map((p) => [String(p._id), p.zone]));
-  for (const g of fresh) {
-    const zoneId = zoneOf.get(String(g.partnerId));
-    if (!zoneId) continue;
+  const partners = await FoodDeliveryPartner.find({ _id: { $in: bookings.map((b) => b.partnerId).filter((id) => !started.has(String(id))) } })
+    .select(ZONE_FIELDS.join(' ')).lean();
+  for (const partner of partners) {
+    const match = matchOffer(offer, partner);
+    const g = match && groupByPartner(bookings.filter((b) => same(b.partnerId, partner._id) && inOffer(b, match)))[0];
+    if (!g || g.minutes < offer.requiredMinutes || g.slots[0].startAt > now || g.slots[0].startAt < offer.activeSince) continue;
     await GigOfferDay.updateOne(
       { partnerId: g.partnerId, date },
       {
         $setOnInsert: {
-          zoneId,
+          ...match.zones,
           amount: offer.amount,
           requiredMinutes: offer.requiredMinutes,
           graceMinutes: offer.graceMinutes,
@@ -111,11 +147,11 @@ const enroll = async (now) => {
 };
 
 /** Why this minute does not count ('' = it counts). */
-export const pauseReasonOf = (day, partner, zoneArea, now) => {
+export const pauseReasonOf = (day, partner, zoneAreas, now) => {
   if (!day.slots.some((s) => s.startAt <= now && now < s.endAt)) return 'no_slot';
   if (partner?.availabilityStatus !== 'online') return 'offline';
   if (!partner.lastLocationAt || now - new Date(partner.lastLocationAt) > FRESH_MS) return 'no_gps';
-  return isPointInPolygon(partner.lastLat, partner.lastLng, zoneArea) ? '' : 'outside_zone';
+  return zoneAreas.some((area) => isPointInPolygon(partner.lastLat, partner.lastLng, area)) ? '' : 'outside_zone';
 };
 
 const finish = async (id, set) => {
@@ -149,14 +185,14 @@ export const tickGigOffer = async (now = new Date()) => {
   if (!days.length) return;
   const [partners, zones] = await Promise.all([
     FoodDeliveryPartner.find({ _id: { $in: days.map((d) => d.partnerId) } }).select('availabilityStatus lastLat lastLng lastLocationAt').lean(),
-    FoodZone.find({ _id: { $in: days.map((d) => d.zoneId) } }).select('coordinates').lean(),
+    loadZones(),
   ]);
   const partnerOf = new Map(partners.map((p) => [String(p._id), p]));
-  const areaOf = new Map(zones.map((z) => [String(z._id), z.coordinates]));
+  const areaOf = new Map(Object.values(zones).flat().map((z) => [z.id, z.area]));
   const minute = Math.floor(now / MIN);
 
   for (const day of days) {
-    const pauseReason = pauseReasonOf(day, partnerOf.get(String(day.partnerId)), areaOf.get(String(day.zoneId)), now);
+    const pauseReason = pauseReasonOf(day, partnerOf.get(String(day.partnerId)), ZONE_FIELDS.map((f) => areaOf.get(String(day[f]))).filter(Boolean), now);
     let worked = day.workedMinutes;
     if (!pauseReason) {
       const counted = await GigOfferDay.findOneAndUpdate(
@@ -219,18 +255,26 @@ export const riderOffer = async (partnerId, now = new Date()) => {
   const date = istDate(now);
   const [offer, partner, days, bookings] = await Promise.all([
     loadSettings(),
-    FoodDeliveryPartner.findById(partnerId).select('zone').lean(),
+    FoodDeliveryPartner.findById(partnerId).select(ZONE_FIELDS.join(' ')).lean(),
     GigOfferDay.find({ partnerId }).sort({ date: -1 }).limit(15).lean(),
     GigBooking.find({ partnerId, status: 'booked', date: { $gte: date } }).lean(),
   ]);
-  const mine = offer.isActive && offer.zoneIds.some((id) => String(id) === String(partner?.zone));
+  const match = matchOffer(offer, partner);
   const today = days.find((d) => d.date === date);
   return {
     serverTime: now,
-    offer: mine ? { amount: offer.amount, requiredMinutes: offer.requiredMinutes, graceMinutes: offer.graceMinutes, maxRejects: offer.maxRejects ?? null } : null,
+    offer: match ? {
+      amount: offer.amount,
+      requiredMinutes: offer.requiredMinutes,
+      graceMinutes: offer.graceMinutes,
+      maxRejects: offer.maxRejects ?? null,
+      services: match.services,
+      // A new key after every save, so a changed offer is shown again.
+      popup: { key: String(new Date(offer.activeSince).getTime()), title: offer.popupTitle, message: offer.message, rules: offer.rules },
+    } : null,
     today: today ? progress(today, now) : null,
-    upcoming: mine
-      ? groupByPartner(bookings)
+    upcoming: match
+      ? groupByPartner(bookings.filter((b) => inOffer(b, match)))
         .filter((g) => g.slots[0].startAt > now)
         .map((g) => ({ date: g.date, bookedMinutes: g.minutes, qualifies: g.minutes >= offer.requiredMinutes, startsAt: g.slots[0].startAt }))
         .sort((a, b) => a.date.localeCompare(b.date))
@@ -247,16 +291,15 @@ export const listOfferDays = async ({ date, status } = {}) => {
     GigOfferDay.find(filter).sort({ date: -1, _id: -1 }).limit(500).lean(),
     GigOfferDay.aggregate([{ $match: byDate }, { $group: { _id: '$status', riders: { $sum: 1 }, amount: { $sum: '$amount' } } }]),
   ]);
-  const [partners, zones, work] = await Promise.all([
+  const [partners, zoneNames, work] = await Promise.all([
     FoodDeliveryPartner.find({ _id: { $in: rows.map((r) => r.partnerId) } }).select('name phone').lean(),
-    FoodZone.find({ _id: { $in: rows.map((r) => r.zoneId) } }).select('name zoneName').lean(),
+    loadZoneNames(),
     GigBooking.aggregate([
       { $match: { status: 'booked', partnerId: { $in: rows.map((r) => r.partnerId) }, date: { $in: [...new Set(rows.map((r) => r.date))] } } },
       { $group: { _id: { p: '$partnerId', d: '$date' }, orders: { $sum: '$ordersCount' }, slots: { $sum: 1 } } },
     ]),
   ]);
   const partnerOf = new Map(partners.map((p) => [String(p._id), p]));
-  const zoneOf = new Map(zones.map((z) => [String(z._id), z.name || z.zoneName]));
   const workOf = new Map(work.map((w) => [`${w._id.p}:${w._id.d}`, w]));
   return {
     counts: Object.fromEntries(counts.map((c) => [c._id, { riders: c.riders, amount: c.amount }])),
@@ -264,7 +307,7 @@ export const listOfferDays = async ({ date, status } = {}) => {
       id: String(r._id),
       name: partnerOf.get(String(r.partnerId))?.name || '',
       phone: partnerOf.get(String(r.partnerId))?.phone || '',
-      zone: zoneOf.get(String(r.zoneId)) || '',
+      zones: Object.entries(SERVICES).filter(([, { field }]) => r[field]).map(([service, { field }]) => ({ service, name: zoneNames.get(String(r[field])) || '' })),
       bookedMinutes: r.bookedMinutes,
       bookedSlots: workOf.get(`${r.partnerId}:${r.date}`)?.slots || 0,
       orders: workOf.get(`${r.partnerId}:${r.date}`)?.orders || 0,

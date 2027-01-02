@@ -32,6 +32,7 @@ import ActionSlider from '@/modules/DeliveryV2/components/ui/ActionSlider';
 import PocketV2 from '@/modules/DeliveryV2/pages/PocketV2';
 import HistoryV2 from '@/modules/DeliveryV2/pages/HistoryV2';
 import GigsV2 from '@/modules/DeliveryV2/pages/GigsV2';
+import GigOfferPopup from '@/modules/DeliveryV2/components/GigOfferPopup';
 
 // Icons
 import {
@@ -1748,6 +1749,9 @@ export default function DeliveryHomeV2({ tab = 'feed' }) {
 
         {/* OVERLAYS (Persistent if active) */}
       </div>
+
+      {/* Never over a running order or an incoming one */}
+      {!activeOrder && !incomingOrder && <GigOfferPopup />}
 
       {/* OVERLAYS — show new order request on every tab, and trip modals when active */}
       {(incomingOrder || activeOrder) && (

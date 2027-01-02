@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { deliveryAPI } from '@food/api';
+import GigOfferDetails, { hoursText } from './GigOfferDetails';
 
 const PAUSE = {
   offline: 'Timer stopped: you are offline',
@@ -7,7 +8,6 @@ const PAUSE = {
   outside_zone: 'Timer stopped: you are outside your zone',
   no_slot: 'Timer stopped: no booked slot right now',
 };
-const hoursText = (minutes) => `${+(minutes / 60).toFixed(1)} hours`;
 const clock = (seconds) => [seconds / 3600, (seconds / 60) % 60, seconds % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
 
 const headline = (today) => {
@@ -72,6 +72,12 @@ export default function GigOfferCard() {
               ? `${upcoming[0].date}: ${hoursText(upcoming[0].bookedMinutes)} booked, ${hoursText(offer.requiredMinutes - upcoming[0].bookedMinutes)} more needed`
               : 'Book slots for tomorrow or later to join.'}
         </div>
+      )}
+      {offer && (
+        <details className="mt-3 border-t border-slate-200 pt-3">
+          <summary className="cursor-pointer text-sm font-bold text-slate-900">Offer details and rules</summary>
+          <div className="mt-3"><GigOfferDetails offer={offer} popup={offer.popup} /></div>
+        </details>
       )}
     </div>
   );
