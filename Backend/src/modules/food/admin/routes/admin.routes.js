@@ -291,6 +291,14 @@ router.get('/delivery/support-tickets/stats', adminController.getSupportTicketSt
 router.get('/delivery/support-tickets', adminController.getSupportTickets);
 router.patch('/delivery/support-tickets/:id', adminController.updateSupportTicket);
 router.get('/delivery/partners', adminController.getDeliveryPartners);
+router.get('/delivery/zone-status', async (req, res, next) => {
+  try {
+    const { getDriverZoneStatus } = await import('../services/driverZoneStatus.service.js');
+    return res.status(200).json({ success: true, message: 'Drivers by zone fetched', data: await getDriverZoneStatus() });
+  } catch (err) {
+    next(err);
+  }
+});
 router.get('/delivery/cities', adminController.getDriverCities);
 router.get('/delivery/:id', adminController.getDeliveryPartnerById);
 router.patch('/delivery/:id/city', adminController.setDriverCity);

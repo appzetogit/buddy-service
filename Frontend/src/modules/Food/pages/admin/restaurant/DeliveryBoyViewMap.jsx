@@ -5,6 +5,7 @@ import { adminAPI } from "@food/api"
 import { getGoogleMapsApiKey } from "@food/utils/googleMapsApiKey"
 import { Loader } from "@googlemaps/js-api-loader"
 import { subscribeAllDeliveryLocations } from "@food/realtimeTracking"
+import DriverZoneStatus from "./DriverZoneStatus"
 // import bikeLogo from "@food/assets/bikelogo.png"
 const bikeLogo = "/buddy-bike.png"
 const debugLog = (...args) => {}
@@ -335,6 +336,14 @@ export default function DeliveryBoyViewMap() {
     }
   }
 
+  const focusZone = (zoneId) => {
+    if (!mapInstanceRef.current || !window.google?.maps) return
+    const picked = zones.filter((z) => zoneId === "all" || String(z._id) === zoneId)
+    const bounds = new window.google.maps.LatLngBounds()
+    picked.flatMap((z) => z.coordinates || []).forEach((c) => bounds.extend({ lat: c.latitude ?? c.lat, lng: c.longitude ?? c.lng }))
+    if (!bounds.isEmpty()) mapInstanceRef.current.fitBounds(bounds, 50)
+  }
+
   // Function to get rotated bike icon (similar to delivery app)
   const getRotatedBikeIcon = (heading = 0) => {
     // Round heading to nearest 5 degrees for caching
@@ -551,7 +560,7 @@ export default function DeliveryBoyViewMap() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-slate-900">Delivery Boy View</h1>
-              <p className="text-sm text-slate-600">View zones and online delivery boys on map</p>
+              <p className="text-sm text-slate-600">Drivers of each zone, who is online, and where they are</p>
             </div>
           </div>
         </div>
@@ -571,6 +580,7 @@ export default function DeliveryBoyViewMap() {
           </div>
         </div>
 
+        <DriverZoneStatus onZoneSelect={focusZone}>
         {/* Map Container */}
         <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
           <div className="relative" style={{ height: "calc(100vh - 250px)", minHeight: "600px" }}>
@@ -625,18 +635,19 @@ export default function DeliveryBoyViewMap() {
                 )}
                 {deliveryBoys.length > 0 && (
                   <p>
-                    Click on any <span className="font-semibold text-green-600">green bike icon</span> to view delivery boy details. Online delivery boys: <strong>{deliveryBoys.length}</strong>
+                    Click on any <span className="font-semibold text-green-600">green bike icon</span> to view delivery boy details. Sharing live location now: <strong>{deliveryBoys.length}</strong>
                   </p>
                 )}
                 {deliveryBoys.length === 0 && (
                   <p className="text-amber-600">
-                    No online delivery boys found. Delivery boys will appear when they go online.
+                    No driver is sharing a live location right now. Bikes appear here when they do.
                   </p>
                 )}
               </div>
             </div>
           )}
         </div>
+        </DriverZoneStatus>
       </div>
     </div>
   )

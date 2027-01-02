@@ -367,6 +367,8 @@ export const adminAPI = {
       params,
       contextModule: "admin",
     }),
+  getDriverZoneStatus: () =>
+    apiClient.get("/food/admin/delivery/zone-status", { contextModule: "admin" }),
   getDeliverymanReviews: (params = {}) =>
     apiClient.get("/food/admin/delivery/reviews", {
       params,
