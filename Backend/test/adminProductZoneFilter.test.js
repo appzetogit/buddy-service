@@ -9,10 +9,11 @@ import { getAdminProducts } from '../src/modules/quick-commerce/controllers/admi
 const uri = process.env.TEST_MONGODB_URI;
 const opts = { skip: uri ? false : 'set TEST_MONGODB_URI to run' };
 const id = () => new mongoose.Types.ObjectId();
-const names = (query) => new Promise((resolve, reject) => {
-  const res = { status() { return this; }, json: (b) => resolve(b.result.items.map((p) => p.name).sort()) };
+const list = (query) => new Promise((resolve, reject) => {
+  const res = { status() { return this; }, json: (b) => resolve(b.result) };
   getAdminProducts({ query }, res).catch(reject);
 });
+const names = async (query) => (await list(query)).items.map((p) => p.name).sort();
 
 before(async () => { if (uri) { await mongoose.connect(uri); await mongoose.connection.dropDatabase(); } });
 after(async () => { if (uri) await mongoose.disconnect(); });
@@ -29,4 +30,20 @@ test('admin products: zone filter goes by the seller zone and combines with the 
   assert.deepEqual(await names({ zoneId: String(north), sellerId: String(b) }), ['rice b', 'soap b']);
   assert.deepEqual(await names({ zoneId: String(south), sellerId: String(b) }), [], 'a seller of another zone shows nothing');
   assert.deepEqual(await names({ zoneId: String(empty) }), [], 'a zone without sellers must not show everything');
+});
+
+test('admin products: the counts cover the whole filtered list, not only the open page', opts, async () => {
+  await SellerProduct.collection.deleteMany({});
+  const [seller, other, cat] = [id(), id(), id()];
+  const row = (name, o, sellerId = seller) => ({ sellerId, name, slug: name, status: 'active', isActive: true, categoryId: cat, stock: 50, ...o });
+  await SellerProduct.collection.insertMany([
+    row('full', {}), row('low', { stock: 10 }), row('none', { stock: 0 }), row('no stock field', { stock: undefined }),
+    row('variants low', { stock: 99, variants: [{ name: 's', stock: 2 }, { name: 'm', stock: 3 }] }), row('variants none', { stock: 99, variants: [{ name: 's', stock: 0 }] }),
+    row('draft', { status: 'inactive', isActive: false }), row('other seller', { stock: 1 }, other),
+  ]);
+  const page = await list({ limit: 1 });
+  assert.equal(page.items.length, 1);
+  assert.deepEqual(page.stats, { active: 7, lowStock: 3, outOfStock: 3 });
+  assert.deepEqual((await list({ limit: 1, sellerId: String(seller), category: String(cat) })).stats, { active: 6, lowStock: 2, outOfStock: 3 });
+  assert.deepEqual((await list({ category: String(id()) })).stats, { active: 0, lowStock: 0, outOfStock: 0 });
 });

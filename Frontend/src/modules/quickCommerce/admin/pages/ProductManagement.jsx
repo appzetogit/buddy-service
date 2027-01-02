@@ -163,6 +163,7 @@ const ProductManagement = () => {
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(PAGINATION_CONFIG.defaultPageSize);
     const [total, setTotal] = useState(0);
+    const [counts, setCounts] = useState({}); // of the whole filtered list, not only the open page
     const [isLoading, setIsLoading] = useState(true);
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -336,6 +337,7 @@ const ProductManagement = () => {
                 const sellerProducts = list.filter((p) => p.sellerId || p.seller?.shopName || p.storeName || p.restaurantName);
                 setProducts(sellerProducts);
                 setTotal(typeof payload.total === 'number' ? payload.total : sellerProducts.length);
+                setCounts(payload.stats || {});
                 setPage(typeof payload.page === 'number' ? payload.page : requestedPage);
             }
         } catch (error) {
@@ -630,15 +632,12 @@ const ProductManagement = () => {
         return Number(product.stock) || 0;
     };
 
-    const stats = useMemo(() => ({
-        total: total,
-        lowStock: productsList.filter(p => {
-            const stock = getProductTotalStock(p);
-            return stock > 0 && stock <= 10;
-        }).length,
-        outOfStock: productsList.filter(p => getProductTotalStock(p) === 0).length,
-        active: productsList.filter(p => p.status === 'active').length
-    }), [productsList, total]);
+    const stats = {
+        total,
+        active: counts.active ?? 0,
+        lowStock: counts.lowStock ?? 0,
+        outOfStock: counts.outOfStock ?? 0,
+    };
 
     const StatusBadge = ({ status, stock }) => {
         if (stock === 0) return <Badge variant="error" className="text-[10px] px-1.5 py-0">Out of Stock</Badge>;

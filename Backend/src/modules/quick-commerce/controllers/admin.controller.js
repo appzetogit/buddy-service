@@ -2107,8 +2107,10 @@ export const getAdminProducts = async (req, res) => {
     query.$and = [{ sellerId: { $in: await Seller.distinct('_id', { 'shopInfo.zoneId': zoneId }) } }];
   }
 
-  const categoryFilter = categoryId || category;
-  if (categoryFilter && mongoose.isValidObjectId(categoryFilter)) {
+  const categoryFilter = mongoose.isValidObjectId(categoryId || category)
+    ? new mongoose.Types.ObjectId(String(categoryId || category)) // a real id: the aggregate below does not cast
+    : null;
+  if (categoryFilter) {
     query.$or = [
       { categoryId: categoryFilter },
       { subcategoryId: categoryFilter },
@@ -2148,7 +2150,13 @@ export const getAdminProducts = async (req, res) => {
   const currentPage = Math.max(1, parseInt(page, 10) || 1);
   const perPage = Math.max(1, Math.min(parseInt(limit, 10) || 50, 100));
 
-  const [products, total] = await Promise.all([
+  // Stock of a product with variants is the sum of its variants. 1-10 left = low.
+  const stockLeft = {
+    $cond: [{ $gt: [{ $size: { $ifNull: ['$variants', []] } }, 0] }, { $sum: '$variants.stock' }, { $ifNull: ['$stock', 0] }],
+  };
+  const countIf = (cond) => ({ $sum: { $cond: [cond, 1, 0] } });
+
+  const [products, total, [stats]] = await Promise.all([
     QuickProduct.find(query)
       .select('-__v -specifications -seo')
       .populate('headerId categoryId subcategoryId', 'name slug businessType type')
@@ -2157,6 +2165,18 @@ export const getAdminProducts = async (req, res) => {
       .limit(perPage)
       .lean(),
     QuickProduct.countDocuments(query),
+    QuickProduct.aggregate([
+      { $match: query },
+      { $project: { status: 1, left: stockLeft } },
+      {
+        $group: {
+          _id: null,
+          active: countIf({ $eq: ['$status', 'active'] }),
+          lowStock: countIf({ $and: [{ $gt: ['$left', 0] }, { $lte: ['$left', 10] }] }),
+          outOfStock: countIf({ $lte: ['$left', 0] }),
+        },
+      },
+    ]),
   ]);
   const sellerMap = await buildProductSellerMap(products);
 
@@ -2164,6 +2184,7 @@ export const getAdminProducts = async (req, res) => {
     success: true,
     result: {
       items: products.map((product) => toProduct(withProductSeller(product, sellerMap))),
+      stats: { active: stats?.active || 0, lowStock: stats?.lowStock || 0, outOfStock: stats?.outOfStock || 0 },
       page: currentPage,
       limit: perPage,
       total,
