@@ -1,3 +1,4 @@
+import { refuseIfComingSoon } from '../../../common/serviceLaunch/serviceLaunch.service.js';
 import { Router } from 'express';
 import { asyncHandler } from '../../../../utils/asyncHandler.js';
 import { authenticate } from '../../middlewares/authMiddleware.js';
@@ -37,7 +38,9 @@ import {
 
 export const rideRouter = Router();
 
-rideRouter.post('/', authenticate(['user']), rideCreationRateLimit, asyncHandler(createRide));
+// A parcel can also be booked through this route.
+const serviceOf = (req) => (String(req.body?.serviceType || '').toLowerCase() === 'parcel' ? 'parcel' : 'taxi');
+rideRouter.post('/', authenticate(['user']), refuseIfComingSoon(serviceOf), rideCreationRateLimit, asyncHandler(createRide));
 rideRouter.post('/outstation-quote', authenticate(['user']), availableDriversRateLimit, asyncHandler(getOutstationQuote));
 // COD booking, step 2: verify the advance payment and book the ride.
 rideRouter.post('/cod-advance/verify', authenticate(['user']), asyncHandler(verifyCodAdvance));

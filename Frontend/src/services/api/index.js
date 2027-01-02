@@ -684,6 +684,8 @@ export const adminAPI = {
   },
   /** Customer-app "Launching soon" switch */
   getLaunchingSoon: () => apiClient.get("/food/admin/launching-soon", { contextModule: "admin" }),
+  getServiceLaunch: () => apiClient.get("/food/admin/service-launch", { contextModule: "admin" }),
+  saveServiceLaunch: (service, body) => apiClient.put(`/food/admin/service-launch/${service}`, body, { contextModule: "admin" }),
   saveLaunchingSoon: (body) => apiClient.put("/food/admin/launching-soon", body, { contextModule: "admin" }),
   allowLaunchingSoonRequest: (id, allowed) => apiClient.patch(`/food/admin/launching-soon/requests/${id}`, { allowed }, { contextModule: "admin" }),
   getLaunchingSoonRequests: (params) => apiClient.get("/food/admin/launching-soon/requests", { params, contextModule: "admin" }),

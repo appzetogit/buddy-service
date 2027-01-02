@@ -87,6 +87,7 @@ const Memberships = lazy(() => import("@food/pages/admin/Memberships"));
 const RiderCashLimit = lazy(() => import("@food/pages/admin/RiderCashLimit"));
 const CashDeposits = lazy(() => import("@food/pages/admin/CashDeposits"));
 const DeletedAccounts = lazy(() => import("@food/pages/admin/DeletedAccounts"));
+const ServiceLaunchSettings = lazy(() => import("@food/pages/admin/ServiceLaunchSettings"));
 const LaunchingSoonSettings = lazy(() => import("@food/pages/admin/LaunchingSoonSettings"));
 const CrashReports = lazy(() => import("@food/pages/admin/CrashReports"));
 const ItemRatings = lazy(() => import("@food/pages/admin/ItemRatings"));
@@ -285,6 +286,7 @@ export default function AdminRouter() {
             <Route path="rider-cash-limit" element={<RiderCashLimit />} />
             <Route path="cash-deposits" element={<CashDeposits />} />
             <Route path="deleted-accounts" element={<DeletedAccounts />} />
+            <Route path="service-coming-soon" element={<ServiceLaunchSettings />} />
             <Route path="launching-soon" element={<LaunchingSoonSettings />} />
             <Route path="crash-reports" element={<CrashReports />} />
             <Route path="item-ratings" element={<ItemRatings />} />

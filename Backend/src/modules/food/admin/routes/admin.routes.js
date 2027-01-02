@@ -17,6 +17,7 @@ import { getAdminPageController, upsertAdminPageController } from '../controller
 import { upload } from '../../../../middleware/upload.js';
 import { bulkUpload } from '../../../../middleware/bulkUpload.js';
 import { bulkJobStatus } from '../../../common/bulkJob/bulkJob.js';
+import { serviceLaunchAdminGet, serviceLaunchAdminSave } from '../../../common/serviceLaunch/serviceLaunch.service.js';
 import { launchingSoonAdminGet, launchingSoonAdminSave, launchingSoonRequestsAdmin, launchingSoonRequestAllow } from '../../../common/launchingSoon/launchingSoon.service.js';
 import { crashReportAdminList, crashReportAdminGet } from '../../../common/crashReport/crashReport.service.js';
 import {
@@ -183,6 +184,9 @@ router.get('/launching-soon', launchingSoonAdminGet);
 router.put('/launching-soon', launchingSoonAdminSave);
 router.get('/launching-soon/requests', launchingSoonRequestsAdmin);
 router.patch('/launching-soon/requests/:id', launchingSoonRequestAllow);
+// One customer service (tab) on "coming soon" while the others work
+router.get('/service-launch', serviceLaunchAdminGet);
+router.put('/service-launch/:service', serviceLaunchAdminSave);
 // Mobile app crash monitoring (reports auto-delete after 30 days)
 router.get('/crash-reports', crashReportAdminList);
 router.get('/crash-reports/:id', crashReportAdminGet);

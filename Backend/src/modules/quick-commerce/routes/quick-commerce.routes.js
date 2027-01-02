@@ -139,6 +139,7 @@ import {
   getFeeSettings,
   getPublicBillingSettings,
 } from "../controllers/billing.controller.js";
+import { refuseIfComingSoon } from "../../common/serviceLaunch/serviceLaunch.service.js";
 import * as notificationBroadcastController from "../../food/admin/controllers/notificationBroadcast.controller.js";
 import {
   geocodeAddress,
@@ -241,7 +242,7 @@ router.delete("/cart/clear", optionalAuth, clearCart);
 router.get("/delivery-options", qcCache(60, "delivery_opts"), getPublicQuickDeliveryOptionsController);
 router.get("/peak-hour-rules/active", getActivePeakHourSurchargeController);
 router.get("/rider-availability", optionalAuth, getRiderAvailability);
-router.post("/orders", optionalAuth, orderDedupe(5), placeOrder);
+router.post("/orders", optionalAuth, refuseIfComingSoon("quick_commerce"), orderDedupe(5), placeOrder);
 router.post("/checkout/verify-payment", optionalAuth, verifyQuickCheckout);
 router.post("/checkout/cancel", optionalAuth, cancelQuickCheckout);
 router.get("/orders", optionalAuth, getMyOrders);

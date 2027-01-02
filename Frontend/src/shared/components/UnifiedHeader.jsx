@@ -14,6 +14,7 @@ import {
 import { Badge } from "@food/components/ui/badge";
 import { Avatar, AvatarFallback } from "@food/components/ui/avatar";
 import useNotificationInbox from "@food/hooks/useNotificationInbox";
+import { useServiceLaunch } from "../utils/serviceLaunch";
 
 const ICON_MAP = {
   CheckCircle2,
@@ -112,10 +113,12 @@ export default function UnifiedHeader({
 
   const unreadCount = notifications.filter(n => !n.read).length + broadcastUnreadCount;
 
+  const launch = useServiceLaunch();
+  const soon = (key) => (launch[key]?.comingSoon ? "Soon" : undefined);
   const services = [
-    { id: "food", label: "Food", icon: "/super-app/food.png", isImage: true, color: "bg-[#F0F9F9]", activeBg: "bg-[#E0F2F1]", path: "/food/user" },
-    { id: "quick", label: "Marketplace", icon: "/super-app/grocery.png", isImage: true, color: "bg-[#FFF7E6]", activeBg: "bg-[#FFE8C2]", path: "/quick" },
-    { id: "taxi", label: "Taxi", icon: "/super-app/taxi.png", isImage: true, color: "bg-[#EEF4FF]", activeBg: "bg-[#DCE8FF]", path: "/taxi/user" },
+    { id: "food", label: "Food", icon: "/super-app/food.png", isImage: true, color: "bg-[#F0F9F9]", activeBg: "bg-[#E0F2F1]", path: "/food/user", badge: soon("food") },
+    { id: "quick", label: "Marketplace", icon: "/super-app/grocery.png", isImage: true, color: "bg-[#FFF7E6]", activeBg: "bg-[#FFE8C2]", path: "/quick", badge: soon("quick_commerce") },
+    { id: "taxi", label: "Taxi", icon: "/super-app/taxi.png", isImage: true, color: "bg-[#EEF4FF]", activeBg: "bg-[#DCE8FF]", path: "/taxi/user", badge: soon("taxi") },
   ];
 
   return (

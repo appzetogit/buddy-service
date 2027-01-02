@@ -19,11 +19,13 @@ import {
     riderAvailabilityController,
 } from '../controllers/order.controller.js';
 
+import { refuseIfComingSoon } from '../../../common/serviceLaunch/serviceLaunch.service.js';
+
 const router = express.Router();
 
 router.post('/validate-restaurant-chain', validateRestaurantChainController);
 router.post('/calculate', calculateOrderController);
-router.post('/', orderDedupe(5), createOrderController);
+router.post('/', refuseIfComingSoon('food'), orderDedupe(5), createOrderController);
 router.post('/verify-payment', verifyPaymentController);
 router.post('/checkout/:checkoutId/cancel', cancelCheckoutController);
 router.get('/', listOrdersUserController);

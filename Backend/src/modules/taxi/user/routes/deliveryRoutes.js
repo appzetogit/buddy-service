@@ -1,3 +1,4 @@
+import { refuseIfComingSoon } from '../../../common/serviceLaunch/serviceLaunch.service.js';
 import { Router } from 'express';
 import { asyncHandler } from '../../../../utils/asyncHandler.js';
 import { authenticate } from '../../middlewares/authMiddleware.js';
@@ -16,7 +17,7 @@ export const deliveryRouter = Router();
 // wildcard below, or Express would try to look up a delivery literally
 // named "quote"/"active".
 deliveryRouter.post('/quote', authenticate(['user']), asyncHandler(getDeliveryQuote));
-deliveryRouter.post('/', authenticate(['user']), asyncHandler(createDelivery));
+deliveryRouter.post('/', authenticate(['user']), refuseIfComingSoon('parcel'), asyncHandler(createDelivery));
 // COD parcel booking, step 2 (same handler as rides).
 deliveryRouter.post('/cod-advance/verify', authenticate(['user']), asyncHandler(verifyCodAdvance));
 deliveryRouter.get('/', authenticate(['user']), asyncHandler(listMyDeliveries));
