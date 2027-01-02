@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { BellRing, Loader2, Search, Send, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BellRing, Loader2, Search, Send, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
 import { adminAPI } from "@food/api";
 
 const TARGET_OPTIONS = [
@@ -7,28 +8,24 @@ const TARGET_OPTIONS = [
   { value: "USER", label: "Users" },
   { value: "RESTAURANT", label: "Restaurants" },
   { value: "DELIVERY", label: "Delivery Partners" },
+  { value: "SELLER", label: "Sellers" },
   { value: "CUSTOM", label: "Particular Persons" },
 ];
 
-const getRows = (response) => {
-  const payload = response?.data?.data;
-  return (
-    payload?.items ||
-    payload?.restaurants ||
-    payload?.partners ||
-    payload?.customers ||
-    payload?.users ||
-    payload?.data ||
-    payload?.rows ||
-    response?.data?.items ||
-    []
-  );
+const PERSON_LABEL = {
+  USER: "User",
+  DELIVERY_PARTNER: "Delivery Partner",
+  RESTAURANT: "Restaurant",
+  SELLER: "Seller",
 };
 
-const normalizeRecipients = (response, ownerType, mapper) =>
-  getRows(response)
-    .map((item) => mapper(item, ownerType))
-    .filter((item) => item.ownerId);
+const errorOf = (error, fallback) => error?.response?.data?.message || fallback;
+
+const targetText = (item) => {
+  const names = (item?.targets || []).map((t) => `${t.label || "No name"} (${PERSON_LABEL[t.ownerType] || t.ownerType})`);
+  if (item?.targetType !== "CUSTOM" || !names.length) return item?.targetLabel || item?.targetType;
+  return names.slice(0, 3).join(", ") + (names.length > 3 ? ` +${names.length - 3} more` : "");
+};
 
 const toDateLabel = (value) => {
   const date = value ? new Date(value) : null;
@@ -43,18 +40,23 @@ const toDateLabel = (value) => {
   });
 };
 
-export default function NotificationBroadcast() {
+export default function NotificationBroadcast({
+  targetOptions = TARGET_OPTIONS,
+  personTypes = ["USER", "DELIVERY_PARTNER", "RESTAURANT", "SELLER"],
+}) {
+  const allTarget = targetOptions[0].value;
   const [form, setForm] = useState({
     title: "",
     message: "",
-    targetType: "ALL",
+    targetType: allTarget,
   });
   const [history, setHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [recipientLoading, setRecipientLoading] = useState(false);
   const [search, setSearch] = useState("");
-  const [allRecipients, setAllRecipients] = useState([]);
+  const [personType, setPersonType] = useState(personTypes[0]);
+  const [recipients, setRecipients] = useState([]);
   const [selectedRecipients, setSelectedRecipients] = useState([]);
 
   const loadHistory = async () => {
@@ -62,48 +64,11 @@ export default function NotificationBroadcast() {
       setHistoryLoading(true);
       const response = await adminAPI.getBroadcastNotifications({ page: 1, limit: 50 });
       setHistory(response?.data?.data?.items || []);
-    } catch {
+    } catch (error) {
       setHistory([]);
+      toast.error(errorOf(error, "Could not load the history"));
     } finally {
       setHistoryLoading(false);
-    }
-  };
-
-  const loadRecipients = async () => {
-    try {
-      setRecipientLoading(true);
-      const [customersRes, restaurantsRes, deliveryRes] = await Promise.all([
-        adminAPI.getCustomers({ page: 1, limit: 500 }),
-        adminAPI.getRestaurants({ page: 1, limit: 500 }),
-        adminAPI.getDeliveryPartners({ page: 1, limit: 500 }),
-      ]);
-
-      const customers = normalizeRecipients(customersRes, "USER", (item, ownerType) => ({
-        ownerType,
-        ownerId: String(item?._id || item?.id || ""),
-        label: String(item?.name || item?.phone || "User").trim(),
-        subLabel: [item?.phone, item?.email].filter(Boolean).join(" • "),
-      }));
-
-      const restaurants = normalizeRecipients(restaurantsRes, "RESTAURANT", (item, ownerType) => ({
-        ownerType,
-        ownerId: String(item?._id || item?.id || ""),
-        label: String(item?.restaurantName || item?.ownerName || "Restaurant").trim(),
-        subLabel: [item?.ownerPhone, item?.ownerEmail].filter(Boolean).join(" • "),
-      }));
-
-      const deliveryPartners = normalizeRecipients(deliveryRes, "DELIVERY_PARTNER", (item, ownerType) => ({
-        ownerType,
-        ownerId: String(item?._id || item?.id || ""),
-        label: String(item?.name || item?.phone || "Delivery Partner").trim(),
-        subLabel: [item?.phone, item?.email].filter(Boolean).join(" • "),
-      }));
-
-      setAllRecipients([...customers, ...restaurants, ...deliveryPartners]);
-    } catch {
-      setAllRecipients([]);
-    } finally {
-      setRecipientLoading(false);
     }
   };
 
@@ -111,11 +76,28 @@ export default function NotificationBroadcast() {
     loadHistory();
   }, []);
 
+  // The server searches, so everyone can be found, not only the first page of each list.
   useEffect(() => {
-    if (form.targetType !== "CUSTOM") return;
-    if (allRecipients.length > 0) return;
-    loadRecipients();
-  }, [allRecipients.length, form.targetType]);
+    if (form.targetType !== "CUSTOM") return undefined;
+    let alive = true;
+    setRecipientLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await adminAPI.searchBroadcastRecipients({ ownerType: personType, search: search.trim() });
+        if (alive) setRecipients(res?.data?.data?.items || []);
+      } catch (error) {
+        if (!alive) return;
+        setRecipients([]);
+        toast.error(errorOf(error, "Could not load the list"));
+      } finally {
+        if (alive) setRecipientLoading(false);
+      }
+    }, 300);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [form.targetType, personType, search]);
 
   useEffect(() => {
     if (form.targetType !== "CUSTOM") {
@@ -124,21 +106,7 @@ export default function NotificationBroadcast() {
     }
   }, [form.targetType]);
 
-  const filteredRecipients = useMemo(() => {
-    const keyword = String(search || "").trim().toLowerCase();
-    if (!keyword) return allRecipients;
-    return allRecipients.filter((item) =>
-      [item.label, item.subLabel, item.ownerType]
-        .join(" ")
-        .toLowerCase()
-        .includes(keyword)
-    );
-  }, [allRecipients, search]);
-
-  const selectedKeys = useMemo(
-    () => new Set(selectedRecipients.map((item) => `${item.ownerType}:${item.ownerId}`)),
-    [selectedRecipients]
-  );
+  const selectedKeys = new Set(selectedRecipients.map((item) => `${item.ownerType}:${item.ownerId}`));
 
   const toggleRecipient = (recipient) => {
     const key = `${recipient.ownerType}:${recipient.ownerId}`;
@@ -151,34 +119,32 @@ export default function NotificationBroadcast() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!form.title.trim() || !form.message.trim()) return;
-    if (form.targetType === "CUSTOM" && selectedRecipients.length === 0) return;
+    if (!form.title.trim() || !form.message.trim()) {
+      toast.error("Write a title and a message first");
+      return;
+    }
+    if (form.targetType === "CUSTOM" && selectedRecipients.length === 0) {
+      toast.error("Select at least one person");
+      return;
+    }
 
     try {
       setSubmitting(true);
-      await adminAPI.createBroadcastNotification({
+      const res = await adminAPI.createBroadcastNotification({
         title: form.title.trim(),
         message: form.message.trim(),
         targetType: form.targetType,
-        targetIds:
-          form.targetType === "CUSTOM"
-            ? selectedRecipients.map((item) => item.ownerId)
-            : [],
-        targets:
-          form.targetType === "CUSTOM"
-            ? selectedRecipients.map((item) => ({
-                ownerType: item.ownerType,
-                ownerId: item.ownerId,
-                label: item.label,
-                subLabel: item.subLabel,
-              }))
-            : [],
+        targets: selectedRecipients.map(({ ownerType, ownerId }) => ({ ownerType, ownerId })),
       });
-      setForm({ title: "", message: "", targetType: "ALL" });
+      const sent = res?.data?.data?.broadcast?.targetCount || 0;
+      toast.success(`Notification sent to ${sent} ${sent === 1 ? "person" : "people"}`);
+      setForm({ title: "", message: "", targetType: allTarget });
       setSelectedRecipients([]);
       setSearch("");
       window.dispatchEvent(new Event("adminBroadcastUpdated"));
       await loadHistory();
+    } catch (error) {
+      toast.error(errorOf(error, "Notification could not be sent"));
     } finally {
       setSubmitting(false);
     }
@@ -190,7 +156,10 @@ export default function NotificationBroadcast() {
       await adminAPI.deleteBroadcastNotification(id);
       window.dispatchEvent(new Event("adminBroadcastUpdated"));
       await loadHistory();
-    } catch {}
+      toast.success("Notification deleted");
+    } catch (error) {
+      toast.error(errorOf(error, "Could not delete the notification"));
+    }
   };
 
   return (
@@ -203,7 +172,7 @@ export default function NotificationBroadcast() {
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Broadcast Notification</h1>
             <p className="text-sm text-slate-500 mt-1">
-              Send one notification to all, role-based, or selected recipients without touching other admin flows.
+              Send one notification to all, role-based, or selected recipients. It is deleted for everyone after 48 hours.
             </p>
           </div>
         </div>
@@ -227,7 +196,7 @@ export default function NotificationBroadcast() {
                 onChange={(event) => setForm((prev) => ({ ...prev, targetType: event.target.value }))}
                 className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
-                {TARGET_OPTIONS.map((option) => (
+                {targetOptions.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -249,12 +218,26 @@ export default function NotificationBroadcast() {
 
           {form.targetType === "CUSTOM" && (
             <div className="rounded-3xl border border-slate-200 bg-slate-50/80 p-4 space-y-4">
+              <div className="flex flex-wrap gap-2">
+                {personTypes.map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    aria-pressed={personType === type}
+                    onClick={() => setPersonType(type)}
+                    className={`rounded-lg border px-4 py-2 text-sm font-semibold ${personType === type ? "border-green-700 bg-green-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
+                  >
+                    {PERSON_LABEL[type]}s
+                  </button>
+                ))}
+              </div>
+
               <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
                 <Search className="w-4 h-4 text-slate-400" />
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search users, restaurants, or delivery partners"
+                  placeholder={`Search ${PERSON_LABEL[personType].toLowerCase()} by name, phone or email`}
                   className="w-full text-sm bg-transparent outline-none"
                 />
               </div>
@@ -262,6 +245,21 @@ export default function NotificationBroadcast() {
               <div className="text-xs font-medium text-slate-500">
                 Selected recipients: {selectedRecipients.length}
               </div>
+              {selectedRecipients.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {selectedRecipients.map((item) => (
+                    <button
+                      key={`${item.ownerType}:${item.ownerId}`}
+                      type="button"
+                      onClick={() => toggleRecipient(item)}
+                      aria-label={`Remove ${item.label}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+                    >
+                      {item.label} ({PERSON_LABEL[item.ownerType]}) <X className="h-3.5 w-3.5" />
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <div className="max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
                 {recipientLoading ? (
@@ -269,10 +267,10 @@ export default function NotificationBroadcast() {
                     <Loader2 className="w-4 h-4 animate-spin" />
                     Loading recipients...
                   </div>
-                ) : filteredRecipients.length === 0 ? (
+                ) : recipients.length === 0 ? (
                   <div className="p-6 text-sm text-slate-500">No recipients found.</div>
                 ) : (
-                  filteredRecipients.map((recipient) => {
+                  recipients.map((recipient) => {
                     const key = `${recipient.ownerType}:${recipient.ownerId}`;
                     const checked = selectedKeys.has(key);
                     return (
@@ -291,13 +289,16 @@ export default function NotificationBroadcast() {
                             {recipient.label}
                           </div>
                           <div className="text-xs text-slate-500">
-                            {recipient.ownerType.replaceAll("_", " ")}
+                            {PERSON_LABEL[recipient.ownerType]}
                             {recipient.subLabel ? ` • ${recipient.subLabel}` : ""}
                           </div>
                         </div>
                       </label>
                     );
                   })
+                )}
+                {!recipientLoading && recipients.length === 50 && (
+                  <div className="p-3 text-xs text-slate-600">Showing the first 50. Search to find others.</div>
                 )}
               </div>
             </div>
@@ -320,7 +321,7 @@ export default function NotificationBroadcast() {
         <div className="flex items-center justify-between gap-4 mb-4">
           <div>
             <h2 className="text-xl font-bold text-slate-900">History</h2>
-            <p className="text-sm text-slate-500">Latest sent broadcasts and their targets.</p>
+            <p className="text-sm text-slate-500">Broadcasts of the last 48 hours. Older ones are deleted automatically.</p>
           </div>
         </div>
 
@@ -349,7 +350,7 @@ export default function NotificationBroadcast() {
                   <tr key={item?._id} className="border-b border-slate-100 align-top">
                     <td className="py-4 pr-4 font-semibold text-slate-900">{item?.title || "Notification"}</td>
                     <td className="py-4 pr-4 text-slate-600 max-w-sm">{item?.message || "-"}</td>
-                    <td className="py-4 pr-4 text-slate-700">{item?.targetLabel || item?.targetType}</td>
+                    <td className="py-4 pr-4 text-slate-700">{targetText(item)}</td>
                     <td className="py-4 pr-4 text-slate-700">{item?.targetCount || item?.targets?.length || 0}</td>
                     <td className="py-4 pr-4 text-slate-500 whitespace-nowrap">{toDateLabel(item?.createdAt)}</td>
                     <td className="py-4 text-right">

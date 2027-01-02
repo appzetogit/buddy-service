@@ -499,6 +499,11 @@ export const adminAPI = {
       params,
       contextModule: "admin",
     }),
+  searchBroadcastRecipients: (params = {}) =>
+    apiClient.get("/food/admin/notifications/broadcast/recipients", {
+      params,
+      contextModule: "admin",
+    }),
   deleteBroadcastNotification: (id) =>
     apiClient.delete(`/food/admin/notifications/broadcast/${String(id)}`, {
       contextModule: "admin",

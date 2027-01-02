@@ -3,24 +3,32 @@ import { ValidationError, NotFoundError } from '../../../../core/auth/errors.js'
 import { FoodUser } from '../../../../core/users/user.model.js';
 import { FoodRestaurant } from '../../restaurant/models/restaurant.model.js';
 import { FoodDeliveryPartner } from '../../delivery/models/deliveryPartner.model.js';
+import { Seller } from '../../../quick-commerce/seller/models/seller.model.js';
+import { SellerNotification } from '../../../quick-commerce/seller/models/sellerNotification.model.js';
+import { INBOX_TTL_SECONDS } from '../../../../core/notifications/utils/notificationTtl.js';
 import { BroadcastNotification } from '../../../../core/notifications/models/notificationBroadcast.model.js';
 import { FoodNotification } from '../../../../core/notifications/models/notification.model.js';
 import { createInboxNotifications } from '../../../../core/notifications/notification.service.js';
 import { notifyOwnersSafely } from '../../../../core/notifications/firebase.service.js';
 import { getIO, rooms } from '../../../../config/socket.js';
 
-const TARGET_TYPE_MAP = {
-    ALL: 'ALL',
-    USER: 'USER',
-    RESTAURANT: 'RESTAURANT',
-    DELIVERY: 'DELIVERY',
-    CUSTOM: 'CUSTOM'
+/** Who each target type reaches. ALL_QC is "All" on the Marketplace page. */
+const OWNER_TYPES_OF = {
+    ALL: ['USER', 'RESTAURANT', 'DELIVERY_PARTNER', 'SELLER'],
+    ALL_QC: ['USER', 'DELIVERY_PARTNER', 'SELLER'],
+    USER: ['USER'],
+    RESTAURANT: ['RESTAURANT'],
+    DELIVERY: ['DELIVERY_PARTNER'],
+    SELLER: ['SELLER']
 };
 
-const OWNER_LABEL_MAP = {
+const TARGET_LABEL_MAP = {
+    ALL: 'All',
+    ALL_QC: 'All (Marketplace)',
     USER: 'Users',
     RESTAURANT: 'Restaurants',
-    DELIVERY_PARTNER: 'Delivery Partners'
+    DELIVERY: 'Delivery Partners',
+    SELLER: 'Sellers'
 };
 
 const toObjectId = (value, fieldName) => {
@@ -40,17 +48,10 @@ const normalizeText = (value, fieldName, required = true) => {
 
 const normalizeTargetType = (value) => {
     const nextValue = String(value || '').trim().toUpperCase();
-    const normalized = TARGET_TYPE_MAP[nextValue];
-    if (!normalized) {
+    if (nextValue !== 'CUSTOM' && !Object.hasOwn(OWNER_TYPES_OF, nextValue)) {
         throw new ValidationError('targetType is invalid');
     }
-    return normalized;
-};
-
-const ownerModelMap = {
-    USER: FoodUser,
-    RESTAURANT: FoodRestaurant,
-    DELIVERY_PARTNER: FoodDeliveryPartner
+    return nextValue;
 };
 
 const buildUserLabel = (doc) => ({
@@ -68,88 +69,105 @@ const buildDeliveryLabel = (doc) => ({
     subLabel: [doc?.phone, doc?.email].filter(Boolean).join(' • ')
 });
 
+const buildSellerLabel = (doc) => ({
+    label: String(doc?.shopName || doc?.name || 'Seller').trim(),
+    subLabel: [doc?.phone, doc?.email].filter(Boolean).join(' • ')
+});
+
 const modelConfigMap = {
     USER: {
         model: FoodUser,
         query: { isActive: true },
         select: '_id name phone email',
+        searchIn: ['name', 'phone', 'email'],
         buildLabel: buildUserLabel
     },
     RESTAURANT: {
         model: FoodRestaurant,
         query: { status: 'approved' },
         select: '_id restaurantName ownerName ownerPhone ownerEmail',
+        searchIn: ['restaurantName', 'ownerName', 'ownerPhone', 'ownerEmail'],
         buildLabel: buildRestaurantLabel
     },
     DELIVERY_PARTNER: {
         model: FoodDeliveryPartner,
         query: { status: 'approved' },
         select: '_id name phone email',
+        searchIn: ['name', 'phone', 'email'],
         buildLabel: buildDeliveryLabel
+    },
+    SELLER: {
+        model: Seller,
+        query: { approvalStatus: 'approved', accountStatus: { $ne: 'deleted' } },
+        select: '_id shopName name phone email',
+        searchIn: ['shopName', 'name', 'phone', 'email'],
+        buildLabel: buildSellerLabel
     }
 };
 
-const dedupeTargets = (targets = []) => {
-    const map = new Map();
-    for (const target of Array.isArray(targets) ? targets : []) {
-        const ownerType = String(target?.ownerType || '').trim().toUpperCase();
-        const ownerId = String(target?.ownerId || '').trim();
-        if (!ownerType || !ownerId || !mongoose.Types.ObjectId.isValid(ownerId)) continue;
-        map.set(`${ownerType}:${ownerId}`, {
-            ownerType,
-            ownerId,
-            label: String(target?.label || '').trim(),
-            subLabel: String(target?.subLabel || '').trim()
-        });
-    }
-    return [...map.values()];
-};
-
-const loadTargetsByOwnerType = async (ownerType) => {
+const loadTargetsByOwnerType = async (ownerType, { ids, search, limit } = {}) => {
     const config = modelConfigMap[ownerType];
-    if (!config) return [];
+    const filter = { ...config.query };
+    if (ids) filter._id = { $in: ids };
+    if (search) {
+        const term = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+        filter.$or = config.searchIn.map((field) => ({ [field]: term }));
+    }
 
-    const rows = await config.model.find(config.query).select(config.select).lean();
-    return rows.map((row) => ({
+    const query = config.model.find(filter).select(config.select).lean();
+    if (limit) query.sort({ createdAt: -1 }).limit(limit);
+    return (await query).map((row) => ({
         ownerType,
         ownerId: String(row._id),
         ...config.buildLabel(row)
     }));
 };
 
-const resolveCustomTargets = async ({ targets = [], targetIds = [] } = {}) => {
-    const explicitTargets = dedupeTargets(targets);
-    if (explicitTargets.length > 0) return explicitTargets;
+/** The picker for "Particular Persons": one kind at a time, searched by name / phone / email. */
+export const searchBroadcastRecipients = async ({ ownerType, search } = {}) => {
+    const type = String(ownerType || '').trim().toUpperCase();
+    if (!Object.hasOwn(modelConfigMap, type)) throw new ValidationError('ownerType is invalid');
+    return { items: await loadTargetsByOwnerType(type, { search: String(search || '').trim(), limit: 50 }) };
+};
 
-    const ids = [...new Set((Array.isArray(targetIds) ? targetIds : []).map((value) => String(value || '').trim()).filter(Boolean))];
-    if (!ids.length) {
+/** Picked people are read again from the database, so only active ones the admin may see are reached. */
+const resolveCustomTargets = async ({ targets = [], targetIds = [] } = {}) => {
+    const picked = Array.isArray(targets) && targets.length
+        ? targets
+        : (Array.isArray(targetIds) ? targetIds : []).map((ownerId) => ({ ownerType: 'USER', ownerId }));
+    const idsByType = new Map();
+    for (const target of picked) {
+        const ownerType = String(target?.ownerType || '').trim().toUpperCase();
+        const ownerId = String(target?.ownerId || '').trim();
+        if (!Object.hasOwn(modelConfigMap, ownerType) || !mongoose.Types.ObjectId.isValid(ownerId)) continue;
+        idsByType.set(ownerType, [...(idsByType.get(ownerType) || []), ownerId]);
+    }
+    if (!idsByType.size) {
         throw new ValidationError('Please select at least one recipient for custom broadcast');
     }
-
-    const users = await FoodUser.find({ _id: { $in: ids }, isActive: true }).select('_id name phone email').lean();
-    return users.map((row) => ({
-        ownerType: 'USER',
-        ownerId: String(row._id),
-        ...buildUserLabel(row)
-    }));
+    return (await Promise.all([...idsByType].map(([type, ids]) => loadTargetsByOwnerType(type, { ids })))).flat();
 };
 
 const resolveTargets = async ({ targetType, targetIds = [], targets = [] } = {}) => {
-    if (targetType === 'ALL') {
-        const [users, restaurants, deliveryPartners] = await Promise.all([
-            loadTargetsByOwnerType('USER'),
-            loadTargetsByOwnerType('RESTAURANT'),
-            loadTargetsByOwnerType('DELIVERY_PARTNER')
-        ]);
-        return [...users, ...restaurants, ...deliveryPartners];
-    }
-
-    if (targetType === 'USER') return loadTargetsByOwnerType('USER');
-    if (targetType === 'RESTAURANT') return loadTargetsByOwnerType('RESTAURANT');
-    if (targetType === 'DELIVERY') return loadTargetsByOwnerType('DELIVERY_PARTNER');
     if (targetType === 'CUSTOM') return resolveCustomTargets({ targets, targetIds });
+    return (await Promise.all(OWNER_TYPES_OF[targetType].map((type) => loadTargetsByOwnerType(type)))).flat();
+};
 
-    throw new ValidationError('Unsupported targetType');
+const sellerKey = (broadcastId) => `broadcast:${broadcastId}`;
+
+/** Sellers have their own notification list (the one the seller panel and app read). */
+const saveForSellers = async (sellers, { title, message, link, broadcast }) => {
+    if (!sellers.length) return;
+    const expiresAt = new Date(broadcast.createdAt.getTime() + INBOX_TTL_SECONDS * 1000);
+    await SellerNotification.insertMany(sellers.map((seller) => ({
+        sellerId: seller.ownerId,
+        key: sellerKey(broadcast._id),
+        type: 'system',
+        title,
+        message,
+        metadata: { broadcastId: String(broadcast._id), ...(link ? { link } : {}) },
+        expiresAt
+    })), { ordered: false });
 };
 
 const buildNotificationPayload = ({ title, message, link, broadcastId, target }) => ({
@@ -190,6 +208,9 @@ const emitRealtimeNotifications = (targets = [], broadcast) => {
         if (target.ownerType === 'RESTAURANT') {
             io.to(rooms.restaurant(ownerId)).emit('admin_notification', payload);
         }
+        if (target.ownerType === 'SELLER') {
+            io.to(rooms.seller(ownerId)).emit('seller_notification', { ...payload, type: 'system', key: sellerKey(broadcast._id) });
+        }
         if (target.ownerType === 'DELIVERY_PARTNER') {
             io.to(rooms.delivery(ownerId)).emit('admin_notification', payload);
         }
@@ -218,7 +239,7 @@ export const createBroadcastNotification = async ({ body = {}, adminId } = {}) =
     });
 
     if (!resolvedTargets.length) {
-        throw new ValidationError(`No recipients found for ${targetType.toLowerCase()} broadcast`);
+        throw new ValidationError(`No active recipients found for this broadcast`);
     }
 
     const targetIds = resolvedTargets.map((target) => toObjectId(target.ownerId, 'targetId'));
@@ -228,7 +249,8 @@ export const createBroadcastNotification = async ({ body = {}, adminId } = {}) =
         message,
         targetType,
         targetIds: targetType === 'CUSTOM' ? targetIds : [],
-        targets: resolvedTargets.map((target) => ({
+        // Names are kept only for picked people; "All" would store every customer inside one document.
+        targets: (targetType === 'CUSTOM' ? resolvedTargets : []).map((target) => ({
             ownerType: target.ownerType,
             ownerId: toObjectId(target.ownerId, 'ownerId'),
             label: target.label || '',
@@ -240,7 +262,7 @@ export const createBroadcastNotification = async ({ body = {}, adminId } = {}) =
     });
 
     await createInboxNotifications({
-        notifications: resolvedTargets.map((target) =>
+        notifications: resolvedTargets.filter((target) => target.ownerType !== 'SELLER').map((target) =>
             buildNotificationPayload({
                 title,
                 message,
@@ -250,6 +272,8 @@ export const createBroadcastNotification = async ({ body = {}, adminId } = {}) =
             })
         )
     });
+
+    await saveForSellers(resolvedTargets.filter((target) => target.ownerType === 'SELLER'), { title, message, link, broadcast });
 
     await notifyOwnersSafely(
         resolvedTargets.map((target) => ({
@@ -294,7 +318,7 @@ export const getBroadcastNotifications = async ({ page = 1, limit = 10 } = {}) =
             targetLabel:
                 item.targetType === 'CUSTOM'
                     ? `${Number(item.targetCount || item.targets?.length || 0)} selected recipients`
-                    : OWNER_LABEL_MAP[item.targetType] || item.targetType
+                    : TARGET_LABEL_MAP[item.targetType] || item.targetType
         })),
         pagination: {
             page: meta.page,
@@ -313,10 +337,13 @@ export const deleteBroadcastNotification = async (broadcastId) => {
         throw new NotFoundError('Broadcast notification not found');
     }
 
-    const result = await FoodNotification.deleteMany({ broadcastId: normalizedId });
+    const [result, sellerResult] = await Promise.all([
+        FoodNotification.deleteMany({ broadcastId: normalizedId }),
+        SellerNotification.deleteMany({ key: sellerKey(normalizedId) })
+    ]);
 
     return {
         broadcast,
-        deletedInboxCount: Number(result?.deletedCount || 0)
+        deletedInboxCount: Number(result?.deletedCount || 0) + Number(sellerResult?.deletedCount || 0)
     };
 };

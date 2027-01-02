@@ -15,7 +15,7 @@ const pushReceiptSchema = new mongoose.Schema(
   {
     ownerType: {
       type: String,
-      enum: ['USER', 'RESTAURANT', 'DELIVERY_PARTNER', 'ADMIN'],
+      enum: ['USER', 'RESTAURANT', 'DELIVERY_PARTNER', 'ADMIN', 'SELLER'],
       required: true,
     },
     ownerId: { type: String, required: true },

@@ -2,6 +2,7 @@ import { sendResponse, sendError } from '../../../../utils/response.js';
 import {
     createBroadcastNotification,
     getBroadcastNotifications,
+    searchBroadcastRecipients,
     deleteBroadcastNotification
 } from '../services/notificationBroadcast.service.js';
 
@@ -14,6 +15,15 @@ export const createBroadcastNotificationController = async (req, res) => {
         return sendResponse(res, 201, 'Broadcast notification created successfully', data);
     } catch (error) {
         return sendError(res, error.statusCode || 500, error.message || 'Failed to create broadcast notification');
+    }
+};
+
+export const searchBroadcastRecipientsController = async (req, res) => {
+    try {
+        const data = await searchBroadcastRecipients(req.query);
+        return sendResponse(res, 200, 'Recipients fetched successfully', data);
+    } catch (error) {
+        return sendError(res, error.statusCode || 500, error.message || 'Failed to fetch recipients');
     }
 };
 

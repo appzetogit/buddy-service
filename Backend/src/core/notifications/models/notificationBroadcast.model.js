@@ -1,10 +1,11 @@
 import mongoose from 'mongoose';
+import { INBOX_TTL_SECONDS } from '../utils/notificationTtl.js';
 
 const broadcastTargetSchema = new mongoose.Schema(
     {
         ownerType: {
             type: String,
-            enum: ['USER', 'RESTAURANT', 'DELIVERY_PARTNER'],
+            enum: ['USER', 'RESTAURANT', 'DELIVERY_PARTNER', 'SELLER'],
             required: true
         },
         ownerId: {
@@ -39,7 +40,7 @@ const notificationBroadcastSchema = new mongoose.Schema(
         },
         targetType: {
             type: String,
-            enum: ['ALL', 'USER', 'RESTAURANT', 'DELIVERY', 'CUSTOM'],
+            enum: ['ALL', 'ALL_QC', 'USER', 'RESTAURANT', 'DELIVERY', 'SELLER', 'CUSTOM'],
             required: true,
             index: true
         },
@@ -74,5 +75,6 @@ const notificationBroadcastSchema = new mongoose.Schema(
 );
 
 notificationBroadcastSchema.index({ createdAt: -1 });
+notificationBroadcastSchema.index({ createdAt: 1 }, { name: 'broadcast_ttl', expireAfterSeconds: INBOX_TTL_SECONDS });
 
 export const BroadcastNotification = mongoose.model('BroadcastNotification', notificationBroadcastSchema);

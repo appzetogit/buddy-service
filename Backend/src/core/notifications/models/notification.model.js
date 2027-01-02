@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { INBOX_TTL_SECONDS } from '../utils/notificationTtl.js';
 
 const notificationSchema = new mongoose.Schema(
     {
@@ -72,6 +73,15 @@ const notificationSchema = new mongoose.Schema(
 
 notificationSchema.index({ ownerType: 1, ownerId: 1, createdAt: -1 });
 notificationSchema.index({ ownerType: 1, ownerId: 1, isRead: 1, dismissedAt: 1 });
-notificationSchema.index({ broadcastId: 1, ownerType: 1, ownerId: 1 }, { unique: true, sparse: true });
+// Only real broadcasts: with `sparse`, every other notification counted as broadcast "null", so an owner could hold just one.
+notificationSchema.index(
+    { broadcastId: 1, ownerType: 1, ownerId: 1 },
+    { unique: true, name: 'broadcast_owner_unique', partialFilterExpression: { broadcastId: { $type: 'objectId' } } }
+);
+// FSSAI reminders stay: the saved row is what stops the same reminder from being sent every day.
+notificationSchema.index(
+    { createdAt: 1 },
+    { name: 'inbox_ttl', expireAfterSeconds: INBOX_TTL_SECONDS, partialFilterExpression: { source: 'ADMIN_BROADCAST' } }
+);
 
 export const FoodNotification = mongoose.model('FoodNotification', notificationSchema);
