@@ -170,6 +170,8 @@ const ProductManagement = () => {
     const [filterStatus, setFilterStatus] = useState('all'); // Added filterStatus
     const [filterSeller, setFilterSeller] = useState('all');
     const [sellerOptions, setSellerOptions] = useState([]);
+    const [filterZone, setFilterZone] = useState('all');
+    const [zones, setZones] = useState([]);
 
     const [isProductModalOpen, setIsProductModalOpen] = useState(false);
     const [editingItem, setEditingItem] = useState(null);
@@ -250,6 +252,7 @@ const ProductManagement = () => {
                     .map((seller) => ({
                         id: String(seller._id || seller.id || ''),
                         label: seller.shopName || seller.ownerName || 'Seller',
+                        zoneId: String(seller.zoneId || ''),
                     }))
                     .filter((seller) => seller.id)
                     .sort((a, b) => a.label.localeCompare(b.label)),
@@ -260,15 +263,27 @@ const ProductManagement = () => {
         }
     };
 
+    const fetchZones = async () => {
+        try {
+            const response = await adminApi.getZones({ limit: 1000 });
+            const data = response?.data?.data || response?.data?.result || {};
+            setZones(Array.isArray(data) ? data : data.zones || data.items || []);
+        } catch (error) {
+            console.error('Failed to fetch zones for product filter');
+        }
+    };
+
+    // Used by the list and by "select all" (which feeds the bulk delete), so both always match.
     const listFilters = () => {
         const filters = {};
         if (searchTerm) filters.search = searchTerm;
         if (filterCategory !== 'all') filters.category = filterCategory;
         if (filterStatus !== 'all') filters.status = filterStatus;
         if (filterSeller !== 'all') filters.sellerId = filterSeller;
+        if (filterZone !== 'all') filters.zoneId = filterZone;
         return filters;
     };
-    const selection = useRowSelection(JSON.stringify([searchTerm, filterCategory, filterStatus, filterSeller]));
+    const selection = useRowSelection(JSON.stringify([searchTerm, filterCategory, filterStatus, filterSeller, filterZone]));
 
     // The list is paged on the server, so "select all" reads every page (100 per request is its cap).
     const selectAllMatching = async () => {
@@ -312,13 +327,7 @@ const ProductManagement = () => {
         setIsLoading(true);
         const seq = requestSeq ?? ++fetchProductsRequestId.current;
         try {
-            const params = { page: requestedPage, limit: pageSize };
-            if (searchTerm) params.search = searchTerm;
-            if (filterCategory !== 'all') params.category = filterCategory;
-            if (filterStatus !== 'all') params.status = filterStatus;
-            if (filterSeller !== 'all') params.sellerId = filterSeller;
-
-            const response = await adminApi.getProducts(params);
+            const response = await adminApi.getProducts({ ...listFilters(), page: requestedPage, limit: pageSize });
             if (seq !== fetchProductsRequestId.current) return;
             if (response.data.success) {
                 const payload = response.data.result || {};
@@ -340,6 +349,7 @@ const ProductManagement = () => {
     useEffect(() => {
         fetchCategories();
         fetchSellerOptions();
+        fetchZones();
     }, []);
 
     // Menu Manager's Edit button lands here with ?edit=<id>.
@@ -356,7 +366,7 @@ const ProductManagement = () => {
             fetchProducts(1);
         }, 500); // Debounce search
         return () => clearTimeout(timer);
-    }, [searchTerm, filterCategory, filterStatus, filterSeller, pageSize]);
+    }, [searchTerm, filterCategory, filterStatus, filterSeller, filterZone, pageSize]);
 
     const activeCategories = useMemo(
         () => filterActiveCategoryTree(categories),
@@ -695,12 +705,27 @@ const ProductManagement = () => {
                     </div>
                     <div className="flex gap-2 shrink-0 w-full lg:w-auto flex-wrap">
                         <select
+                            aria-label="Filter by zone"
+                            value={filterZone}
+                            onChange={(e) => {
+                                setFilterZone(e.target.value);
+                                setFilterSeller('all'); // the chosen seller may not be in the new zone
+                            }}
+                            className="flex-1 lg:flex-none min-w-[130px] px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:ring-2 focus:ring-blue-600/5 outline-none appearance-none cursor-pointer"
+                        >
+                            <option value="all">All Zones</option>
+                            {zones.map((zone) => (
+                                <option key={zone._id || zone.id} value={zone._id || zone.id}>{zone.name || zone.zoneName}</option>
+                            ))}
+                        </select>
+                        <select
+                            aria-label="Filter by seller"
                             value={filterSeller}
                             onChange={(e) => setFilterSeller(e.target.value)}
                             className="flex-1 lg:flex-none min-w-[160px] px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:ring-2 focus:ring-blue-600/5 outline-none appearance-none cursor-pointer"
                         >
                             <option value="all">All Sellers</option>
-                            {sellerOptions.map((seller) => (
+                            {sellerOptions.filter((seller) => filterZone === 'all' || seller.zoneId === filterZone).map((seller) => (
                                 <option key={seller.id} value={seller.id}>
                                     {seller.label}
                                 </option>

@@ -2089,6 +2089,7 @@ export const getAdminProducts = async (req, res) => {
     approvalStatus,
     businessType,
     sellerId,
+    zoneId,
     page = 1,
     limit = 50,
   } = req.query || {};
@@ -2100,6 +2101,10 @@ export const getAdminProducts = async (req, res) => {
   const sellerFilter = String(sellerId || '').trim();
   if (sellerFilter && sellerFilter !== 'all' && mongoose.isValidObjectId(sellerFilter)) {
     query.sellerId = new mongoose.Types.ObjectId(sellerFilter);
+  }
+  // A product has no zone of its own: it is its seller's.
+  if (mongoose.isValidObjectId(zoneId)) {
+    query.$and = [{ sellerId: { $in: await Seller.distinct('_id', { 'shopInfo.zoneId': zoneId }) } }];
   }
 
   const categoryFilter = categoryId || category;
