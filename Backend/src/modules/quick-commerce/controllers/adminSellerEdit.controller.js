@@ -189,7 +189,6 @@ export const createAdminSeller = async (req, res) => {
     email: set.email || `seller${phone10}@seller.local`,
     isVerified: true,
     isActive: true,
-    isAcceptingOrders: true,
     approved: true,
     approvalStatus: 'approved',
     onboardingSubmitted: true,

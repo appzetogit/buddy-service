@@ -123,7 +123,7 @@ export async function addOutlet(activeId, body = {}, { byAdmin = false } = {}) {
     fcmTokenMobile: main.fcmTokenMobile || [],
     onboardingSubmitted: true,
     ...(byAdmin
-      ? { approved: true, approvalStatus: 'approved', wasEverApproved: true, approvedAt: new Date(), isAcceptingOrders: true }
+      ? { approved: true, approvalStatus: 'approved', wasEverApproved: true, approvedAt: new Date(), isAcceptingOrders: false }
       : { approved: false, approvalStatus: 'pending', isAcceptingOrders: false }),
   };
   const doc = await Seller.create(data);

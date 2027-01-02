@@ -138,10 +138,10 @@ const sellerSchema = new mongoose.Schema(
       default: true,
     },
     /** Seller's own "accepting orders" switch (seller app). Off = closed for instant orders even inside
-     * the opening hours; scheduled orders still go by the hours (same rule as Food). */
+     * the opening hours; scheduled orders still go by the hours (same rule as Food). Off until the seller switches it on. */
     isAcceptingOrders: {
       type: Boolean,
-      default: true,
+      default: false,
     },
     approved: {
       type: Boolean,

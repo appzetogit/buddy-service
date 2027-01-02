@@ -82,7 +82,8 @@ test('admin-made outlet is live at once', async (t) => {
   t.mock.method(Seller, 'create', async (d) => { saved = d; return { _id: id(), ...d }; });
   await addOutlet(main._id, { shopName: 'Fresh' }, { byAdmin: true });
   assert.equal(saved.approvalStatus, 'approved');
-  assert.equal(saved.isAcceptingOrders, true);
+  assert.equal(saved.isAcceptingOrders, false, 'orders stay off until the seller switches them on');
+  assert.equal(new Seller({}).isAcceptingOrders, false);
 });
 
 test('planned outlets become approved outlets on first approval', async (t) => {
