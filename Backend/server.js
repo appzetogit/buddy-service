@@ -18,6 +18,7 @@ const SHUTDOWN_TIMEOUT_MS = 10000;
 let server = null;
 let expireOffersInterval = null;
 let fssaiExpiryInterval = null;
+let autoOnlineInterval = null;
 let scheduledAlertInterval = null;
 let stuckOrdersWatchdogInterval = null;
 
@@ -34,6 +35,7 @@ const gracefulShutdown = async (signal) => {
             await closeBullMQConnection();
             if (expireOffersInterval) clearInterval(expireOffersInterval);
             if (fssaiExpiryInterval) clearInterval(fssaiExpiryInterval);
+            if (autoOnlineInterval) clearInterval(autoOnlineInterval);
             if (scheduledAlertInterval) clearInterval(scheduledAlertInterval);
             if (stuckOrdersWatchdogInterval) clearInterval(stuckOrdersWatchdogInterval);
             logger.info('Graceful shutdown complete');
@@ -197,6 +199,17 @@ const startServer = async () => {
         };
         runFssaiExpirySync();
         fssaiExpiryInterval = setInterval(() => withLock('fssai-sync', 3300000, runFssaiExpirySync), 60 * 60 * 1000);
+
+        // Restaurants go online at opening time and offline at closing time by themselves.
+        const runAutoOnline = async () => {
+            try {
+                const { sweepAutoOnline } = await import('./src/modules/food/restaurant/services/autoOnline.service.js');
+                await sweepAutoOnline();
+            } catch (err) {
+                logger.error(`Auto online/offline error: ${err.message}`);
+            }
+        };
+        autoOnlineInterval = setInterval(() => withLock('auto-online', 50000, runAutoOnline), 60 * 1000);
 
         const runSelfieCleanup = async () => {
             try {

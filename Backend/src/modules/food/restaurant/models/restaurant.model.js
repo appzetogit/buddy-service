@@ -96,6 +96,11 @@ const restaurantSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    /** Last 'open' / 'closed' the opening hours were in (services/autoOnline.service.js flips the toggle on a change). */
+    autoHoursState: {
+      type: String,
+      enum: ['open', 'closed'],
+    },
     panNumber: {
       type: String,
     },
