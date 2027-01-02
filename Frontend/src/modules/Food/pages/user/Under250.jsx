@@ -534,6 +534,7 @@ export default function Under250() {
                     : fallbackDistance,
                 distanceInKm,
                 originalIndex: index,
+                isOpen: restaurant?.isOpen !== false,
                 menuItems,
               };
             } catch {
@@ -1236,6 +1237,9 @@ export default function Under250() {
                     <h3 className="text-lg sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl font-bold text-gray-900 dark:text-white mb-1 md:mb-2">
                       {restaurant.name}
                     </h3>
+                    {!restaurant.isOpen && (
+                      <span className="inline-block rounded-full bg-gray-900 px-2.5 py-0.5 text-xs font-bold text-white">Closed now</span>
+                    )}
                     <div className="flex items-center gap-2 md:gap-4 mt-1.5 flex-wrap">
                       <div className="flex items-center gap-1.5 text-xs md:text-sm font-semibold text-gray-500 dark:text-gray-400">
                         <Clock

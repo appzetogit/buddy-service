@@ -1,12 +1,14 @@
 import mongoose from 'mongoose';
 import { ValidationError } from '../../../../core/auth/errors.js';
 import { logger } from '../../../../utils/logger.js';
+import { invalidateCache } from '../../../../middleware/cache.js';
 import {
     invalidateFoodRestaurantListCaches,
     invalidateFoodRestaurantMenuCaches,
     invalidateFoodSearchCaches,
     invalidateFoodLandingCaches,
 } from '../../utils/foodCacheInvalidation.js';
+import { parseTimeToMinutes } from '../../shared/utils/restaurantAvailability.js';
 import { FoodRestaurant } from '../models/restaurant.model.js';
 import { FoodRestaurantOutletTimings } from '../models/outletTimings.model.js';
 
@@ -25,13 +27,10 @@ const normalizeDay = (value) => {
 const normalizeTime = (value, fallback) => {
     const raw = String(value || '').trim();
     if (!raw) return fallback;
-    // Accept "HH:mm" or "H:mm"
-    const m = raw.match(/^(\d{1,2}):(\d{2})$/);
-    if (!m) return fallback;
-    const h = Number(m[1]);
-    const min = Number(m[2]);
-    if (!Number.isFinite(h) || !Number.isFinite(min) || h < 0 || h > 23 || min < 0 || min > 59) return fallback;
-    return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+    // Accept "HH:mm", "H:mm" and "8:30 PM"
+    const total = parseTimeToMinutes(raw);
+    if (total === null) return fallback;
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 };
 
 const defaultTimings = () =>
@@ -231,6 +230,12 @@ export async function upsertOutletTimingsForRestaurant(restaurantId, outletTimin
     const timings = DAY_NAMES.map((day) => {
         const src = outletTimings[day] && typeof outletTimings[day] === 'object' ? outletTimings[day] : {};
         const isOpen = src.isOpen !== false;
+        // A time we cannot read must not be saved silently as the 09:00 / 22:00 default.
+        for (const t of isOpen ? [src.openingTime, src.closingTime] : []) {
+            if (String(t || '').trim() && parseTimeToMinutes(String(t)) === null) {
+                throw new ValidationError(`${day}: "${t}" is not a valid time. Use a time like 21:30 or 9:30 PM`);
+            }
+        }
         return {
             day,
             isOpen,
@@ -257,6 +262,7 @@ export async function upsertOutletTimingsForRestaurant(restaurantId, outletTimin
         await invalidateFoodRestaurantListCaches();
         await invalidateFoodSearchCaches();
         await invalidateFoodLandingCaches();
+        await invalidateCache('public_foods:*');
     } catch (err) {
         logger.warn(`Outlet timings cache invalidation skipped: ${err?.message || err}`);
     }

@@ -56,6 +56,9 @@ export async function invalidateAfterDeliveryBoySettingsMutation() {
 export async function invalidateAfterRestaurantProfileUpdate() {
     await invalidateFoodRestaurantListCaches();
     await invalidateFoodSearchCaches();
+    // Both carry "open / closed": the home page's recommended restaurants and the dish lists.
+    await invalidateFoodLandingCaches();
+    await invalidateCache('public_foods:*');
 }
 
 /** Menu, foods, add-ons changed by restaurant dashboard. */
@@ -76,6 +79,8 @@ export async function invalidateAfterAdminRestaurantMutation() {
     await invalidateFoodRestaurantMenuCaches();
     await invalidateFoodSearchCaches();
     await invalidateFoodOffersCaches();
+    await invalidateFoodLandingCaches();
+    await invalidateCache('public_foods:*');
 }
 
 export async function invalidateAfterAdminCategoryMutation() {

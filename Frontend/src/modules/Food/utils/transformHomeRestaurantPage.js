@@ -25,12 +25,8 @@ export function sortRestaurantsForDisplay(restaurants, filters, location) {
   if (!userLat || !userLng) return restaurants;
 
   return [...restaurants].sort((a, b) => {
-    const aAvailable = getRestaurantAvailabilityStatus(a, new Date(), {
-      ignoreOperationalStatus: true,
-    }).isOpen;
-    const bAvailable = getRestaurantAvailabilityStatus(b, new Date(), {
-      ignoreOperationalStatus: true,
-    }).isOpen;
+    const aAvailable = getRestaurantAvailabilityStatus(a).isOpen;
+    const bAvailable = getRestaurantAvailabilityStatus(b).isOpen;
 
     if (aAvailable !== bAvailable) {
       return aAvailable ? -1 : 1;

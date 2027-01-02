@@ -1393,13 +1393,13 @@ export const submitProductReviewLegacy = async (req, res) => {
 };
 
 export const getStoreDetails = async (req, res) => {
-  setPublicCache(res, 300);
+  setPublicCache(res, 30); // carries open / closed
   try {
     const { storeId } = req.params;
     if (!storeId || !mongoose.Types.ObjectId.isValid(storeId)) {
       return res.status(400).json({ success: false, message: 'Invalid store ID' });
     }
-    const seller = await Seller.findById(storeId).select('_id name shopName location shopInfo.openingHours shopInfo.shopImage').lean();
+    const seller = await Seller.findById(storeId).select('_id name shopName location shopInfo.openingHours shopInfo.shopImage isAcceptingOrders').lean();
     if (!seller) {
       return res.status(404).json({ success: false, message: 'Store not found' });
     }
@@ -1412,7 +1412,8 @@ export const getStoreDetails = async (req, res) => {
         shopName: seller.shopName || seller.name || 'Store',
         location: seller.location || null,
         shopImage: seller.shopInfo?.shopImage || '',
-        openingHours: seller.shopInfo?.openingHours || ''
+        openingHours: seller.shopInfo?.openingHours || '',
+        isOpen: seller.isAcceptingOrders !== false && isStoreCurrentlyOpen(seller.shopInfo?.openingHours || ''),
       },
     });
   } catch (error) {

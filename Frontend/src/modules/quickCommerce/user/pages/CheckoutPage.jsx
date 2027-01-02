@@ -658,7 +658,7 @@ const CheckoutPage = () => {
     )],
     [cart],
   );
-  const hasClosedShop = cartOpeningHours.some((hours) => !isStoreCurrentlyOpen(hours));
+  const hasClosedShop = cart.some((item) => item?.isShopOpen === false) || cartOpeningHours.some((hours) => !isStoreCurrentlyOpen(hours));
   const scheduleAllowed = scheduleRules.enabled !== false;
   useEffect(() => {
     if (hasClosedShop && scheduleAllowed) setIsScheduled(true);

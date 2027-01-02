@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Seller } from '../models/seller.model.js';
+import { parseOpeningHoursRange } from '../../utils/timeFormat.helpers.js';
 import { ValidationError, ForbiddenError, NotFoundError } from '../../../../core/auth/errors.js';
 
 const oid = (v) => new mongoose.Types.ObjectId(String(v));
@@ -27,6 +28,13 @@ export async function assertSameGroup(activeId, targetId) {
   if (!ids.includes(String(targetId))) throw new ForbiddenError('This outlet does not belong to your account');
   return ids;
 }
+
+/** Unreadable hours count as always open, so they are refused (same rule as the seller profile). */
+const readHours = (value) => {
+  const hours = String(value).trim();
+  if (hours && !parseOpeningHoursRange(hours)) throw new ValidationError('Opening hours must look like 9:00 AM - 10:00 PM');
+  return hours;
+};
 
 const statusOf = (d) => d.approvalStatus || (d.approved === false ? 'pending' : 'approved');
 
@@ -102,7 +110,7 @@ export async function addOutlet(activeId, body = {}, { byAdmin = false } = {}) {
 
   const shopInfo = dropId(plain(main.shopInfo) || {});
   if (body.shopImage) shopInfo.shopImage = String(body.shopImage);
-  if (body.openingHours) shopInfo.openingHours = String(body.openingHours).trim();
+  if (body.openingHours) shopInfo.openingHours = readHours(body.openingHours);
 
   const data = {
     name: main.name,
@@ -236,7 +244,7 @@ export async function resubmitOutlet(activeId, outletId, body = {}) {
   await assertFreeName(doc.parentSellerId, name, doc._id);
   doc.shopName = name;
   if (body.shopImage) doc.shopInfo.shopImage = String(body.shopImage);
-  if (body.openingHours) doc.shopInfo.openingHours = String(body.openingHours).trim();
+  if (body.openingHours) doc.shopInfo.openingHours = readHours(body.openingHours);
   doc.approved = false;
   doc.approvalStatus = 'pending';
   doc.approvalNotes = '';

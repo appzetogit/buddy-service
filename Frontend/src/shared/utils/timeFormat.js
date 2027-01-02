@@ -68,7 +68,8 @@ export const parseTimeToMinutes = (raw = "") => {
 };
 
 export const parseOpeningHoursRange = (openingHoursStr = "") => {
-  const raw = String(openingHoursStr || "").trim();
+  // "8 AM" is read as "8:00 AM"; hours that cannot be read count as always open.
+  const raw = String(openingHoursStr || "").trim().replace(/(^|[^:\d])(\d{1,2})\s*(AM|PM)/gi, "$1$2:00 $3");
   if (!raw) return null;
 
   const match = raw.match(

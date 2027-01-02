@@ -261,11 +261,18 @@ const mapCart = async (idQuery) => {
     await cart.save();
   }
 
+  // The checkout needs to know which shops are closed or switched off right now.
+  const sellerIds = [...new Set(products.map((p) => String(p.sellerId || '')).filter(Boolean))];
+  const shops = await Seller.find({ _id: { $in: sellerIds } }).select('shopInfo.openingHours isAcceptingOrders').lean();
+  const shopById = new Map(shops.map((s) => [String(s._id), s]));
+
   const items = consolidatedItems
     .map((item) => {
       const product = productMap[String(item.productId)];
       if (!product) return null;
 
+      const shop = shopById.get(String(product.sellerId || ''));
+      const openingHours = shop?.shopInfo?.openingHours || '';
       const variantMeta = {
         variantName: item.variantName || '',
         variantKey: item.variantKey || '',
@@ -315,6 +322,8 @@ const mapCart = async (idQuery) => {
             }
           : null,
         packingFee: Number(product.packingFee || 0),
+        openingHours,
+        isShopOpen: shop?.isAcceptingOrders !== false && isStoreCurrentlyOpen(openingHours),
       };
     })
     .filter(Boolean);

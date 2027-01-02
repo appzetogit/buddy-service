@@ -25,12 +25,15 @@ const FALLBACK_STORE_IMAGE =
   "https://images.unsplash.com/photo-1533900298318-6b8da08a523e?w=400&h=400&fit=crop";
 const ACCENT = "#FF0000";
 
+// isOpen from the server also covers a seller who switched orders off inside opening hours.
+const isStoreOpen = (store) => store.isOpen ?? isStoreCurrentlyOpen(store.openingHours);
+
 const StoreRailCard = React.memo(function StoreRailCard({
   store,
   isActive,
   onSelect,
 }) {
-  const isOpen = isStoreCurrentlyOpen(store.openingHours);
+  const isOpen = isStoreOpen(store);
   const storeImage = store.shopImage || FALLBACK_STORE_IMAGE;
   const rating = Number(store.rating) > 0 ? Number(store.rating).toFixed(1) : null;
 
@@ -234,7 +237,7 @@ const ShopByStorePage = () => {
 
   const activeStore = stores.find((s) => s._id === activeStoreId) || null;
   const activeIsOpen = activeStore
-    ? isStoreCurrentlyOpen(activeStore.openingHours)
+    ? isStoreOpen(activeStore)
     : true;
   const hoursLabel = activeStore?.openingHours
     ? formatOpeningHoursAMPM(activeStore.openingHours)

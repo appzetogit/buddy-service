@@ -276,8 +276,8 @@ router.delete('/addons/:id', authMiddleware, requireRestaurant, invMenu, deleteA
 router.get('/outlets', authMiddleware, requireRestaurant, listOutletsController);
 router.post('/outlets', authMiddleware, requireRestaurant, addOutletController);
 router.post('/outlets/switch/:id', authMiddleware, requireRestaurant, switchOutletController);
-router.patch('/outlets/availability', authMiddleware, requireRestaurant, allOutletsAvailabilityController);
-router.patch('/outlets/:id/availability', authMiddleware, requireRestaurant, outletAvailabilityController);
+router.patch('/outlets/availability', authMiddleware, requireRestaurant, invProfile, allOutletsAvailabilityController);
+router.patch('/outlets/:id/availability', authMiddleware, requireRestaurant, invProfile, outletAvailabilityController);
 router.delete('/outlets/:id', authMiddleware, requireRestaurant, removeOutletController);
 router.put('/outlets/planned', authMiddleware, requireRestaurant, plannedOutletsController);
 router.get('/outlets/:id', authMiddleware, requireRestaurant, getOutletForEditController);
