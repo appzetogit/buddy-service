@@ -388,6 +388,16 @@ export async function getRestaurants(query) {
         if (['complete', 'pending', 'hold'].includes(query.docs)) filter._id = { $in: docs.idsWith(query.docs) };
     }
 
+    // The restaurant's own orders switch. Both counts are for the list as filtered by everything else.
+    const ordersOn = { isAcceptingOrders: { $ne: false } };
+    const ordersOff = { isAcceptingOrders: false };
+    const [onCount, offCount] = await Promise.all([
+        FoodRestaurant.countDocuments({ ...filter, ...ordersOn }),
+        FoodRestaurant.countDocuments({ ...filter, ...ordersOff }),
+    ]);
+    if (query.orders === 'on') Object.assign(filter, ordersOn);
+    else if (query.orders === 'off') Object.assign(filter, ordersOff);
+
     const statsFilter = { ...filter };
     delete statsFilter.isActive;
 
@@ -429,7 +439,7 @@ export async function getRestaurants(query) {
             if (r.parentRestaurantId) r.mainRestaurantName = parentNames.get(String(r.parentRestaurantId)) || '';
         }
     }
-    return { restaurants, total, page, limit, activeCount, inactiveCount, docCounts: docs?.counts };
+    return { restaurants, total, page, limit, activeCount, inactiveCount, docCounts: docs?.counts, orderCounts: { on: onCount, off: offCount } };
 }
 
 export async function getRestaurantMenuPdfDownloadUrl(restaurantId) {

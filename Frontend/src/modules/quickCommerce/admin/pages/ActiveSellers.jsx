@@ -21,6 +21,7 @@ import { adminApi } from '../services/adminApi';
 import ConfirmDeleteDialog from '@shared/components/ConfirmDeleteDialog';
 import SellerEditModal from '../components/SellerEditModal';
 import OutletBadge from '../components/OutletBadge';
+import { OrderSwitchFilter, OrderSwitchTag } from "@shared/components/OrderSwitch"
 import { DocStatusFilter, DocStatusTag, useVerificationChanged } from "@shared/components/DocStatus"
 
 const formatDate = (value) => {
@@ -88,6 +89,7 @@ const ActiveSellers = () => {
   }, []);
 
   const [docsFilter, setDocsFilter] = useState('');
+  const [ordersFilter, setOrdersFilter] = useState(''); // '', 'on' or 'off'
   useVerificationChanged(loadActiveSellers);
   const [zoneFilter, setZoneFilter] = useState('');
   const [zones, setZones] = useState([]);
@@ -108,7 +110,7 @@ const ActiveSellers = () => {
   );
   const docCounts = zoneSellers.reduce((acc, s) => ({ ...acc, [s.docStatus]: (acc[s.docStatus] || 0) + 1 }), {});
 
-  const filteredSellers = useMemo(() => {
+  const listedSellers = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
     const byBrand = brandId ? zoneSellers.filter((seller) => String(seller._id || seller.id) === brandId || String(seller.parentSellerId || '') === brandId) : zoneSellers;
     const byDocs = docsFilter ? byBrand.filter((seller) => seller.docStatus === docsFilter) : byBrand;
@@ -127,6 +129,9 @@ const ActiveSellers = () => {
         .some((value) => String(value).toLowerCase().includes(query)),
     );
   }, [searchTerm, zoneSellers, zoneNames, docsFilter, brandId]);
+  const ordersOn = listedSellers.filter((seller) => seller.isAcceptingOrders).length;
+  const orderCounts = { on: ordersOn, off: listedSellers.length - ordersOn };
+  const filteredSellers = ordersFilter ? listedSellers.filter((seller) => seller.isAcceptingOrders === (ordersFilter === 'on')) : listedSellers;
 
   const stats = useMemo(
     () => ({
@@ -243,6 +248,7 @@ const ActiveSellers = () => {
         </div>
 
         <DocStatusFilter className="px-4 py-3" value={docsFilter} counts={docCounts} onChange={setDocsFilter} />
+        <OrderSwitchFilter className="px-4 pb-3" value={ordersFilter} counts={orderCounts} onChange={setOrdersFilter} />
         {brandId && (
           <div className="px-4 pb-2">
             <button type="button" onClick={() => setBrandId('')} className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700">Showing one brand (main + outlets) ✕</button>
@@ -292,6 +298,7 @@ const ActiveSellers = () => {
                             {seller.publicCode && <p className="text-[11px] font-bold tracking-wider text-slate-500">#{seller.publicCode}</p>}
                             <OutletBadge seller={seller} onBrand={setBrandId} />
                             <DocStatusTag status={seller.docStatus} missing={seller.missingDocs} />
+                            <OrderSwitchTag on={seller.isAcceptingOrders} />
                             <p className="truncate text-xs font-medium text-slate-500">{seller.ownerName || 'Seller'}</p>
                             <p className="mt-1 line-clamp-2 break-words text-xs text-slate-400" title={seller.location || ''}>
                               {seller.location || 'Location not added yet'}

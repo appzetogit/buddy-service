@@ -26,6 +26,7 @@ import PartnerAgreement from "@food/components/admin/PartnerAgreement"
 import VerificationChecklist from "@shared/components/VerificationChecklist"
 import { OutletBadge } from "./GroupOutletsModal"
 import { DocStatusFilter, DocStatusTag, useVerificationChanged } from "@shared/components/DocStatus"
+import { OrderSwitchFilter } from "@shared/components/OrderSwitch"
 
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
@@ -308,6 +309,8 @@ export default function RestaurantsList() {
   const [docsFilter, setDocsFilter] = useState("")
   const [brandFilter, setBrandFilter] = useState(null) // { id, name }: show one owner's outlets only
   const [docCounts, setDocCounts] = useState({})
+  const [ordersFilter, setOrdersFilter] = useState("") // "", "on" or "off"
+  const [orderCounts, setOrderCounts] = useState({})
   useVerificationChanged(() => setRefreshKey((k) => k + 1))
 
   const detachOutlet = async (restaurant) => {
@@ -328,6 +331,7 @@ export default function RestaurantsList() {
     if (filters.all === "Inactive") params.isActive = "false"
     if (filters.zoneId) params.zoneId = filters.zoneId
     if (docsFilter) params.docs = docsFilter
+    if (ordersFilter) params.orders = ordersFilter
     if (brandFilter) params.brandId = brandFilter.id
     return params
   }
@@ -357,6 +361,7 @@ export default function RestaurantsList() {
         setActiveCount(parsed.activeCount)
         setInactiveCount(parsed.inactiveCount)
         setDocCounts((response?.data?.data || response?.data || {}).docCounts || {})
+        setOrderCounts((response?.data?.data || response?.data || {}).orderCounts || {})
       } catch (err) {
         if (cancelled) return
         debugError("Error fetching restaurants:", err)
@@ -380,7 +385,7 @@ export default function RestaurantsList() {
 
     fetchRestaurants()
     return () => { cancelled = true }
-  }, [page, debouncedSearch, filters.all, filters.zoneId, docsFilter, brandFilter, zones.length, navigate, refreshKey])
+  }, [page, debouncedSearch, filters.all, filters.zoneId, docsFilter, ordersFilter, brandFilter, zones.length, navigate, refreshKey])
 
   const [searchParams] = useSearchParams()
   const restaurantIdFromUrl = searchParams.get("restaurantId")
@@ -1426,6 +1431,7 @@ export default function RestaurantsList() {
               </div>
             )}
             <DocStatusFilter className="mb-3" value={docsFilter} counts={docCounts} onChange={(v) => { setDocsFilter(v); setPage(1) }} />
+            <OrderSwitchFilter className="mb-3" value={ordersFilter} counts={orderCounts} onChange={(v) => { setOrdersFilter(v); setPage(1) }} />
             {loading ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
                 <Loader2 className="w-10 h-10 animate-spin text-blue-600 mb-3" />

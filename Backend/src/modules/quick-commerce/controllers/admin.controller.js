@@ -1122,6 +1122,7 @@ const toSellerRequest = (seller, extras = {}) => ({
   profileUpdateRequestedAt: seller.pendingProfileChanges?.requestedAt || null,
   docStatus: extras.docStatus,
   missingDocs: extras.missingDocs,
+  isAcceptingOrders: seller.isAcceptingOrders !== false,
   // Multi-outlet: an outlet points to its main seller; a main seller lists its outlets.
   parentSellerId: seller.parentSellerId ? String(seller.parentSellerId) : null,
   isOutlet: Boolean(seller.parentSellerId),
