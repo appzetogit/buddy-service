@@ -24,7 +24,7 @@ import useRestaurantDashboardData from "@food/hooks/useRestaurantDashboardData"
 import { RESTAURANT_BASE } from "@food/utils/restaurantNavConfig"
 import { ENABLE_DINING } from "@/shared/featureFlags"
 import { restaurantAPI } from "@food/api"
-import { Switch } from "@food/components/ui/switch"
+import AcceptingOrdersToggle from "@shared/components/panel/AcceptingOrdersToggle"
 import { toast } from "sonner"
 import StatCard from "@shared/components/admin/StatCard";
 import DashboardInsights, { Panel, useDashboardStats } from "@shared/components/panel/DashboardInsights";
@@ -38,26 +38,6 @@ const formatCurrency = (value) =>
 
 function MetricPill({ label, value, sublabel, accent, icon, onClick }) {
   return <StatCard title={label} value={value} helper={sublabel} accent={accent} icon={icon} onClick={onClick} />
-}
-
-// Same switch as Outlet timings -> Online status; the backend enforces the approval/review rules.
-function AcceptingOrdersToggle({ checked, busy, onChange, className = "" }) {
-  return (
-    <label
-      className={`inline-flex items-center gap-2 rounded-xl border border-[var(--rt-border)] bg-white px-2.5 py-1.5 shadow-sm ${className}`}
-    >
-      <span className="whitespace-nowrap text-[11px] font-semibold text-gray-700 sm:text-xs">
-        {checked ? "Accepting orders" : "Not accepting"}
-      </span>
-      <Switch
-        checked={checked}
-        disabled={busy}
-        onCheckedChange={onChange}
-        aria-label="Accepting orders"
-        className="data-[state=checked]:bg-[var(--rt-primary-strong)] data-[state=unchecked]:bg-gray-300 disabled:opacity-60"
-      />
-    </label>
-  )
 }
 
 function QuickTile({ icon: Icon, title, subtitle, onClick, badge }) {
@@ -111,6 +91,7 @@ export default function Dashboard() {
   const [togglingOnline, setTogglingOnline] = useState(false)
   useEffect(() => setOnline(Boolean(isOnline)), [isOnline])
 
+  // Same switch as Outlet timings -> Online status; the backend enforces the approval/review rules.
   const handleOnlineChange = async (checked) => {
     const previous = online
     setOnline(checked)

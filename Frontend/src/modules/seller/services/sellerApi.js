@@ -178,6 +178,7 @@ export const sellerApi = {
   getOutlets: () => call(axiosInstance.get("/seller/outlets")),
   addOutlet: (formData) => call(axiosInstance.post("/seller/outlets", formData)),
   switchOutlet: (id) => call(axiosInstance.post(`/seller/outlets/switch/${String(id)}`)),
+  setStoreStatus: (isAcceptingOrders) => call(axiosInstance.patch("/seller/store-status", { isAcceptingOrders })),
   setOutletAvailability: (id, isAcceptingOrders) => call(axiosInstance.patch(`/seller/outlets/${String(id)}/availability`, { isAcceptingOrders })),
   setAllOutletsAvailability: (isAcceptingOrders) => call(axiosInstance.patch("/seller/outlets/availability", { isAcceptingOrders })),
   copyOutletCatalog: (fromSellerId, toSellerId) => call(axiosInstance.post("/seller/outlets/copy-catalog", { fromSellerId, toSellerId })),

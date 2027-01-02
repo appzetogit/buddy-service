@@ -5,6 +5,7 @@ import Card from "@shared/components/ui/Card";
 import PageHeader from "@shared/components/ui/PageHeader";
 import Badge from "@shared/components/ui/Badge";
 import StatCard from "@shared/components/admin/StatCard";
+import AcceptingOrdersToggle from "@shared/components/panel/AcceptingOrdersToggle";
 import DashboardInsights, { Panel, useDashboardStats } from "@shared/components/panel/DashboardInsights";
 import {
   IndianRupee,
@@ -84,6 +85,27 @@ const Dashboard = () => {
       cancelled = true;
     };
   }, []);
+
+  const [accepting, setAccepting] = useState(null); // null = not loaded yet, no switch shown
+  const [savingStatus, setSavingStatus] = useState(false);
+  useEffect(() => {
+    sellerApi.getProfile({ forceRefresh: true })
+      .then((res) => setAccepting(res.data?.result?.isAcceptingOrders !== false))
+      .catch(() => {});
+  }, []);
+  const handleAcceptingChange = async (checked) => {
+    setAccepting(checked);
+    setSavingStatus(true);
+    try {
+      await sellerApi.setStoreStatus(checked);
+      toast.success(checked ? "You are now accepting orders" : "New orders are off");
+    } catch (error) {
+      setAccepting(!checked);
+      toast.error(error?.response?.data?.message || "Could not update order status");
+    } finally {
+      setSavingStatus(false);
+    }
+  };
 
   const safeOrders = Array.isArray(ordersFromContext) ? ordersFromContext : [];
   const loadingOrStats = loading || ordersLoading;
@@ -255,6 +277,9 @@ const Dashboard = () => {
             Track and grow your business effortlessly.
           </p>
         </div>
+        {accepting !== null && (
+          <AcceptingOrdersToggle className="self-start sm:self-auto" checked={accepting} busy={savingStatus} onChange={handleAcceptingChange} />
+        )}
       </div>
 
       <div className="max-w-7xl md:max-w-none mx-auto w-full flex flex-col gap-4 sm:gap-5">
