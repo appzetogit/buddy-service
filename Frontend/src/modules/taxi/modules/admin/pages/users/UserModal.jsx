@@ -178,7 +178,7 @@ const UserModal = ({ isOpen, onClose, onSubmit, editingUser = null, isLoading = 
                 <button 
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, active: !prev.active }))}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.active ? 'bg-emerald-500' : 'bg-slate-200'}`}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.active ? 'bg-emerald-500' : 'bg-slate-400'}`}
                 >
                   <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.active ? 'translate-x-6' : 'translate-x-1'}`} />
                 </button>

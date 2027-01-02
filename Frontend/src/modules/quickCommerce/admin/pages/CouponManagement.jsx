@@ -405,7 +405,7 @@ const CouponManagement = () => {
                                                 <button
                                                     onClick={() => handleToggleStatus(c)}
                                                     disabled={getCouponDisplayStatus(c) === 'expired'}
-                                                    className={`relative inline-flex h-6 w-12 items-center rounded-full transition-colors ${c.isActive && getCouponDisplayStatus(c) === 'active' ? 'bg-green-500' : 'bg-slate-300'} ${getCouponDisplayStatus(c) === 'expired' ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                    className={`relative inline-flex h-6 w-12 items-center rounded-full transition-colors ${c.isActive && getCouponDisplayStatus(c) === 'active' ? 'bg-green-500' : 'bg-slate-400'} ${getCouponDisplayStatus(c) === 'expired' ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                     title={getCouponDisplayStatus(c) === 'expired' ? 'Expired coupon' : (c.isActive ? 'Deactivate' : 'Activate')}
                                                 >
                                                     <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${c.isActive && getCouponDisplayStatus(c) === 'active' ? 'translate-x-7' : 'translate-x-1'}`} />

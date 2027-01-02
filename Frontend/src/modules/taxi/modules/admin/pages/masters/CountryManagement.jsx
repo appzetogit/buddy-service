@@ -122,7 +122,7 @@ const CountryManagement = () => {
                               <button
                                 onClick={() => toggleStatus(country._id, country.active)}
                                 className={`w-11 h-6 rounded-full relative transition-all duration-300 mx-auto ${
-                                  country.active ? 'bg-emerald-500' : 'bg-slate-300'
+                                  country.active ? 'bg-emerald-500' : 'bg-slate-400'
                                 }`}
                               >
                                  <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-300 ${country.active ? 'right-1' : 'left-1'}`} />

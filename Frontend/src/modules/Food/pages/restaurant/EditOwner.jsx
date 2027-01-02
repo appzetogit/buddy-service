@@ -647,7 +647,7 @@ export default function EditOwner() {
               <button
                 onClick={() => handleInputChange("pureVegRestaurant", !formData.pureVegRestaurant)}
                 disabled={loading || saving}
-                className={`w-12 h-6 rounded-full transition-colors relative ${formData.pureVegRestaurant ? 'bg-green-600' : 'bg-gray-300'}`}
+                className={`w-12 h-6 rounded-full transition-colors relative ${formData.pureVegRestaurant ? 'bg-green-600' : 'bg-slate-400'}`}
               >
                 <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${formData.pureVegRestaurant ? 'left-7' : 'left-1'}`} />
               </button>

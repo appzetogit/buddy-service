@@ -319,7 +319,7 @@ export default function PeakHoursSection({ onRuleChange }) {
                     <button
                       type="button"
                       onClick={() => handleToggleStatus(rule)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full ${rule.status ? "bg-blue-600" : "bg-slate-300"}`}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full ${rule.status ? "bg-blue-600" : "bg-slate-400"}`}
                     >
                       <span className={`inline-block h-4 w-4 transform rounded-full bg-white ${rule.status ? "translate-x-6" : "translate-x-1"}`} />
                     </button>

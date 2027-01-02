@@ -302,7 +302,7 @@ export default function EmailTemplate() {
               type="button"
               onClick={() => setSendMailEnabled(!sendMailEnabled)}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                sendMailEnabled ? "bg-blue-600" : "bg-slate-300"
+                sendMailEnabled ? "bg-blue-600" : "bg-slate-400"
               }`}
             >
               <span

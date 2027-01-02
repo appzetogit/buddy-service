@@ -187,7 +187,7 @@ export default function MenuManager({
                     <span key={f} className="text-sm">{f === "stock" ? (item.stock ?? "-") : money(item[f] || (f === "price" ? item[f] : ""))}</span>
                   )
                 ))}
-                <button type="button" onClick={() => toggle(item)} aria-label="toggle status" className={`w-11 h-6 rounded-full relative transition-colors ${item.active ? "bg-green-700" : "bg-gray-300"}`}>
+                <button type="button" onClick={() => toggle(item)} aria-label="toggle status" className={`w-11 h-6 rounded-full relative transition-colors ${item.active ? "bg-green-700" : "bg-slate-400"}`}>
                   <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${item.active ? "left-[22px]" : "left-0.5"}`} />
                 </button>
                 <div className="flex gap-1">

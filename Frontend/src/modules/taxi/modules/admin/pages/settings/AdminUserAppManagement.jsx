@@ -486,7 +486,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                   </div>
                   <button
                     onClick={() => updateHomeSectionToggle('enableEverything')}
-                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableEverything ? 'bg-blue-600' : 'bg-gray-300'}`}
+                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableEverything ? 'bg-blue-600' : 'bg-slate-400'}`}
                   >
                     <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-300 ${settings.homeSections.enableEverything ? 'right-1' : 'left-1'}`} />
                   </button>
@@ -499,7 +499,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                   </div>
                   <button
                     onClick={() => updateHomeSectionToggle('enableExplore')}
-                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableExplore ? 'bg-blue-600' : 'bg-gray-300'}`}
+                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableExplore ? 'bg-blue-600' : 'bg-slate-400'}`}
                   >
                     <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-300 ${settings.homeSections.enableExplore ? 'right-1' : 'left-1'}`} />
                   </button>
@@ -512,7 +512,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                   </div>
                   <button
                     onClick={() => updateHomeSectionToggle('enablePromo')}
-                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enablePromo ? 'bg-blue-600' : 'bg-gray-300'}`}
+                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enablePromo ? 'bg-blue-600' : 'bg-slate-400'}`}
                   >
                     <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-300 ${settings.homeSections.enablePromo ? 'right-1' : 'left-1'}`} />
                   </button>
@@ -525,7 +525,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                   </div>
                   <button
                     onClick={() => updateHomeSectionToggle('enableGoPlaces')}
-                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableGoPlaces ? 'bg-blue-600' : 'bg-gray-300'}`}
+                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableGoPlaces ? 'bg-blue-600' : 'bg-slate-400'}`}
                   >
                     <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-300 ${settings.homeSections.enableGoPlaces ? 'right-1' : 'left-1'}`} />
                   </button>
@@ -538,7 +538,7 @@ const AdminUserAppManagement = ({ tab: initialTab }) => {
                   </div>
                   <button
                     onClick={() => updateHomeSectionToggle('enableFooter')}
-                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableFooter ? 'bg-blue-600' : 'bg-gray-300'}`}
+                    className={`w-12 h-6 rounded-full transition-all duration-300 relative ${settings.homeSections.enableFooter ? 'bg-blue-600' : 'bg-slate-400'}`}
                   >
                     <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-300 ${settings.homeSections.enableFooter ? 'right-1' : 'left-1'}`} />
                   </button>

@@ -80,7 +80,7 @@ export default function CodSettings() {
                   <button
                     type="button"
                     onClick={() => set(s.key, { enabled: !v.enabled })}
-                    className={`relative h-6 w-11 rounded-full transition ${v.enabled ? "bg-emerald-500" : "bg-slate-300"}`}
+                    className={`relative h-6 w-11 rounded-full transition ${v.enabled ? "bg-emerald-500" : "bg-slate-400"}`}
                     aria-label={`Toggle ${methodLabel} for ${s.label}`}
                   >
                     <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${v.enabled ? "left-[22px]" : "left-0.5"}`} />

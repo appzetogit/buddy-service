@@ -95,7 +95,7 @@ const OutletWeeklySchedule = forwardRef(function OutletWeeklySchedule(
                     <Switch
                       checked={dayData.isOpen}
                       onCheckedChange={() => onToggleDayOpen(day)}
-                      className="data-[state=checked]:bg-[var(--rt-primary-strong)] data-[state=unchecked]:bg-gray-300"
+                      className="data-[state=checked]:bg-[var(--rt-primary-strong)]"
                     />
                   </div>
                 </div>

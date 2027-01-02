@@ -310,7 +310,7 @@ export default function PeakHoursSection({ onRuleChange }) {
                   <td className="px-6 py-4 text-sm font-medium text-slate-900">{formatTimeRange(rule.startTime, rule.endTime)}</td>
                   <td className="px-6 py-4 text-sm font-semibold text-green-700">₹{rule.charge}</td>
                   <td className="px-6 py-4">
-                    <button type="button" onClick={() => handleToggleStatus(rule)} className={`relative inline-flex h-6 w-11 items-center rounded-full ${rule.status ? "bg-green-600" : "bg-slate-300"}`}>
+                    <button type="button" onClick={() => handleToggleStatus(rule)} className={`relative inline-flex h-6 w-11 items-center rounded-full ${rule.status ? "bg-green-600" : "bg-slate-400"}`}>
                       <span className={`inline-block h-4 w-4 transform rounded-full bg-white ${rule.status ? "translate-x-6" : "translate-x-1"}`} />
                     </button>
                   </td>

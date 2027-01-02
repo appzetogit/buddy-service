@@ -1750,7 +1750,7 @@ export default function LandingPageManagement() {
                       </span>
                       <button
                         onClick={() => setSettings(prev => ({ ...prev, showDining: !prev.showDining }))}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${settings.showDining ? 'bg-blue-600' : 'bg-slate-300'}`}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${settings.showDining ? 'bg-blue-600' : 'bg-slate-400'}`}
                       >
                         <span
                           className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.showDining ? 'translate-x-6' : 'translate-x-1'}`}

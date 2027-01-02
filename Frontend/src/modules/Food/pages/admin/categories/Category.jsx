@@ -1134,7 +1134,7 @@ export default function Category() {
                           <td className="px-6 py-4 text-center">
                             <button
                               onClick={() => handleToggleStatus(catId)}
-                              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${category?.status !== false ? "bg-blue-600" : "bg-slate-300"}`}
+                              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${category?.status !== false ? "bg-blue-600" : "bg-slate-400"}`}
                               title={category?.status !== false ? "Deactivate" : "Activate"}
                             >
                               <span
@@ -1235,7 +1235,7 @@ export default function Category() {
                           <td className="px-2 py-2.5 text-center whitespace-nowrap">
                             <button
                               onClick={() => handleToggleStatus(catId)}
-                              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${category?.status !== false ? "bg-blue-600" : "bg-slate-300"}`}
+                              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${category?.status !== false ? "bg-blue-600" : "bg-slate-400"}`}
                               title={category?.status !== false ? "Deactivate" : "Activate"}
                             >
                               <span

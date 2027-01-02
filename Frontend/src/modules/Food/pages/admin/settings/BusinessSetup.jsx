@@ -672,7 +672,7 @@ function ToggleSwitch({ initial = false }) {
     <button
       type="button"
       onClick={() => setEnabled((prev) => !prev)}
-      className={`inline-flex items-center w-10 h-5 rounded-full border transition-all ${enabled ? "bg-blue-600 border-blue-600 justify-end" : "bg-slate-200 border-slate-300 justify-start"
+      className={`inline-flex items-center w-10 h-5 rounded-full border transition-all ${enabled ? "bg-blue-600 border-blue-600 justify-end" : "bg-slate-400 border-slate-400 justify-start"
         }`}
     >
       <span className="h-4 w-4 rounded-full bg-white shadow-sm" />

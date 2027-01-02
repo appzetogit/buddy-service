@@ -199,7 +199,7 @@ export default function WithdrawMethod() {
                           <button
                             onClick={() => handleToggleActive(index)}
                             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                              method.activeStatus ? "bg-blue-600" : "bg-slate-300"
+                              method.activeStatus ? "bg-blue-600" : "bg-slate-400"
                             }`}
                           >
                             <span
@@ -215,7 +215,7 @@ export default function WithdrawMethod() {
                           <button
                             onClick={() => handleToggleDefault(index)}
                             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                              method.defaultMethod ? "bg-blue-600" : "bg-slate-300"
+                              method.defaultMethod ? "bg-blue-600" : "bg-slate-400"
                             }`}
                           >
                             <span

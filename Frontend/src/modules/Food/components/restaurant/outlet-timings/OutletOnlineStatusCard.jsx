@@ -71,7 +71,7 @@ export default function OutletOnlineStatusCard({
             checked={deliveryStatus}
             onCheckedChange={onDeliveryStatusChange}
             disabled={isUnderReview}
-            className="data-[state=checked]:bg-[var(--rt-primary-strong)] data-[state=unchecked]:bg-gray-300 disabled:opacity-50"
+            className="data-[state=checked]:bg-[var(--rt-primary-strong)] disabled:opacity-50"
           />
         </div>
 

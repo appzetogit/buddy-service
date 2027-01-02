@@ -235,7 +235,7 @@ export default function LoginSetup() {
                             handleLoginOptionChange(option.key)
                           }}
                           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 ${
-                            loginOptions[option.key] ? "bg-orange-500" : "bg-slate-300"
+                            loginOptions[option.key] ? "bg-orange-500" : "bg-slate-400"
                           }`}
                         >
                           <span
@@ -290,7 +290,7 @@ export default function LoginSetup() {
                               handleSocialMediaChange(platform.key)
                             }}
                             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 ${
-                              socialMedia[platform.key] ? "bg-orange-500" : "bg-slate-300"
+                              socialMedia[platform.key] ? "bg-orange-500" : "bg-slate-400"
                             }`}
                           >
                             <span
@@ -340,7 +340,7 @@ export default function LoginSetup() {
                             handleVerificationChange(verify.key)
                           }}
                           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 ${
-                            verification[verify.key] ? "bg-orange-500" : "bg-slate-300"
+                            verification[verify.key] ? "bg-orange-500" : "bg-slate-400"
                           }`}
                         >
                           <span

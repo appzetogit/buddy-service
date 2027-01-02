@@ -22,7 +22,7 @@ function ToggleSwitch({ enabled, onToggle }) {
       className={`inline-flex items-center w-11 h-6 rounded-full border transition-all ${
         enabled
           ? "bg-blue-600 border-blue-600 justify-end"
-          : "bg-slate-200 border-slate-300 justify-start"
+          : "bg-slate-400 border-slate-400 justify-start"
       }`}
     >
       <span className="h-5 w-5 rounded-full bg-white shadow-sm" />

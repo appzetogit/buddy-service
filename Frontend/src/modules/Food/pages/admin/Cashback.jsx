@@ -334,7 +334,7 @@ export default function Cashback() {
                       <button
                         onClick={() => handleToggleStatus(cashback.sl)}
                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                          cashback.status ? "bg-blue-600" : "bg-slate-300"
+                          cashback.status ? "bg-blue-600" : "bg-slate-400"
                         }`}
                       >
                         <span

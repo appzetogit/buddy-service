@@ -1289,7 +1289,6 @@ export default function ItemDetailsPage() {
               <Switch
                 checked={isInStock}
                 onCheckedChange={setIsInStock}
-                className="data-[state=unchecked]:bg-slate-200"
               />
             </div>
 
@@ -1302,7 +1301,6 @@ export default function ItemDetailsPage() {
               <Switch
                 checked={isRecommended}
                 onCheckedChange={setIsRecommended}
-                className="data-[state=unchecked]:bg-slate-200"
               />
             </div>
           </div>

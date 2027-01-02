@@ -30,7 +30,7 @@ const StatusToggle = ({ active, onToggle }) => (
   <button
     type="button"
     onClick={(e) => { e.stopPropagation(); onToggle(); }}
-    className={`w-12 h-6.5 rounded-full transition-colors relative flex items-center px-1 ${active ? 'bg-blue-600' : 'bg-gray-300'}`}
+    className={`w-12 h-6.5 rounded-full transition-colors relative flex items-center px-1 ${active ? 'bg-blue-600' : 'bg-slate-400'}`}
   >
     <div className={`w-4.5 h-4.5 rounded-full bg-white shadow-sm transition-transform ${active ? 'translate-x-5.5' : 'translate-x-0'}`} />
   </button>

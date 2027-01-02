@@ -265,7 +265,7 @@ export default function DeliverySettings() {
                   checked={deliveryStatus}
                   onCheckedChange={handleDeliveryStatusChange}
                   disabled={savingStatus}
-                  className="ml-4 data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-gray-300"
+                  className="ml-4 data-[state=checked]:bg-green-500"
                 />
               </div>
           </PanelSurface>

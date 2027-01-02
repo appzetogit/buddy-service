@@ -86,7 +86,7 @@ const SwitchField = ({ field, checked, onToggle }) => (
       <span className="block text-sm font-bold text-slate-900">{field.label}</span>
       <span className="mt-1 block text-xs font-medium leading-relaxed text-gray-500">{field.help}</span>
     </span>
-    <span className={`relative flex items-center h-7 w-12 shrink-0 rounded-full p-1 transition-colors ${checked ? 'bg-blue-600' : 'bg-gray-300'}`}>
+    <span className={`relative flex items-center h-7 w-12 shrink-0 rounded-full p-1 transition-colors ${checked ? 'bg-blue-600' : 'bg-slate-400'}`}>
       <span className={`h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
     </span>
   </button>

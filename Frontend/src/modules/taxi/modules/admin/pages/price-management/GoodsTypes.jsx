@@ -83,7 +83,7 @@ const StatusToggle = ({ active, onToggle }) => (
       e.stopPropagation();
       onToggle();
     }}
-    className={`relative h-6 w-12 rounded-full transition-all ${active ? 'bg-emerald-500' : 'bg-slate-300'}`}
+    className={`relative h-6 w-12 rounded-full transition-all ${active ? 'bg-emerald-500' : 'bg-slate-400'}`}
   >
     <span className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-all ${active ? 'left-7' : 'left-1'}`} />
   </button>

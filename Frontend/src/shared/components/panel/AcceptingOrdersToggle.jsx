@@ -14,7 +14,7 @@ export default function AcceptingOrdersToggle({ checked, busy, onChange, classNa
         disabled={busy}
         onCheckedChange={onChange}
         aria-label="Accepting orders"
-        className="data-[state=checked]:bg-[var(--rt-primary-strong,#16a34a)] data-[state=unchecked]:bg-gray-300 disabled:opacity-60"
+        className="data-[state=checked]:bg-[var(--rt-primary-strong,#16a34a)] disabled:opacity-60"
       />
     </label>
   );

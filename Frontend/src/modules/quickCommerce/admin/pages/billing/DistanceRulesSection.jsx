@@ -217,7 +217,7 @@ export default function DistanceRulesSection({ ranges, onSave, saving }) {
                       type="button"
                       onClick={() => toggleStatus(range._index)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                        range.status !== false ? "bg-blue-600" : "bg-slate-300"
+                        range.status !== false ? "bg-blue-600" : "bg-slate-400"
                       }`}
                     >
                       <span

@@ -350,7 +350,7 @@ export default function BasicCampaign() {
                         <button
                           onClick={() => handleToggleStatus(campaign.sl)}
                           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                            campaign.status ? "bg-blue-600" : "bg-slate-300"
+                            campaign.status ? "bg-blue-600" : "bg-slate-400"
                           }`}
                         >
                           <span

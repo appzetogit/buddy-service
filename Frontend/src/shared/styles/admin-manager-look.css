@@ -212,7 +212,7 @@ html:is(.admin-brand-theme, .mgr-look) main :is(h3, .ds-h3) { font-size: 1rem !i
 /* Numbers in stat cards and bold values read as extra-bold like the reference */
 html:is(.admin-brand-theme, .mgr-look) main :is([class*="text-2xl"], [class*="text-3xl"]):is(p, span, h3, h4, div) { font-weight: 800 !important; letter-spacing: -0.02em; color: #111827; }
 /* The old black "ink" micro-labels become quiet gray caps */
-html:is(.admin-brand-theme, .mgr-look) main :is(p, span, div, label)[class*="uppercase"][class*="text-["] { color: #6b7280; font-weight: 600; }
+html:is(.admin-brand-theme, .mgr-look) main :is(p, span, div, label)[class*="uppercase"][class*="text-["]:not([class*="text-white"]) { color: #6b7280; font-weight: 600; }
 html:is(.admin-brand-theme, .mgr-look) main :is(.ds-card, .ds-stat-card) {
   border: 1px solid var(--mgr-border) !important; border-radius: 1rem !important; box-shadow: var(--mgr-card-shadow) !important; background: #fff;
 }

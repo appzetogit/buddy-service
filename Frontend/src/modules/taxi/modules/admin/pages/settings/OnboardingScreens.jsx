@@ -366,7 +366,7 @@ const OnboardingScreens = () => {
                 <button
                   type="button"
                   onClick={() => setForm((current) => ({ ...current, active: !current.active }))}
-                  className={`relative h-7 w-12 rounded-full transition-colors ${form.active ? 'bg-blue-600' : 'bg-slate-300'}`}
+                  className={`relative h-7 w-12 rounded-full transition-colors ${form.active ? 'bg-blue-600' : 'bg-slate-400'}`}
                 >
                   <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${form.active ? 'right-1' : 'left-1'}`} />
                 </button>

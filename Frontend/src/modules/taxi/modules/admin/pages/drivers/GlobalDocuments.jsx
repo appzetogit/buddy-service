@@ -174,7 +174,7 @@ const GlobalDocuments = () => {
       >
         <span
           className={`relative shrink-0 flex items-center h-6 w-11 rounded-full p-0.5 transition-colors ${
-            item.active ? 'bg-blue-600' : 'bg-slate-300'
+            item.active ? 'bg-blue-600' : 'bg-slate-400'
           }`}
         >
           <span

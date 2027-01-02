@@ -508,7 +508,7 @@ export default function DiningSettingsPanel({
                     }))
                   }
                   className={`relative mt-1 inline-flex h-7 w-12 items-center rounded-full transition-colors ${
-                    reservationSettings.autoConfirm ? "bg-emerald-600" : "bg-slate-300"
+                    reservationSettings.autoConfirm ? "bg-emerald-600" : "bg-slate-400"
                   }`}
                 >
                   <span

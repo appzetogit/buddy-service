@@ -11,7 +11,7 @@ import {
 const StatusToggle = ({ status, onToggle }) => (
   <button 
     onClick={(e) => { e.stopPropagation(); onToggle(); }}
-    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${status === 'Active' ? 'bg-emerald-500' : 'bg-slate-300'}`}
+    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${status === 'Active' ? 'bg-emerald-500' : 'bg-slate-400'}`}
   >
     <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${status === 'Active' ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
   </button>

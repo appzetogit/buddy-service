@@ -5,7 +5,7 @@ import { adminService } from '../../services/adminService';
 const StatusToggle = ({ active, onToggle }) => (
   <button
     onClick={onToggle}
-    className={`w-9 h-5 rounded-full transition-colors relative ${active ? 'bg-blue-600' : 'bg-gray-300'}`}
+    className={`w-9 h-5 rounded-full transition-colors relative ${active ? 'bg-blue-600' : 'bg-slate-400'}`}
   >
     <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${active ? 'left-[18px]' : 'left-0.5'}`} />
   </button>

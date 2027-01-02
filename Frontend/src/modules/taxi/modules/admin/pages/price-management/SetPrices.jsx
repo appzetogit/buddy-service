@@ -258,7 +258,7 @@ const togglePaymentType = (currentValue, targetValue) => {
 const StatusToggle = ({ active, onToggle }) => (
   <button
     onClick={(e) => { e.stopPropagation(); onToggle(); }}
-    className={`w-11 h-6 rounded-full transition-colors relative flex items-center ${active ? 'bg-blue-600' : 'bg-gray-200'}`}
+    className={`w-11 h-6 rounded-full transition-colors relative flex items-center ${active ? 'bg-blue-600' : 'bg-slate-400'}`}
   >
     <div className={`absolute w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${active ? 'translate-x-[22px]' : 'translate-x-1'}`} />
   </button>

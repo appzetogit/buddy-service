@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 const StatusToggle = ({ active, onToggle }) => (
   <button
     onClick={onToggle}
-    className={`w-10 h-5 rounded-full transition-colors relative focus:outline-none ${active ? 'bg-blue-600' : 'bg-gray-300'}`}
+    className={`w-10 h-5 rounded-full transition-colors relative focus:outline-none ${active ? 'bg-blue-600' : 'bg-slate-400'}`}
   >
     <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-all ${active ? 'left-[22px]' : 'left-0.5'}`} />
   </button>
