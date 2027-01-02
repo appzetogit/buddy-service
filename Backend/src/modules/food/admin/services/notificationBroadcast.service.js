@@ -105,7 +105,7 @@ const modelConfigMap = {
     }
 };
 
-const loadTargetsByOwnerType = async (ownerType, { ids, search, limit } = {}) => {
+const loadTargetsByOwnerType = async (ownerType, { ids, search } = {}) => {
     const config = modelConfigMap[ownerType];
     const filter = { ...config.query };
     if (ids) filter._id = { $in: ids };
@@ -114,20 +114,22 @@ const loadTargetsByOwnerType = async (ownerType, { ids, search, limit } = {}) =>
         filter.$or = config.searchIn.map((field) => ({ [field]: term }));
     }
 
-    const query = config.model.find(filter).select(config.select).lean();
-    if (limit) query.sort({ createdAt: -1 }).limit(limit);
-    return (await query).map((row) => ({
+    const rows = await config.model.find(filter).select(config.select).sort({ createdAt: -1 }).lean();
+    return rows.map((row) => ({
         ownerType,
         ownerId: String(row._id),
         ...config.buildLabel(row)
     }));
 };
 
-/** The picker for "Particular Persons": one kind at a time, searched by name / phone / email. */
+/**
+ * The picker for "Particular Persons": everyone of one kind, searched by name / phone / email.
+ * shortcut: sends the whole list (a few hundred people today), add paging when one kind passes ~5,000.
+ */
 export const searchBroadcastRecipients = async ({ ownerType, search } = {}) => {
     const type = String(ownerType || '').trim().toUpperCase();
     if (!Object.hasOwn(modelConfigMap, type)) throw new ValidationError('ownerType is invalid');
-    return { items: await loadTargetsByOwnerType(type, { search: String(search || '').trim(), limit: 50 }) };
+    return { items: await loadTargetsByOwnerType(type, { search: String(search || '').trim() }) };
 };
 
 /** Picked people are read again from the database, so only active ones the admin may see are reached. */

@@ -244,6 +244,7 @@ export default function NotificationBroadcast({
 
               <div className="text-xs font-medium text-slate-500">
                 Selected recipients: {selectedRecipients.length}
+                {!recipientLoading && ` • ${recipients.length} in this list`}
               </div>
               {selectedRecipients.length > 0 && (
                 <div className="flex flex-wrap gap-2">
@@ -296,9 +297,6 @@ export default function NotificationBroadcast({
                       </label>
                     );
                   })
-                )}
-                {!recipientLoading && recipients.length === 50 && (
-                  <div className="p-3 text-xs text-slate-600">Showing the first 50. Search to find others.</div>
                 )}
               </div>
             </div>
