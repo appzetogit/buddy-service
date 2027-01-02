@@ -1,11 +1,13 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { MapPin, ArrowLeft, Search, Bike } from "lucide-react"
 import { adminAPI } from "@food/api"
 import { getGoogleMapsApiKey } from "@food/utils/googleMapsApiKey"
 import { Loader } from "@googlemaps/js-api-loader"
 import { subscribeAllDeliveryLocations } from "@food/realtimeTracking"
+import { MarkerClusterer } from "@googlemaps/markerclusterer"
 import DriverZoneStatus from "./DriverZoneStatus"
+import { ago, driversOnMap } from "./driversOnMap"
 // import bikeLogo from "@food/assets/bikelogo.png"
 const bikeLogo = "/buddy-bike.png"
 const debugLog = (...args) => {}
@@ -19,13 +21,18 @@ export default function DeliveryBoyViewMap() {
   const mapInstanceRef = useRef(null)
   const zonesPolygonsRef = useRef([])
   const infoWindowsRef = useRef([])
-  const deliveryBoyMarkersRef = useRef([])
+  const deliveryBoyMarkersRef = useRef(new Map()) // driver id -> marker
+  const clustererRef = useRef(null)
+  const driverInfoRef = useRef(null)
+  const drawRunRef = useRef(0)
   const rotatedIconCacheRef = useRef(new Map()) // Cache for rotated bike icons
   
   const [googleMapsApiKey, setGoogleMapsApiKey] = useState("")
   const [mapLoading, setMapLoading] = useState(true)
   const [zones, setZones] = useState([])
   const [deliveryBoys, setDeliveryBoys] = useState([])
+  const [driverStatus, setDriverStatus] = useState(null)
+  const mapDrivers = useMemo(() => driversOnMap(driverStatus, deliveryBoys), [driverStatus, deliveryBoys])
   const deliveryMetaByIdRef = useRef(new Map())
   const [loading, setLoading] = useState(true)
   const [locationSearch, setLocationSearch] = useState("")
@@ -108,20 +115,23 @@ export default function DeliveryBoyViewMap() {
     }
   }, [mapLoading])
 
-  // Draw zones and delivery boy markers when map and data are ready
+  // Draw zones when map and data are ready
   useEffect(() => {
     if (!mapLoading && mapInstanceRef.current && window.google) {
       if (zones.length > 0) {
         drawAllZonesOnMap(window.google, mapInstanceRef.current)
       }
-      if (deliveryBoys.length > 0) {
-        // drawDeliveryBoyMarkers is async, so handle it properly
-        drawDeliveryBoyMarkers(window.google, mapInstanceRef.current).catch(error => {
-          debugError("Error drawing delivery boy markers:", error)
-        })
-      }
     }
-  }, [zones, mapLoading, deliveryBoys])
+  }, [zones, mapLoading])
+
+  // Apart from the zones: redrawing those refits the map, which would undo the admin's zoom on every update.
+  useEffect(() => {
+    if (!mapLoading && mapInstanceRef.current && window.google) {
+      drawDeliveryBoyMarkers(window.google, mapInstanceRef.current).catch(error => {
+        debugError("Error drawing delivery boy markers:", error)
+      })
+    }
+  }, [mapLoading, mapDrivers])
 
   const fetchZones = async () => {
     try {
@@ -393,154 +403,81 @@ export default function DeliveryBoyViewMap() {
     })
   }
 
-  // Draw delivery boy markers (bikes) on the map
+  const showDriverInfo = (google, map, driver) => {
+    const line = (text, style) => Object.assign(document.createElement("div"), { textContent: text, style })
+    const box = document.createElement("div")
+    box.style = "padding:0 14px 12px 0"
+    box.append(
+      line(driver.name || "No name", "font-size:16px;font-weight:600;color:#1e293b;margin-bottom:4px"),
+      line(`Phone: ${driver.phone || "N/A"}`, "font-size:13px;color:#475569"),
+      line(`Location from: ${ago(driver.at)}`, "font-size:13px;color:#475569"),
+    )
+    driverInfoRef.current ||= new google.maps.InfoWindow({ pixelOffset: new google.maps.Size(0, -20) })
+    driverInfoRef.current.setContent(box)
+    driverInfoRef.current.setPosition({ lat: driver.lat, lng: driver.lng })
+    driverInfoRef.current.open(map)
+  }
+
+  const focusDriver = (id) => {
+    const driver = mapDrivers.find((d) => d.id === id)
+    if (!driver || !mapInstanceRef.current || !window.google?.maps) return
+    mapRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" })
+    mapInstanceRef.current.setCenter({ lat: driver.lat, lng: driver.lng })
+    mapInstanceRef.current.setZoom(17) // closer than the grouping below, so the bike itself shows
+    showDriverInfo(window.google, mapInstanceRef.current, driver)
+  }
+
+  // One bike with the driver's name per online driver; bikes close together become a green circle with their count
   const drawDeliveryBoyMarkers = async (google, map) => {
-    if (!deliveryBoys || deliveryBoys.length === 0) {
-      // Clear previous markers
-      deliveryBoyMarkersRef.current.forEach(marker => {
-        if (marker) marker.setMap(null)
-      })
-      deliveryBoyMarkersRef.current = []
-      return
-    }
+    const run = ++drawRunRef.current
+    const icons = await Promise.all(mapDrivers.map((d) => getRotatedBikeIcon(d.heading)))
+    if (run !== drawRunRef.current) return // newer data is already being drawn
 
-    // Clear previous markers
-    deliveryBoyMarkersRef.current.forEach(marker => {
-      if (marker) marker.setMap(null)
+    clustererRef.current ||= new MarkerClusterer({
+      map,
+      renderer: {
+        render: ({ count, position }) => new google.maps.Marker({
+          position,
+          title: `${count} drivers here, click to zoom in`,
+          label: { text: String(count), color: "#ffffff", fontSize: "14px", fontWeight: "700" },
+          icon: { path: google.maps.SymbolPath.CIRCLE, scale: 20, fillColor: "#15803d", fillOpacity: 1, strokeColor: "#ffffff", strokeWeight: 3 },
+          zIndex: 1000 + count,
+        }),
+      },
     })
-    deliveryBoyMarkersRef.current = []
 
-    // Track processed delivery boy IDs to prevent duplicates
-    const processedIds = new Set()
+    const markers = deliveryBoyMarkersRef.current
+    const ids = new Set(mapDrivers.map((d) => d.id))
+    for (const id of [...markers.keys()]) if (!ids.has(id)) markers.delete(id)
 
-    // Process all delivery boys and create markers
-    for (const boy of deliveryBoys) {
-      // Get unique ID to prevent duplicate markers
-      const fullData = boy.fullData || boy
-      const boyId = boy._id || boy.id || boy.deliveryId || fullData?._id || fullData?.id || fullData?.deliveryId
-      
-      if (!boyId) {
-        debugWarn("?? Skipping delivery boy without ID:", fullData.name || "Unknown")
-        continue
+    mapDrivers.forEach((driver, i) => {
+      const options = {
+        position: { lat: driver.lat, lng: driver.lng },
+        title: driver.name,
+        zIndex: 1000,
+        icon: {
+          url: icons[i],
+          scaledSize: new google.maps.Size(50, 50),
+          anchor: new google.maps.Point(25, 25),
+          labelOrigin: new google.maps.Point(25, 58),
+        },
+        label: {
+          text: `${driver.name || "No name"} (${ago(driver.at)})`,
+          className: "rounded bg-white px-1.5 py-0.5 shadow",
+          color: "#0f172a",
+          fontSize: "12px",
+          fontWeight: "600",
+        },
       }
-      
-      const idString = boyId.toString()
-      
-      // Skip if we've already processed this delivery boy
-      if (processedIds.has(idString)) {
-        debugWarn("?? Duplicate delivery boy detected, skipping:", fullData.name || "Unknown", idString)
-        continue
-      }
-      
-      processedIds.add(idString)
-      
-      // Try multiple sources for availability
-      const availability = boy.availability || fullData?.availability || (fullData && fullData.availability)
-      const currentLocation = availability?.currentLocation
-      
-      if (!currentLocation?.coordinates) {
-        debugWarn("?? No coordinates for delivery boy:", fullData.name || "Unknown")
-        continue
-      }
+      let marker = markers.get(driver.id)
+      if (marker) marker.setOptions(options)
+      else markers.set(driver.id, (marker = new google.maps.Marker(options)))
+      google.maps.event.clearListeners(marker, "click")
+      marker.addListener("click", () => showDriverInfo(google, map, driver))
+    })
 
-      const coords = currentLocation.coordinates
-      // Handle both [lng, lat] and [lat, lng] formats
-      let lat, lng
-      if (Array.isArray(coords) && coords.length >= 2) {
-        // Try [lng, lat] format first (GeoJSON standard)
-        if (coords[0] > -180 && coords[0] < 180 && coords[1] > -90 && coords[1] < 90) {
-          lng = coords[0]
-          lat = coords[1]
-        } else {
-          // Try [lat, lng] format
-          lat = coords[0]
-          lng = coords[1]
-        }
-      } else {
-        debugWarn("?? Invalid coordinates format:", coords)
-        continue
-      }
-
-      if (!lat || !lng || isNaN(lat) || isNaN(lng) || lat === 0 || lng === 0) {
-        debugWarn("?? Invalid lat/lng values:", { lat, lng })
-        continue
-      }
-
-      if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-        debugWarn("?? Coordinates out of range:", { lat, lng })
-        continue
-      }
-
-      // Get heading if available
-      const heading = currentLocation.heading || 0
-      
-      // Get name and phone from fullData
-      const boyName = fullData.name || "Delivery Boy"
-      const boyPhone = fullData.phone || "N/A"
-      
-      debugLog("?? Creating bike marker for:", {
-        name: boyName,
-        lat,
-        lng,
-        heading
-      })
-
-      // Get rotated bike icon
-      const rotatedIconUrl = await getRotatedBikeIcon(heading)
-
-      // Create bike icon using rotated bike logo image
-      const bikeIcon = {
-        url: rotatedIconUrl,
-        scaledSize: new google.maps.Size(50, 50), // Size of bike icon
-        anchor: new google.maps.Point(25, 25) // Center point
-      }
-      const lastUpdate = availability?.lastLocationUpdate || currentLocation?.lastUpdate
-
-      // Create marker
-      const marker = new google.maps.Marker({
-        position: { lat, lng },
-        map: map,
-        icon: bikeIcon,
-        title: boyName,
-        zIndex: 1000, // Show above zones
-      })
-
-      // Create info window
-      const infoWindow = new google.maps.InfoWindow({
-        content: `
-          <div style="padding: 12px; min-width: 200px;">
-            <h3 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600; color: #1e293b;">
-              ${boyName}
-            </h3>
-            <div style="font-size: 13px; color: #64748b; line-height: 1.6;">
-              <div style="margin-bottom: 4px;">
-                <strong>Phone:</strong> ${boyPhone}
-              </div>
-              <div style="margin-bottom: 4px;">
-                <strong>Status:</strong> 
-                <span style="color: #16a34a; font-weight: 600;">Online</span>
-              </div>
-              ${lastUpdate ? `
-                <div style="margin-top: 8px; font-size: 12px; color: #94a3b8;">
-                  Last updated: ${new Date(lastUpdate).toLocaleTimeString()}
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        `
-      })
-
-      // Add click listener to show info window
-      marker.addListener('click', () => {
-        infoWindowsRef.current.forEach(iw => {
-          if (iw && iw !== infoWindow) iw.close()
-        })
-        infoWindow.open(map, marker)
-        infoWindowsRef.current.push(infoWindow)
-      })
-
-      deliveryBoyMarkersRef.current.push(marker)
-    }
+    clustererRef.current.clearMarkers(true)
+    clustererRef.current.addMarkers([...markers.values()])
   }
 
   return (
@@ -580,7 +517,7 @@ export default function DeliveryBoyViewMap() {
           </div>
         </div>
 
-        <DriverZoneStatus onZoneSelect={focusZone}>
+        <DriverZoneStatus onZoneSelect={focusZone} onDriverSelect={focusDriver} onData={setDriverStatus}>
         {/* Map Container */}
         <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
           <div className="relative" style={{ height: "calc(100vh - 250px)", minHeight: "600px" }}>
@@ -613,7 +550,7 @@ export default function DeliveryBoyViewMap() {
               </div>
             )}
 
-            {!loading && !mapLoading && zones.length === 0 && deliveryBoys.length === 0 && (
+            {!loading && !mapLoading && zones.length === 0 && mapDrivers.length === 0 && (
               <div className="absolute inset-0 flex items-center justify-center bg-slate-100 rounded-lg">
                 <div className="text-center p-6">
                   <MapPin className="w-12 h-12 text-slate-400 mx-auto mb-4" />
@@ -633,16 +570,11 @@ export default function DeliveryBoyViewMap() {
                     Click on any <span className="font-semibold text-blue-600">zone</span> on the map to view details. Total zones: <strong>{zones.length}</strong>
                   </p>
                 )}
-                {deliveryBoys.length > 0 && (
-                  <p>
-                    Click on any <span className="font-semibold text-green-600">green bike icon</span> to view delivery boy details. Sharing live location now: <strong>{deliveryBoys.length}</strong>
-                  </p>
-                )}
-                {deliveryBoys.length === 0 && (
-                  <p className="text-amber-600">
-                    No driver is sharing a live location right now. Bikes appear here when they do.
-                  </p>
-                )}
+                <p>
+                  {mapDrivers.length
+                    ? <>Each bike is an online driver at the last location their app sent. A green circle with a number is that many drivers close together: click it to zoom in. Drivers on map: <strong>{mapDrivers.length}{driverStatus ? ` of ${driverStatus.online} online` : ""}</strong></>
+                    : "No online driver has sent a location yet."}
+                </p>
               </div>
             </div>
           )}

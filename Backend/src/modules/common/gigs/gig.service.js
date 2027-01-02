@@ -149,6 +149,20 @@ export const listBookings = async ({ date, service, partnerId, status, page = 1,
   };
 };
 
+/** How many riders and bookings each date has, newest date first. */
+export const bookingDates = async ({ service, status } = {}) => {
+  const match = {};
+  if (GIG_SERVICES.includes(service)) match.services = service;
+  if (['booked', 'cancelled'].includes(status)) match.status = status;
+  const rows = await GigBooking.aggregate([
+    { $match: match },
+    { $group: { _id: { date: '$date', partnerId: '$partnerId' }, bookings: { $sum: 1 } } },
+    { $group: { _id: '$_id.date', drivers: { $sum: 1 }, bookings: { $sum: '$bookings' } } },
+    { $sort: { _id: -1 } },
+  ]);
+  return { today: istDate(), dates: rows.map(({ _id, ...counts }) => ({ date: _id, ...counts })) };
+};
+
 export const earningsSummary = async ({ from, to, service } = {}) => {
   const match = {};
   if (GIG_SERVICES.includes(service)) match.service = service;

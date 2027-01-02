@@ -16,10 +16,16 @@ const STATE_STYLE = {
   cancelled: ["Cancelled", "bg-red-50 text-red-700"],
 }
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+/** Today's date in India, as the bookings store it (YYYY-MM-DD). */
+const istToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })
+const shiftDay = (date, n) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10)
+const dayLabel = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", weekday: "short", timeZone: "UTC" })
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`
 const errorOf = (e, fallback) => e?.response?.data?.message || e?.message || fallback
 
 export default function GigBookings() {
-  const [filters, setFilters] = useState({ date: "", service: "", status: "booked" })
+  const [filters, setFilters] = useState(() => ({ date: istToday(), service: "", status: "booked" }))
+  const [days, setDays] = useState(null)
   const [data, setData] = useState({ bookings: [], total: 0 })
   const [earn, setEarn] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -57,6 +63,24 @@ export default function GigBookings() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters])
 
+  // Counts of every date follow the service and status filters, not the picked date.
+  useEffect(() => {
+    let alive = true
+    const params = Object.fromEntries(Object.entries({ service: filters.service, status: filters.status }).filter(([, v]) => v))
+    adminAPI.getGigBookingDates(params)
+      .then((res) => alive && setDays(res.data.data))
+      .catch((err) => alive && toast.error(errorOf(err, "Failed to load the date counts")))
+    return () => { alive = false }
+  }, [filters.service, filters.status])
+
+  const today = days?.today || istToday()
+  const named = [[today, "Today"], [shiftDay(today, 1), "Tomorrow"], [shiftDay(today, -1), "Yesterday"]]
+  const dateCards = days ? [
+    ...named.map(([date, label]) => ({ drivers: 0, bookings: 0, ...days.dates.find((d) => d.date === date), date, label: `${label}, ${dayLabel(date)}` })),
+    ...days.dates.filter((d) => !named.some(([date]) => date === d.date)).map((d) => ({ ...d, label: dayLabel(d.date) })),
+    { date: "", label: "All dates", bookings: days.dates.reduce((sum, d) => sum + d.bookings, 0) },
+  ] : []
+
   const initials = (n) => (n || "?").split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()
   const stat = (label, value, tone = "text-slate-900", sub) => (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -79,6 +103,22 @@ export default function GigBookings() {
         {stat(`Gig extra paid${filters.date ? " (that day)" : ""}`, inr(earn?.totalPaid), "text-rose-600", "deducted from admin earning")}
         {stat("Gig orders", earn?.totalOrders ?? 0)}
         {(earn?.byService || []).map((s) => stat(SERVICE_LABEL[s.service] || s.service, inr(s.amount), "text-slate-900", `${s.orders} orders`))}
+      </div>
+
+      <div className="flex gap-3 overflow-x-auto p-0.5 pb-2">
+        {dateCards.map((d) => (
+          <button
+            key={d.date || "all"}
+            type="button"
+            aria-pressed={filters.date === d.date}
+            onClick={() => setFilters({ ...filters, date: d.date })}
+            className={`shrink-0 rounded-lg border bg-white px-4 py-3 text-left shadow-sm ${filters.date === d.date ? "border-green-600 ring-1 ring-green-600" : "border-slate-200 hover:border-slate-400"}`}
+          >
+            <div className="whitespace-nowrap text-xs font-semibold text-slate-600">{d.label}</div>
+            <div className="mt-1 whitespace-nowrap text-lg font-bold text-slate-900">{d.drivers == null ? plural(d.bookings, "booking") : plural(d.drivers, "driver")}</div>
+            {d.drivers != null && <div className="whitespace-nowrap text-xs text-slate-600">{plural(d.bookings, "booking")}</div>}
+          </button>
+        ))}
       </div>
 
       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
@@ -108,7 +148,7 @@ export default function GigBookings() {
             {loading ? (
               <tr><td colSpan={8} className="px-4 py-14 text-center text-slate-500">Loading...</td></tr>
             ) : data.bookings.length === 0 ? (
-              <tr><td colSpan={8} className="px-4 py-14 text-center"><div className="text-base font-bold text-slate-700">No bookings yet</div><div className="text-xs text-slate-400">Bookings appear here as riders book gigs.</div></td></tr>
+              <tr><td colSpan={8} className="px-4 py-14 text-center"><div className="text-base font-bold text-slate-700">{filters.date ? "No bookings on this date" : "No bookings yet"}</div><div className="text-xs text-slate-400">Bookings appear here as riders book gigs.</div></td></tr>
             ) : (
               drivers.map((d) => (
                 <Fragment key={d.key}>

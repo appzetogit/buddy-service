@@ -24,6 +24,7 @@ gigAdminRouter.post('/slots', wrap(async (req) => ({ slot: await gigs.createSlot
 gigAdminRouter.put('/slots/:id', wrap(async (req) => ({ slot: await gigs.updateSlot(req.params.id, req.body) }), 200, 'Gig slot updated'));
 gigAdminRouter.delete('/slots/:id', wrap(async (req) => gigs.deleteSlot(req.params.id), 200, 'Gig slot removed'));
 gigAdminRouter.get('/bookings', wrap(async (req) => gigs.listBookings(req.query)));
+gigAdminRouter.get('/bookings/dates', wrap(async (req) => gigs.bookingDates(req.query)));
 gigAdminRouter.get('/earnings', wrap(async (req) => gigs.earningsSummary(req.query)));
 // Scheduled orders / rides: what waits for a manual driver, who can be assigned, and the assignment.
 gigAdminRouter.get('/scheduled', wrap(async (req) => scheduled.listScheduledPending(req.query)));

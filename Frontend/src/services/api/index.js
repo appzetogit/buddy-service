@@ -960,6 +960,7 @@ export const adminAPI = {
   updateGigSlot: (id, body) => apiClient.put(`/gigs/admin/slots/${String(id)}`, body ?? {}, { contextModule: "admin" }),
   deleteGigSlot: (id) => apiClient.delete(`/gigs/admin/slots/${String(id)}`, { contextModule: "admin" }),
   getGigBookings: (params = {}) => apiClient.get("/gigs/admin/bookings", { params, contextModule: "admin" }),
+  getGigBookingDates: (params = {}) => apiClient.get("/gigs/admin/bookings/dates", { params, contextModule: "admin" }),
   getGigEarnings: (params = {}) => apiClient.get("/gigs/admin/earnings", { params, contextModule: "admin" }),
   getCodSettings: () => apiClient.get("/common/admin/cod-settings", { contextModule: "admin" }),
   // Premium membership (plans, buyers, payments, usage)

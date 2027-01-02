@@ -38,6 +38,7 @@ export const groupDriversByZone = (zones, partners, zoneNames, now = Date.now())
       online: p.availabilityStatus === 'online',
       seenRecently: seen > 0 && now - seen <= SEEN_RECENTLY_MS,
       lastSeenAt: seen ? new Date(seen).toISOString() : null,
+      location: p.lastLat && p.lastLng ? { lat: p.lastLat, lng: p.lastLng, at: p.lastLocationAt || null } : null,
     });
   }
 
@@ -53,7 +54,7 @@ export const getDriverZoneStatus = async () => {
   const [zones, partners, zoneNames] = await Promise.all([
     FoodZone.find().select('name zoneName').sort({ name: 1 }).lean(),
     FoodDeliveryPartner.find({ status: 'approved' })
-      .select('name phone zone quickZoneId taxiZoneId availabilityStatus presence lastLocationAt').lean(),
+      .select('name phone zone quickZoneId taxiZoneId availabilityStatus presence lastLocationAt lastLat lastLng').lean(),
     loadZoneNames(),
   ]);
   return groupDriversByZone(zones, partners, zoneNames);

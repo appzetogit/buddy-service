@@ -1,18 +1,8 @@
 import { useEffect, useState } from "react"
 import { adminAPI } from "@food/api"
+import { ago } from "./driversOnMap"
 
 const REFRESH_MS = 30000
-
-const ago = (iso) => {
-  if (!iso) return "Never seen"
-  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
-  if (min < 1) return "Seen just now"
-  if (min < 60) return `Seen ${min} min ago`
-  const hours = Math.round(min / 60)
-  if (hours < 24) return `Seen ${hours} hr ago`
-  const days = Math.round(hours / 24)
-  return `Seen ${days} ${days === 1 ? "day" : "days"} ago`
-}
 
 const Counts = ({ of }) => (
   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -22,7 +12,7 @@ const Counts = ({ of }) => (
 )
 
 /** Zone-wise driver counts above the map (children), and the drivers of the picked zone beside it. */
-export default function DriverZoneStatus({ onZoneSelect, children }) {
+export default function DriverZoneStatus({ onZoneSelect, onDriverSelect, onData, children }) {
   const [data, setData] = useState(null)
   const [failed, setFailed] = useState(false)
   const [zoneId, setZoneId] = useState("all")
@@ -35,6 +25,7 @@ export default function DriverZoneStatus({ onZoneSelect, children }) {
         const res = await adminAPI.getDriverZoneStatus()
         if (!alive) return
         setData(res.data.data)
+        onData?.(res.data.data)
         setFailed(false)
       } catch {
         if (alive) setFailed(true)
@@ -43,6 +34,8 @@ export default function DriverZoneStatus({ onZoneSelect, children }) {
     load()
     const timer = setInterval(() => { if (!document.hidden) load() }, REFRESH_MS)
     return () => { alive = false; clearInterval(timer) }
+    // onData is a state setter: it never changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const zones = data?.zones || []
@@ -116,13 +109,18 @@ export default function DriverZoneStatus({ onZoneSelect, children }) {
                 <div className="min-w-0">
                   <div className="truncate text-sm font-semibold text-slate-900">{d.name || "No name"}</div>
                   <div className="text-xs text-slate-600">{d.phone} · {d.zone}</div>
+                  {d.online && (d.location ? (
+                    <button type="button" onClick={() => onDriverSelect?.(d.id)} className="mt-1 text-xs font-semibold text-green-700 underline">
+                      Show on map
+                    </button>
+                  ) : <div className="mt-1 text-xs text-slate-600">No location received yet</div>)}
                 </div>
                 <div className="shrink-0 text-right">
                   <div className={`flex items-center justify-end gap-1.5 text-sm font-semibold ${d.online ? "text-green-700" : "text-slate-600"}`}>
                     <span className={`h-2 w-2 rounded-full ${d.online ? "bg-green-600" : "bg-slate-400"}`} />
                     {d.online ? "Online" : "Offline"}
                   </div>
-                  <div className={`text-xs ${d.online && !d.seenRecently ? "font-semibold text-red-700" : "text-slate-600"}`}>{ago(d.lastSeenAt)}</div>
+                  <div className={`text-xs ${d.online && !d.seenRecently ? "font-semibold text-red-700" : "text-slate-600"}`}>{d.lastSeenAt ? `Seen ${ago(d.lastSeenAt)}` : "Never seen"}</div>
                 </div>
               </li>
             ))}
