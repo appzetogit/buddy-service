@@ -625,6 +625,9 @@ export async function rejectQuickOrder(orderId, partnerId) {
   ).select('dispatch');
   if (!order) return { ok: true };
 
+  const { recordGigReject } = await import('../../common/gigs/gigOffer.service.js');
+  void recordGigReject(partnerId, orderId);
+
   // An order an admin reserved for this rider goes back to the open hunt when they decline it.
   const reservedForRider = String(order.dispatch?.deliveryPartnerId || '') === String(partnerId);
   const entries = order.dispatch?.offeredTo || [];

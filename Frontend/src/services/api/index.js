@@ -966,6 +966,10 @@ export const adminAPI = {
   deleteGigSlot: (id) => apiClient.delete(`/gigs/admin/slots/${String(id)}`, { contextModule: "admin" }),
   getGigBookings: (params = {}) => apiClient.get("/gigs/admin/bookings", { params, contextModule: "admin" }),
   getGigBookingDates: (params = {}) => apiClient.get("/gigs/admin/bookings/dates", { params, contextModule: "admin" }),
+  getGigOffer: () => apiClient.get("/gigs/admin/offer", { contextModule: "admin" }),
+  saveGigOffer: (body) => apiClient.put("/gigs/admin/offer", body ?? {}, { contextModule: "admin" }),
+  getGigOfferRiders: (params = {}) => apiClient.get("/gigs/admin/offer/riders", { params, contextModule: "admin" }),
+  payGigOffer: (id) => apiClient.post(`/gigs/admin/offer/riders/${String(id)}/pay`, {}, { contextModule: "admin" }),
   getGigEarnings: (params = {}) => apiClient.get("/gigs/admin/earnings", { params, contextModule: "admin" }),
   getCodSettings: () => apiClient.get("/common/admin/cod-settings", { contextModule: "admin" }),
   // Premium membership (plans, buyers, payments, usage)
@@ -2760,6 +2764,7 @@ export const deliveryAPI = {
   getCashDeposits: (params = {}) => apiClient.get("/food/delivery/wallet/deposits", { params, contextModule: "delivery" }),
   /** Gigs (rider): browse days/slots, book, cancel */
   getGigDays: () => apiClient.get("/gigs/rider/days", { contextModule: "delivery" }),
+  getGigOffer: () => apiClient.get("/gigs/rider/offer", { contextModule: "delivery" }),
   getGigDay: (date) => apiClient.get(`/gigs/rider/days/${String(date)}`, { contextModule: "delivery" }),
   getMyGigBookings: (params = {}) => apiClient.get("/gigs/rider/bookings", { params, contextModule: "delivery" }),
   bookGig: (body) => apiClient.post("/gigs/rider/book", body ?? {}, { contextModule: "delivery" }),

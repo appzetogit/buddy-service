@@ -1224,6 +1224,18 @@ export async function rejectOrderDelivery(orderId, deliveryPartnerId) {
     throw new ForbiddenError('Not your order');
   }
 
+  const { recordGigReject } = await import('../../../common/gigs/gigOffer.service.js');
+  void recordGigReject(deliveryPartnerId, order._id);
+  // Another rider already has it: a late "no" must not take the order away from them.
+  if (!isPrimary && !isShared && order.dispatch?.deliveryPartnerId) {
+    await FoodOrder.updateOne(
+      { _id: order._id },
+      { $set: { 'dispatch.offeredTo.$[offer].action': 'rejected' } },
+      { arrayFilters: [{ 'offer.partnerId': new mongoose.Types.ObjectId(String(deliveryPartnerId)), 'offer.action': 'offered' }] },
+    );
+    return order.toObject();
+  }
+
   const offer = (order.dispatch?.offeredTo || []).find(
     (item) =>
       String(item.partnerId) === String(deliveryPartnerId) &&

@@ -3,6 +3,7 @@
 export const BADGE_KEY_BY_PATH = {
   "/admin/food/food-approval": "foodApprovals",
   "/admin/food/categories": "foodCategories",
+  "/admin/food/gigs/offer": "gigOffers",
   "/admin/food/gigs/scheduled": "gigScheduled",
   "/admin/food/customers": "newCustomers",
   "/admin/food/contact-messages": "newFeedback",

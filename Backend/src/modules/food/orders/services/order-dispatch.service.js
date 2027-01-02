@@ -753,6 +753,9 @@ export async function processDispatchTimeout(orderId, partnerId, options = {}) {
       }
     );
 
+    const { recordGigReject } = await import('../../../common/gigs/gigOffer.service.js');
+    void recordGigReject(timedOutPartnerId, order._id);
+
     await tryAutoAssign(order._id, { attempt: nextAttempt });
   } else if (order.dispatch?.status === 'unassigned' || order.dispatch?.status === 'offered') {
     await tryAutoAssign(order._id, { attempt: nextAttempt });

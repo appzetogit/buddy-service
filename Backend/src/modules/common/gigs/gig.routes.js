@@ -6,6 +6,7 @@ import { sendResponse } from '../../../utils/response.js';
 import { ValidationError } from '../../../core/auth/errors.js';
 import { resolvePartnerFromAccountId } from '../../taxi/shared/partner.js';
 import * as gigs from './gig.service.js';
+import * as offer from './gigOffer.service.js';
 import * as scheduled from './gig.scheduled.service.js';
 
 const wrap = (fn, status = 200, message = 'OK') => async (req, res, next) => {
@@ -26,6 +27,11 @@ gigAdminRouter.delete('/slots/:id', wrap(async (req) => gigs.deleteSlot(req.para
 gigAdminRouter.get('/bookings', wrap(async (req) => gigs.listBookings(req.query)));
 gigAdminRouter.get('/bookings/dates', wrap(async (req) => gigs.bookingDates(req.query)));
 gigAdminRouter.get('/earnings', wrap(async (req) => gigs.earningsSummary(req.query)));
+// Full day offer: settings, who is on it / completed it, and paying a rider who completed it.
+gigAdminRouter.get('/offer', wrap(async () => offer.getOfferSettings()));
+gigAdminRouter.put('/offer', wrap(async (req) => ({ offer: await offer.saveOfferSettings(req.body) }), 200, 'Offer saved'));
+gigAdminRouter.get('/offer/riders', wrap(async (req) => offer.listOfferDays(req.query)));
+gigAdminRouter.post('/offer/riders/:id/pay', wrap(async (req) => offer.payOfferDay(req.params.id, req.user?.userId), 200, 'Amount added to the rider\'s wallet'));
 // Scheduled orders / rides: what waits for a manual driver, who can be assigned, and the assignment.
 gigAdminRouter.get('/scheduled', wrap(async (req) => scheduled.listScheduledPending(req.query)));
 gigAdminRouter.get('/scheduled/assignable-drivers', wrap(async (req) => scheduled.listAssignableDrivers(req.query)));
@@ -44,5 +50,6 @@ const withPartner = (fn) => wrap(async (req) => {
 gigRiderRouter.get('/days', withPartner((id) => gigs.riderDays(id)));
 gigRiderRouter.get('/days/:date', withPartner((id, req) => gigs.riderDay(id, req.params.date)));
 gigRiderRouter.get('/bookings', withPartner((id, req) => gigs.riderBookings(id, { upcomingOnly: req.query.upcoming === 'true' })));
+gigRiderRouter.get('/offer', withPartner((id) => offer.riderOffer(id)));
 gigRiderRouter.post('/book', withPartner((id, req) => gigs.riderBook(id, req.body)));
 gigRiderRouter.delete('/bookings/:id', withPartner((id, req) => gigs.riderCancel(id, req.params.id)));

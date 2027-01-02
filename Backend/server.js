@@ -123,6 +123,14 @@ const startServer = async () => {
             logger.error(`Late-order alerts failed to start (orders unaffected): ${err.message}`);
         }
 
+        // Full day gig offer: counts each rider's working minutes.
+        try {
+            const { startGigOfferClock } = await import('./src/modules/common/gigs/gigOffer.service.js');
+            startGigOfferClock();
+        } catch (err) {
+            logger.error(`Gig offer clock failed to start (orders unaffected): ${err.message}`);
+        }
+
         if (config.redisEnabled) {
             await connectRedis();
         }

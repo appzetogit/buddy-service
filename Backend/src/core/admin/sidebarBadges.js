@@ -4,6 +4,7 @@
  *
  * Each filter is the one the matching admin page lists by, so the number agrees with the list.
  */
+import { GigOfferDay } from '../../modules/common/gigs/gigOffer.model.js';
 import mongoose from 'mongoose';
 import { logger } from '../../utils/logger.js';
 
@@ -82,6 +83,7 @@ export async function getMarketplaceAndTaxiCounts(seen = {}) {
         qcCategories: count(QuickCategory.countDocuments({ approvalStatus: 'pending' })),
         qcProducts: count(QuickProduct.countDocuments({ approvalStatus: 'pending' })),
         gigScheduled: count(unassignedScheduled()),
+        gigOffers: count(GigOfferDay.countDocuments({ status: 'completed' })),
         newCustomers: newSince(FoodUser, seen.newCustomers),
         newQcCustomers: newSince(FoodUser, seen.newQcCustomers),
         newTaxiUsers: newSince(FoodUser, seen.newTaxiUsers),

@@ -370,6 +370,8 @@ export const rejectRideController = async (req, res) => {
     const partnerId = await resolveRider(req);
     if (!partnerId) return sendError(res, 403, 'Delivery partner profile not found');
     await markDriverRejectedFromDispatch(req.params.rideId, partnerId);
+    const { recordGigReject } = await import('../../common/gigs/gigOffer.service.js');
+    void recordGigReject(partnerId, req.params.rideId);
     return sendResponse(res, 200, 'Ride declined', { rideId: String(req.params.rideId) });
   } catch (error) {
     return fail(res, error, 'Failed to decline ride');

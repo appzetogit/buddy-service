@@ -79,6 +79,7 @@ const EarningAddonHistory = lazy(() => import("@food/pages/admin/delivery-partne
 const DeliveryEarnings = lazy(() => import("@food/pages/admin/delivery-partners/DeliveryEarnings"));
 const GigSlots = lazy(() => import("@food/pages/admin/gigs/GigSlots"));
 const GigBookings = lazy(() => import("@food/pages/admin/gigs/GigBookings"));
+const GigOffer = lazy(() => import("@food/pages/admin/gigs/GigOffer"));
 const GigScheduled = lazy(() => import("@food/pages/admin/gigs/GigScheduled"));
 const PartnerPolicy = lazy(() => import("@food/pages/admin/PartnerPolicy"));
 const CodSettings = lazy(() => import("@food/pages/admin/CodSettings"));
@@ -276,6 +277,7 @@ export default function AdminRouter() {
             <Route path="delivery-partners/earnings" element={<DeliveryEarnings />} />
             <Route path="gigs/slots" element={<GigSlots />} />
             <Route path="gigs/bookings" element={<GigBookings />} />
+            <Route path="gigs/offer" element={<GigOffer />} />
             <Route path="gigs/scheduled" element={<GigScheduled />} />
             <Route path="partner-policy" element={<PartnerPolicy />} />
             <Route path="cod-settings" element={<CodSettings />} />

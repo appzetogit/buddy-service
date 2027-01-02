@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Loader2, Lock, Star, CalendarCheck } from 'lucide-react';
 import { deliveryAPI } from '@food/api';
 import { toast } from 'sonner';
+import GigOfferCard from '../components/GigOfferCard';
 
 const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -64,6 +65,8 @@ export default function GigsV2() {
     <div className="min-h-screen bg-slate-100 px-4 pb-32 pt-5">
       <h1 className="text-lg font-extrabold text-slate-900">Gigs</h1>
       <p className="mb-4 text-xs text-slate-500">Book hourly slots a day ahead. In a booked hour you get only gig orders and earn extra on every order.</p>
+
+      <GigOfferCard />
 
       {mine.totalGigEarnings > 0 && (
         <div className="mb-4 rounded-2xl bg-white p-3 text-sm shadow-sm">
